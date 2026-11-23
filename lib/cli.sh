@@ -128,6 +128,7 @@ BEHAVIOUR
         --autofix / --no-autofix    retry failures with relaxed parameters (default: on)
         --attempts N                auto-fix attempts per element
         --dry-run                   write the decks, run nothing
+    -h, --help                      show help for the current command
     -q, --quiet                 -v, --verbose                 --no-color
 
 EXAMPLES
