@@ -97,7 +97,7 @@ for cmd in $SUBCMDS; do
     fi
 done
 
-if v=$("$PSM" version 2>&1) && printf '%s' "$v" | grep -qi pseudoforge; then
+if v=$("$PSM" version 2>&1) && grep -qi pseudoforge <<< "$v"; then
     ok_ "version prints a version string"
 else
     bad_ "version" "$v"
@@ -111,7 +111,7 @@ listed=$(./pseudoforge help 2>&1 | sed -n '/^USAGE/,/^ENGINE AND SOURCE/p' \
              | grep -E '^[a-z]+$' | sort -u)
 missing_help=""
 for c in $SUBCMDS; do
-    printf '%s\n' "$listed" | grep -qx "$c" || missing_help="$missing_help $c"
+    grep -qxF -- "$c" <<< "$listed" || missing_help="$missing_help $c"
 done
 missing_help=$(printf '%s\n' $missing_help | tr '\n' ' ' | sed 's/^ //;s/ $//')
 [ -z "$missing_help" ] \
@@ -128,8 +128,9 @@ missing_flags=""
 # entirely in the other depending on which came first in the string.
 sub_flags_list=$(printf '%s' "$SUB_FLAGS" | tr -s ' \n' '\n' | grep -E '^--')
 for f in $all_flags; do
-    printf '%s\n' "$help_flags"     | grep -qxF -- "$f" && continue
-    printf '%s\n' "$sub_flags_list" | grep -qxF -- "$f" && continue
+    # Keep grep -q from closing a pipe before printf writes its input.
+    grep -qxF -- "$f" <<< "$help_flags" && continue
+    grep -qxF -- "$f" <<< "$sub_flags_list" && continue
     missing_flags="$missing_flags $f"
 done
 missing_flags=$(printf '%s\n' $missing_flags | tr '\n' ' ' | sed 's/^ //;s/ $//')
