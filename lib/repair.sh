@@ -181,7 +181,7 @@ repair_ape_candidate() (
     [ -s "$candidate" ] || return 1
     # Require an explicit clean result from APE's own bound-ghost diagnostic.
     grep -qE '=>[[:space:]]*No ghost states' "$stage/logs/Si.log" \
-        && ! grep -qE '=>[[:space:]]*Ghost state found' "$stage/logs/Si.log" \
+        && ! grep -qiE '=>[[:space:]]*Ghost state found|ill[- ]?defined' "$stage/logs/Si.log" \
         && repair_validate_upf "$candidate" \
         && [ "$(upf_get "$candidate" element)" = Si ] || return 1
     local original

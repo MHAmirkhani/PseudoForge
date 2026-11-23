@@ -1230,6 +1230,11 @@ exec_ape() {
         printf '\n'; return 1
     fi
 
+    if [ "$rc" -ne 0 ]; then
+        EXEC_MESSAGE="APE exited $rc after writing a pseudopotential; output rejected"
+        printf '\n'; return 1
+    fi
+
     mv -f "$upf" "$wd/$(exec_upf_name "$el")" 2>/dev/null && upf=$wd/$(exec_upf_name "$el")
 
     # APE writes UPF v1 and leaves the functional field blank: it runs the
