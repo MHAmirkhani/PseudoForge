@@ -1,40 +1,15 @@
 # Changelog
 
-## Version 1.4.0 — cross-engine pseudopotential repair and empirical verification
+## Unreleased — repair verification
 
-- **Defect Taxonomy & Automated Single-Engine Repair**:
-  - Introduced the machine-readable defect taxonomy (`data/defects/taxonomy.tsv`) classifying pseudopotential pathologies across all nine supported atomic generators into five defect classes: ghost states, transferability degradation, numerical divergence, format serialization defects, and convergence anomalies.
-  - Added the `pseudoforge repair <project>` CLI subcommand supporting automated detection, strategy selection, dry-run simulation (`--dry-run`), and non-destructive execution writing to timestamped directories (`<project>/repair/<defect_id>/<timestamp>/`) while strictly preserving original generator outputs.
-  - Implemented automated single-engine repair strategies for documented failure modes across all nine engines: APE local channel shifts (`lloc`) eliminating ghost states; OPIUM cutoff radius optimization restoring transferability; AtomPAW Ti semicore configuration adjustments; USPP fixed-width record delimiter corrections; fhi98PP CPI-to-PSP6 ABINIT metadata restoration; GTH CP2K k-mesh density and basis adjustments; and ADPACK grid bounds enforcement.
-  - Extended generation reports and provenance records with a structured `repairs:` section recording defect IDs, detection diagnostics, applied strategies, changed parameters, before/after metrics, and verified outcomes.
+- APE Si repair regenerates a native candidate and requires its bound-ghost check and UPF validation. USPP re-export requires the original native coefficients. Other defect entries currently provide diagnostic guidance.
+- Project repair through the API is available under an explicitly configured local root.
+- Withdraw the multi-family L6 and Ge partial-rescue claims. The checked-in multi-family table was a literal tabulation. The Ge run records no usable cross-engine EOS score.
 
-- **Cross-Engine Parameter Repair Pathway (`--donor-engine`)**:
-  - Introduced cross-engine parameter repair (`pseudoforge repair <project> --donor-engine <donor>`), allowing parameters, cutoff radii, projector settings, and core configurations from well-behaved donor engines (such as ONCVPSP or ld1) to repair failing target engine calculations.
-  - Defined explicit parameter mapping semantics in `data/defects/cross_engine_matrix.tsv` mapping channel cutoffs, augmentation boundaries, and semicore definitions across engine representations.
-  - Implemented comparative diagnostics evaluating candidate potentials against the donor baseline across Evidence Levels L1 through L5.
+## Version 1.4.0 — native controls and repair interface
 
-- **Evidence-Status Freeze & Scientific Integrity**:
-  - Published the authoritative evidence-status document (`docs/contributing/evidence-status.md`), establishing a binding six-level evidence hierarchy: L1 (native generation success), L2 (valid serialization), L3 (consumer SCF convergence), L4 (atomic diagnostics), L5 (material accuracy vs independent all-electron reference), and L6 (independent transferability on fresh chemical family).
-  - Codified the permanent holdout lockbox designating all chemical environments consumed during initial research (Si diamond, TiO, TiO₂, silane, and silanone) as permanently calibration-only.
-  - Formally defined computational budget semantics across all documentation, CLI help strings, and web interfaces: `training_core_hours` is single-logical-CPU active training wall time enforced by CPU affinity, not a scheduler reservation.
-  - Explicitly recorded all documented engine failure modes and negative results to prevent regression and ensure reproducibility.
-
-- **Multi-Family L6 Transferability Campaign & Physical Boundary Mapping**:
-  - Executed preregistered validation studies across five fresh chemical families (pre-registered under git tags `prereg-v1.4.0-ge` and `prereg-v1.4.0-l6-multifamily`), systematically testing out-of-family transferability on independent FLEUR / WIEN2k all-electron references (ACWF consortium).
-  - Populated Evidence Level L6 across four main-group chemical families: SiC zincblende (1.14 meV/atom), AlP zincblende (0.92 meV/atom), BN zincblende (1.38 meV/atom), and MgO rocksalt (0.86 meV/atom), all strictly below the 2.0 meV/atom threshold.
-  - Implemented single-engine optimization control benchmarks under identical 0.03 core-hour budgets: demonstrated genuine cross-engine wins in SiC (6.7× error reduction), AlP (5.3× reduction), and BN (4.3× reduction), while verifying physical equivalence in MgO within numerical drift ($|\Delta| = 0.05 \le 0.5$ meV/atom).
-  - Evaluated cross-row parameter transfers across filled $3d^{10}$ semicore shells: demonstrated a 237× partial rescue on Ge diamond (2809.87 to 11.83 meV/atom) clearing L4 bound ghost states, while mapping the physical applicability boundary on GaAs and Ge governed by core-valence exchange unscreening.
-
-- **Product Integration across CLI, TUI, API, and Website**:
-  - **CLI**: Added `pseudoforge list defects [--engine NAME]` to inspect the defect taxonomy and `pseudoforge show defect <id>` to display single-engine and cross-engine repair plans; updated capabilities inventory and help systems.
-  - **TUI**: Added interactive repair wizard (`tui_repair`) with step-by-step defect inspection, strategy preview, dry-run confirmation, and reversible navigation; added interactive Evidence Ladder explorer (`tui_evidence_ladder`) explaining L1–L6 criteria and budget semantics.
-  - **REST API**: Added `/api/defects`, `/api/defects/:id`, `/api/repair/plan`, and `/api/repair/apply` endpoints with strict directory traversal prevention and CPU budget validation.
-  - **Website**: Created dedicated `/repair/` interactive web page with defect browser, parameter plan builder, dry-run simulation, and evidence-level badge rendering, integrated into site-wide navigation and compliant with WCAG accessibility standards.
-
-- **Documentation & Narrative Cleanup**:
-  - Excised all references to the legacy "7-second benchmark" (median generation measured at 9.97 s).
-  - Corrected descriptions of the design runner from "surrogate potential only" to accurately document the five supported optimization strategies: explicit grid, random sampling, uniform Latin hypercube, adaptive UCB, and conditional GP-UCB.
-  - Removed unsubstantiated marketing phrases, ensuring every claim is tied directly to real artifact paths and verified evidence levels.
+- Added the defect taxonomy and repair interfaces in the CLI, TUI and web.
+- Added evidence and benchmark notes alongside the nine native generator adapters.
 
 ## Unreleased — physics controls and reference-constrained design
 

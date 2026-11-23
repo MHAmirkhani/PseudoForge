@@ -140,19 +140,30 @@ json_has "$item_body" 'repair_strategy' && ok_ "defect item has repair_strategy"
 api GET /api/defects/nonexistent-defect
 [ "$API_STATUS" = 404 ] && ok_ "GET /api/defects/<unknown> is 404" || bad_ "unknown defect gave $API_STATUS"
 
-# Repair plan check
+# Public instances expose the taxonomy and leave project operations local.
 plan_payload="$TMP/plan.json"
-printf '{"project":"examples/design-si"}\n' > "$plan_payload"
+printf '{"project":"repair-project"}\n' > "$plan_payload"
+unset PF_REPAIR_ROOT
 api POST /api/repair/plan "$plan_payload"
-[ "$API_STATUS" = 200 ] && ok_ "POST /api/repair/plan is 200" || bad_ "repair plan gave $API_STATUS"
+[ "$API_STATUS" = 403 ] && ok_ "repair plan requires a configured local root" || bad_ "repair plan gave $API_STATUS"
+
+export PF_REPAIR_ROOT="$TMP"
+mkdir -p "$TMP/repair-project"
+printf 'engine.id=ape\n' > "$TMP/repair-project/PROVENANCE.txt"
+api POST /api/repair/plan "$plan_payload"
+[ "$API_STATUS" = 200 ] && ok_ "local repair plan is 200" || bad_ "repair plan gave $API_STATUS"
 plan_res=$("$PSM" api POST /api/repair/plan "$plan_payload" 2>/dev/null)
 json_has "$plan_res" 'defects' && ok_ "repair plan contains defects" || bad_ "repair plan missing defects"
 
-# Traversal check on repair plan
 trav_payload="$TMP/trav.json"
-printf '{"project":"../../etc"}\n' > "$trav_payload"
+printf '{"project":"../"}\n' > "$trav_payload"
 api POST /api/repair/plan "$trav_payload"
-[ "$API_STATUS" = 400 ] && ok_ "POST /api/repair/plan with traversal is 400" || bad_ "traversal plan gave $API_STATUS"
+[ "$API_STATUS" = 400 ] && ok_ "repair plan rejects a parent directory" || bad_ "traversal plan gave $API_STATUS"
+ln -s "$ROOT" "$TMP/outside"
+printf '{"project":"outside"}\n' > "$trav_payload"
+api POST /api/repair/plan "$trav_payload"
+[ "$API_STATUS" = 404 ] && ok_ "repair plan keeps symlink targets inside the configured root" || bad_ "symlink plan gave $API_STATUS"
+unset PF_REPAIR_ROOT
 
 printf '\n%s== a bad request is a 4xx, never a 500%s\n' "$DIM" "$RESET"
 api GET /api/nope

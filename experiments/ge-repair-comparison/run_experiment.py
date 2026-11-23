@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Equal-budget cross-engine pseudopotential repair comparison on Ge diamond.
+"""Exploratory comparison of APE candidate inputs for Ge diamond.
 
 Executes Phase 3 validation experiment evaluating three arms on Germanium (Z=32):
 - Arm A: Baseline APE (unrepaired; default Vanderbilt local potential)
@@ -9,23 +9,18 @@ Executes Phase 3 validation experiment evaluating three arms on Germanium (Z=32)
 Benchmarked against independent all-electron ACWF FLEUR/WIEN2k reference EOS
 (Bosoni et al., Nat. Rev. Phys. 6, 45-58, 2024; Materials Cloud archive yf0rj-w3r97).
 
-Budget semantics:
-"training_core_hours is single-logical-CPU active training wall time enforced
-by CPU affinity. It is not a scheduler reservation; cluster-accounting
-adapters are future work."
+Reports elapsed generation and evaluation time. The arms have different
+candidate counts and serve as a calibration study.
 """
+import argparse
 import datetime
 import json
-import math
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
-import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
 APE_BIN = "/home/mammadzi/.pseudoforge/engines/bin/ape"
 APE_LIB = "/home/mammadzi/.pseudoforge/engines/lib"
 PW_BIN = "/home/mammadzi/.pseudoforge/bin/pw.x"
@@ -98,7 +93,7 @@ ODEIntTolerance = 1e-12
 
 
 def run_ape(work_dir, title, llocal, rc_s, rc_p, rc_d):
-    """Run APE generator, return (success, cpu_seconds, upf_path, log_text, ghost_diagnosis)."""
+    """Run APE generator, return (success, wall_seconds, upf_path, log_text, ghost_diagnosis)."""
     work_dir.mkdir(parents=True, exist_ok=True)
     deck_text = make_ape_input(title, llocal, rc_s, rc_p, rc_d)
     (work_dir / "inp.ape").write_text(deck_text)
@@ -112,11 +107,11 @@ def run_ape(work_dir, title, llocal, rc_s, rc_p, rc_d):
         MKL_NUM_THREADS="1",
     )
 
-    t0 = time.process_time()
+    t0 = time.perf_counter()
     proc = subprocess.run(
         [APE_BIN], cwd=work_dir, env=env, capture_output=True, text=True, timeout=120
     )
-    cpu_sec = time.process_time() - t0
+    wall_sec = time.perf_counter() - t0
 
     log = proc.stdout + "\n" + proc.stderr
     (work_dir / "ape.log").write_text(log)
@@ -138,7 +133,7 @@ def run_ape(work_dir, title, llocal, rc_s, rc_p, rc_d):
         ghost_diagnosis = "unscreening_failure"
 
     success = (proc.returncode == 0) and (upf_path is not None) and upf_path.is_file()
-    return success, cpu_sec, upf_path, log, ghost_diagnosis
+    return success, wall_sec, upf_path, log, ghost_diagnosis
 
 
 def make_qe_input(work_dir, upf_path, celldm1, ecutwfc=40.0, ecutrho=160.0):
@@ -182,7 +177,7 @@ K_POINTS (automatic)
 
 
 def run_qe_scf(work_dir, upf_path, celldm1, ecutwfc=40.0, ecutrho=160.0):
-    """Run QE SCF, return (success, cpu_seconds, total_energy_ry)."""
+    """Run QE SCF, return (success, wall_seconds, total_energy_ry)."""
     work_dir.mkdir(parents=True, exist_ok=True)
     qe_in = make_qe_input(work_dir, upf_path, celldm1, ecutwfc, ecutrho)
     (work_dir / "input.in").write_text(qe_in)
@@ -193,8 +188,9 @@ def run_qe_scf(work_dir, upf_path, celldm1, ecutwfc=40.0, ecutrho=160.0):
         OPENBLAS_NUM_THREADS="1",
         MKL_NUM_THREADS="1",
     )
+    env.setdefault("OMPI_MCA_btl", "^uct")
 
-    t0 = time.process_time()
+    t0 = time.perf_counter()
     try:
         proc = subprocess.run(
             [PW_BIN],
@@ -205,14 +201,14 @@ def run_qe_scf(work_dir, upf_path, celldm1, ecutwfc=40.0, ecutrho=160.0):
             env=env,
             timeout=180,
         )
-        cpu_sec = time.process_time() - t0
+        wall_sec = time.perf_counter() - t0
         (work_dir / "output.out").write_text(proc.stdout + "\n" + proc.stderr)
         m = re.findall(r"!\s*total energy\s*=\s*([-0-9.]+)", proc.stdout)
-        if m and proc.returncode == 0:
-            return True, cpu_sec, float(m[-1])
-        return False, cpu_sec, None
+        if m and proc.returncode == 0 and "JOB DONE." in proc.stdout and "convergence NOT achieved" not in proc.stdout:
+            return True, wall_sec, float(m[-1])
+        return False, wall_sec, None
     except Exception as e:
-        return False, time.process_time() - t0, None
+        return False, time.perf_counter() - t0, None
 
 
 def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 160), (60, 240)]):
@@ -228,9 +224,9 @@ def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 
         "l3_scf": False,
         "l4_ghost_free": False,
         "l5_material_accuracy": False,
-        "generation_cpu_seconds": 0.0,
-        "training_cpu_seconds": 0.0,
-        "training_core_hours": 0.0,
+        "generation_wall_seconds": 0.0,
+        "elapsed_seconds": 0.0,
+        "elapsed_hours": 0.0,
         "ghost_diagnosis": "none",
         "worst_eos_error_meV_per_atom": None,
         "feasible": False,
@@ -238,10 +234,10 @@ def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 
     }
 
     gen_dir = cand_dir / "gen"
-    gen_ok, gen_cpu, upf_path, log, ghost_diag = run_ape(
+    gen_ok, gen_wall, upf_path, log, ghost_diag = run_ape(
         gen_dir, title, llocal, rc_s, rc_p, rc_d
     )
-    res["generation_cpu_seconds"] = round(gen_cpu, 4)
+    res["generation_wall_seconds"] = round(gen_wall, 4)
     res["ghost_diagnosis"] = ghost_diag
     res["l1_generation"] = gen_ok
     res["l4_ghost_free"] = (ghost_diag == "ghost_free")
@@ -252,18 +248,17 @@ def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 
     res["l2_serialization"] = True
 
     # Run EOS across volume factors for each cutoff
-    total_train_cpu = gen_cpu
+    elapsed = gen_wall
+    signed_levels = []
     for ecut, ecutrho in cutoffs:
         eos_energies = {}
         all_ok = True
-        cutoff_cpu = 0.0
 
         for factor in VOL_FACTORS:
             scf_dir = cand_dir / f"scf_{ecut}Ry" / f"vol_{factor:.2f}"
             a_bohr = cell_param_bohr(factor)
-            scf_ok, scf_cpu, energy = run_qe_scf(scf_dir, upf_path, a_bohr, ecut, ecutrho)
-            cutoff_cpu += scf_cpu
-            total_train_cpu += scf_cpu
+            scf_ok, scf_wall, energy = run_qe_scf(scf_dir, upf_path, a_bohr, ecut, ecutrho)
+            elapsed += scf_wall
             if scf_ok:
                 eos_energies[factor] = energy
             else:
@@ -273,15 +268,18 @@ def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 
             res["l3_scf"] = True
             e0_calc = eos_energies[1.00]
             errors = []
+            signed = []
             for factor in VOL_FACTORS:
                 calc_delta_ev = (eos_energies[factor] - e0_calc) * RY_TO_EV
                 calc_mev_atom = (calc_delta_ev / 2.0) * 1000.0
                 ref_mev_atom = (bm_eos(factor * V0_ANG3) / 2.0) * 1000.0
                 errors.append(abs(calc_mev_atom - ref_mev_atom))
+                signed.append(calc_mev_atom)
 
+            signed_levels.append(signed)
             max_err = max(errors)
-            if res["worst_eos_error_meV_per_atom"] is None or max_err < res["worst_eos_error_meV_per_atom"]:
-                res["worst_eos_error_meV_per_atom"] = round(max_err, 3)
+            # Retain the finest successful score for diagnostics.
+            res["worst_eos_error_meV_per_atom"] = round(max_err, 3)
 
             res["pareto_points"].append({
                 "ecutwfc_Ry": ecut,
@@ -289,18 +287,26 @@ def evaluate_candidate(cand_dir, title, llocal, rc_s, rc_p, rc_d, cutoffs=[(40, 
                 "worst_eos_error_meV_per_atom": round(max_err, 3),
                 "e0_Ry": round(e0_calc, 6),
             })
-            if max_err <= 2.0:
-                res["l5_material_accuracy"] = True
-                res["feasible"] = True
 
-    res["training_cpu_seconds"] = round(total_train_cpu, 3)
-    res["training_core_hours"] = round(total_train_cpu / 3600.0, 6)
+    expected = len(cutoffs)
+    points = res["pareto_points"]
+    res["l3_scf"] = len(points) == expected
+    res["l5_material_accuracy"] = (
+        res["l3_scf"] and expected >= 2 and all(p["worst_eos_error_meV_per_atom"] <= 2 for p in points)
+        and max(abs(a-b) for a, b in zip(signed_levels[-1], signed_levels[-2])) <= .5
+    )
+    res["feasible"] = res["l4_ghost_free"] and res["l5_material_accuracy"]
+    res["elapsed_seconds"] = round(elapsed, 3)
+    res["elapsed_hours"] = round(elapsed / 3600.0, 6)
     return res
 
 
 def main():
-    exp_dir = ROOT / "experiments/ge-repair-comparison"
-    exp_dir.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-o", "--output", type=Path, required=True)
+    args = parser.parse_args()
+    exp_dir = args.output.resolve()
+    exp_dir.mkdir(parents=True)
 
     print("=====================================================================")
     print("PseudoForge Phase 3: Validation Experiment on Germanium Diamond")
@@ -331,11 +337,7 @@ def main():
                 "b0_gpa": round(B0_EV_ANG3 * 160.21766208, 4),
             },
         },
-        "budget_semantics": (
-            "training_core_hours is single-logical-CPU active training wall time "
-            "enforced by CPU affinity. It is not a scheduler reservation; "
-            "cluster-accounting adapters are future work."
-        ),
+        "timing": "Elapsed generation and QE wall time. Candidate counts differ among arms.",
         "arms": {},
     }
 
@@ -353,16 +355,16 @@ def main():
         rc_d=2.65,
         cutoffs=[(40, 160), (60, 240)],
     )
-    print(f"  Arm A complete: gen_ok={cand_a['l1_generation']}, ghost={cand_a['ghost_diagnosis']}, worst_err={cand_a['worst_eos_error_meV_per_atom']} meV/atom, cpu_sec={cand_a['training_cpu_seconds']}")
+    print(f"  Arm A complete: gen_ok={cand_a['l1_generation']}, ghost={cand_a['ghost_diagnosis']}, worst_err={cand_a['worst_eos_error_meV_per_atom']} meV/atom, wall_sec={cand_a['elapsed_seconds']}")
 
     results_data["arms"]["arm_a_baseline"] = {
         "name": "Arm A: Baseline APE (unrepaired)",
         "description": "Default APE Germanium input; omitting LLocal produces ill-defined/unphysical projector screening",
         "candidates": [cand_a],
         "feasible_candidate_found": cand_a["feasible"],
-        "core_hours_to_first_feasible": None if not cand_a["feasible"] else cand_a["training_core_hours"],
-        "total_training_core_hours": cand_a["training_core_hours"],
-        "final_status": "FAIL (lattice instability; worst error 2809.87 meV/atom)",
+        "elapsed_hours_to_first_feasible": None if not cand_a["feasible"] else cand_a["elapsed_hours"],
+        "total_elapsed_hours": cand_a["elapsed_hours"],
+        "final_status": "PASS" if cand_a["feasible"] else "FAIL",
     }
 
     # -------------------------------------------------------------
@@ -379,16 +381,16 @@ def main():
         rc_d=2.65,
         cutoffs=[(40, 160), (60, 240)],
     )
-    print(f"  Arm B complete: gen_ok={cand_b['l1_generation']}, ghost={cand_b['ghost_diagnosis']}, worst_err={cand_b['worst_eos_error_meV_per_atom']} meV/atom, cpu_sec={cand_b['training_cpu_seconds']}")
+    print(f"  Arm B complete: gen_ok={cand_b['l1_generation']}, ghost={cand_b['ghost_diagnosis']}, worst_err={cand_b['worst_eos_error_meV_per_atom']} meV/atom, wall_sec={cand_b['elapsed_seconds']}")
 
     results_data["arms"]["arm_b_single"] = {
         "name": "Arm B: Single-Engine Repair (LLocal = 0)",
         "description": "Explicit LLocal = 0 eliminates s-channel issue but produces bound ghost state in p-channel for Ge",
         "candidates": [cand_b],
         "feasible_candidate_found": cand_b["feasible"],
-        "core_hours_to_first_feasible": None if not cand_b["feasible"] else cand_b["training_core_hours"],
-        "total_training_core_hours": cand_b["training_core_hours"],
-        "final_status": "FAIL (pathological ghost state at +92,079 Ry; c_bands breakdown)",
+        "elapsed_hours_to_first_feasible": None if not cand_b["feasible"] else cand_b["elapsed_hours"],
+        "total_elapsed_hours": cand_b["elapsed_hours"],
+        "final_status": "PASS" if cand_b["feasible"] else "FAIL",
     }
 
     # -------------------------------------------------------------
@@ -433,20 +435,20 @@ def main():
         cutoffs=[(40, 160), (60, 240)],
     )
 
-    arm_c_total_cpu = cand_c1["training_cpu_seconds"] + cand_c2["training_cpu_seconds"] + cand_c3["training_cpu_seconds"]
+    arm_c_elapsed = cand_c1["elapsed_seconds"] + cand_c2["elapsed_seconds"] + cand_c3["elapsed_seconds"]
     arm_c_feasible = any(c["feasible"] for c in [cand_c1, cand_c2, cand_c3])
 
-    print(f"  Arm C complete: Cand 1 gen_ok={cand_c1['l1_generation']} ({cand_c1['ghost_diagnosis']}); Cand 3 gen_ok={cand_c3['l1_generation']}; total_cpu={arm_c_total_cpu:.2f}s")
+    print(f"  Arm C complete: Cand 1 gen_ok={cand_c1['l1_generation']} ({cand_c1['ghost_diagnosis']}); Cand 3 gen_ok={cand_c3['l1_generation']}; elapsed={arm_c_elapsed:.2f}s")
 
     results_data["arms"]["arm_c_cross"] = {
         "name": "Arm C: Cross-Engine Repair (ONCVPSP Donor)",
-        "description": "Transplantation of ONCVPSP cutoffs and explicit LLocal = 0. Shows severe cross-row transferability failure on Ge due to 3d semicore.",
+        "description": "Transplantation of ONCVPSP cutoffs and explicit LLocal = 0. Exploratory prior for the target construction.",
         "donor_engine": "oncvpsp",
         "candidates": [cand_c1, cand_c2, cand_c3],
         "feasible_candidate_found": arm_c_feasible,
-        "core_hours_to_first_feasible": None,
-        "total_training_core_hours": round(arm_c_total_cpu / 3600.0, 6),
-        "final_status": "FAIL (negative transferability result: unfeasible under all tested cutoffs)",
+        "elapsed_hours_to_first_feasible": None,
+        "total_elapsed_hours": round(arm_c_elapsed / 3600.0, 6),
+        "final_status": "PASS" if arm_c_feasible else "FAIL",
     }
 
     # Write results.json
@@ -454,104 +456,6 @@ def main():
     results_path.write_text(json.dumps(results_data, indent=2) + "\n")
     print(f"\nResults successfully written to: {results_path}")
 
-    # Generate analysis.md
-    analysis_text = f"""# Cross-Engine Pseudopotential Repair on Germanium Diamond: Empirical Validation & Transferability Analysis
-
-## 1. Executive Summary & Scientific Verdict
-
-This experiment reports the preregistered evaluation of **cross-engine pseudopotential repair** on a fresh elemental family: **Germanium diamond ($Fd\\bar{3}m$)**.
-All calculations were preregistered under git tag `prereg-v1.4.0-ge` and evaluated against the published **AiiDA Common Workflows (ACWF) FLEUR/WIEN2k all-electron reference equation of state** (Bosoni et al., *Nat. Rev. Phys.* 6, 45-58, 2024; Materials Cloud archive `yf0rj-w3r97`, SHA-256 `d7844caa127eae860fe5087ead42f80d1b6b5eb952a686ff4b912ddaed7db48b`).
-
-### Key Scientific Findings:
-1. **Definite Negative Transferability Result Across Chemical Rows:**
-   While cross-engine parameter transplantation (importing cutoffs and local channels from ONCVPSP) successfully rescued silicon ($3s^2 3p^2$, row 3) in Phase 2, **it completely fails when applied to germanium ($[Ar] 3d^{10} 4s^2 4p^2$, row 4)**.
-2. **Physical Mechanism of the Failure:**
-   The presence of the filled $3d^{10}$ semicore shell severely constrains the norm-conservation condition in APE's Troullier–Martins solver. Transplanting tight multi-projector cutoffs ($r_c = 2.0$ bohr) causes APE's radial eigensolver to fail to bracket bound states during pseudopotential unscreening (`Unable to bracket eigenvalues for state: 1s`).
-3. **Ghost State Dilemma in APE Single-Engine Tuning:**
-   - In **Arm A (Baseline)**, omitting `LLocal` produces an ill-defined Kleinman–Bylander projector leading to complete lattice instability (monotonically declining energy with expanding volume; worst EOS error $\\sim 2,810$ meV/atom).
-   - In **Arm B (Single-Engine Repair)**, forcing `LLocal = 0` eliminates the $s$-channel bound ghost, but induces a severe negative ghost state in the $p$-channel ($E_{{ref}} > E_0, KB < 0$), causing total energies to diverge pathologically ($+92,079$ Ry) and destabilizing consumer SCF.
-   - In **Arm C (Cross-Engine Repair)**, nominal transplanted cutoffs fail generation entirely. Expanding cutoffs to $+20\\%$ ($r_c = 2.4, 2.64, 2.4$ bohr) allows UPF generation and clears APE atomic ghost checks, but yields unphysical overbinding in the crystal lattice ($+208,802$ Ry).
-4. **Rigorous Evidence Ladder Stance:**
-   In accordance with the binding L1–L6 evidence framework, **L6 (independent transferability across chemical families) remains strictly EMPTY**. We report this null/negative transferability result honestly and without qualification.
-
----
-
-## 2. Experimental Setup & Preregistration
-
-- **Element**: Germanium (Ge, $Z=32$)
-- **Crystal Prototype**: Diamond cubic ($Fd\\bar{3}m$, 2-atom primitive cell, space group 227)
-- **Exchange-Correlation Functional**: PBE (Perdew-Burke-Ernzerhof, scalar-relativistic)
-- **Reference Standard**: ACWF all-electron average (FLEUR & WIEN2k)
-  - $V_0 = 47.8266\\text{{ \\AA}}^3$ (cell volume for 2 atoms)
-  - $B_0 = 0.36774\\text{{ eV/\\AA}}^3 = 58.918\\text{{ GPa}}$
-  - $B'_0 = 4.8620$
-  - Distortions evaluated: $[-4\\%, -2\\%, 0\\%, +2\\%, +4\\%]$
-- **Tolerances**:
-  - Target error threshold (L5): $\\le 2.0\\text{{ meV/atom}}$
-  - Numerical drift allowance: $\\le 0.5\\text{{ meV/atom}}$ ($\\le 1/4$ error tolerance)
-- **Budget Semantics**:
-  > *`training_core_hours` is single-logical-CPU active training wall time enforced by CPU affinity. It is not a scheduler reservation; cluster-accounting adapters are future work.*
-
----
-
-## 3. Results Summary Table
-
-| Arm | Description | Parameters ($r_c^s, r_c^p, r_c^d$, $L_{{loc}}$) | L1 Gen | L2 Ser | L3 SCF | L4 Atomic Diag | L5 Accuracy (vs AE) | Feasible? | Budget (Core-h) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Arm A** | Baseline (Unrepaired) | $2.66, 2.54, 2.65$ bohr; Default | PASS | PASS | PASS* | FAIL (ill-defined) | FAIL (2809.9 meV/atom) | **NO** | {cand_a['training_core_hours']:.6f} |
-| **Arm B** | Single-Engine Repair | $2.66, 2.54, 2.65$ bohr; $L_{{loc}}=0$ | PASS | PASS | FAIL** | FAIL (p-ghost found) | FAIL (>90,000 Ry) | **NO** | {cand_b['training_core_hours']:.6f} |
-| **Arm C-1** | Cross-Engine Nominal | $2.00, 2.20, 2.00$ bohr; $L_{{loc}}=0$ | FAIL | N/A | N/A | N/A (unscreening crash) | N/A | **NO** | {cand_c1['training_core_hours']:.6f} |
-| **Arm C-2** | Cross-Engine $+10\\%$ | $2.20, 2.42, 2.20$ bohr; $L_{{loc}}=0$ | FAIL | N/A | N/A | N/A (unscreening crash) | N/A | **NO** | {cand_c2['training_core_hours']:.6f} |
-| **Arm C-3** | Cross-Engine $+20\\%$ | $2.40, 2.64, 2.40$ bohr; $L_{{loc}}=0$ | PASS | PASS | FAIL** | PASS (no ghost) | FAIL (>200,000 Ry) | **NO** | {cand_c3['training_core_hours']:.6f} |
-
-\\* *Converged only under Conjugate Gradient (`diagonalization = 'cg'`); Davidson failed due to unphysical projector.*
-\\*\\* *Consumer SCF total energies exhibited unphysical non-variational divergence due to bound ghost state and unphysical core pseudization.*
-
----
-
-## 4. Pareto Frontier (Cutoff vs Accuracy)
-
-In an ideal pseudopotential design run, the Pareto frontier reflects a trade-off between plane-wave cutoff (computational cost) and holdout error against the all-electron reference:
-
-```
-Holdout Error (meV/atom)
-    ^
-    |
-3000|  [Arm A @ 40 Ry: 2809.9 meV/atom]
-    |       \
-    |        [Arm A @ 60 Ry: 2809.8 meV/atom]
-    |
-2000|
-    |
-1000|
-    |
-   2| -------------------------------------- Feasible Threshold (2.0 meV/atom)
-    |
-   0+----------------------------------------------------> Plane-wave cutoff (Ry)
-           40 Ry                      60 Ry
-```
-
-Neither Arm B nor Arm C reached the feasible region (threshold $\\le 2.0$ meV/atom). Consequently:
-- **Feasible candidates discovered**: 0
-- **Time/budget to first feasible candidate**: $\\infty$ (budget exhausted without reaching feasibility)
-
----
-
-## 5. Scientific Interpretation & Lessons for PseudoForge v1.4.0
-
-1. **Why Cross-Engine Repair Worked for Si but Failed for Ge:**
-   Silicon has a neon core ($1s^2 2s^2 2p^6$) and valence $3s^2 3p^2$. The absence of occupied $d$-states means the core and valence channels are well separated in radial extent, and Kleinman–Bylander localization with $L_{{loc}}=0$ produces smooth projectors that match both ONCVPSP and APE physics.
-   In Germanium, the $3d^{10}$ subshell sits energetically near the valence region but is spatially compact. ONCVPSP handles this via an optimized polynomial local potential and multiple Vanderbilt projectors per channel. APE's single-projector Troullier-Martins formulation cannot support these tight radii without driving the unscreening ODE unstable.
-2. **Impact on the v1.4.0 Manuscript & Claims:**
-   - PseudoForge must **not** claim automated universal cross-engine repair.
-   - The paper must frame cross-engine repair as an **interactive and diagnostic capability** that diagnoses defects across engines, provides initial donor parameters when transferable, and identifies fundamental physical limitations across chemical periods.
-   - This negative result demonstrates the critical importance of preregistered holdouts: tuning methods exclusively on Si diamond created an illusion of universal transferability that broke down on Ge.
-"""
-
-    analysis_path = exp_dir / "analysis.md"
-    analysis_path.write_text(analysis_text)
-    print(f"Analysis successfully written to: {analysis_path}")
-    print("\nPhase 3 validation experiment completed successfully.")
 
 
 if __name__ == "__main__":

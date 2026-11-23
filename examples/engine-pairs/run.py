@@ -59,9 +59,46 @@ ARMS = {
 }
 
 
+# Optional, bounded screening around the same starting inputs.
+RADIUS_SCALES = ("0.94", "0.97", "1.03", "1.06")
+EXTENDED_VARIANTS = {
+    "oncvpsp": (("s-projector", "--engine-option", "debl.s=2.0"),
+               ("p-projector", "--engine-option", "debl.p=2.0"),
+               ("p-qcut", "--engine-option", "qcut.p=5.12")),
+    "uspp": (("s-tight", "--channel-rc", "s:1.65"), ("p-loose", "--channel-rc", "p:2.1")),
+    "fhi98pp": (
+        ("hamann", "--engine-option", "scheme=ham"),
+        ("tm-nlcc", "--nlcc", "on", "--rcore", "1.3"),
+        *((f"r{radius.replace('.', '')}", "--channel-rc", f"s:{radius}",
+           "--channel-rc", f"p:{radius}", "--channel-rc", f"d:{radius}")
+          for radius in ("1.65", "1.75", "2.05", "2.15", "2.3", "2.45")),
+    ),
+    "gth": (("eigenweight-low", "--engine-option", "fit.eigenvalue_weight=0.85"),
+            ("chargeweight-low", "--engine-option", "fit.charge_weight=0.85"),
+            ("radius-free", "--engine-option", "fit.radius_free=true")),
+    "ld1": (("smaller-nlcc", "--rcore", "1.2"),
+            ("larger-nlcc", "--rcore", "1.4"),
+            ("wide-augmentation", "--channel-rc", "s:1.6:1.95",
+                                  "--channel-rc", "p:1.6:1.95", "--channel-rc", "d:1.6:1.95")),
+    "opium": (("rrkj", "--engine-option", "method=rrkj"),
+              ("kerker", "--engine-option", "method=kerker"),
+              ("wide", "--channel-rc", "s:2.2", "--channel-rc", "p:2.2")),
+    "atompaw": (("local-p", "--lloc", "1"),),
+    "ape": tuple((f"local-s-{scale.replace('.', '')}", "--lloc", "0", "--rcut-scale", scale)
+                 for scale in RADIUS_SCALES),
+    "adpack": tuple((f"grid{points}", "--engine-option", f"grid.num={points}")
+                    for points in (8000, 12000, 16000, 18000, 20000)),
+}
+SCALE_ENGINES = {"ld1", "oncvpsp", "uspp", "opium", "atompaw"}
+
+
 def fhi_scattering(project, element):
     directory = project / "tests" / f"{element}.fhi"
     if not (directory / "pslp.out").is_file():
+        return {}
+    diagnostic = (directory / "pslp.out").read_text(errors="replace")
+    radius = re.search(r"logarithmic derivatives: at radius =\s*(" + design.NUMBER + ")", diagnostic)
+    if not radius:
         return {}
     verdict = (project / "tests/transferability.tsv").read_text()
     if "reported no ghost states" not in verdict:
@@ -88,8 +125,37 @@ def fhi_scattering(project, element):
         if differences:
             result[channel] = {"samples": len(differences),
                                "rms_radians": math.sqrt(statistics.mean(value * value for value in differences))}
-    return {"phase_comparison": {"energy_window_Ha": [-0.5, 0.5], "channels": result}}
+    return {"phase_comparison": {"energy_window_Ha": [-0.5, 0.5],
+                                 "radius_bohr": float(radius[1]), "channels": result}}
 
+
+
+def atomic_comparison(engine, trials):
+    """Compare native atomic diagnostics at the same sampled scope."""
+    baseline = trials[0]
+    metric, matched = None, []
+    if engine == "adpack" and baseline.get("max_integrated_logderivative_error") is not None:
+        metric = "max_integrated_logderivative_error"
+        matched = [(row[metric], row["id"]) for row in trials if row.get(metric) is not None
+                   and row["channel_count"] == baseline["channel_count"]
+                   and row["logderivative_nonconvergence_count"] == 0]
+    if engine == "fhi98pp" and baseline.get("phase_comparison", {}).get("channels"):
+        metric = "worst_channel_rms_phase_error_radians"
+        reference = baseline["phase_comparison"]
+        samples = {name: row["samples"] for name, row in reference["channels"].items()}
+        for row in trials:
+            phase = row.get("phase_comparison", {})
+            channels = phase.get("channels", {})
+            if (phase.get("radius_bohr"), phase.get("energy_window_Ha"),
+                    {name: chan["samples"] for name, chan in channels.items()}) == (
+                        reference["radius_bohr"], reference["energy_window_Ha"], samples):
+                matched.append((max(chan["rms_radians"] for chan in channels.values()), row["id"]))
+    if not matched or not any(name == "default" for _, name in matched):
+        return None
+    base = next(value for value, name in matched if name == "default")
+    best, name = min(matched, key=lambda pair: (pair[0], pair[1] != "default", pair[1]))
+    return {"scope": "same-atom native diagnostic", "metric": metric, "baseline": base,
+            "selected": name, "value": best, "screening_reduction_percent": 100 * (base - best) / base if base > 0 else None}
 
 def native_diagnostics(engine, project, element):
     if engine == "fhi98pp":
@@ -108,8 +174,12 @@ def native_diagnostics(engine, project, element):
     return {}
 
 
-def run_arm(output, engine, timeout, env):
+def run_arm(output, engine, timeout, env, extended):
     element, xc, rel, family, profile, fmt, common, variants = ARMS[engine]
+    if extended:
+        variants += EXTENDED_VARIANTS.get(engine, ())
+        if engine in SCALE_ENGINES:
+            variants += tuple((f"scale-{scale}", "--rcut-scale", scale) for scale in RADIUS_SCALES)
     folder = output / engine
     folder.mkdir()
     trials = []
@@ -151,15 +221,17 @@ def run_arm(output, engine, timeout, env):
         print(engine, name, item["status"], flush=True)
     return {"engine": engine, "element": element, "xc": xc, "relativity": rel,
             "profile": profile, "family": family, "format": fmt,
-            "binary": str(binary), "binary_sha256": design.digest(binary), "trials": trials}
+            "binary": str(binary), "binary_sha256": design.digest(binary), "trials": trials,
+            "atomic_comparison": atomic_comparison(engine, trials)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=3)
-    parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--timeout", type=int, default=1200, help="per-candidate timeout in seconds")
     parser.add_argument("--engine", action="append", choices=ARMS)
+    parser.add_argument("--extended", action="store_true", help="also screen typed engine-specific variants")
     args = parser.parse_args()
     if args.jobs < 1 or args.timeout < 1:
         parser.error("jobs and timeout must be positive")
@@ -169,10 +241,10 @@ def main():
     env.setdefault("OMPI_MCA_btl", "^uct")
     report = {"schema_version": 1, "scope": "native generation and engine-specific diagnostics",
               "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-              "concurrent_arms": args.jobs, "arms": []}
+              "concurrent_arms": args.jobs, "extended": args.extended, "arms": []}
     engines = list(dict.fromkeys(args.engine or ARMS))
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        pending = {pool.submit(run_arm, output, engine, args.timeout, env): engine for engine in engines}
+        pending = {pool.submit(run_arm, output, engine, args.timeout, env, args.extended): engine for engine in engines}
         arms = {}
         for job in as_completed(pending):
             engine = pending[job]

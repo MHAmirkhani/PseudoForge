@@ -632,6 +632,7 @@ run_subsuite "native input round-trip and physics controls" bash "$HERE/test_nat
 
 section "reference-constrained design"
 run_subsuite "reference-constrained design" python3 "$HERE/test_design.py"
+run_subsuite "defect repair outcomes" bash "$HERE/test_repair.sh"
 
 section "REST interface"
 run_subsuite "the website REST API contract" env http_proxy="" https_proxy="" no_proxy="*" bash "$HERE/test_http.sh"

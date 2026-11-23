@@ -22,15 +22,15 @@ Claims regarding pseudopotential quality and validation are strictly categorized
 
 | Engine | L1 (Generation) | L2 (Serialization) | L3 (Consumer SCF) | L4 (Atomic Diag.) | L5 (Material Accuracy) | L6 (Fresh Holdout) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`ld1`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.298 meV/atom) | **Populated** (SiC 1.14 meV, AlP 0.92 meV; `experiments/multi-family-l6/`) |
-| **`oncvpsp`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.886→1.265 meV/atom) | **Populated** (MgO 0.86 meV; donor in SiC, AlP, BN) |
-| **`uspp`** | **Verified** | **Verified** (UPF v2 via `upfconv.x`) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.784→0.766 meV/atom) | **Boundary** (See `domain-of-applicability.md`) |
-| **`fhi98pp`** | **Verified** | **Verified** (CPI / ABINIT PSP6) | **Verified** (ABINIT 9.6.2) | **Verified** | **None** (No independent PW92 all-electron reference) | **Boundary** (See `domain-of-applicability.md`) |
-| **`opium`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Failed** (Si diamond error >33 meV/atom; exceeded 2 meV/atom gate) | **Boundary** (See `domain-of-applicability.md`) |
-| **`gth`** | **Verified** | **Verified** (GTH analytic) | **Verified** (CP2K 2025.2) | **Verified** | **Failed** (Drift >10 meV/atom on k-mesh; rejected by selection gate) | **Boundary** (See `domain-of-applicability.md`) |
-| **`atompaw`** | **Verified** | **Verified** (UPF, PAW-XML) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.844 vs 1.854 meV/atom) | **Populated** (BN 1.38 meV; `experiments/multi-family-l6/`) |
-| **`ape`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Repaired** (L4 ghost cleared; 36.81 meV/atom via ONCVPSP donor) | **Boundary** (Ge diamond 11.83 meV/atom; $3d^{10}$ unscreening) |
-| **`adpack`** | **Verified** | **Verified** (OpenMX `.vps`) | **Verified** (OpenMX 4.0.1) | **Verified** | **None** (Isolated He atom test only; no solid-state material reference) | **Boundary** (See `domain-of-applicability.md`) |
+| **`ld1`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.298 meV/atom) | Unverified |
+| **`oncvpsp`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.886→1.265 meV/atom) | Unverified |
+| **`uspp`** | **Verified** | **Verified** (UPF v2 via `upfconv.x`) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.784→0.766 meV/atom) | Unverified |
+| **`fhi98pp`** | **Verified** | **Verified** (CPI / ABINIT PSP6) | **Verified** (ABINIT 9.6.2) | **Verified** | **None** (No independent PW92 all-electron reference) | Unverified |
+| **`opium`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Failed** (Si diamond error >33 meV/atom; exceeded 2 meV/atom gate) | Unverified |
+| **`gth`** | **Verified** | **Verified** (GTH analytic) | **Verified** (CP2K 2025.2) | **Verified** | **Failed** (Drift >10 meV/atom on k-mesh; rejected by selection gate) | Unverified |
+| **`atompaw`** | **Verified** | **Verified** (UPF, PAW-XML) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.844 vs 1.854 meV/atom) | Unverified |
+| **`ape`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Repaired** (L4 ghost cleared; 36.81 meV/atom via ONCVPSP donor) | Unverified |
+| **`adpack`** | **Verified** | **Verified** (OpenMX `.vps`) | **Verified** (OpenMX 4.0.1) | **Verified** | **None** (Isolated He atom test only; no solid-state material reference) | Unverified |
 
 ---
 
@@ -94,7 +94,7 @@ To ensure scientific integrity, failed experiments and negative results are pres
    - *Result*: Radius sweeps reached 34.162 meV/atom (default) and 33.516 meV/atom (tuned) against the all-electron Si EOS, failing the 2.0 meV/atom tolerance.
 5. **APE Unphysical Ghost States**:
    - *Report*: `all-engine-manual-physics/` and `native-all-engines.json`
-   - *Result*: Stock and radius-only Si inputs triggered bound ghost state warnings. Fixing the local channel to s allowed SCF completion, but error remained at 6.73 meV/atom (>2 meV/atom gate).
+   - *Result*: Stock and radius-only Si inputs triggered bound ghost state warnings. Fixing the local channel to s allowed SCF completion, but the separate 40 Ry comparison gave 27.36 meV/atom after the s-local change.
 6. **AtomPAW Semicore Metallic Failure**:
    - *Report*: `v14-convergence-and-engine/`
    - *Result*: Ti 12-valence-electron semicore intervention (promoting 3s/3p) successfully generated valid PAW datasets but failed the metallic BCC/FCC training gate.
@@ -126,4 +126,4 @@ Under strict pre-registration rules, **any geometry or chemical system evaluated
 4. **Silane ($SiH_4$)** (displaced molecular training geometry).
 5. **Silanone ($H_2SiO$)** (displaced molecular holdout geometry evaluated in pilot and diagnosis).
 
-All future L6 claims must evaluate completely fresh chemical families (e.g. Ge diamond, binary carbides, III-V semiconductors) with independently verified reference datasets.
+Ge diamond was also examined and belongs to calibration. A new L6 claim needs previously unexamined families and phase-matched reference data.

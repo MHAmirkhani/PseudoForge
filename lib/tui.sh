@@ -829,51 +829,13 @@ tui_repair() {
             continue
         }
 
-        # 2. Defect detection
-        local eng="" el="Si"
-        if [ -f "$proj/PROVENANCE.txt" ]; then
-            eng=$(awk -F= '$1=="engine.id" {print $2}' "$proj/PROVENANCE.txt" | tr -d ' \r\n')
-        fi
-        if [ -z "$eng" ] && [ -f "$proj/reports/summary.json" ]; then
-            eng=$(grep -oE '"engine": "[^"]+"' "$proj/reports/summary.json" | head -1 | cut -d'"' -f4)
-        fi
-        if [ -z "$eng" ] && [ -f "$proj/state.tsv" ]; then
-            eng=$(awk -F'\t' '!/^#/ && NF {print $3; exit}' "$proj/state.tsv")
-        fi
-        if [ -z "$eng" ]; then
-            case $(basename "$proj") in
-                *ape*) eng="ape" ;;
-                *adpack*) eng="adpack" ;;
-                *atompaw*) eng="atompaw" ;;
-                *oncv*) eng="oncvpsp" ;;
-                *fhi*) eng="fhi98pp" ;;
-                *opium*) eng="opium" ;;
-                *uspp*) eng="uspp" ;;
-                *gth*) eng="gth" ;;
-                *ld1*) eng="ld1" ;;
-            esac
-        fi
-
-        local detected=()
-        local did det det_fn
-        for did in "${TAX_IDS[@]}"; do
-            local t_eng="${TAX_ENGINE[$did]}"
-            if [ -n "$eng" ] && [ "$t_eng" != "$eng" ] && [ "$t_eng" != "any" ]; then
-                continue
-            fi
-            det="${TAX_DETECTOR[$did]}"
-            [ "$det" = "none" ] && continue
-            det_fn="$det"
-            case "$det_fn" in detect_*) ;; *) det_fn="detect_${det_fn}" ;; esac
-            if type "$det_fn" >/dev/null 2>&1; then
-                if "$det_fn" "$proj" "$t_eng" "$el"; then
-                    detected+=("$did")
-                fi
-            fi
-        done
+        local eng did
+        local -a detected=()
+        eng=$(repair_engine "$proj")
+        mapfile -t detected < <(repair_detect "$proj" "$eng")
 
         if [ ${#detected[@]} -eq 0 ]; then
-            ui_msg "Defect Detection" "No defects detected in project:\n$proj\n\nAll verified detectors report clean outputs." 12 70
+            ui_msg "Defect Detection" "No defects detected in project:\n$proj\n\nA repair requires a matching source diagnostic." 12 70
             proj=""
             continue
         fi
@@ -899,11 +861,17 @@ tui_repair() {
         # Back-navigation preserves project selection but clears strategy selection
         while : ; do
             local strat_items=()
-            strat_items+=("single_engine_repair" "Single-engine: ${TAX_STRATEGY[$sel_defect]} (${TAX_PARAMS[$sel_defect]})")
-            if [ -n "${TAX_CROSS_STRAT[$sel_defect]}" ] && [ "${TAX_CROSS_STRAT[$sel_defect]}" != "none" ]; then
+            if repair_available "$sel_defect" single_engine_repair; then
+                strat_items+=("single_engine_repair" "Single-engine: ${TAX_PARAMS[$sel_defect]}")
+            fi
+            if repair_available "$sel_defect" cross_engine_repair; then
                 strat_items+=("cross_engine_repair" "Cross-engine: ${TAX_CROSS_STRAT[$sel_defect]} (donor: ${TAX_CROSS_SOURCE[$sel_defect]})")
             fi
 
+            if [ "${#strat_items[@]}" -eq 0 ]; then
+                ui_msg "Diagnostic Only" "No automated fix is implemented for $sel_defect." 9 68
+                break
+            fi
             UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
             local chosen_strat
             chosen_strat=$(ui_menu "Repair Strategy: $sel_defect" \
@@ -944,16 +912,19 @@ $preview_text
 Non-Destructive Execution Contract:
 Original outputs in $proj are permanently preserved.
 Repaired outputs will be written to:
-  $proj/repair/$sel_defect/<timestamp>/
-and recorded into reports/summary.json.
+  $proj/repair/$sel_defect/<attempt>/
+The attempt is recorded in reports/repairs.json.
 EOF
             UI_OK_LABEL="Apply Repair" UI_CANCEL_LABEL="Back"
             if ui_yesno "Dry-run Preview: $sel_defect" "$(cat "$tmp_prev")" 22 78; then
                 rm -f "$tmp_prev"
                 # 5. Apply
                 local apply_out
-                apply_out=$(cmd_repair "$proj" --defect "$sel_defect" --strategy "$chosen_strat" ${donor:+--donor-engine "$donor"} 2>&1)
-                ui_msg "Repair Applied" "Repair successfully applied!\n\n$apply_out\n\nOriginal files preserved; report updated." 20 78
+                if apply_out=$(cmd_repair "$proj" --defect "$sel_defect" --strategy "$chosen_strat" ${donor:+--donor-engine "$donor"} 2>&1); then
+                    ui_msg "Repair Result" "$apply_out" 20 78
+                else
+                    ui_msg "Repair Unsuccessful" "$apply_out" 20 78
+                fi
                 # After apply, return to defect selection for this project
                 break
             else

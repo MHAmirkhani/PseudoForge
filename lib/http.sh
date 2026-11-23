@@ -1155,129 +1155,86 @@ http_h_defect() {
     [ "$found" = 1 ] || http_error 404 not_found "No defect with id: $id"
 }
 
+# Project paths belong to the operator's machine. Remote clients can read the
+# taxonomy; project operations are enabled explicitly for a trusted local UI.
+http_repair_project() {
+    local body=${1:-} project root
+    if [ -z "${PF_REPAIR_ROOT:-}" ]; then
+        http_error 403 local_operation "Run pseudoforge repair locally, or configure a trusted local repair root."
+        return 1
+    fi
+    if [ ! -f "$body" ]; then
+        http_error 400 bad_request "A JSON body with a project path is required."
+        return 1
+    fi
+    project=$(http_body_field "$body" project)
+    if ! root=$(realpath -e -- "$PF_REPAIR_ROOT") || [ ! -d "$root" ] || [ "$root" = / ]; then
+        http_error 503 repair_unavailable "The local repair root is unavailable."
+        return 1
+    fi
+    if [ -z "$project" ] || [[ "$project" = /* || "$project" =~ (^|/)\.\.(/|$) ]]; then
+        http_error 400 bad_request "Use a project path relative to the configured repair root."
+        return 1
+    fi
+    REPAIR_HTTP_PROJECT=$(realpath -e -- "$root/$project" 2>/dev/null)
+    if [[ "$REPAIR_HTTP_PROJECT" != "$root/"* ]] || [ ! -d "$REPAIR_HTTP_PROJECT" ]; then
+        http_error 404 not_found "Project directory not found under the repair root."
+        return 1
+    fi
+}
+
 http_h_repair_plan() {
-    local body=${1:-}
-    [ -n "$body" ] && [ -f "$body" ] || {
-        http_error 400 bad_request "A JSON body with 'project' path is required."; return 0;
-    }
-    local proj; proj=$(http_body_field "$body" project)
-    [ -n "$proj" ] || {
-        http_error 400 bad_request "Missing required 'project' parameter."; return 0;
-    }
-    case $proj in
-        *..*) http_error 400 bad_request "Directory traversal is forbidden."; return 0 ;;
-    esac
-    [ -d "$proj" ] || {
-        http_error 404 not_found "Project directory not found: $proj"; return 0;
-    }
-
-    if ! type cmd_repair >/dev/null 2>&1; then
-        . "$PF_LIB/repair.sh" 2>/dev/null || true
-    fi
+    local REPAIR_HTTP_PROJECT
+    http_repair_project "${1:-}" || return 0
     tax_load
-
-    local req_eng; req_eng=$(http_body_field "$body" engine)
-    local eng="$req_eng" el="Si"
-    if [ -z "$eng" ] && [ -f "$proj/PROVENANCE.txt" ]; then
-        eng=$(awk -F= '$1=="engine.id" {print $2}' "$proj/PROVENANCE.txt" | tr -d ' \r\n')
+    local engine id first=1 single cross requested
+    engine=$(repair_engine "$REPAIR_HTTP_PROJECT")
+    requested=$(http_body_field "$1" engine)
+    if [ -n "$requested" ] && [ "$requested" != "$engine" ]; then
+        http_error 400 bad_request "Engine does not match project provenance."
+        return 0
     fi
-    if [ -z "$eng" ] && [ -f "$proj/reports/summary.json" ]; then
-        eng=$(grep -oE '"engine": "[^"]+"' "$proj/reports/summary.json" | head -1 | cut -d'"' -f4)
-    fi
-    if [ -z "$eng" ] && [ -f "$proj/state.tsv" ]; then
-        eng=$(awk -F'\t' '!/^#/ && NF {print $3; exit}' "$proj/state.tsv")
-    fi
-    if [ -z "$eng" ]; then
-        case $(basename "$proj") in
-            *ape*) eng="ape" ;; *adpack*) eng="adpack" ;; *atompaw*) eng="atompaw" ;;
-            *oncv*) eng="oncvpsp" ;; *fhi*) eng="fhi98pp" ;; *opium*) eng="opium" ;;
-            *uspp*) eng="uspp" ;; *gth*) eng="gth" ;; *ld1*) eng="ld1" ;;
-        esac
-    fi
-
-    local detected=()
-    local did det det_fn
-    for did in "${TAX_IDS[@]}"; do
-        local t_eng="${TAX_ENGINE[$did]}"
-        if [ -n "$eng" ] && [ "$t_eng" != "$eng" ] && [ "$t_eng" != "any" ]; then
-            continue
-        fi
-        det="${TAX_DETECTOR[$did]}"
-        [ "$det" = "none" ] && continue
-        det_fn="$det"
-        case "$det_fn" in detect_*) ;; *) det_fn="detect_${det_fn}" ;; esac
-        if type "$det_fn" >/dev/null 2>&1; then
-            if "$det_fn" "$proj" "$t_eng" "$el"; then
-                detected+=("$did")
-            fi
-        fi
-    done
-
+    local -a ids=()
+    mapfile -t ids < <(repair_detect "$REPAIR_HTTP_PROJECT" "$engine")
     HTTP_STATUS=200
-    printf '{"project":%s,"engine":%s,"detected_count":%d,"defects":[' \
-        "$(http_json_str "$proj")" "$(http_json_str "$eng")" "${#detected[@]}"
-    local first=1
-    for did in "${detected[@]}"; do
+    printf '{"project":%s,"engine":%s,"detected_count":%s,"defects":[' \
+        "$(http_json_str "$REPAIR_HTTP_PROJECT")" "$(http_json_str "$engine")" "${#ids[@]}"
+    for id in "${ids[@]}"; do
         [ "$first" = 1 ] && first=0 || printf ','
-        printf '{"id":%s,"engine":%s,"class":%s,"detector":%s,"detector_location":%s,"single_engine":{"strategy":%s,"parameters":%s},"cross_engine":{"strategy":%s,"donor_engine":%s},"evidence":%s}' \
-            "$(http_json_str "$did")" \
-            "$(http_json_str "${TAX_ENGINE[$did]}")" \
-            "$(http_json_str "${TAX_CLASS[$did]}")" \
-            "$(http_json_str "${TAX_DETECTOR[$did]}")" \
-            "$(http_json_str "${TAX_DETECTOR_LOC[$did]}")" \
-            "$(http_json_str "${TAX_STRATEGY[$did]}")" \
-            "$(http_json_str "${TAX_PARAMS[$did]}")" \
-            "$(http_json_str "${TAX_CROSS_STRAT[$did]:-}")" \
-            "$(http_json_str "${TAX_CROSS_SOURCE[$did]:-}")" \
-            "$(http_json_str "${TAX_EVIDENCE[$did]}")"
+        single=false cross=false
+        if repair_available "$id" single_engine_repair; then single=true; fi
+        if repair_available "$id" cross_engine_repair; then cross=true; fi
+        printf '{"id":%s,"engine":%s,"class":%s,"detector":%s,"detector_location":%s,"single_engine":{"available":%s,"strategy":"single_engine_repair","parameters":%s},"cross_engine":{"available":%s,"strategy":"cross_engine_repair","donor_engine":%s},"evidence":%s}' \
+            "$(http_json_str "$id")" "$(http_json_str "$engine")" "$(http_json_str "${TAX_CLASS[$id]}")" \
+            "$(http_json_str "${TAX_DETECTOR[$id]}")" "$(http_json_str "${TAX_DETECTOR_LOC[$id]}")" \
+            "$single" "$(http_json_str "${TAX_PARAMS[$id]}")" "$cross" \
+            "$(http_json_str "${TAX_CROSS_SOURCE[$id]}")" "$(http_json_str "${TAX_EVIDENCE[$id]}")"
     done
     printf ']}\n'
 }
 
 http_h_repair_apply() {
-    local body=${1:-}
-    [ -n "$body" ] && [ -f "$body" ] || {
-        http_error 400 bad_request "A JSON body with 'project' and 'defect_id' is required."; return 0;
-    }
-    local proj; proj=$(http_body_field "$body" project)
-    local did; did=$(http_body_field "$body" defect_id)
-    [ -n "$did" ] || did=$(http_body_field "$body" defect)
-    local strat; strat=$(http_body_field "$body" strategy)
-    strat=${strat:-single_engine_repair}
-    local donor; donor=$(http_body_field "$body" donor_engine)
+    local REPAIR_HTTP_PROJECT
+    http_repair_project "${1:-}" || return 0
+    local body=$1 id strategy donor result rc=0
+    id=$(http_body_field "$body" defect_id)
+    [ -n "$id" ] || id=$(http_body_field "$body" defect)
+    strategy=$(http_body_field "$body" strategy)
+    donor=$(http_body_field "$body" donor_engine)
     [ -n "$donor" ] || donor=$(http_body_field "$body" donor)
-
-    [ -n "$proj" ] && [ -n "$did" ] || {
-        http_error 400 bad_request "Both 'project' and 'defect_id' are required."; return 0;
-    }
-    case $proj in
-        *..*) http_error 400 bad_request "Directory traversal is forbidden."; return 0 ;;
-    esac
-    [ -d "$proj" ] || {
-        http_error 404 not_found "Project directory not found: $proj"; return 0;
-    }
-
-    if ! type cmd_repair >/dev/null 2>&1; then
-        . "$PF_LIB/repair.sh" 2>/dev/null || true
-    fi
     tax_load
-
-    local rep_out; rep_out=$(cmd_repair "$proj" --defect "$did" --strategy "$strat" ${donor:+--donor-engine "$donor"} 2>&1)
-    local rc=$?
-    if [ $rc -ne 0 ]; then
-        http_error 500 repair_failed "Repair execution failed: $rep_out"
+    if [[ ! "$id" =~ ^[a-z0-9-]+$ || ! -v TAX_ENGINE[$id] ]]; then
+        http_error 400 bad_request "Specify a known defect_id."
         return 0
     fi
-
-    local rep_json
-    rep_json=$(find "$proj/repair/$did" -name "repair-report.json" 2>/dev/null | sort -r | head -1)
-    if [ -n "$rep_json" ] && [ -f "$rep_json" ]; then
-        HTTP_STATUS=200
-        cat "$rep_json"
-        printf '\n'
-    else
-        HTTP_STATUS=200
-        printf '{"status":"ok","defect_id":%s,"strategy":%s,"project":%s,"message":%s}\n' \
-            "$(http_json_str "$did")" "$(http_json_str "$strat")" "$(http_json_str "$proj")" "$(http_json_str "$rep_out")"
+    local -a options=(--defect "$id" --strategy "${strategy:-single_engine_repair}" --json)
+    [ -z "$donor" ] || options+=(--donor-engine "$donor")
+    result=$(cmd_repair "$REPAIR_HTTP_PROJECT" "${options[@]}") || rc=$?
+    if [ -z "$result" ]; then
+        http_error 422 repair_failed "Could not start a repair for this project and strategy."
+        return 0
     fi
+    HTTP_STATUS=200
+    [ "$rc" -eq 0 ] || HTTP_STATUS=422
+    printf '%s\n' "$result"
 }

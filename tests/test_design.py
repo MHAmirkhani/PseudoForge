@@ -16,6 +16,11 @@ spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_desi
 design = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(design)
 
+paired_spec = importlib.util.spec_from_file_location(
+    "evaluate_qe", ROOT / "examples/engine-pairs/evaluate_qe.py")
+paired = importlib.util.module_from_spec(paired_spec)
+paired_spec.loader.exec_module(paired)
+
 TEMPLATE = """&CONTROL
  calculation='scf', pseudo_dir='{{PSEUDO_DIR}}', outdir='{{OUTDIR}}', prefix='{{PREFIX}}', tprnfor=.true., tstress=.true.
 /
@@ -32,6 +37,26 @@ ATOMIC_POSITIONS crystal
 K_POINTS gamma
 ! CASE
 """
+
+
+class PairedEvidenceTests(unittest.TestCase):
+    def test_improvement_must_exceed_drift_and_pass_the_test(self):
+        def trial(error, drift, *, passes=True):
+            metric = "relative_energy_Ry_atom"
+            return {"test": {"passes": passes, "convergence": {"passes": True, "levels": [{
+                "assessment": {"cases": [{"errors": {metric: error / paired.RY_TO_MEV}}]},
+                "from_base": {"changes": {"si": {metric: drift / paired.RY_TO_MEV}}},
+                "from_previous": {"changes": {"si": {metric: drift / paired.RY_TO_MEV}}},
+            }]}}}
+        default = trial(1.8, 0.1)
+        better = paired.paired_result(default, trial(1.0, 0.1))
+        self.assertEqual(better["outcome"], "improved")
+        self.assertAlmostEqual(better["improvement_percent"], 100 * 0.8 / 1.8)
+        self.assertEqual(paired.paired_result(default, trial(1.7, 0.1))["outcome"],
+                         "within_numerical_drift")
+        failed = paired.paired_result(default, trial(1.0, 0.1, passes=False))
+        self.assertIsNone(failed["improvement_percent"])
+        self.assertEqual(paired.paired_result(default, None)["outcome"], "no_feasible_alternative")
 
 
 class DesignTests(unittest.TestCase):
@@ -402,7 +427,7 @@ print('JOB DONE.')
 
 
 if __name__ == "__main__":
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(DesignTests)
+    suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     failed = len(result.failures) + len(result.errors)
     print(f"{result.testsRun - failed - len(result.skipped)} passed, {failed} failed, {len(result.skipped)} skipped")

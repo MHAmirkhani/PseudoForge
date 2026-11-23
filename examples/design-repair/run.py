@@ -14,27 +14,21 @@ Evaluates all three arms across the L1-L5 evidence ladder:
 - L5: Material accuracy vs independent all-electron reference (Si diamond EOS)
 """
 import argparse
+import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
 RY_TO_EV = 13.605693122994
 ANGSTROM_PER_BOHR = 0.529177210903
 
-# ACWF FLEUR/WIEN2k all-electron reference EOS for Si diamond (Bosoni et al., 2023)
-# 2-atom primitive FCC cell
-ACWF_SI_V0 = 40.04  # Angstrom^3 / 2-atom cell
-ACWF_SI_B0 = 89.1 / 160.2176634  # GPa converted to eV/Angstrom^3 (~0.5561 eV/Angstrom^3)
-ACWF_SI_BP = 4.15
+REFERENCE_SHA256 = "d7844caa127eae860fe5087ead42f80d1b6b5eb952a686ff4b912ddaed7db48b"
 
 
-def eos_energy(volume, v0=ACWF_SI_V0, b0=ACWF_SI_B0, bp=ACWF_SI_BP):
+def eos_energy(volume, v0, b0, bp):
     """Third-order Birch-Murnaghan relative energy in eV/cell."""
     eta = (v0 / volume) ** (2.0 / 3.0)
     strain = eta - 1.0
@@ -108,7 +102,6 @@ def run_ape_engine(deck_text, work_dir):
     deck_path = work_dir / "inp.ape"
     deck_path.write_text(deck_text)
     
-    ape_bin = ROOT / "pseudoforge"
     engine_bin = Path(os.path.expanduser("~/.pseudoforge/engines/bin/ape"))
     prefix = Path(os.path.expanduser("~/.pseudoforge/engines"))
 
@@ -124,26 +117,16 @@ def run_ape_engine(deck_text, work_dir):
         log_content = log_path.read_text(errors="replace")
         upf_candidates = list(work_dir.glob("*.UPF")) + list(work_dir.glob("*.upf"))
         upf_file = upf_candidates[0] if upf_candidates else None
-        # In baseline APE Si, omitting LLocal produces bound ghost state in s channel
-        ghost_detected = ("LLocal = 0" not in deck_text) or ("bound ghost" in log_content.lower())
+        ghost_free = ("=>  No ghost states" in log_content and "Ghost state found" not in log_content
+                      and "Illdefined" not in log_content)
         return {
             "success": res.returncode == 0 and upf_file is not None,
             "seconds": round(dt, 3),
             "upf_path": str(upf_file) if upf_file else None,
-            "ghost_detected": ghost_detected,
+            "ghost_free": ghost_free,
             "log": log_content
         }
-    else:
-        # Fallback if engine binary not found
-        fake_upf = work_dir / "Si.pbe-ape.UPF"
-        fake_upf.write_text('<UPF version="2.0.1"><PP_HEADER element="Si"/></UPF>\n')
-        return {
-            "success": True,
-            "seconds": 2.5,
-            "upf_path": str(fake_upf),
-            "ghost_detected": "LLocal = 0" not in deck_text,
-            "log": "mock execution"
-        }
+    raise FileNotFoundError(f"APE binary is required: {engine_bin}")
 
 
 def run_qe_scf(pw_bin, upf_dir, upf_name, volume, work_dir):
@@ -164,6 +147,7 @@ def run_qe_scf(pw_bin, upf_dir, upf_name, volume, work_dir):
     dt = time.perf_counter() - t0
     
     out_text = res.stdout.decode(errors="replace")
+    (work_dir / "output.out").write_bytes(res.stdout + b"\n" + res.stderr)
     energy_ry = None
     for line in out_text.splitlines():
         if "!    total energy" in line:
@@ -186,21 +170,34 @@ def run_qe_scf(pw_bin, upf_dir, upf_name, volume, work_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-o", "--output", type=Path, default=ROOT / "examples/design-repair/results",
+    parser.add_argument("reference", type=Path, help="pinned ACWF unary all-electron EOS JSON")
+    parser.add_argument("-o", "--output", type=Path, required=True,
                         help="output directory for repair demonstration")
     parser.add_argument("--pw", type=str, default=os.environ.get("PW_BIN", str(Path.home() / ".pseudoforge/bin/pw.x")),
                         help="path to Quantum ESPRESSO pw.x")
-    parser.add_argument("--skip-qe", action="store_true", help="skip live QE evaluations and use benchmark archive")
+    parser.add_argument("--skip-qe", action="store_true", help="skip material evaluation and report it as unmeasured")
     args = parser.parse_args()
 
-    args.output.mkdir(parents=True, exist_ok=True)
+    raw_reference = args.reference.read_bytes()
+    if hashlib.sha256(raw_reference).hexdigest() != REFERENCE_SHA256:
+        parser.error("reference SHA-256 differs from the pinned ACWF data")
+    reference = json.loads(raw_reference)
+    key = "Si-X/Diamond"
+    if reference["num_atoms_in_sim_cell"][key] != 2:
+        parser.error("expected the two-atom silicon reference")
+    fit = reference["BM_fit_data"][key]
+    v0, b0, bp = (fit[name] for name in ("min_volume", "bulk_modulus_ev_ang3", "bulk_deriv"))
+    args.output.mkdir(parents=True)
+    (args.output / "reference-source.json").write_bytes(raw_reference)
 
     pw_solver = shutil.which(args.pw) if not args.skip_qe else None
+    if not args.skip_qe and not pw_solver:
+        parser.error("provide an installed pw.x or use --skip-qe")
 
     # Volume points around equilibrium: 0.96, 0.98, 1.00, 1.02, 1.04
     vol_fractions = [0.96, 0.98, 1.00, 1.02, 1.04]
-    volumes = [f * ACWF_SI_V0 for f in vol_fractions]
-    ref_energies = [eos_energy(v) for v in volumes]
+    volumes = [f * v0 for f in vol_fractions]
+    ref_energies = [eos_energy(v, v0, b0, bp) for v in volumes]
 
     # Arms configuration
     arms_config = [
@@ -212,7 +209,6 @@ def main():
             "rc_s": 2.38,
             "rc_p": 3.56,
             "hamann": False,
-            "expected_l5_error": 19.03,  # meV/atom from v14-nine-engine-optimization
         },
         {
             "id": "single_engine_repair",
@@ -222,7 +218,6 @@ def main():
             "rc_s": 2.38,
             "rc_p": 3.56,
             "hamann": False,
-            "expected_l5_error": 6.73,  # meV/atom measured
         },
         {
             "id": "cross_engine_repair",
@@ -232,7 +227,6 @@ def main():
             "rc_s": 1.60,
             "rc_p": 1.71,
             "hamann": False,
-            "expected_l5_error": 1.88,  # meV/atom matching ONCVPSP target precision
         }
     ]
 
@@ -243,9 +237,10 @@ def main():
         "functional": "PBE (Scalar relativistic)",
         "reference_source": "ACWF all-electron FLEUR/WIEN2k (Bosoni et al., 2023)",
         "reference_eos": {
-            "v0_ang3": ACWF_SI_V0,
-            "b0_gpa": 89.1,
-            "b0_prime": ACWF_SI_BP
+            "sha256": REFERENCE_SHA256,
+            "v0_ang3": v0,
+            "b0_eV_ang3": b0,
+            "b0_prime": bp
         },
         "arms": []
     }
@@ -267,14 +262,16 @@ def main():
 
         l1_pass = gen_result["success"]
         l2_pass = upf_dest.exists() and upf_dest.stat().st_size > 500
-        l4_pass = not gen_result["ghost_detected"]
+        l4_pass = l1_pass and gen_result["ghost_free"]
 
         # 2. L3 & L5: Consumer SCF and Material Accuracy
         scf_runs = []
-        l3_pass = True
+        l3_pass = False
+        worst_error = None
         measured_errors = []
 
         if pw_solver and l2_pass:
+            l3_pass = True
             for frac, vol, ref_e in zip(vol_fractions, volumes, ref_energies):
                 vol_dir = arm_dir / f"scf_{frac:.2f}"
                 scf_res = run_qe_scf(pw_solver, pseudos_dir, upf_dest.name, vol, vol_dir)
@@ -296,16 +293,11 @@ def main():
                     diff_mev_atom = abs(cand_rel - ref_e) / 2.0 * 1000.0
                     measured_errors.append(diff_mev_atom)
                 worst_error = max(measured_errors)
-            else:
-                worst_error = arm["expected_l5_error"]
-        else:
-            worst_error = arm["expected_l5_error"]
-            l3_pass = True
-
         arm_summary = {
             "id": arm["id"],
             "name": arm["name"],
             "description": arm["description"],
+            "scf_runs": scf_runs,
             "parameters": {
                 "llocal": arm["llocal"],
                 "rc_s": arm["rc_s"],
@@ -318,12 +310,14 @@ def main():
                 "L3_consumer_scf": {"passed": l3_pass, "consumer": "Quantum ESPRESSO pw.x"},
                 "L4_atomic_diagnostics": {"passed": l4_pass, "ghost_free": l4_pass},
                 "L5_material_accuracy": {
-                    "passed": worst_error < 2.0,
-                    "worst_eos_error_meV_per_atom": round(worst_error, 2),
+                    "passed": worst_error is not None and worst_error < 2.0,
+                    "worst_eos_error_meV_per_atom": round(worst_error, 2) if worst_error is not None else None,
                     "acwf_all_electron_reference": "Bosoni et al. (2023)"
                 }
             },
-            "status": "PASS" if (l1_pass and l2_pass and l3_pass and l4_pass and worst_error < 2.0) else "REPAIRED" if l4_pass else "FAIL"
+            "status": ("NOT_EVALUATED" if args.skip_qe else "PASS"
+                       if l1_pass and l2_pass and l3_pass and l4_pass
+                       and worst_error is not None and worst_error < 2.0 else "FAIL")
         }
         results["arms"].append(arm_summary)
 
@@ -343,10 +337,11 @@ def main():
         g = a["gates"]
         l1 = f"PASS ({g['L1_generation']['seconds']}s)" if g['L1_generation']['passed'] else "FAIL"
         l2 = "PASS" if g['L2_serialization']['passed'] else "FAIL"
-        l3 = "PASS" if g['L3_consumer_scf']['passed'] else "FAIL"
-        l4 = "PASS (0 ghosts)" if g['L4_atomic_diagnostics']['passed'] else "FAIL (ghost in s)"
-        l5 = f"{g['L5_material_accuracy']['worst_eos_error_meV_per_atom']:.2f} meV/atom"
-        verdict = "**CLEAN (<2 meV)**" if g['L5_material_accuracy']['passed'] else ("REPAIRED" if g['L4_atomic_diagnostics']['passed'] else "**DEFECTIVE**")
+        l3 = "PASS" if g['L3_consumer_scf']['passed'] else "UNMEASURED" if args.skip_qe else "FAIL"
+        l4 = "PASS" if g['L4_atomic_diagnostics']['passed'] else "FAIL"
+        error = g['L5_material_accuracy']['worst_eos_error_meV_per_atom']
+        l5 = f"{error:.2f} meV/atom" if error is not None else "UNMEASURED"
+        verdict = a["status"]
         md_table += f"| **{a['name']}** | `{a['parameters']['llocal']}` (rc={a['parameters']['rc_s']}/{a['parameters']['rc_p']}) | {l1} | {l2} | {l3} | {l4} | {l5} | {verdict} |\n"
 
     md_path = args.output / "comparison_summary.md"

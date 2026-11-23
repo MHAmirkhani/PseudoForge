@@ -109,3 +109,32 @@ settings when all four runs meet the declared numerical stability criterion.
 This experiment diagnoses already examined materials. A joint search must
 choose the pair on separate training structures before evaluating a fresh
 material family.
+
+## Screen a wider parameter panel
+
+Use `run.py --extended` to add physically specific candidates such as
+ONCV projector energy and residual kinetic-energy cutoff changes, additional
+matching-radius choices, GTH fit weights, and ADPACK radial grid sizes. Each
+generator has its own starting profile and supported controls. Run all nine
+or repeat `--engine ENGINE` to select a subset.
+
+Pass `--screen 4 40 2` to `evaluate_qe.py` to rank alternatives on the
+training volumes at a 4×4×4 k mesh and 40 Ry. The baseline and best two
+screened alternatives then run the protocol's full convergence ladder.
+The evaluator records both stages. The tight training score determines the
+locked candidate for the same-family test volumes.
+
+The paired result reports a percentage only when the locked candidate passes
+the reference and numerical checks and decreases the test error by more than
+the sum of the two observed ladder drifts. The baseline may exceed the
+accuracy target if its measured error is numerically stable. An absent
+baseline, a failed candidate, or a difference within the observed drift has
+its own outcome and leaves the improvement percentage unset.
+
+The native report also records a paired atomic screen for fhi98PP and
+ADPACK. The fhi98PP screen uses the worst channel RMS phase discrepancy
+at matched diagnostic radii, energy windows and sample counts. ADPACK uses
+the maximum integrated logarithmic-derivative error at matched channel
+counts and requires converged native diagnostics. These quantities
+describe the reference atom and are evaluated separately from solid-state
+or molecular accuracy.

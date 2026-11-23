@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import pf_design as design
+from evaluate_qe import paired_result
 
 LEVELS = (
     ("DZVP", 400, 60, 2),
@@ -113,7 +114,7 @@ def reference_assessment(levels, cases, fraction):
                     for item in observations)
         entries.append({"cases": observations, "worst_normalized_error": worst, "passes": worst <= 1,
                         "cost_seconds": sum(level["wall_seconds"].values())})
-    drift = [{"from_previous": design.numerical_drift(cases, previous, current, fraction),
+    drift = [{"assessment": current,"from_previous": design.numerical_drift(cases, previous, current, fraction),
               "from_base": design.numerical_drift(cases, entries[0], current, fraction)}
              for previous, current in zip(entries, entries[1:])]
     numerical_passes = all(row["from_previous"]["passes"] and row["from_base"]["passes"] for row in drift)
@@ -188,6 +189,8 @@ def main():
         diamond_length(case)
     if args.select and "convergence" not in protocol:
         ap.error("--select needs a protocol with a declared convergence tolerance_fraction")
+    args.output = args.output.resolve()
+    args.native_report = args.native_report.resolve()
     args.output.mkdir()
     shutil.copyfile(args.basis, args.output / "BASIS")
     archive = args.output / "protocol-inputs"
@@ -222,21 +225,31 @@ def main():
             report["results"].append(result)
             design.write_json(args.output / "report.json", report)
     if args.select:
-        feasible = [r for r in report["results"] if r.get("training", {}).get("passes")]
+        baseline = next((row for row in report["results"] if row["id"] == "default"), {})
+        feasible = [r for r in report["results"] if r["id"] != "default" and r.get("training", {}).get("passes")]
         winner = min(feasible, key=lambda r: (r["training"]["worst_normalized_error"], r["id"]), default=None)
         if winner:
             report["selected"] = winner["id"]
             report["selection_uses"] = "train only"
             design.write_json(args.output / "report.json", report)
-            testing = [case for case in protocol["benchmarks"] if case["split"] == "test"]
+        testing = [case for case in protocol["benchmarks"] if case["split"] == "test"]
+        for trial in (baseline, winner):
+            if not winner or not trial or not trial.get("training"):
+                continue
+            name = trial["id"]
             try:
-                result = evaluate(artifacts[winner["id"]], args.native_report.parent, args.output,
-                                  solver, env, testing, levels, folder_name="heldout-" + winner["id"])
-                report["test"] = reference_assessment(result["levels"], testing, fraction)
-                report["heldout_levels"] = result["levels"]
-                report["meets_reference_constraints"] = report["test"]["passes"] and "synthetic-test" not in kinds
+                result = evaluate(artifacts[name], args.native_report.parent, args.output,
+                                  solver, env, testing, levels, folder_name="heldout-" + name)
+                trial["test"] = reference_assessment(result["levels"], testing, fraction)
+                trial["heldout_levels"] = result["levels"]
             except (ValueError, OSError) as error:
-                report["test"] = {"passes": False, "error": str(error)}
+                trial["test"] = {"passes": False, "error": str(error)}
+        if winner:
+            report["test"] = winner["test"]
+            report["meets_reference_constraints"] = report["test"]["passes"] and "synthetic-test" not in kinds
+        report["paired_result"] = paired_result(baseline, winner)
+        if "synthetic-test" in kinds:
+            report["paired_result"].update(outcome="synthetic_test", improvement_percent=None)
         design.write_json(args.output / "report.json", report)
         return 0 if report["meets_reference_constraints"] else 2
     return 0 if report["results"] and all("error" not in row for row in report["results"]) else 2

@@ -19,13 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const intro = make('section');
   intro.append(
     make('h2', 'Defect Taxonomy & Evidence Ladder'),
-    make('p', 'PseudoForge pairs automated defect detectors with single-engine and cross-engine repair pathways. All repairs operate non-destructively in timestamped directories, preserving original outputs.')
+    make('p', 'Inspect known defects and review available repair strategies. Project operations run on configured local instances.')
   );
 
   const ladderBox = make('div', '', 'repair-card');
   ladderBox.append(
     make('h3', 'Binding Evidence Ladder (L1–L6)'),
-    make('p', 'Repairs are graded on the level of physical evidence they reach, not binary success:'),
+    make('p', 'These levels describe different tests on a generated potential.'),
     (() => {
       const ul = make('ul');
       const items = [
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ['L3: Consumer SCF Convergence', 'Target DFT consumer reaches ground-state convergence.'],
         ['L4: Atomic Diagnostics', 'Ghost checks, logarithmic derivatives, energy conservation verified.'],
         ['L5: Material Accuracy', 'Lattice constant / bulk modulus vs all-electron reference (Si verified).'],
-        ['L6: Independent Transferability', 'Verification on an uncalibrated chemical family (EMPTY).']
+        ['L6: Independent Transferability', 'Verification on an uncalibrated chemical family.']
       ];
       for (const [title, desc] of items) {
         const li = make('li');
@@ -85,13 +85,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const details = make('p', `Detector: ${d.detector} (${d.detector_location})\nRepair: ${d.repair_strategy} (${d.repair_parameters})`);
         details.style.whiteSpace = 'pre-wrap';
         
-        let evidenceLevel = 'L4';
-        if (d.class.includes('accuracy') || d.evidence_source.includes('silicon')) evidenceLevel = 'L5';
-        else if (d.class.includes('convergence') || d.class.includes('serialization')) evidenceLevel = 'L3';
 
-        const badge = make('span', evidenceLevel + ' Diagnostic', 'repair-badge badge-' + evidenceLevel.toLowerCase());
         
-        card.append(header, sub, badge, details);
+        card.append(header, sub, details);
         if (d.cross_engine_strategy && d.cross_engine_strategy !== 'none') {
           const cross = make('p', `Cross-engine strategy: ${d.cross_engine_strategy} (donor: ${d.cross_engine_source})`, 'hint');
           card.append(cross);
@@ -111,12 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
   form.id = 'repair-form';
 
   const projField = make('div', '', 'cmp-field');
-  const projLabel = make('label', 'Project Directory Path:');
+  const projLabel = make('label', 'Project under local repair root');
   projLabel.htmlFor = 'repair-proj-input';
   const projInput = make('input');
   projInput.type = 'text';
   projInput.id = 'repair-proj-input';
-  projInput.placeholder = 'e.g. examples/design-si or outputs/project-dir';
+  projInput.placeholder = 'e.g. silicon-project';
   projInput.required = true;
   projField.append(projLabel, projInput);
 
@@ -143,10 +139,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.status !== 200) {
         throw new Error((res.body && res.body.message) || `Error detecting defects (HTTP ${res.status}).`);
       }
-      setStatus('success', `Inspection complete. Found ${res.body.detected_count || 0} defect(s).`);
+      setStatus('success', `Inspection complete. Found ${res.body.defects?.length || 0} defect(s).`);
 
       if (!res.body.defects || !res.body.defects.length) {
-        resultsArea.append(make('p', 'No defects detected in this project. All verified detectors report clean output.', 'status-msg empty'));
+        resultsArea.append(make('p', 'No matching defect was detected in this project.', 'status-msg empty'));
         return;
       }
 
@@ -172,10 +168,10 @@ document.addEventListener('DOMContentLoaded', () => {
         applySingleBtn.addEventListener('click', async () => {
           await runApply(proj, d.id, d.single_engine.strategy, null, card);
         });
-        cardActions.append(applySingleBtn);
+        if (d.single_engine.available) cardActions.append(applySingleBtn);
 
         // Cross-engine strategy preview if available
-        if (d.cross_engine && d.cross_engine.strategy && d.cross_engine.strategy !== 'none') {
+        if (d.cross_engine?.available) {
           const crossBox = make('div', '', 'repair-preview-box');
           crossBox.append(
             make('strong', 'Cross-Engine Repair: '),
@@ -209,17 +205,14 @@ document.addEventListener('DOMContentLoaded', () => {
         strategy,
         donor_engine: donorEngine
       });
-      if (res.status !== 200) {
-        throw new Error((res.body && res.body.message) || `Failed to apply repair (HTTP ${res.status}).`);
-      }
-      setStatus('success', `Repair applied successfully for ${defectId}!`);
-      
+      const outcome = res.body?.outcome;
+      if (!outcome) throw new Error(res.body?.message || `Repair request failed (HTTP ${res.status}).`);
+      const repaired = res.status === 200 && outcome === 'repaired';
+      setStatus(repaired ? 'success' : 'error', res.body.message || outcome);
       const repBox = make('div', '', 'repair-preview-box');
-      const outcome = res.body.outcome || res.body.status || 'improved';
-      const evidenceLevel = (strategy === 'cross_engine_repair') ? 'L4/L5' : 'L4';
       repBox.append(
-        make('strong', `Repair Result: ${outcome.toUpperCase()} (Evidence Level: ${evidenceLevel})\n`),
-        document.createTextNode(JSON.stringify(res.body, null, 2))
+        make('strong', `Repair result · ${outcome}`),
+        make('pre', JSON.stringify(res.body, null, 2))
       );
       parentCard.append(repBox);
     } catch (err) {

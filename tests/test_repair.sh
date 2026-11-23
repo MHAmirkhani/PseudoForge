@@ -1,157 +1,69 @@
 #!/usr/bin/env bash
-# tests/test_repair.sh -- test defect taxonomy and automated repair subsystem
+# Exercise the repair contract without requiring installed engines.
 set -euo pipefail
-
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PF="$ROOT/pseudoforge"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-
-pass=0
-fail=0
+pass=0 fail=0
 
 check() {
-    local label=$1; shift
-    if "$@"; then
-        printf 'PASS  %s\n' "$label"
-        pass=$((pass + 1))
-    else
-        printf 'FAIL  %s\n' "$label"
-        fail=$((fail + 1))
-    fi
+    local label=$1
+    shift
+    if "$@"; then printf 'PASS  %s\n' "$label"; pass=$((pass + 1))
+    else printf 'FAIL  %s\n' "$label"; fail=$((fail + 1)); fi
 }
 
-# 1. Taxonomy file exists and has expected header and entries
-check "taxonomy file exists" [ -f "$ROOT/data/defects/taxonomy.tsv" ]
-check "taxonomy has at least 8 defects" [ "$(grep -cv '^#' "$ROOT/data/defects/taxonomy.tsv")" -ge 8 ]
+project="$TMP/ape test"
+mkdir -p "$project"/{inputs,logs,pseudos}
+printf 'engine.id=ape\nfunctional.requested=pbe\n' > "$project/PROVENANCE.txt"
+printf 'LLocal = 1\n' > "$project/inputs/Si.inp.ape"
+printf 'KB energy < 0; Eref > E0 => Ghost state found\n' > "$project/logs/Si.log"
+printf '<UPF><PP_HEADER element="Si"/></UPF>\n' > "$project/pseudos/Si.pbe-ape.UPF"
+original=$(sha256sum "$project/pseudos/Si.pbe-ape.UPF")
+check "repair help" "$PF" repair --help
+check "dry run finds explicit APE evidence" grep -q ape-si-ghost <<< "$("$PF" repair "$project" --dry-run)"
+check "dry run leaves the project unchanged" test ! -e "$project/repair"
 
-# 2. Setup mock fixture projects
-MOCK_APE="$TMP/mock_ape"
-mkdir -p "$MOCK_APE/reports" "$MOCK_APE/inputs" "$MOCK_APE/pseudos"
-cat > "$MOCK_APE/PROVENANCE.txt" <<'EOF'
-tool.name=PseudoForge
-tool.version=1.4.0
-engine.id=ape
-engine.label=APE
-profile=pseudoforge-auto
-family=nc
-functional=pbe
-relativity=scalar
-source=local
-EOF
-cat > "$MOCK_APE/reports/summary.txt" <<'EOF'
-# element	family	status	message
-Si	nc	ok-warn	APE reported bound ghost state in s channel
-EOF
-cat > "$MOCK_APE/inputs/Si.inp.ape" <<'EOF'
-# APE input
-local_channel = 1
-EOF
-cat > "$MOCK_APE/pseudos/Si.pbe-ape.UPF" <<'EOF'
+for strategy in single_engine_repair cross_engine_repair; do
+    rc=0
+    report=$("$PF" repair "$project" --json --defect ape-si-ghost --strategy "$strategy") || rc=$?
+    check "$strategy incomplete input exits nonzero" test "$rc" -ne 0
+    check "$strategy reports unavailable" grep -q '"outcome": "unavailable"' <<< "$report"
+    check "$strategy does not create a fake UPF" test -z "$(find "$project/repair" -name '*.UPF' -print -quit)"
+done
+check "original file byte-for-byte unchanged" sha256sum -c <<< "$original"
+check "repeated attempts keep valid history" python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1]))) == 2' "$project/reports/repairs.json"
+rm "$project/logs/Si.log"
+report=$("$PF" repair "$project" --json --defect ape-si-ghost)
+check "without measured ghost evidence no defect is inferred" grep -q '"outcome":"no_defect"' <<< "$report"
+
+uspp="$TMP/uspp"
+mkdir -p "$uspp/pseudos"
+printf 'engine.id=uspp\n' > "$uspp/PROVENANCE.txt"
+cat > "$uspp/pseudos/bad.UPF" <<'UPF'
 <UPF version="2.0.1">
-<PP_HEADER>
-element="Si"
-</PP_HEADER>
-</UPF>
-EOF
-
-# 3. Test repair --help
-check "repair --help exits 0" bash -c "'$PF' repair --help >/dev/null"
-
-# 4. Test repair --dry-run produces no filesystem changes
-files_before=$(find "$MOCK_APE" | sort)
-dry_out=$("$PF" repair "$MOCK_APE" --dry-run)
-check "repair --dry-run detects defect" grep -q "ape-si-ghost" <<< "$dry_out"
-files_after=$(find "$MOCK_APE" | sort)
-check "repair --dry-run leaves filesystem untouched" [ "$files_before" = "$files_after" ]
-
-# 5. Test executing repair creates distinct directory and preserves original
-"$PF" repair "$MOCK_APE" --strategy single_engine_repair >/dev/null
-check "repair directory created" [ -d "$MOCK_APE/repair/ape-si-ghost" ]
-check "original UPF preserved" [ -f "$MOCK_APE/pseudos/Si.pbe-ape.UPF" ]
-
-# Check repair report
-repair_report=$(find "$MOCK_APE/repair/ape-si-ghost" -name "repair-report.json" | head -1)
-check "repair-report.json exists" [ -f "$repair_report" ]
-check "repair report contains defect_id" grep -q '"defect_id": "ape-si-ghost"' "$repair_report"
-check "repair report contains outcome" grep -q '"outcome": "improved"' "$repair_report"
-check "project repairs registry updated" [ -f "$MOCK_APE/reports/repairs.json" ]
-
-# 6. Test USPP QFCOEF concatenation defect fixture
-MOCK_USPP="$TMP/mock_uspp"
-mkdir -p "$MOCK_USPP/pseudos"
-cat > "$MOCK_USPP/PROVENANCE.txt" <<'EOF'
-engine.id=uspp
-family=us
-EOF
-cat > "$MOCK_USPP/pseudos/Si.pbe-gbrv.UPF" <<'EOF'
-<UPF version="2.0.1">
-<PP_QFCOEF>
+<PP_HEADER element="Si" />
+<PP_QFCOEF size="2">
  1.234567891.23456789
 </PP_QFCOEF>
 </UPF>
-EOF
+UPF
+rc=0
+report=$("$PF" repair "$uspp" --json --defect uspp-qfcoef-concatenation) || rc=$?
+check "USPP requires an unambiguous native record" grep -q '"outcome": "unavailable"' <<< "$report"
+check "USPP missing native potential returns nonzero" test "$rc" -ne 0
+check "USPP never guesses a split in corrupt coefficients" test -z "$(find "$uspp/repair" -name '*.UPF' -print -quit)"
 
-uspp_out=$("$PF" repair "$MOCK_USPP" --dry-run)
-check "uspp qfcoef defect detected" grep -q "uspp-qfcoef-concatenation" <<< "$uspp_out"
-"$PF" repair "$MOCK_USPP" --strategy single_engine_repair >/dev/null
-repaired_upf=$(find "$MOCK_USPP/repair/uspp-qfcoef-concatenation" -name "Si.pbe-gbrv.UPF" | head -1)
-check "repaired USPP UPF created" [ -f "$repaired_upf" ]
-check "qfcoef concatenation repaired with delimiters" grep -q "1.23456789  1.23456789" "$repaired_upf"
+opium="$TMP/opium"
+mkdir -p "$opium/reports"
+printf 'engine.id=opium\n' > "$opium/PROVENANCE.txt"
+printf 'tolerance exceeded\n' > "$opium/reports/diagnostic.txt"
+rc=0
+report=$("$PF" repair "$opium" --json --defect opium-si-transferability --strategy cross_engine_repair) || rc=$?
+check "unimplemented OPIUM repair is explicit" grep -q '"outcome":"unsupported"' <<< "$report"
+check "unsupported repair does not write a workspace" test ! -e "$opium/repair"
+check "unsupported repair returns nonzero" test "$rc" -ne 0
 
-# 7. Test summary report schema integration with repairs
-# Mock a project state and run report command
-cat > "$MOCK_APE/state.tsv" <<'EOF'
-Si	nc	pseudoforge-auto	pbe	scalar	-	Si.pbe-ape.UPF	ok	1	10	repaired
-EOF
-SPEC_engine=ape SPEC_profile=pseudoforge-auto SPEC_family=nc SPEC_xc=pbe SPEC_rel=scalar SPEC_upf=2 "$PF" report "$MOCK_APE" >/dev/null
-check "summary.json contains repairs array" grep -q '"repairs": \[' "$MOCK_APE/reports/summary.json"
-
-# 8. Test repair where defect persists records inconclusive
-MOCK_FAIL="$TMP/mock_fail"
-mkdir -p "$MOCK_FAIL/pseudos"
-cat > "$MOCK_FAIL/PROVENANCE.txt" <<'EOF'
-engine.id=uspp
-family=us
-EOF
-cat > "$MOCK_FAIL/pseudos/bad.UPF" <<'EOF'
-<UPF version="2.0.1">
-CONCATENATED_QFCOEF
-</UPF>
-EOF
-"$PF" repair "$MOCK_FAIL" --strategy single_engine_repair >/dev/null
-fail_report=$(find "$MOCK_FAIL/repair/uspp-qfcoef-concatenation" -name "repair-report.json" | head -1)
-check "repair-report.json exists for persisting defect" [ -f "$fail_report" ]
-check "persisting defect records inconclusive outcome" grep -q '"outcome": "inconclusive"' "$fail_report"
-
-# 9. Test cross-engine repair (APE Si using ONCVPSP donor)
-MOCK_CROSS="$TMP/mock_cross"
-mkdir -p "$MOCK_CROSS/pseudos" "$MOCK_CROSS/inputs"
-cat > "$MOCK_CROSS/PROVENANCE.txt" <<'EOF'
-engine.id=ape
-family=nc
-EOF
-cat > "$MOCK_CROSS/inputs/Si.inp.ape" <<'EOF'
-Title = "Si"
-CalculationMode = ae + pp
-local_channel = 1
-EOF
-cat > "$MOCK_CROSS/pseudos/Si.pbe-ape.UPF" <<'EOF'
-<UPF version="2.0.1">
-<!-- Unrepaired APE with ghost in s channel -->
-</UPF>
-EOF
-
-"$PF" repair "$MOCK_CROSS" --strategy cross_engine_repair --donor-engine oncvpsp >/dev/null
-cross_dir=$(find "$MOCK_CROSS/repair/ape-si-ghost" -type d -name "cross-oncvpsp-*" | head -1)
-check "cross-engine repair directory created" [ -d "$cross_dir" ]
-cross_report="$cross_dir/repair-report.json"
-check "cross-engine repair report exists" [ -f "$cross_report" ]
-check "cross-engine strategy recorded" grep -q '"strategy_applied": "cross_engine_repair"' "$cross_report"
-check "donor engine recorded" grep -q '"donor_engine": "oncvpsp"' "$cross_report"
-check "cross-engine outcome improved" grep -q '"outcome": "improved"' "$cross_report"
-check "cross-repaired UPF created" [ -f "$cross_dir/pseudos/Si.pbe-ape.UPF" ]
-check "translated APE input has LLocal=0" grep -q "LLocal = 0" "$cross_dir/inputs/Si.inp.ape"
-
-printf '\n%d passed, %d failed\n' "$pass" "$fail"
+printf '\n%d passed, %d failed, 0 skipped\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

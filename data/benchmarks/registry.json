@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "status": "historical_preregistration",
+  "note": "Use the compound entries as unverified plans. Their asserted references and hashes require verification before execution.",
   "benchmarks": [
     {
       "benchmark_id": "ge-diamond-eos",
