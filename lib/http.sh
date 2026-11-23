@@ -249,9 +249,11 @@ http_engine_json() {
         "$(http_json_str "${ENG_UPSTREAM[$e]:-unrecorded}")" \
         "$avail" \
         "$(http_json_str "${ENG_NOTE[$e]:-}")"
-    local key
+    local key REPLY
     while IFS= read -r key; do
-        printf '{"key":%s,"mode":%s}\n' "$(http_json_str "$key")" "$(http_json_str "$(ib_option_mode "$e" "$key")")"
+        ib_option_mode_r "$e" "$key"
+        # Both fields come from the fixed identifiers in input_builder.sh.
+        printf '{"key":"%s","mode":"%s"}\n' "$key" "$REPLY"
     done < <(ib_option_keys) | http_json_array
     printf ',"native_inputs":true,"formats":'
     fmt_for_engine "$e" | while IFS= read -r key; do http_json_str "$key"; printf '\n'; done | http_json_array
