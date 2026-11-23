@@ -25,7 +25,7 @@ BOHR_ANGSTROM = 0.529177210903
 RY_TO_MEV = 13605.693122994
 
 
-def input_text(length, settings):
+def input_text(length, settings, potential_label):
     basis, cutoff, relcut, mesh = settings
     half, quarter = length / 2, length / 4
     return f"""&GLOBAL
@@ -69,7 +69,7 @@ def input_text(length, settings):
     &END COORD
     &KIND Si
       BASIS_SET {basis}-MOLOPT-PBE-GTH-q4
-      POTENTIAL GTH-PBE-PSEUDOFORGE
+      POTENTIAL {potential_label}
     &END KIND
   &END SUBSYS
 &END FORCE_EVAL
@@ -130,7 +130,13 @@ def evaluate(artifact, native, output, solver, env, cases, levels, timeout, *, f
     shutil.copyfile(native / artifact["output"], potential)
     if design.digest(potential) != artifact["sha256"]:
         raise ValueError("native potential digest changed")
-    result = {"id": artifact["id"], "sha256": artifact["sha256"], "levels": []}
+    rows = [line.split() for line in potential.read_text().splitlines() if line.strip()
+            and not line.lstrip().startswith("#")]
+    if (len(rows) < 2 or len(rows[0]) < 2 or rows[0][0] != "Si"
+            or not re.fullmatch(r"GTH-PBE-[A-Za-z0-9-]+", rows[0][1]) or sum(map(int, rows[1])) != 4):
+        raise ValueError("expected a labelled four-valence-electron GTH PBE silicon potential")
+    label = rows[0][1]
+    result = {"id": artifact["id"], "sha256": artifact["sha256"], "potential_label": label, "levels": []}
     for index, settings in enumerate(levels):
         energies = {}
         timings = {}
@@ -138,7 +144,7 @@ def evaluate(artifact, native, output, solver, env, cases, levels, timeout, *, f
             path = folder / f"level{index}-{case['id']}"
             path.mkdir()
             alat = diamond_length(case)
-            (path / "input.inp").write_text(input_text(alat, settings))
+            (path / "input.inp").write_text(input_text(alat, settings, label))
             timings[case["id"]] = design.execute([solver, "-i", "input.inp", "-o", "output.out"],
                                                   path, path / "launcher.log", env, timeout)
             energies[case["id"]] = {"energy_Ry": parse_energy((path / "output.out").read_text())}
