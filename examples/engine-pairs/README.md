@@ -59,6 +59,7 @@ locks the best feasible training candidate, then evaluates the locked
 candidate on the other volumes. It uses the protocol's declared
 `tolerance_fraction` with the CP2K basis and grid ladder. The CP2K grid cutoff
 and QE wavefunction cutoff describe different numerical settings.
+Use `--jobs`, `--threads` and `--timeout` to fit the available CPU and memory.
 
 ## Check fhi98PP CPI records with ABINIT
 
@@ -73,8 +74,14 @@ appends the CPI radial records byte for byte and requires the tested layout
 without nonlinear core charge. It compares the energy difference for two Si
 diamond volumes. The ladder first raises the cutoff from 30 to 45 Ha at
 the same mesh, then checks meshes up to 10³ at 45 Ha. The report retains
-both CPI and PSP6 checksums. There is no independent PW92 reference in
-this replay.
+both CPI and PSP6 checksums. There is no independent PW92 reference in this
+replay. A separate `--reference /path/to/oncv-nc-default.json` run accepts a
+scalar-PBE CPI catalog and compares to the archived ACWF Si diamond reference.
+For that catalog, copy the vendor TM and Hamann Si decks and change their
+native XC code from 8 (PW92) to 6 (PBE). Generate both with `-x pbe`,
+`--params` and `--format cpi`. Declare the TM artifact as `default` and retain
+both source-deck hashes. The same PBE Hamiltonian is used in ABINIT for both
+trials. Training and validation use different volumes of the same family.
 
 ## Check ADPACK VPS files with OpenMX
 
@@ -87,8 +94,37 @@ The OpenMX test loads the three generated He VPS files and uses the same
 He8.0 basis at two integration cutoffs, then repeats with He10.0. It records
 the original VPS and basis checksums, SCF outcome and isolated-atom energies.
 Use the output to compare numerical sensitivity and verify native consumption.
-A material transferability comparison needs a separately converged reference
-and a basis appropriate to that system.
+To calculate He₂ deformation energies, run with `--dimer --trials default grid14000`
+using a Python environment with PySCF. The 3 Å geometry anchors the comparison
+at 1.5 and 2.25 Å. The report compares the scalar VPS result with an all-electron
+spin-free X2C PZ-LDA reference, includes the nonrelativistic sensitivity, and
+tests whether the improvement exceeds the observed basis and integration
+drift. This is a He₂ transferability case rather than a survey of materials.
+
+## Compare equal-size panels on independent silicon families
+
+Use the unary and oxide data paths from the sibling Si EOS example and provide
+one scalar-PBE oxygen UPF held fixed across every arm.
+
+```sh
+python3 examples/design-si-eos/make_si_oxide_protocol.py \
+  "$work/reference.json" "$work/oxides.json" "$work/O.UPF" -o "$work/si-oxides"
+python3 examples/engine-pairs/compare_qe_panels.py "$work/si-oxides/protocol.json" \
+  "$work/panels.json" --pw /absolute/path/to/pw.x -o "$work/si-comparison"
+```
+
+The manifest has a `baseline` candidate ID, a `panels` object mapping names
+to equal-length alternative ID lists, and a `candidates` object mapping IDs
+to records with `file`, `sha256`, `engine`, `family` and `provenance`. Paths
+are relative to the manifest or absolute. Each panel gets the same number
+of candidates and the same QE settings. The report records elapsed training
+time separately. Pre-generation effort can differ by method.
+
+The silicon example trains on diamond and records the selection lock before
+testing rocksalt SiO and fluorite SiO₂. `--replay-fixed` additionally measures
+every predeclared challenger in singleton panels on the held-out cases.
+Ineligible challengers keep their diagnostic results and remain excluded from
+the verified comparisons.
 
 ## Measure a Ti/O interaction
 

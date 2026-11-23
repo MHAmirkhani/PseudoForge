@@ -123,7 +123,7 @@ def reference_assessment(levels, cases, fraction):
             "reference_passes": all(e["passes"] for e in entries)}
 
 
-def evaluate(artifact, native, output, solver, env, cases, levels, *, folder_name=None):
+def evaluate(artifact, native, output, solver, env, cases, levels, timeout, *, folder_name=None):
     folder = output / (folder_name or artifact["id"])
     folder.mkdir()
     potential = folder / "potential.gth"
@@ -140,7 +140,7 @@ def evaluate(artifact, native, output, solver, env, cases, levels, *, folder_nam
             alat = diamond_length(case)
             (path / "input.inp").write_text(input_text(alat, settings))
             timings[case["id"]] = design.execute([solver, "-i", "input.inp", "-o", "output.out"],
-                                                  path, path / "launcher.log", env, 600)
+                                                  path, path / "launcher.log", env, timeout)
             energies[case["id"]] = {"energy_Ry": parse_energy((path / "output.out").read_text())}
         by_id = {case["id"]: case for case in cases}
         errors = defaultdict(dict)
@@ -164,11 +164,17 @@ def main():
     ap.add_argument("si_protocol", type=Path)
     ap.add_argument("--cp2k", required=True)
     ap.add_argument("--basis", required=True, type=Path, help="CP2K BASIS_MOLOPT_UZH")
+    ap.add_argument("--jobs", type=int, default=3, help="parallel candidate evaluations")
+    ap.add_argument("--threads", type=int, default=1, help="OpenMP threads per candidate")
+    ap.add_argument("--timeout", type=int, default=600, help="wall time limit per SCF, in seconds")
+    ap.add_argument("--trials", nargs="+", metavar="ID", help="run only the listed trials")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true", help="run the coarsest settings for consumer acceptance")
     mode.add_argument("--select", action="store_true", help="lock one feasible training candidate for held-out validation")
     ap.add_argument("-o", "--output", required=True, type=Path)
     args = ap.parse_args()
+    if min(args.jobs, args.threads, args.timeout) < 1:
+        ap.error("jobs, threads and timeout must be positive")
     solver = shutil.which(args.cp2k)
     if not solver:
         ap.error("CP2K executable not found")
@@ -189,6 +195,10 @@ def main():
         diamond_length(case)
     if args.select and "convergence" not in protocol:
         ap.error("--select needs a protocol with a declared convergence tolerance_fraction")
+    if args.trials:
+        known = {trial["id"] for trial in arm["trials"]}
+        if set(args.trials) - known or args.select and ("default" not in args.trials or len(set(args.trials)) < 2):
+            ap.error("choose existing trials and include both default and an alternative for --select")
     args.output = args.output.resolve()
     args.native_report = args.native_report.resolve()
     args.output.mkdir()
@@ -203,17 +213,23 @@ def main():
               "solver_sha256": design.digest(solver), "basis_sha256": design.digest(args.output / "BASIS"), "results": [],
               "protocol_sha256": hashes["original.json"], "reference_kinds": kinds,
               "input_sha256": {case["id"]: case["input_sha256"] for case in protocol["benchmarks"]},
+              "execution": {"jobs": args.jobs, "omp_threads": args.threads, "scf_timeout_seconds": args.timeout},
               "selected": None, "test": None, "meets_reference_constraints": False}
-    env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    env = dict(os.environ, OMP_NUM_THREADS=str(args.threads), OPENBLAS_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    design.write_json(args.output / "report.json", report)
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         jobs = []
         training = [case for case in protocol["benchmarks"] if case["split"] == "train"]
         fraction = protocol.get("convergence", {}).get("tolerance_fraction")
-        artifacts = {row["id"]: row for row in arm["trials"] if "output" in row}
-        for row in artifacts.values():
+        wanted = [row for row in arm["trials"] if not args.trials or row["id"] in args.trials]
+        artifacts = {row["id"]: row for row in wanted if "output" in row}
+        for row in wanted:
+            if row["id"] not in artifacts:
+                report["results"].append({"id": row["id"], "status": "failed", "error": "native generation gave no deliverable"})
+                continue
             jobs.append((row["id"], pool.submit(evaluate, row, args.native_report.parent,
-                                               args.output, solver, env, training, levels)))
+                                               args.output, solver, env, training, levels, args.timeout)))
         for name, job in jobs:
             try:
                 result = job.result()
@@ -224,6 +240,7 @@ def main():
                 result = {"id": name, "status": "failed", "error": str(error)}
             report["results"].append(result)
             design.write_json(args.output / "report.json", report)
+    design.write_json(args.output / "report.json", report)
     if args.select:
         baseline = next((row for row in report["results"] if row["id"] == "default"), {})
         feasible = [r for r in report["results"] if r["id"] != "default" and r.get("training", {}).get("passes")]
@@ -239,7 +256,7 @@ def main():
             name = trial["id"]
             try:
                 result = evaluate(artifacts[name], args.native_report.parent, args.output,
-                                  solver, env, testing, levels, folder_name="heldout-" + name)
+                                  solver, env, testing, levels, args.timeout, folder_name="heldout-" + name)
                 trial["test"] = reference_assessment(result["levels"], testing, fraction)
                 trial["heldout_levels"] = result["levels"]
             except (ValueError, OSError) as error:

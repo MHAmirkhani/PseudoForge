@@ -4,7 +4,7 @@
 Executes a three-way comparison on Silicon:
 1. Baseline: unrepaired APE output (default ghost state in s-channel)
 2. Single-engine repair: APE with native parameter tweak (LLocal = 0)
-3. Cross-engine repair: APE with parameters imported from ONCVPSP donor (LLocal = 0, rc_s=1.60, rc_p=1.71)
+3. Donor-inspired repair: APE with fixed ONCV-style radii (LLocal = 0, rc_s=1.60, rc_p=1.71)
 
 Evaluates all three arms across the L1-L5 evidence ladder:
 - L1: Native generation success & runtime
@@ -26,6 +26,7 @@ RY_TO_EV = 13.605693122994
 ANGSTROM_PER_BOHR = 0.529177210903
 
 REFERENCE_SHA256 = "d7844caa127eae860fe5087ead42f80d1b6b5eb952a686ff4b912ddaed7db48b"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def eos_energy(volume, v0, b0, bp):
@@ -80,7 +81,7 @@ def make_qe_input(upf_dir, upf_name, volume, ecutwfc=40, ecutrho=160):
 /
 &SYSTEM
  ibrav=2, celldm(1)={alat:.10f}, nat=2, ntyp=1,
- ecutwfc={ecutwfc}, ecutrho={ecutrho}, input_dft='PBE',
+ ecutwfc={ecutwfc}, ecutrho={ecutrho},
  occupations='smearing', smearing='fd', degauss=0.0045
 /
 &ELECTRONS
@@ -129,6 +130,28 @@ def run_ape_engine(deck_text, work_dir):
     raise FileNotFoundError(f"APE binary is required: {engine_bin}")
 
 
+def normalize_ape_upf(source, destination, converter):
+    """Apply the same UPF header and serialization steps as APE generation."""
+    staged = destination.with_name("ape-v1.UPF")
+    shutil.copyfile(source, staged)
+    env = dict(os.environ, UPFCONV_BIN=str(converter))
+    env.setdefault("OMPI_MCA_btl", "^uct")
+    log = destination.parent.parent / "upfconv.log"
+    subprocess.run(["bash", "-c", r'''
+        source "$1/lib/core.sh"
+        source "$1/lib/upf.sh"
+        source "$1/lib/executor.sh"
+        upf_v1_set_functional "$2" PBE &&
+            exec_upfconv "$2" "$3" "$4" &&
+            sed -i -E '0,/relativistic="[^"]*"/s//relativistic="scalar"/' "$3" &&
+            upf_validate "$3" >> "$4"
+    ''', "ape-upf", str(ROOT), str(staged), str(destination), str(log)],
+        env=env, check=True, timeout=330)
+    staged.unlink()
+    return {"native_upf_sha256": hashlib.sha256(Path(source).read_bytes()).hexdigest(),
+            "normalized_upf_sha256": hashlib.sha256(destination.read_bytes()).hexdigest()}
+
+
 def run_qe_scf(pw_bin, upf_dir, upf_name, volume, work_dir):
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -175,6 +198,7 @@ def main():
                         help="output directory for repair demonstration")
     parser.add_argument("--pw", type=str, default=os.environ.get("PW_BIN", str(Path.home() / ".pseudoforge/bin/pw.x")),
                         help="path to Quantum ESPRESSO pw.x")
+    parser.add_argument("--upfconv", default=os.environ.get("UPFCONV_BIN"), help="QE upfconv.x executable")
     parser.add_argument("--skip-qe", action="store_true", help="skip material evaluation and report it as unmeasured")
     args = parser.parse_args()
 
@@ -187,12 +211,17 @@ def main():
         parser.error("expected the two-atom silicon reference")
     fit = reference["BM_fit_data"][key]
     v0, b0, bp = (fit[name] for name in ("min_volume", "bulk_modulus_ev_ang3", "bulk_deriv"))
+    args.output = args.output.resolve()
     args.output.mkdir(parents=True)
     (args.output / "reference-source.json").write_bytes(raw_reference)
 
     pw_solver = shutil.which(args.pw) if not args.skip_qe else None
     if not args.skip_qe and not pw_solver:
         parser.error("provide an installed pw.x or use --skip-qe")
+    converter = shutil.which(args.upfconv or "upfconv.x")
+    if not args.skip_qe and not converter:
+        parser.error("provide QE upfconv.x via --upfconv to validate every arm with UPF v2")
+    converter = Path(converter).resolve() if converter else None
 
     # Volume points around equilibrium: 0.96, 0.98, 1.00, 1.02, 1.04
     vol_fractions = [0.96, 0.98, 1.00, 1.02, 1.04]
@@ -221,8 +250,8 @@ def main():
         },
         {
             "id": "cross_engine_repair",
-            "name": "Cross-Engine Repair (ONCVPSP Donor)",
-            "description": "Parameters imported from ONCVPSP donor: LLocal = 0, rc_s = 1.60, rc_p = 1.71 bohr",
+            "name": "Repair with ONCV-Inspired Radii",
+            "description": "Fixed ONCV-inspired test radii: LLocal = 0, rc_s = 1.60, rc_p = 1.71 bohr",
             "llocal": 0,
             "rc_s": 1.60,
             "rc_p": 1.71,
@@ -257,11 +286,15 @@ def main():
         # 1. L1 & L2: Native Generation
         gen_result = run_ape_engine(deck_text, arm_dir / "gen")
         upf_dest = pseudos_dir / "Si.pbe-ape.UPF"
+        serialization = None
         if gen_result["upf_path"] and Path(gen_result["upf_path"]).exists():
-            shutil.copyfile(gen_result["upf_path"], upf_dest)
+            if converter:
+                serialization = normalize_ape_upf(gen_result["upf_path"], upf_dest, converter)
+            else:
+                shutil.copyfile(gen_result["upf_path"], upf_dest)
 
         l1_pass = gen_result["success"]
-        l2_pass = upf_dest.exists() and upf_dest.stat().st_size > 500
+        l2_pass = serialization is not None
         l4_pass = l1_pass and gen_result["ghost_free"]
 
         # 2. L3 & L5: Consumer SCF and Material Accuracy
@@ -304,9 +337,10 @@ def main():
                 "rc_p": arm["rc_p"],
                 "scheme": "tm"
             },
+            "serialization": serialization,
             "gates": {
                 "L1_generation": {"passed": l1_pass, "seconds": gen_result["seconds"]},
-                "L2_serialization": {"passed": l2_pass, "format": "UPF v2"},
+                "L2_serialization": {"passed": l2_pass, "format": "UPF v2" if serialization else None},
                 "L3_consumer_scf": {"passed": l3_pass, "consumer": "Quantum ESPRESSO pw.x"},
                 "L4_atomic_diagnostics": {"passed": l4_pass, "ghost_free": l4_pass},
                 "L5_material_accuracy": {

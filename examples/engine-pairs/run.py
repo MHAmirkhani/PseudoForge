@@ -80,14 +80,20 @@ EXTENDED_VARIANTS = {
             ("larger-nlcc", "--rcore", "1.4"),
             ("wide-augmentation", "--channel-rc", "s:1.6:1.95",
                                   "--channel-rc", "p:1.6:1.95", "--channel-rc", "d:1.6:1.95")),
-    "opium": (("rrkj", "--engine-option", "method=rrkj"),
+    "opium": (("tm", "--engine-option", "method=tm"),
               ("kerker", "--engine-option", "method=kerker"),
+              ("local-p", "--lloc", "1"),
+              ("tm-local-p", "--engine-option", "method=tm", "--lloc", "1"),
               ("wide", "--channel-rc", "s:2.2", "--channel-rc", "p:2.2")),
     "atompaw": (("local-p", "--lloc", "1"),),
     "ape": tuple((f"local-s-{scale.replace('.', '')}", "--lloc", "0", "--rcut-scale", scale)
                  for scale in RADIUS_SCALES),
-    "adpack": tuple((f"grid{points}", "--engine-option", f"grid.num={points}")
-                    for points in (8000, 12000, 16000, 18000, 20000)),
+    "adpack": (
+        *((f"grid{points}", "--engine-option", f"grid.num={points}")
+          for points in (8000, 12000, 16000, 18000, 20000)),
+        ("radial-smaller", "--rcut-scale", "0.9"),
+        ("radial-larger", "--rcut-scale", "1.1"),
+    ),
 }
 SCALE_ENGINES = {"ld1", "oncvpsp", "uspp", "opium", "atompaw"}
 
