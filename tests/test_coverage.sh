@@ -68,6 +68,22 @@ grep -q "Legend:" <<< "$cli_out" && ok_ "CLI coverage outputs legend" || bad_ "C
 help_out=$("$ROOT/pseudoforge" coverage --help 2>&1)
 grep -q "pseudoforge coverage" <<< "$help_out" && ok_ "CLI coverage --help works" || bad_ "help output missing"
 
+# Constructed inputs should be counted only when the selected physics is supported.
+if prof_covers_element atompaw Si paw pbe scalar &&
+   prof_covers_element opium Si nc pbe scalar &&
+   ! prof_covers_element atompaw Si paw pbe full; then
+    ok_ "constructed profile coverage respects family and relativity"
+else
+    bad_ "constructed profile coverage disagrees with the supported settings"
+fi
+
+if prof_covers_element adpack He nc pz full &&
+   ! prof_covers_element adpack He nc pz scalar; then
+    ok_ "ADPACK coverage uses the relativity of the bundled deck"
+else
+    bad_ "ADPACK coverage disagrees with the bundled deck"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \

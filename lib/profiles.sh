@@ -445,7 +445,7 @@ prof_covers_element() {
 
 # The caller has already checked settings shared by every element in a scan.
 _prof_covers_compatible() {
-    local prof=$1 el=$2 fam=$3 xc=$4 rel=$5
+    local prof=$1 el=$2 fam=$3 xc=$4 rel=$5 dir=${6:-}
     # Check physical data/<profile>/ directory if it exists
     if [ -d "$PF_DATA/$prof" ]; then
         local p
@@ -462,6 +462,12 @@ _prof_covers_compatible() {
         # PseudoForge's own construction is available wherever it can find
         # something to adapt from, which prof_auto_source decides.
         pseudoforge-auto) prof_auto_source "$el" >/dev/null 2>&1 && return 0 || return 1 ;;
+        opium|atompaw)
+            # These builders can construct inputs from the element's ground-state table.
+            if [ -z "${PARAMS_DIR:-}" ]; then
+                [ -n "${EL_CONFIG[$el]:-}" ]
+                return $?
+            fi ;;
     esac
 
     # Read each index once per coverage scan. Subshells here discarded
@@ -479,7 +485,7 @@ _prof_covers_compatible() {
     # column of the coverage table report the same family's answer.
     local saved_xc=${SPEC[xc]:-} saved_rel=${SPEC[rel]:-} saved_fam=${SPEC[family]:-} found=1
     SPEC[xc]=$xc; SPEC[rel]=$rel; SPEC[family]=$fam
-    params_find "$prof" "$el" >/dev/null 2>&1 && found=0
+    params_find "$prof" "$el" "$dir" >/dev/null 2>&1 && found=0
     SPEC[xc]=$saved_xc; SPEC[rel]=$saved_rel; SPEC[family]=$saved_fam
     return $found
 }
@@ -488,9 +494,11 @@ _prof_covers_compatible() {
 prof_covered_elements() {
     local prof=$1 fam=${2:-${SPEC[family]:-}} xc=${3:-${SPEC[xc]:-}} rel=${4:-${SPEC[rel]:-}}
     prof_compatible "$prof" "$fam" "$xc" "$rel" || return 0
-    local el
+    local el dir REPLY
+    params_dir_r "$prof"
+    dir=$REPLY
     for el in "${EL_ORDER[@]}"; do
-        _prof_covers_compatible "$prof" "$el" "$fam" "$xc" "$rel" && printf '%s\n' "$el"
+        _prof_covers_compatible "$prof" "$el" "$fam" "$xc" "$rel" "$dir" && printf '%s\n' "$el"
     done
 }
 

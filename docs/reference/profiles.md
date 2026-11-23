@@ -8,6 +8,12 @@ adopting.
 The table is generated from the profile registry, so it lists what is actually
 installed rather than what was installed when this page was written.
 
+`pseudoforge list profiles` reports input coverage for each family at a
+supported XC functional and relativity. For builders such as AtomPAW and
+OPIUM this includes elements with constructible inputs. A coverage count
+does not measure whether every generated dataset converges or transfers to
+another material.
+
 <!-- generated:begin -->
 <!-- Do not edit between these markers: tools/gen_reference.sh writes them. -->
 

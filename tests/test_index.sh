@@ -139,37 +139,46 @@ plain_bad=$(
 # ---------------------------------------------------------------------------
 section "the encoding column matches the file"
 
-mismatched=0
-checked=0
-sample=""
-while IFS=$'\t' read -r id el xc fam rel eng fmt prof enc path size sha prov; do
-    case "$id" in "#"*|"") continue ;; esac
-    f="$STORE/$path"
-    [ -f "$f" ] || { mismatched=$((mismatched + 1)); continue; }
-    checked=$((checked + 1))
+if check=$(python3 - "$STORE" "$IDX" <<'PY'
+from pathlib import Path
+import sys
 
-    case $enc in
-        gzip)
-            m=$(head -c2 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
-            if [ "$m" != "1f8b" ]; then
-                mismatched=$((mismatched + 1))
-                [ -z "$sample" ] && sample="$path (index=gzip, actual=plain)"
-            fi ;;
-        plain)
-            m=$(head -c2 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
-            if [ "$m" = "1f8b" ]; then
-                mismatched=$((mismatched + 1))
-                [ -z "$sample" ] && sample="$path (index=plain, actual=gzip)"
-            fi ;;
-        *)
-            mismatched=$((mismatched + 1))
-            [ -z "$sample" ] && sample="$path (unknown encoding '$enc')" ;;
-    esac
-done < "$IDX"
-
-[ "$mismatched" -eq 0 ] \
-    && ok_ "$checked rows: encoding matches the bytes on disk" \
-    || bad_ "$mismatched of $checked rows disagree" "$sample"
+store, index = map(Path, sys.argv[1:])
+checked = mismatched = 0
+first_problem = None
+with index.open(encoding="utf-8") as rows:
+    for line_no, row in enumerate(rows, 1):
+        if row.startswith("#") or not row.strip():
+            continue
+        checked += 1
+        columns = row.rstrip("\r\n").split("\t")
+        problem = None
+        if len(columns) < 10:
+            problem = f"row {line_no} has no encoding or filename"
+        else:
+            encoding, relative = columns[8:10]
+            try:
+                with (store / relative).open("rb") as stream:
+                    actual = "gzip" if stream.read(2) == b"\x1f\x8b" else "plain"
+                if actual != encoding:
+                    problem = f"{relative} (index={encoding}, actual={actual})"
+            except OSError as error:
+                problem = f"{relative} ({error.strerror})"
+        if problem:
+            mismatched += 1
+            if first_problem is None:
+                first_problem = problem
+if mismatched:
+    print(f"{mismatched} of {checked} rows disagree")
+    print(first_problem)
+    sys.exit(1)
+print(f"{checked} rows: encoding matches the bytes on disk")
+PY
+); then
+    ok_ "$check"
+else
+    bad_ "${check%%$'\n'*}" "${check#*$'\n'}"
+fi
 
 # ---------------------------------------------------------------------------
 section "the format column is a format the profile declares"

@@ -110,16 +110,36 @@ END {
         }
         for(l in R)if(!(l in seen)){if(l>lm)die("channel exceeds lmax");X[++N]=l " " R[l] " 0.0 " (scheme!=""?scheme:field(last,2));seen[l]=1}
     } else if(eng=="opium") {
-        atom=0;pseudo=0;for(r=1;r<=NRD;r++){if(tolower(field(r,1))=="[atom]")atom=r;if(tolower(field(r,1))=="[pseudo]")pseudo=r}
+        atom=0;pseudo=0;kb=0
+        for(r=1;r<=NRD;r++) {
+            section=tolower(field(r,1))
+            if(section=="[atom]")atom=r
+            if(section=="[pseudo]")pseudo=r
+            if(section=="[kbdesign]")kb=r
+        }
         if(!pseudo || !atom)die("missing Atom/Pseudo section")
         n=num(field(pseudo+1,1)); total=num(field(atom+2,1))
         for(i=1;i<=n;i++) {
             shell=field(atom+2+total-n+i,1)
             if(shell!~/^[1-9][0-4][0-2]$/)die("unsupported OPIUM orbital label; edit native radii directly")
             l=substr(shell,2,1)+0
+            occupied_channel[l]=1
             if(l in R){set(pseudo+1,i+1,R[l]);seen[l]=1}
         }
-        if("method" in O)set(pseudo+2,1,opt("method"))
+        # OPIUM dispatches on the first character of its method token.
+        if("method" in O){method=opt("method");set(pseudo+2,1,(method=="rrkj"?"opt":method))}
+        if(lloc!="") {
+            if(!(lloc in occupied_channel))die("local channel must be present in the OPIUM valence table")
+            if(kb) {
+                if(field(kb+1,1) !~ /^[0-3sSpPdDfF]$/)die("incomplete OPIUM KBdesign section")
+                set(kb+1,1,lloc)
+            } else {
+                X[++N]=""
+                X[++N]="[KBdesign]"
+                X[++N]=lloc
+                X[++N]="0"
+            }
+        }
     } else if(eng=="ape") {
         inside=0
         for(i=1;i<=N;i++) {

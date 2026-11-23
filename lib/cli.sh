@@ -1086,7 +1086,7 @@ cmd_list() {
     case ${1:-profiles} in
     profiles)
         banner "Library profiles"
-        local id fam
+        local id xc rel
         printf '%s %-16s %-12s %-14s %s
 ' " " ID PROVENANCE FAMILIES LABEL
         printf '  %s\n' "$(printf '%.0s-' $(seq 1 86))"
@@ -1095,13 +1095,23 @@ cmd_list() {
 ' "$(prof_star "$id")" "$id" "$(prof_badge "$id")" \
                    "${PROF_FAMILIES[$id]:-}" "${PROF_LABEL[$id]}"
         done
-        printf '\n  Coverage of the generatable profiles (elements with a recipe):\n'
+        printf '\n  Input coverage at supported XC and relativity settings:\n'
         printf '  %-16s %6s %6s %6s\n' PROFILE PAW US NC
         for id in $(prof_list_sorted ""); do
             prof_can_generate "$id" paw || prof_can_generate "$id" us || prof_can_generate "$id" nc || continue
             [ "$id" = pseudoforge-auto ] && continue
+            xc=${SPEC[xc]}
+            rel=${SPEC[rel]}
+            if ! prof_supports_xc "$id" "$xc"; then
+                xc=${PROF_XC[$id]%% *}
+            fi
+            if ! prof_supports_rel "$id" "$rel"; then
+                rel=${PROF_REL[$id]%% *}
+            fi
             printf '  %-16s %6s %6s %6s\n' "$id" \
-                   "$(prof_coverage_count "$id" paw)" "$(prof_coverage_count "$id" us)" "$(prof_coverage_count "$id" nc)"
+                   "$(prof_coverage_count "$id" paw "$xc" "$rel")" \
+                   "$(prof_coverage_count "$id" us "$xc" "$rel")" \
+                   "$(prof_coverage_count "$id" nc "$xc" "$rel")"
         done
     printf '\n  %-13s %s\n'   "generated"    "recipes ship with PseudoForge, byte-identical to upstream"
     printf '  %-13s %s\n'     "generatable"  "the authors publish their inputs and we already hold them"

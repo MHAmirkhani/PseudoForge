@@ -26,7 +26,7 @@ fhi98pp	tm_vs_ham	enum	Pseudization generator algorithm (Troullier-Martins vs Ha
 fhi98pp	pspcore	bohr	Non-linear core correction matching radius	ld1:rcore,oncvpsp:rcore,atompaw:rcore	rcore_target = pspcore_donor	Valence-core charge density crossover boundary
 opium	rc(l)	bohr	Channel pseudization matching radius	oncvpsp:rc(l),ape:rc(l),ld1:rc(l)	rc_target(l) = rc_donor(l)	Outside outermost core maximum
 opium	lloc	integer	Local potential angular momentum channel	ld1:lloc,oncvpsp:lloc,ape:LLocal	lloc_target = lloc_donor	Selected channel must exist in valence configuration
-opium	method	enum	Pseudization formulation (tm, rrkj, kerker)	ld1:pseudization_scheme,fhi98pp:tm_vs_ham	method_target = method_donor	Limited to methods supported by both engines
+opium	method	enum	Pseudization formulation (tm, opt/RRKJ, kerker)	ld1:pseudization_scheme,fhi98pp:tm_vs_ham	method_target = method_donor	Limited to methods supported by both engines
 gth	Gaussian_widths	bohr	Separable dual-space Gaussian decay lengths (r_l, r_loc)	NOT_TRANSLATABLE	None; analytical Gaussian basis representation	Incompatible with real-space radial grid cutoff radii without numerical refitting
 gth	h	Hartree	Projector coupling matrix elements h_ij^l	NOT_TRANSLATABLE	None; Gaussian projector expansion coefficients	Dual-space matrix representation cannot be mapped directly to radial potential channels
 gth	rloc	bohr	Local error-function core potential range parameter	oncvpsp:rc(lloc),ld1:rcloc	rloc_target approx 0.85 * rcloc_donor	Heuristic mapping only; functional form differences (erf vs numerical spline)

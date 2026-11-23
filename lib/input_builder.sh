@@ -40,7 +40,7 @@ ib_option_mode() {
         *:engine_options) printf 'native' ;;
         uspp:channel_radii|uspp:rcut_scale|uspp:rcloc|uspp:nlcc|uspp:rcore|fhi98pp:channel_radii|fhi98pp:rcore|fhi98pp:nlcc|opium:channel_radii|gth:channel_radii|gth:rcloc|gth:rcut_scale|atompaw:channel_radii|atompaw:rcut_scale|ape:channel_radii|ape:lloc|ape:nlcc|ape:rcore|adpack:channel_radii|adpack:rcut_scale|adpack:rcloc|adpack:nlcc|adpack:beta|adpack:tr2) printf 'native' ;;
         oncvpsp:config|opium:config) printf 'construction' ;;
-        atompaw:config|ape:config|fhi98pp:lsd|gth:variant|oncvpsp:rcut_scale|oncvpsp:channel_radii|oncvpsp:lloc|oncvpsp:rcloc|oncvpsp:nlcc|opium:rcut_scale|ape:rcut_scale) printf 'native' ;;
+        atompaw:config|ape:config|fhi98pp:lsd|gth:variant|oncvpsp:rcut_scale|oncvpsp:channel_radii|oncvpsp:lloc|oncvpsp:rcloc|oncvpsp:nlcc|opium:rcut_scale|opium:lloc|ape:rcut_scale) printf 'native' ;;
         *) printf 'unsupported' ;;
     esac
 }

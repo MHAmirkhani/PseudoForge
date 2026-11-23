@@ -34,20 +34,42 @@
 #
 # The bundle wins; the cache is for updates.
 params_root()      { printf '%s\n' "${PARAMS_CACHE:-$HOME/.pseudoforge/params}"; }
-params_cachedir()  { printf '%s/%s\n' "$(params_root)" "$1"; }
-params_bundledir() { printf '%s/params/%s\n' "$PF_DATA" "$1"; }
 
 # Does this library's data ship with PseudoForge?
 params_bundled() {
-    local b
-    b=$(params_bundledir "$1")
-    [ -d "$b" ] && [ -n "$(ls -A "$b" 2>/dev/null)" ]
+    local b=$PF_DATA/params/$1 entry
+    for entry in "$b"/* "$b"/.[!.]* "$b"/..?*; do
+        [ -e "$entry" ] || [ -L "$entry" ] || continue
+        return 0
+    done
+    return 1
 }
 
 # The directory actually holding this library's inputs.
 params_dir() {
-    if params_bundled "$1"; then params_bundledir "$1"
-    else                         params_cachedir  "$1"; fi
+    local REPLY
+    params_dir_r "$1"
+    printf '%s\n' "$REPLY"
+}
+
+params_dir_r() {
+    if params_bundled "$1"; then
+        REPLY=$PF_DATA/params/$1
+    else
+        REPLY=${PARAMS_CACHE:-$HOME/.pseudoforge/params}/$1
+    fi
+}
+
+# A lookup may pass multiple overlapping glob patterns. Match the first file
+# in locale order without starting an ls/head pair for every element.
+params_first_file_r() {
+    local file
+    REPLY=
+    for file in "$@"; do
+        [ -f "$file" ] || continue
+        if [[ -z $REPLY || $file < $REPLY ]]; then REPLY=$file; fi
+    done
+    [ -n "$REPLY" ]
 }
 
 # ---------------------------------------------------------------------------
@@ -160,7 +182,7 @@ params_kind() {
 #   Do we already hold generation inputs for this library (or this element)?
 # ---------------------------------------------------------------------------
 params_have() {
-    local lib=$1 el=${2:-} d
+    local lib=$1 el=${2:-} d REPLY
     pf_params_load
     case $(params_kind "$lib") in
         builtin) return 0 ;;
@@ -171,17 +193,18 @@ params_have() {
             esac
             return 1 ;;
     esac
-    d=$(params_dir "$lib")
+    params_dir_r "$lib"
+    d=$REPLY
     [ -d "$d" ] || return 1
     if [ -n "$el" ]; then
-        params_find "$lib" "$el" >/dev/null 2>&1
+        params_find "$lib" "$el" "$d" >/dev/null 2>&1
     else
         [ -n "$(ls -A "$d" 2>/dev/null)" ]
     fi
 }
 
 # ---------------------------------------------------------------------------
-# params_find <library> <element> -> the input deck for that element, if held.
+# params_find <library> <element> [resolved-library-dir] -> the input deck, if held.
 #
 # Each library names its files differently; this is the one place that knows
 # how.  Where a library ships several variants for an element (a semicore "-sp"
@@ -189,7 +212,7 @@ params_have() {
 # for another.
 # ---------------------------------------------------------------------------
 params_find() {
-    local lib=$1 el=$2 d f z want ex
+    local lib=$1 el=$2 d=${3:-} f z want ex REPLY
     if [ -n "${PARAMS_DIR:-}" ]; then
         d=$PARAMS_DIR
         # Names emitted by prepare/--dry-run must be reusable without renaming.
@@ -228,19 +251,20 @@ params_find() {
         # An explicit path is authoritative; do not substitute bundled inputs.
         return 1
     fi
-    d=$(params_dir "$lib")
+    if [ -z "$d" ]; then
+        params_dir_r "$lib"
+        d=$REPLY
+    fi
     want=${SPEC[variant]:-}
-    z=$(printf '%02d' "${EL_Z[$el]:-0}")
+    printf -v z '%02d' "${EL_Z[$el]:-0}"
 
     # Decks harvested from the library's own published files come first: those
     # are that library's actual numbers, recovered from its actual output, so
     # they beat anything bundled or guessed.
-    ex=$(params_root)/$lib/extracted
-    if [ -d "$ex" ]; then
-        f=$(ls "$ex/$el".dat "$ex/$el".in 2>/dev/null | head -1)
-        [ -n "$f" ] && { printf '%s
-' "$f"; return 0; }
-        f=""
+    ex=${PARAMS_CACHE:-$HOME/.pseudoforge/params}/$lib/extracted
+    if params_first_file_r "$ex/$el.dat" "$ex/$el.in"; then
+        printf '%s\n' "$REPLY"
+        return 0
     fi
 
     case $lib in
@@ -251,31 +275,40 @@ params_find() {
             ;;
         pseudodojo)
             if [ -n "$want" ]; then
-                f=$(ls "$d"/*/"$el"/"$el-$want".in 2>/dev/null | head -1)
+                params_first_file_r "$d"/*/"$el"/"$el-$want".in
+                f=$REPLY
             fi
             # The fully-relativistic table names its files <El>_r.in
-            if [ "$(rel_canon "${SPEC[rel]:-scalar}")" = full ]; then
-                f=$(ls "$d"/*FR*/"$el"/"$el"_r.in "$d"/*FR*/"$el"/"$el"_r-*.in 2>/dev/null | head -1)
-                [ -n "${f:-}" ] && { printf '%s
-' "$f"; return 0; }
+            if rel_canon_r "${SPEC[rel]:-scalar}" && [ "$REPLY" = full ]; then
+                if params_first_file_r "$d"/*FR*/"$el"/"$el"_r.in "$d"/*FR*/"$el"/"$el"_r-*.in; then
+                    printf '%s\n' "$REPLY"
+                    return 0
+                fi
+                f=""
             fi
-            [ -n "${f:-}" ] || f=$(ls "$d"/*/"$el"/"$el".in 2>/dev/null | head -1)
-            [ -n "${f:-}" ] || f=$(ls "$d"/*/"$el"/"$el"-*.in 2>/dev/null | head -1)
+            if [ -z "${f:-}" ]; then
+                params_first_file_r "$d"/*/"$el"/"$el".in ||
+                    params_first_file_r "$d"/*/"$el"/"$el"-*.in
+                f=$REPLY
+            fi
             ;;
         marburg)
             local sub=scalar
-            [ "$(rel_canon "${SPEC[rel]:-scalar}")" = full ] && sub=full
-            f=$(ls "$d/$sub/$(lower "$el").in" "$d/$sub/$el.in" 2>/dev/null | head -1)
+            rel_canon_r "${SPEC[rel]:-scalar}" && [ "$REPLY" = full ] && sub=full
+            params_first_file_r "$d/$sub/${el,,}.in" "$d/$sub/$el.in"
+            f=$REPLY
             ;;
         gbrv|vanderbilt)
             # a uspp Work/ tree: <NNN>-<El>/<variant>/<el>_ps.adat
-            local zzz; zzz=$(printf '%03d' "${EL_Z[$el]:-0}")
+            local zzz; printf -v zzz '%03d' "${EL_Z[$el]:-0}"
             local root=$d
             [ "$lib" = vanderbilt ] && root=${USPP_ROOT:-$d}
             # The bundled GBRV tree is Work_GBRV/ while the uspp source tree
             # uses Work/; glob both rather than only the one the engine ships.
-            f=$(ls -d "$root"/Work*/"$zzz-$el"/*/ 2>/dev/null | head -1)
-            [ -n "$f" ] || f=$(ls -d "$root"/*/Work*/"$zzz-$el"/*/ 2>/dev/null | head -1)
+            local cand
+            for cand in "$root"/Work*/"$zzz-$el"/*/ "$root"/*/Work*/"$zzz-$el"/*/; do
+                if [ -d "$cand" ]; then f=$cand; break; fi
+            done
             ;;
         gipaw)
             # Ceresoli publishes one directory per pseudopotential, named
@@ -287,16 +320,20 @@ params_find() {
             # norm-conserving run and his Al for an ultrasoft one, which is
             # how gipaw came to report the same 16 elements for both families.
             local gxc scheme gdir
-            gxc=$(lower "$(xc_qe_string "${SPEC[xc]:-pbe}")")
+            pf_xc_load
+            xc_generator_r "${SPEC[xc]:-pbe}"
+            gxc=${XC_QE[$REPLY]:-}
+            gxc=${gxc,,}
             case ${SPEC[family]:-} in
                 us) scheme=us ;;
                 nc) scheme=tm ;;
                 *)  scheme="" ;;
             esac
-            gdir=$(ls -d "$d/$el.$gxc-"*"$scheme"*/ 2>/dev/null | head -1)
-            [ -n "${gdir:-}" ] || gdir=$(ls -d "$d/$el."*"$scheme"*/ 2>/dev/null | head -1)
-            [ -n "${gdir:-}" ] || return 1
-            f=$(ls "$gdir/$el".in 2>/dev/null | head -1)
+            for gdir in "$d/$el.$gxc-"*"$scheme"*/ "$d/$el."*"$scheme"*/; do
+                [ -d "$gdir" ] || continue
+                [ -f "$gdir$el.in" ] && f=$gdir$el.in
+                break
+            done
             ;;
         cp2k-gth|hgh)
             # GTH is the one library where the "deck" is a directory: atom.dat
@@ -309,10 +346,11 @@ params_find() {
             [ -n "$f" ] || f=$(find "$root/bin/Elements" -name "${z}-${el}*.ini" -type f 2>/dev/null | head -1)
             ;;
         adpack)
-            f=$(ls "$d/${el}_VPS.inp" 2>/dev/null | head -1)
+            [ -f "$d/${el}_VPS.inp" ] && f=$d/${el}_VPS.inp
             ;;
         *)
-            f=$(ls "$d/$el".* 2>/dev/null | head -1)
+            params_first_file_r "$d/$el".*
+            f=$REPLY
             ;;
     esac
     [ -n "${f:-}" ] || return 1

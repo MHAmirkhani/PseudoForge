@@ -21,6 +21,8 @@ bad_()  { printf '  %sFAIL%s  %s\n' "$RED" "$RESET" "$1"; [ -n "${2:-}" ] && pri
 TMP=$(mktemp -d)
 export PF_AUDIT_OUTPUT_DIR="$TMP"
 trap 'rm -rf "$TMP"' EXIT
+# Keep the hang guard while allowing a full audit alongside numerical workloads.
+audit_timeout=${PF_TEST_AUDIT_TIMEOUT_SECONDS:-600}
 
 printf '\n%s== audit gate isolation%s\n' "$DIM" "$RESET"
 
@@ -31,8 +33,8 @@ cat > "$fake_home/.pseudoforgerc" <<'EOF'
 LD1_BIN=/nonexistent
 EOF
 
-# Run tools/audit.sh --quick with HOME pointing to fake_home (300s timeout to allow full suite)
-out1=$(HOME="$fake_home" timeout -s KILL 300 bash "$ROOT/tools/audit.sh" --quick 2>&1)
+# Run tools/audit.sh --quick with HOME pointing to fake_home.
+out1=$(HOME="$fake_home" timeout -s KILL "$audit_timeout" bash "$ROOT/tools/audit.sh" --quick 2>&1)
 rc1=$?
 if [ "$rc1" -eq 0 ]; then
     ok_ "audit.sh --quick uses mock LD1 and exits 0 despite LD1_BIN=/nonexistent in ~/.pseudoforgerc"
@@ -43,7 +45,7 @@ fi
 # 2. A dedicated audit config is honored without editing the supplied file.
 printf 'MAX_PARALLEL_JOBS=1\n' > "$TMP/configured.rc"
 cp "$TMP/configured.rc" "$TMP/original.rc"
-out2=$(PF_RC_AUDIT="$TMP/configured.rc" timeout -s KILL 300 bash "$ROOT/tools/audit.sh" --quick < /dev/null 2>&1)
+out2=$(PF_RC_AUDIT="$TMP/configured.rc" timeout -s KILL "$audit_timeout" bash "$ROOT/tools/audit.sh" --quick < /dev/null 2>&1)
 rc2=$?
 if [ "$rc2" -eq 0 ]; then
     ok_ "audit.sh --quick < /dev/null completes and exits 0"

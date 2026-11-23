@@ -25,7 +25,7 @@ uspp	thresh	positive	0	1	native	Atomic SCF threshold in paired AE and pseudo inp
 uspp	tol	positive	0	1	native	Atomic SCF tolerance in paired AE and pseudo inputs
 uspp	damp	positive	0	1	fraction	Atomic SCF damping in paired AE and pseudo inputs
 fhi98pp	scheme	enum	tm,ham	-	-	Troullier-Martins or Hamann pseudization
-opium	method	enum	opt,kerker,rrkj	-	-	Native pseudization construction
+opium	method	enum	opt,kerker,tm,rrkj	-	-	Native pseudization construction (rrkj is an alias for opt)
 gth	atom.rcov	positive	0	100	bohr	Atomic covalent reference radius
 gth	atom.rprb	positive	0	200	bohr	Atomic confinement/probe radius
 gth	atom.rmax	positive	0	1000	bohr	Atomic radial domain

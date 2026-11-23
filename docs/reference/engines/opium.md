@@ -30,6 +30,13 @@ Each is written by OPIUM itself, so none of them is a conversion and none
 carries a conversion's caveats. A format the engine cannot write is refused
 before anything runs.
 
+Use `--engine-option method=opt` for the optimized RRKJ construction,
+`method=tm` for Troullier–Martins, or `method=kerker` for Kerker.
+`method=rrkj` selects the same construction as `method=opt`.
+Use `--lloc 0` or `--lloc 1` to select an existing s or p valence channel
+for the Kleinman–Bylander local component. The prepared deck retains the
+chosen channel in `[KBdesign]`.
+
 ### Format availability by relativity
 
 OPIUM 4.1.0 itself restricts which formats can be written for each

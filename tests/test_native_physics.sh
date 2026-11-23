@@ -76,6 +76,23 @@ if physics_apply oncvpsp Si "$tmp/first/oncvpsp/Si.dat" >/dev/null 2>&1; then ba
 SPEC[engine_options]='ncon.s=3 nbas.s=5 nproj.s=1'
 if physics_apply oncvpsp Si "$tmp/first/oncvpsp/Si.dat" >/dev/null 2>&1; then ok 'ONCV accepts the native one-projector basis bound'; else bad 'ONCV one-projector basis bound'; fi
 
+spec_init; SPEC[engine]=opium; SPEC[engine_options]='method=rrkj'; SPEC[lloc]=0
+opium_deck=$tmp/first/opium/si.param
+if physics_options_check opium && physics_apply opium Si "$opium_deck" &&
+   awk '/^\[Pseudo\]$/{getline; getline; method=$1}
+        /^\[KBdesign\]$/{getline; channel=$1} END{exit !(method=="opt" && channel=="0")}' "$opium_deck"; then
+    ok 'OPIUM RRKJ alias and explicit s-local channel reach the native input'
+else
+    bad 'OPIUM did not emit the RRKJ alias or local channel'
+fi
+SPEC[engine_options]='method=tm'; SPEC[lloc]=2
+before=$(sha256sum "$opium_deck")
+if ! physics_apply opium Si "$opium_deck" >/dev/null 2>&1 && [ "$(sha256sum "$opium_deck")" = "$before" ]; then
+    ok 'OPIUM rejects a missing local channel without modifying the deck'
+else
+    bad 'OPIUM accepted an absent local channel or modified its input'
+fi
+
 spec_init; SPEC[engine]=adpack
 for entry in grid.num=20001 scf.maxIter=2001; do
     SPEC[engine_options]=$entry
