@@ -75,7 +75,7 @@ EXTENDED_VARIANTS = {
     ),
     "gth": (("eigenweight-low", "--engine-option", "fit.eigenvalue_weight=0.85"),
             ("chargeweight-low", "--engine-option", "fit.charge_weight=0.85"),
-            ("radius-free", "--engine-option", "fit.radius_free=true")),
+            ("radius-free", "--engine-option", "fit.radius_free=1")),
     "ld1": (("smaller-nlcc", "--rcore", "1.2"),
             ("larger-nlcc", "--rcore", "1.4"),
             ("wide-augmentation", "--channel-rc", "s:1.6:1.95",
@@ -85,7 +85,7 @@ EXTENDED_VARIANTS = {
               ("local-p", "--lloc", "1"),
               ("tm-local-p", "--engine-option", "method=tm", "--lloc", "1"),
               ("wide", "--channel-rc", "s:2.2", "--channel-rc", "p:2.2")),
-    "atompaw": (("local-p", "--lloc", "1"),),
+    "atompaw": (("local-p", "--engine-option", "paw.local_channel=1"),),
     "ape": tuple((f"local-s-{scale.replace('.', '')}", "--lloc", "0", "--rcut-scale", scale)
                  for scale in RADIUS_SCALES),
     "adpack": (
