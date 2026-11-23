@@ -440,6 +440,12 @@ prof_covers_element() {
 
     prof_compatible "$prof" "$fam" "$xc" "$rel" || return 1
 
+    _prof_covers_compatible "$prof" "$el" "$fam" "$xc" "$rel"
+}
+
+# The caller has already checked settings shared by every element in a scan.
+_prof_covers_compatible() {
+    local prof=$1 el=$2 fam=$3 xc=$4 rel=$5
     # Check physical data/<profile>/ directory if it exists
     if [ -d "$PF_DATA/$prof" ]; then
         local p
@@ -458,12 +464,10 @@ prof_covers_element() {
         pseudoforge-auto) prof_auto_source "$el" >/dev/null 2>&1 && return 0 || return 1 ;;
     esac
 
-    # A PSlibrary-backed profile: does the recipe database hold this element?
-    local set
-    set=$(prof_psl_set "$prof" "$fam")
-    if [ -n "$set" ]; then
-        psl_recipes "$set" "$el" >/dev/null 2>&1 && \
-            [ -n "$(psl_recipes "$set" "$el" 2>/dev/null)" ] && return 0
+    # Read each index once per coverage scan. Subshells here discarded
+    # the in-memory cache and reread the same index twice per element.
+    if prof_psl_set_r "$prof" "$fam" && psl_recipes_r "$REPLY" "$el"; then
+        return 0
     fi
 
     # A profile shipping its own decks: ask the same finder the builder uses.
@@ -483,9 +487,10 @@ prof_covers_element() {
 # Every element a profile covers under the current settings.
 prof_covered_elements() {
     local prof=$1 fam=${2:-${SPEC[family]:-}} xc=${3:-${SPEC[xc]:-}} rel=${4:-${SPEC[rel]:-}}
+    prof_compatible "$prof" "$fam" "$xc" "$rel" || return 0
     local el
     for el in "${EL_ORDER[@]}"; do
-        prof_covers_element "$prof" "$el" "$fam" "$xc" "$rel" && printf '%s\n' "$el"
+        _prof_covers_compatible "$prof" "$el" "$fam" "$xc" "$rel" && printf '%s\n' "$el"
     done
 }
 
