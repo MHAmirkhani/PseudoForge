@@ -57,7 +57,7 @@ recent_files() {
 
     [ -f "$idx" ] || return 0
 
-    # Stat all indexed formats and skip files removed since the last scan.
+    # Stat all indexed formats, including stores configured through a symlink.
     while IFS=$'\t' read -r _date _fn _el _xc _fam _prof _id _path; do
         [ -n "$_date" ] || continue
         RECENT_OUT_DATE+=("$_date")
@@ -69,7 +69,7 @@ recent_files() {
         RECENT_OUT_ID+=("$_id")
         RECENT_OUT_PATH+=("$_path")
     done < <(
-        find "$store_dir" -type f -printf '%T@\t%TY-%Tm-%Td\t%P\n' 2>/dev/null |
+        find -H "$store_dir" -type f -printf '%T@\t%TY-%Tm-%Td\t%P\n' 2>/dev/null |
             awk -F'\t' '
                 BEGIN { OFS = FS }
                 FILENAME == ARGV[1] {

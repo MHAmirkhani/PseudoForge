@@ -79,6 +79,18 @@ else
     fi
 fi
 
+fixture=$(mktemp -d) || exit 1
+trap 'rm -rf "$fixture"' EXIT
+mkdir -p "$fixture/store/sg15"
+touch "$fixture/store/sg15/Si.UPF"
+printf 'si-test\tSi\tpbe\tnc\tscalar\toncvpsp\tupf\tsg15\ttest\tsg15/Si.UPF\n' > "$fixture/store/index.tsv"
+ln -s "$fixture/store" "$fixture/native"
+if (export PF_NATIVE_DIR="$fixture/native"; recent_files 1 && [ "${RECENT_OUT_PATH[0]:-}" = sg15/Si.UPF ]); then
+    ok_ "recent_files traverses a symlink to the store root"
+else
+    bad_ "recent_files missed the fixture through a symlink to the store root"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \
