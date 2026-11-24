@@ -77,13 +77,21 @@ el_core() {
 el_expand() {
     pf_elements_load
     local -A pick=() drop=()
+    local -a selectors=() parts
     local spec s lo hi c
 
     for spec in "$@"; do
-        [ -n "$spec" ] || continue
         # comma-separated lists behave like separate arguments
-        case $spec in *,*) el_expand ${spec//,/ }; return $? ;; esac
+        if [[ $spec == *,* ]]; then
+            IFS=$' ,\t' read -r -a parts <<< "$spec"
+            selectors+=("${parts[@]}")
+        else
+            selectors+=("$spec")
+        fi
+    done
 
+    for spec in "${selectors[@]}"; do
+        [ -n "$spec" ] || continue
         local negate=0
         case $spec in !*) negate=1; spec=${spec#!} ;; esac
         local -A hits=()

@@ -8,6 +8,11 @@ User Interface (TUI). If you prefer a step-by-step guided flow, run
 `pseudoforge wizard`. For scripts and automated runs, use the command-line
 interface (CLI) shown below.
 
+In the guided flow, choose the formulation, functional and relativity, then
+open **Elements**. **Type a selection** accepts symbols, ranges and exclusions.
+The menu shows your current selection. Reopen the input to edit it or use
+**Back** to keep the previous selection.
+
 ## 1. Check the machine
 
 ```bash

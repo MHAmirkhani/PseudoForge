@@ -811,7 +811,7 @@ ui_why_not() {
 # Element selection
 # ---------------------------------------------------------------------------
 ui_pick_elements() {
-    local c avail n
+    local c avail n description selection
 
     # Filter elements by what the chosen profile, family, functional and relativity can make.
     avail=$(ui_available_elements)
@@ -823,18 +823,17 @@ ui_pick_elements() {
         return 4
     fi
 
-    local subtitle
     if [ -n "${SPEC[profile]:-}" ] && [ "${SPEC[profile]}" != "pseudoforge-auto" ]; then
-        subtitle="\n${PROF_LABEL[${SPEC[profile]}]:-${SPEC[profile]}}, $(upper "${SPEC[family]}"), $(upper "$(xc_qe_string "${SPEC[xc]}")"), $(rel_label "${SPEC[rel]}")
-covers $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
+        description="\n${PROF_LABEL[${SPEC[profile]}]:-${SPEC[profile]}}, $(upper "${SPEC[family]}"), $(upper "$(xc_qe_string "${SPEC[xc]}")"), $(rel_label "${SPEC[rel]}")
+covers $n element(s)."
     else
-        subtitle="\n$(upper "${SPEC[family]}"), $(upper "$(xc_qe_string "${SPEC[xc]}")"), $(rel_label "${SPEC[rel]}")
-can be made for $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
+        description="\n$(upper "${SPEC[family]}"), $(upper "$(xc_qe_string "${SPEC[xc]}")"), $(rel_label "${SPEC[rel]}")
+can be made for $n element(s)."
     fi
 
     while : ; do
         UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
-        c=$(ui_menu "Elements" "$subtitle" 21 9 \
+        c=$(ui_menu "Elements" "$description\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n" 21 9 \
             table     "Pick from the periodic table (by period)" \
             supported "Everything these settings support ($n elements)" \
             preset    "A preset group (transition metals, lanthanides, ...)" \
@@ -846,7 +845,7 @@ can be made for $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
             table)     ui_elements_by_period "$avail" ;;
             supported) CLI_ELEMENTS=$(printf '%s' "$avail" | tr '\n' ' ') ;;
             preset)    ui_elements_preset "$avail" ;;
-            type)      CLI_ELEMENTS=$(ui_input "Element selection" \
+            type)      if selection=$(ui_input "Element selection" \
 "Symbols, names or atomic numbers, comma or space separated.
 
   Fe,Si,O            explicit
@@ -855,7 +854,9 @@ can be made for $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
   series:lanthanide  transition | actinide | halogen | noble | ...
   period:4  group:16
   transition-metals  lanthanides  actinides  main-group  magnetic
-  all                everything" "${CLI_ELEMENTS:-}") || true ;;
+  all                everything" 18 74 "${CLI_ELEMENTS:-}"); then
+                           CLI_ELEMENTS=$selection
+                       fi ;;
             review)    ui_review_elements "$avail" ;;
             finish)
                 if [ -z "$(trim "${CLI_ELEMENTS:-}")" ]; then
@@ -865,6 +866,10 @@ can be made for $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
                 local -a chosen=() unmakeable=() makeable=()
                 # shellcheck disable=SC2086
                 mapfile -t chosen < <(el_expand ${CLI_ELEMENTS})
+                if [ ${#chosen[@]} -eq 0 ]; then
+                    ui_msg "No matching elements" "Enter a valid element or selector." 9 60
+                    continue
+                fi
                 for e in "${chosen[@]}"; do
                     if printf '%s\n' "$avail" | grep -qx "$e"; then
                         makeable+=("$e")
@@ -878,8 +883,8 @@ can be made for $n element(s).\n\nCurrent selection: ${CLI_ELEMENTS:-<none>}\n"
 
   ${unmakeable[*]:-}
 
-They will be reported as skipped.  Drop them and continue with the rest?" 16 74 \
-                        && CLI_ELEMENTS="${makeable[*]:-}"
+Drop them and continue with the rest?" 16 74 || continue
+                    CLI_ELEMENTS="${makeable[*]:-}"
                 fi
                 [ -n "$(trim "${CLI_ELEMENTS:-}")" ] || { ui_msg "Nothing left" "Every element was dropped." 9 60; continue; }
                 return 0 ;;

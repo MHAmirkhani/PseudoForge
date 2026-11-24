@@ -75,6 +75,8 @@ section "element selection"
 assert_eq "symbol"     "1"   "$("$PSM" generate -e Fe --dry-run -o "$TMP/s1" -q >/dev/null 2>&1; ls "$TMP/s1/inputs" | wc -l | tr -d ' ')"
 assert_eq "range 1-10" "10"  "$("$PSM" generate -e 1-10 --dry-run -o "$TMP/s2" -q >/dev/null 2>&1; ls "$TMP/s2/inputs" | wc -l | tr -d ' ')"
 assert_eq "exclusion"  "9"   "$("$PSM" generate -e 1-10 -e '!He' --dry-run -o "$TMP/s3" -q >/dev/null 2>&1; ls "$TMP/s3/inputs" | wc -l | tr -d ' ')"
+assert_ok "mixed comma lists and selectors build" "$PSM" generate -e C -e Fe,Si -e '!Si' -e O --dry-run -o "$TMP/s-mixed" -q
+assert_eq "comma lists preserve surrounding selectors and exclusions" "elements=C O Fe" "$(grep '^elements=' "$TMP/s-mixed/manifest")"
 assert_eq "by name"    "1"   "$("$PSM" generate -e iron --dry-run -o "$TMP/s4" -q >/dev/null 2>&1; ls "$TMP/s4/inputs" | wc -l | tr -d ' ')"
 assert_eq "by Z"       "1"   "$("$PSM" generate -e 26 --dry-run -o "$TMP/s5" -q >/dev/null 2>&1; ls "$TMP/s5/inputs" | wc -l | tr -d ' ')"
 assert_match "lanthanides" "Lu" bash -c "\"$PSM\" generate -e lanthanides --dry-run -o \"$TMP/s6\" -q >/dev/null 2>&1; ls \"$TMP/s6/inputs\""

@@ -244,6 +244,32 @@ case " $paw_els " in
     *) bad_ "paw available elements missing Fe/Si: $paw_els" ;;
 esac
 
+printf '\n%s== interactive element selection%s\n' "$DIM" "$RESET"
+if (
+    CLI_ELEMENTS=
+    ui_available_elements() { printf 'Fe\nSi\n'; }
+    ui_menu() {
+        printf '%s\n' "$2" >> "$TMP/element-menus"
+        case $(grep -c 'Current selection' "$TMP/element-menus") in
+            1|2) printf 'type\n' ;;
+            3) printf 'finish\n' ;;
+            *) return 1 ;;
+        esac
+    }
+    ui_input() {
+        [ "$3" = 18 ] && [ "$4" = 74 ] || return 1
+        printf '%s\n' "$5" >> "$TMP/element-inputs"
+        if [ -z "$5" ]; then printf 'Si\n'; else return 1; fi
+    }
+    ui_pick_elements && [ "$CLI_ELEMENTS" = Si ] &&
+        [ "$(grep -c 'Current selection: Si' "$TMP/element-menus")" = 2 ] &&
+        [ "$(cat "$TMP/element-inputs")" = $'\nSi' ]
+); then
+    ok_ "element input refreshes the current selection and Back preserves it"
+else
+    bad_ "element input refresh or Back lost the selected element"
+fi
+
 printf '\n%s== going back through the wizard%s\n' "$DIM" "$RESET"
 if (
     # Drive the real wizard loop, substituting menu responses for keypresses.
