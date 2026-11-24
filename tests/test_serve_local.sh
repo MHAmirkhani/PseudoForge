@@ -14,6 +14,18 @@ ok_()   { printf '  %sPASS%s  %s\n' "$GREEN" "$RESET" "$1"; pass=$((pass + 1)); 
 bad_()  { printf '  %sFAIL%s  %s\n' "$RED" "$RESET" "$1"; [ -n "${2:-}" ] && printf '        %s\n' "$2"; fail=$((fail + 1)); }
 skip_() { printf '  %sSKIP%s  %s\n' "$YELLOW" "$RESET" "$1"; skip=$((skip + 1)); }
 
+help_output=$(PORT=invalid bash "$SCRIPT" --help)
+if [[ "$help_output" == Usage:* && "$help_output" != *"== starting"* ]]; then
+    ok_ "help exits before starting the API or frontend"
+else
+    bad_ "help must document the command without starting it"
+fi
+if bash "$SCRIPT" --unknown > /dev/null 2>&1; then
+    bad_ "serve-local accepts an unknown argument"
+else
+    ok_ "serve-local rejects an unknown argument"
+fi
+
 printf '\n%s== proxy immunity%s\n' "$DIM" "$RESET"
 # 1. no_proxy exported near top
 grep -qE 'export (no_proxy NO_PROXY|NO_PROXY no_proxy)' "$SCRIPT" \

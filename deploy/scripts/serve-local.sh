@@ -25,6 +25,18 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
+case "${1:-}" in
+    -h|--help)
+        printf 'Usage: deploy/scripts/serve-local.sh [--check]\n\n'
+        printf 'Serve the frontend, documentation and API on Linux or WSL.\n'
+        printf 'Use --check to verify the local setup without starting servers.\n'
+        printf 'Set HOST, PORT and API_PORT in the environment (defaults 127.0.0.1, 8080 and 8099).\n'
+        exit 0
+        ;;
+    --check|'') ;;
+    *) printf 'Unknown argument %s. Use --help.\n' "$1" >&2; exit 2 ;;
+esac
+
 # Internal probes must not go through a proxy. The user may have
 # http_proxy exported for other work; an internal probe to 127.0.0.1
 # that tunnels through that proxy is not a probe of this machine.

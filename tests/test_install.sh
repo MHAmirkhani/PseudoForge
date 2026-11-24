@@ -32,7 +32,7 @@ done
 TEST_HOME="$TEST_TMP/fake_home"
 mkdir -p "$TEST_HOME"
 deb_out=$(HOME="$TEST_HOME" FAKE_DISTRO=debian "$ROOT/install.sh" --deps --dry-run --yes 2>&1)
-if printf '%s\n' "$deb_out" | grep -q "apt-get install -y gfortran gcc make libblas-dev liblapack-dev unzip curl"; then
+if printf '%s\n' "$deb_out" | grep -q "apt-get install -y gfortran gcc make libblas-dev liblapack-dev unzip curl tar gzip patch python3"; then
     ok_ "debian dry-run: prints expected apt-get command with build packages"
 else
     bad_ "debian dry-run: unexpected output" "$deb_out"

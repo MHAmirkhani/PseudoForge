@@ -85,12 +85,17 @@ const {AxeBuilder} = require('@axe-core/playwright');
       search: {strategy: 'adaptive', training_core_hours: 0.05, trial_order: ['fixture']},
       resource_accounting: {training_trial_cpu_seconds: 20.5, training_elapsed_core_hours: 0.01},
       reference_kinds: ['synthetic-test'], pareto: [], test: {passes: false, convergence: {passes: false}},
-      results: [{id: '<img src=x onerror=alert(1)>', status: 'evaluated', training: {cost_seconds: 1, worst_normalized_error: 0.2, convergence: {passes: true}}}]};
+      results: [{id: '<img src=x onerror=alert(1)>', status: 'evaluated', training: {
+        passes: false, cost_seconds: 1, worst_normalized_error: 0.2,
+        convergence: {passes: false, levels: [{from_base: {worst_normalized_drift: 1.5}}]}
+      }}]};
     await page.locator('#design-report-file').setInputFiles({name: 'report.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(report))});
     await page.getByText('Synthetic test data: these results are not a physical verification.', {exact: true}).waitFor();
     assert.equal(await page.locator('#design-results img').count(), 0);
     assert.match(await page.locator('#design-results').innerText(), /<img src=x/);
     assert.equal(await page.getByRole('columnheader', {name: 'Numerical stability'}).count(), 1);
+    assert.equal(await page.getByRole('cell', {name: 'Rejected', exact: true}).count(), 1);
+    assert.equal(await page.getByRole('cell', {name: 'Failed · drift/limit 1.500', exact: true}).count(), 1);
     assert.equal(await page.getByText('Held-out numerical stability failed.', {exact: true}).count(), 1);
     assert.equal(await page.getByText('Held-out evaluation paused. Resume from the local output directory.', {exact: true}).isVisible(), true);
     await page.getByText('Search allocation and budget', {exact: true}).click();

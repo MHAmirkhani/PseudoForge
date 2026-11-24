@@ -66,6 +66,15 @@ def keys(obj, allowed, label):
         raise ValueError(f"unknown {label} keys: {', '.join(sorted(unknown))}")
 
 
+def unique_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
 def identifier(value, label):
     if not isinstance(value, str) or not IDENTIFIER.fullmatch(value):
         raise ValueError(f"invalid {label}: {value!r}")
@@ -165,15 +174,7 @@ def convergence_settings(protocol):
 
 
 def load_protocol(path):
-    def unique(pairs):
-        obj = {}
-        for key, value in pairs:
-            if key in obj:
-                raise ValueError(f"duplicate JSON key: {key}")
-            obj[key] = value
-        return obj
-
-    protocol = json.loads(path.read_text(), object_pairs_hook=unique)
+    protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
     keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search"}, "protocol")
     if type(protocol.get("schema_version")) is not int or protocol["schema_version"] != 1:
         raise ValueError("schema_version must be 1")
@@ -539,8 +540,14 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
                 raise ValueError("unresolved input template token")
             (folder / "input.in").write_text(rendered)
             logfile = folder / "output.out"
-            durations.append(execute([pw], folder, logfile, env, protocol["timeout_seconds"],
-                                     rendered.encode(), deadline=deadline, check_stop=check_stop))
+            try:
+                duration = execute([pw], folder, logfile, env, protocol["timeout_seconds"],
+                                   rendered.encode(), deadline=deadline, check_stop=check_stop)
+            except ValueError as error:
+                if logfile.is_file() and "S matrix not positive definite" in logfile.read_text(errors="replace"):
+                    raise ValueError(f"QE overlap matrix is not positive definite; see {logfile}") from error
+                raise
+            durations.append(duration)
             measurements.append(parse_qe(logfile.read_text(errors="replace"), len(case["composition"])))
         # Single-point calculations must be reproducible within their own
         # stated tolerances; use the worst error over repeats, never the best.
@@ -568,17 +575,18 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
 def numerical_drift(cases, earlier, later, fraction):
     """Compare the actual observables, including the signed relative energies."""
     by_id = {case["id"]: case for case in cases}
-    last = {case["id"]: case["measurements"][0] for case in later["cases"]}
-    samples = {case["id"]: case["measurements"] for case in earlier["cases"]}
+    first_samples = {case["id"]: case["measurements"] for case in earlier["cases"]}
+    last_samples = {case["id"]: case["measurements"] for case in later["cases"]}
     errors = {}
-    for repeat in range(len(next(iter(samples.values())))):
-        first = {name: values[repeat] for name, values in samples.items()}
-        reference = {name: {**case, "reference": first[name]} for name, case in by_id.items()}
-        for name, case in reference.items():
-            observed = measure_errors(case, last[name], last, reference)
-            error = errors.setdefault(name, {})
-            for metric, value in observed.items():
-                error[metric] = max(value, error.get(metric, 0.0))
+    for first_repeat in range(len(next(iter(first_samples.values())))):
+        reference = {name: {**case, "reference": first_samples[name][first_repeat]} for name, case in by_id.items()}
+        for last_repeat in range(len(next(iter(last_samples.values())))):
+            last = {name: values[last_repeat] for name, values in last_samples.items()}
+            for name, case in reference.items():
+                observed = measure_errors(case, last[name], last, reference)
+                error = errors.setdefault(name, {})
+                for metric, value in observed.items():
+                    error[metric] = max(value, error.get(metric, 0.0))
     worst = max((value / by_id[name]["tolerances"][metric]) / fraction
                 for name, metrics in errors.items() for metric, value in metrics.items())
     return {"changes": errors, "worst_normalized_drift": worst, "passes": worst <= 1}
@@ -591,6 +599,8 @@ def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, che
         return result
     check = protocol["convergence"]
     result["reference_passes"] = result["passes"]
+    result["base_worst_normalized_error"] = result["worst_normalized_error"]
+    result["qualification_scf_seconds"] = result["cost_seconds"]
     result["convergence"] = {"passes": False, "levels": []}
     record = result["convergence"]
     previous = result
@@ -607,6 +617,8 @@ def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, che
             result["passes"] = False
             return result
         record["levels"].append(entry)
+        result["worst_normalized_error"] = max(result["worst_normalized_error"], assessed["worst_normalized_error"])
+        result["qualification_scf_seconds"] += assessed["cost_seconds"]
         previous = assessed
     record["passes"] = all(level["from_previous"]["passes"] and level["from_base"]["passes"]
                            for level in record["levels"])

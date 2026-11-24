@@ -43,4 +43,4 @@ atompaw	4.2.0.6-git914acde	https://github.com/atompaw/atompaw	-	atompaw.tar.gz
 ape	2.4.0-git5b95184	https://gitlab.com/ape/ape	-	ape.tar.gz
 libxc	7.1.2	https://gitlab.com/libxc/libxc	-	libxc.tar.gz
 gsl	2.7.1	https://ftp.gnu.org/gnu/gsl/gsl-2.7.1.tar.gz	-	gsl-2.7.1.tar.gz
-adpack	2.2-pseudoforge1	http://www.openmx-square.org/adpack/adpack.html	-	adpack2.2.tar.gz
+adpack	2.2-pseudoforge2	http://www.openmx-square.org/adpack/adpack.html	904943098304e8735e94535b3080e5e89197a4abb79f33aa12639f34d9e2a368	adpack2.2.tar.gz

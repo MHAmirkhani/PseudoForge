@@ -169,5 +169,6 @@ nav:
       - Single-engine control: contributing/single-engine-control.md
       - v1.4.0 verification: contributing/v1.4.0-verification.md
       - v1.4.0 progress: contributing/v1.4.0-progress.md
+      - CPC execution plan: contributing/cpc-execution-plan.md
       - Final release plan: contributing/final-release-plan.md
       - Changelog: contributing/changelog.md

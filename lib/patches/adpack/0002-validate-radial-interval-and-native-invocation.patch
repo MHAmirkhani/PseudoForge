@@ -1,0 +1,81 @@
+--- a/source/adpack.c
++++ b/source/adpack.c
+@@ -24,2 +24,4 @@
+
++#include <errno.h>
++#include <limits.h>
+ #include <stdio.h>
+@@ -40,3 +42,8 @@
+ {
+-  int i,k,po,ip;
++  int i,k,ip=-1;
++
++  if (argc < 2 || strcmp(argv[1], "-nt") == 0){
++    fprintf(stderr, "usage: adpack inputfile [-nt threads]\n");
++    return EXIT_FAILURE;
++  }
+
+@@ -49,23 +56,21 @@
+
+-  po = 0;
+-  for (i=0; i<argc; i++){
+-    if ( strcmp(argv[i],"-nt")==0 ){
+-      po = 1;
+-      ip = i;
+-    }
+-  }
+-
+-  if ( (argc-1)<(ip+1) ){
+-    printf("cannot find the number of threads\n");
+-    exit(0);
++  for (i=2; i<argc; i++){
++    if (strcmp(argv[i], "-nt") == 0) ip = i;
+   }
+
+-  if ( po==1 ){
+-
+-    openmp_threads_num = atoi(argv[ip+1]);
+-
+-    if (openmp_threads_num<=0){
+-      printf("check the number of threads\n");
+-      exit(0);
++  if (ip >= 0){
++    char *end;
++    long threads;
++
++    if (ip + 1 >= argc){
++      fprintf(stderr, "cannot find the number of threads\n");
++      return EXIT_FAILURE;
++    }
++    errno = 0;
++    threads = strtol(argv[ip+1], &end, 10);
++    if (errno || *end || threads < 1 || threads > INT_MAX){
++      fprintf(stderr, "check the number of threads\n");
++      return EXIT_FAILURE;
+     }
++    openmp_threads_num = (int)threads;
+   }
+--- a/source/readfile.c
++++ b/source/readfile.c
+@@ -33,3 +33,3 @@
+     printf("Failure of reading the input file.\n");
+-    exit(0);
++    exit(EXIT_FAILURE);
+   }
+@@ -285,2 +285,6 @@
+   input_int("grid.num.output",&Grid_Num_Output, 2000);
++  if (Grid_Num_Output < 2){
++    fprintf(stderr, "grid.num.output must be at least 2\n");
++    po++;
++  }
+
+@@ -326,3 +330,9 @@
+   if (VPP_switch==4)  Grid_Xmax = log(GVPS_Rcut);
++  if (!isfinite(Grid_Xmin) || !isfinite(Grid_Xmax) ||
++      exp(Grid_Xmin) <= 0.0 || !isfinite(exp(Grid_Xmax)) ||
++      !(exp(Grid_Xmin) < exp(Grid_Xmax))){
++    fprintf(stderr, "grid.xmin and grid.xmax must define positive, finite, increasing radii\n");
++    po++;
++  }
+
+   input_int("number.vps",&Number_VPS,0);

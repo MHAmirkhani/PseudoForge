@@ -79,11 +79,17 @@ fi
 
 if have patch; then
     archive=$ROOT/engines-src/adpack2.2.tar.gz
+    src="$TEST_TMP/adpack2.2"
     fix=$ROOT/lib/patches/adpack/0001-check-radial-grid-and-scf-bounds.patch
-    if tar -xf "$archive" -C "$TEST_TMP" adpack2.2/source/readfile.c adpack2.2/source/FEMHF_All_Electron.c &&
-        patch -d "$TEST_TMP/adpack2.2" -p1 -F0 --batch --forward < "$fix" >/dev/null &&
-        patch -d "$TEST_TMP/adpack2.2" -p1 -F0 --batch --reverse --dry-run < "$fix" >/dev/null &&
-        grep -q 'ASIZE1<Grid_Num' "$TEST_TMP/adpack2.2/source/readfile.c"; then
+    radial_fix=$ROOT/lib/patches/adpack/0002-validate-radial-interval-and-native-invocation.patch
+    if tar -xf "$archive" -C "$TEST_TMP" adpack2.2/source/adpack.c adpack2.2/source/readfile.c adpack2.2/source/FEMHF_All_Electron.c &&
+        patch -d "$src" -p1 -F0 --batch --forward < "$fix" >/dev/null &&
+        patch -d "$src" -p1 -F0 --batch --forward < "$radial_fix" >/dev/null &&
+        patch -d "$src" -p1 -F0 --batch --reverse --dry-run < "$fix" >/dev/null &&
+        patch -d "$src" -p1 -F0 --batch --reverse --dry-run < "$radial_fix" >/dev/null &&
+        grep -q 'ASIZE1<Grid_Num' "$src/source/readfile.c" &&
+        grep -q 'Grid_Num_Output < 2' "$src/source/readfile.c" &&
+        grep -q 'if (ip >= 0)' "$src/source/adpack.c"; then
         ok_ "native bounds fix applies to the pinned source and recognizes a patched tree"
     else
         bad_ "native input bounds patch is incompatible with the pinned source"

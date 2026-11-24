@@ -7,11 +7,13 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
 spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_design.py")
 design = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(design)
@@ -276,6 +278,79 @@ JOB DONE.
         self.assertAlmostEqual(drift["changes"]["b"]["relative_energy_Ry_atom"], 0.004)
         self.assertFalse(drift["passes"])
 
+    def test_numerical_drift_checks_every_repeat_in_both_settings(self):
+        cases = [
+            {"id": "a", "composition": ("Si",), "tolerances": {}},
+            {"id": "b", "relative_to": "a", "composition": ("Si", "Si"),
+             "tolerances": {"relative_energy_Ry_atom": 0.01}},
+        ]
+        def observations(anchor, relative):
+            return {"cases": [{"id": key, "measurements": [{"energy_Ry": x} for x in values]}
+                              for key, values in (("a", anchor), ("b", relative))]}
+        first = observations([-100, -102], [-100, -102])
+        second = observations([-110, -111], [-110, -111.004])
+        forward = design.numerical_drift(cases, first, second, 0.1)
+        backward = design.numerical_drift(cases, second, first, 0.1)
+        self.assertEqual(forward, backward)
+        self.assertAlmostEqual(forward["changes"]["b"]["relative_energy_Ry_atom"], 0.002)
+        self.assertFalse(forward["passes"])
+
+    def test_fixed_upf_study_isolates_declared_axis_and_archives_input(self):
+        self.protocol["convergence"] = {
+            "base_k_mesh": [1, 1, 1], "tolerance_fraction": 0.1,
+            "levels": [{"ecutwfc": 40, "ecutrho": 320, "k_mesh": [1, 1, 1]}],
+        }
+        self.load()
+        data = {"settings": {
+            "base": {"ecutwfc": 30, "ecutrho": 240, "k_mesh": [1, 1, 1], "conv_thr": 1e-10},
+            "tight": {"ecutwfc": 30, "ecutrho": 240, "k_mesh": [1, 1, 1], "conv_thr": 1e-12},
+        }, "comparisons": {"scf": {"from": "base", "to": "tight", "changed": ["ecutwfc"]}}}
+        manifest, output, upf, solver = (self.root / name for name in ("study.json", "study", "Si.UPF", "pw-stub"))
+        upf.write_text("fixed mock UPF")
+        solver.write_text("""#!/usr/bin/env python3
+import sys
+source = sys.stdin.read()
+assert 'celldm(1)=11' in source
+force = 0.0005 if 'conv_thr=1e-12' in source else 0
+print('! total energy = -10 Ry')
+print(f'atom 1 type 1 force = {force} 0 0')
+print('JOB DONE.')
+""")
+        solver.chmod(0o755)
+        command = [sys.executable, str(ROOT / "examples/engine-pairs/evaluate_qe_convergence.py"),
+                   str(self.root / "protocol.json"), str(manifest), "--upf", str(upf),
+                   "--upf-sha256", design.digest(upf), "--pw", str(solver), "--split", "test", "-o", str(output)]
+        design.write_json(manifest, data)
+        invalid = subprocess.run(command, text=True, capture_output=True, timeout=15)
+        self.assertIn("changed must list exactly", invalid.stderr)
+        self.assertFalse(output.exists())
+        data["comparisons"]["scf"]["changed"] = ["conv_thr"]
+        design.write_json(manifest, data)
+        result = subprocess.run(command, text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        report = json.loads((output / "report.json").read_text())
+        self.assertEqual(report["stage"], "complete")
+        self.assertEqual(report["input_sha256"]["pseudos/Si.UPF"], design.digest(upf))
+        self.assertTrue(report["assessments"]["tight"]["passes"])
+        self.assertFalse(report["numerical_passes"])
+        self.assertAlmostEqual(report["comparisons"]["scf"]["worst_normalized_drift"], 5.0)
+        solver.write_text("#!/bin/sh\nprintf '%s\\n' 'S matrix not positive definite'\nexit 28\n")
+        failed_output = self.root / "overlap-failure"
+        failed = subprocess.run([*command[:-1], str(failed_output)], text=True, capture_output=True, timeout=15)
+        self.assertEqual(failed.returncode, 2, failed.stderr)
+        report = json.loads((failed_output / "report.json").read_text())
+        self.assertIn("QE overlap matrix is not positive definite", report["assessments"]["tight"]["error"])
+
+    def test_gth_scalar_replay_accepts_zero_padding_but_detects_changed_coefficient(self):
+        from evaluate_gth_abinit import TABLES, scalar_payload
+
+        cp2k = scalar_payload(TABLES / "cp2k/pbe/Si-q4", abinit=False)
+        source = TABLES / "abinit/pbe/Si-q4"
+        self.assertEqual(cp2k, scalar_payload(source, abinit=True))
+        different = self.root / "Si.abinit"
+        different.write_text(source.read_text().replace("2.43127673", "2.43127674"))
+        self.assertNotEqual(cp2k, scalar_payload(different, abinit=True))
+
     def test_end_to_end_rejects_numerical_drift_even_with_reference_passes(self):
         self.protocol["convergence"] = {
             "base_k_mesh": [4, 4, 4], "tolerance_fraction": 0.1,
@@ -300,6 +375,9 @@ JOB DONE.
         assessment = report["results"][0]["training"]
         self.assertTrue(assessment["reference_passes"])
         self.assertTrue(assessment["convergence"]["levels"][0]["assessment"]["passes"])
+        self.assertEqual(assessment["base_worst_normalized_error"], 0)
+        self.assertAlmostEqual(assessment["worst_normalized_error"], 0.5)
+        self.assertGreater(assessment["qualification_scf_seconds"], assessment["cost_seconds"])
         self.assertFalse(assessment["convergence"]["passes"])
         self.assertIsNone(report["selected"])
 

@@ -64,6 +64,13 @@ valence and scans three radii. Compare it with the radius-only arms. The
 combined intervention changes two ingredients in the construction, so a
 matched factorial study is needed to attribute an improvement to either one.
 
+Pass `--element Mg` to prepare the corresponding magnesium pilot. The BCC
+and FCC Mg cells are training groups, and the cubic MgO and MgO₂ prototypes
+are evaluation groups. Check the valence configurations before assigning
+arms. The bundled SG15 and PSlibrary US Mg decks include 2s/2p semicore and
+generate ten-valence datasets. The default AtomPAW Mg deck uses two valence
+electrons and needs a separate comparison for an isolated radius intervention.
+
 ## Paired local-budget comparison
 
 Use the same candidate pool and train/test cases for seeded random, uniform,
@@ -81,3 +88,8 @@ python3 examples/design-si-eos/compare_search.py ./si-protocol.json \
 Run on a quiet or reserved host. The train/held-out volume split of the
 Si example gives a same-family pilot. Use independent material families
 and more prespecified seeds to estimate a transferable search advantage.
+
+With a pooled protocol, add `--single-arm ld1 us` to compare a fixed
+engine/formulation chosen on development data with the pooled policies.
+The single-arm run uses the same Bayesian algorithm, trial cap and elapsed
+training budget. It samples only candidates in the declared arm.

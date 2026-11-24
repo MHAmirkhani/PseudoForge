@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check ADPACK He VPS files with OpenMX at isolated-atom or He dimer geometries."""
+"""Check ADPACK He and Ne VPS files in OpenMX using closed-shell geometries."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -14,18 +14,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import pf_design as design
 
 SETTINGS = (("He8.0", 220), ("He8.0", 300), ("He10.0", 300))
-DIMER_SETTINGS = (("He8.0", 220, "s3p2d1"), ("He8.0", 320, "s3p2d1"),
-                  ("He10.0", 320, "s4p3d2f1"), ("He10.0", 400, "s4p3d2f1"))
-DISTANCES = (("compressed", 1.5), ("intermediate", 2.25), ("anchor", 3.0))
+DIMER_SETTINGS = {
+    "He": (("He8.0", 220, "s3p2d1"), ("He8.0", 320, "s3p2d1"),
+           ("He10.0", 320, "s4p3d2f1"), ("He10.0", 400, "s4p3d2f1")),
+    "Ne": (("Ne9.0", 220, "s3p3d2"), ("Ne9.0", 320, "s3p3d2"),
+           ("Ne11.0", 320, "s4p4d3f2"), ("Ne11.0", 400, "s4p4d3f2")),
+}
+DISTANCES = {
+    "He": (("compressed", 1.5), ("intermediate", 2.25), ("anchor", 3.0)),
+    "Ne": (("compressed", 2.0), ("intermediate", 2.7), ("anchor", 4.0)),
+}
+SPIN_OCCUPATION = {"He": 1.0, "Ne": 4.0}
 AE_SETTINGS = (("aug-cc-pvtz", 5), ("aug-cc-pvqz", 5), ("aug-cc-pvqz", 7))
 HARTREE_TO_MEV = 27211.386245988
 
 
-def input_text(basis, cutoff, orbitals, distance):
-    label = "He" if distance is None else "He2"
-    positions = " 1 He 0.0 0.0 0.0 1.0 1.0"
+def input_text(basis, cutoff, orbitals, distance, element):
+    label = element if distance is None else element + "2"
+    occupation = SPIN_OCCUPATION[element]
+    positions = f" 1 {element} 0.0 0.0 0.0 {occupation} {occupation}"
     if distance is not None:
-        positions = f" 1 He 4.0 5.0 5.0 1.0 1.0\n 2 He {4 + distance:.8f} 5.0 5.0 1.0 1.0"
+        positions = (f" 1 {element} 4.0 5.0 5.0 {occupation} {occupation}\n"
+                     f" 2 {element} {4 + distance:.8f} 5.0 5.0 {occupation} {occupation}")
     return f"""System.CurrrentDir ./
 System.Name {label}
 DATA.PATH ./data
@@ -33,7 +43,7 @@ level.of.stdout 2
 level.of.fileout 0
 Species.Number 1
 <Definition.of.Atomic.Species
- He {basis}-{orbitals} HeTrial
+ {element} {basis}-{orbitals} {element}Trial
 Definition.of.Atomic.Species>
 Atoms.Number {1 if distance is None else 2}
 Atoms.SpeciesAndCoordinates.Unit Ang
@@ -54,7 +64,7 @@ scf.Mixing.StartPulay 6
 """
 
 
-def evaluate(trial, source_dir, output, solver, bases, env, settings, geometries, timeout):
+def evaluate(trial, source_dir, output, solver, bases, env, settings, geometries, timeout, element):
     vps = source_dir / trial["output"]
     if design.digest(vps) != trial["sha256"]:
         raise ValueError("VPS checksum differs from the native report")
@@ -67,11 +77,12 @@ def evaluate(trial, source_dir, output, solver, bases, env, settings, geometries
             pao.mkdir(parents=True)
             target = case / "data/VPS"
             target.mkdir()
-            shutil.copyfile(vps, target / "HeTrial.vps")
+            shutil.copyfile(vps, target / f"{element}Trial.vps")
             shutil.copyfile(bases[basis], pao / bases[basis].name)
-            (case / "He.dat").write_text(input_text(basis, cutoff, orbitals, distance))
+            deck = f"{element}.dat"
+            (case / deck).write_text(input_text(basis, cutoff, orbitals, distance, element))
             logfile = case / "stdout.log"
-            timings[name] = design.execute([solver, "He.dat", "-nt", "1"], case, logfile, env, timeout)
+            timings[name] = design.execute([solver, deck, "-nt", "1"], case, logfile, env, timeout)
             log = logfile.read_text(errors="replace")
             total = re.findall(r"^\s*Utot\s*=\s*(" + design.NUMBER + r")", log, re.M)
             if "The SCF was achieved at MD=" not in log or "calculation was normally finished." not in log or not total:
@@ -92,7 +103,7 @@ def relative_meV(energies):
             for name, energy in energies.items() if name != "anchor"}
 
 
-def molecular_reference(output):
+def molecular_reference(output, element):
     # OpenMX's unpolarized PZ run uses the scalar component of the VPS.
     # Compare to spin-free X2C and record the scalar relativistic correction.
     from pyscf import __version__, dft, gto, lib
@@ -100,8 +111,9 @@ def molecular_reference(output):
     levels = []
     for basis, grid in AE_SETTINGS:
         energies = {}
-        for name, distance in DISTANCES:
-            molecule = gto.M(atom=f"He 0 0 0; He {distance} 0 0", basis=basis, unit="Angstrom", verbose=0)
+        for name, distance in DISTANCES[element]:
+            geometry = f"{element} 0 0 0; {element} {distance} 0 0"
+            molecule = gto.M(atom=geometry, basis=basis, unit="Angstrom", verbose=0)
             solvers = {"spin_free_x2c": dft.RKS(molecule).sfx2c1e()}
             if (basis, grid) == AE_SETTINGS[-1]:
                 solvers["nonrelativistic"] = dft.RKS(molecule)
@@ -115,7 +127,8 @@ def molecular_reference(output):
                 energies.setdefault(model, {})[name] = design.finite(energy, "PySCF energy")
         levels.append({"basis": basis, "grid_level": grid, "energy_Ha": energies})
     result = {"pyscf_version": __version__, "libxc_version": dft.libxc.__version__,
-              "xc": "LDA_X + LDA_C_PZ", "distance_angstrom": dict(DISTANCES), "levels": levels}
+              "xc": "LDA_X + LDA_C_PZ", "element": element,
+              "distance_angstrom": dict(DISTANCES[element]), "levels": levels}
     design.write_json(output / "all-electron.json", result)
     return result
 
@@ -161,27 +174,31 @@ def main():
     parser.add_argument("native_report", type=Path)
     parser.add_argument("--openmx", required=True)
     parser.add_argument("--pao-dir", type=Path, required=True, help="OpenMX DFT_DATA19/PAO")
-    parser.add_argument("--dimer", action="store_true", help="match He2 relative energies to PySCF all-electron LDA PZ")
+    parser.add_argument("--dimer", action="store_true", help="match dimer relative energies to PySCF all-electron PZ LDA")
+    parser.add_argument("--element", choices=DIMER_SETTINGS, default="He")
     parser.add_argument("--trials", nargs="+", metavar="ID", help="run only the named trials")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--timeout", type=int, default=600, help="wall time limit per OpenMX SCF, in seconds")
     parser.add_argument("-o", "--output", required=True, type=Path)
     args = parser.parse_args()
+    element = args.element
     executable = shutil.which(args.openmx)
     if not executable or min(args.jobs, args.timeout) < 1:
         parser.error("supply an installed OpenMX executable and positive jobs and timeout")
     solver = str(Path(executable).resolve())
-    settings = DIMER_SETTINGS if args.dimer else tuple((basis, cutoff, "s2p1") for basis, cutoff in SETTINGS)
-    geometries = DISTANCES if args.dimer else (("atom", None),)
+    if element != "He" and not args.dimer:
+        parser.error("use --dimer for the neon comparison")
+    settings = DIMER_SETTINGS[element] if args.dimer else tuple((basis, cutoff, "s2p1") for basis, cutoff in SETTINGS)
+    geometries = DISTANCES[element] if args.dimer else (("atom", None),)
     bases = {basis: args.pao_dir / f"{basis}.pao" for basis, _, _ in settings}
     if any(not path.is_file() for path in bases.values()):
-        parser.error("PAO directory needs the He8.0 and He10.0 bases")
+        parser.error("PAO directory must supply " + ", ".join(bases))
     native = json.loads(args.native_report.read_text())
     arms = [arm for arm in native["arms"] if
             (arm["engine"], arm["element"], arm["xc"], arm["relativity"], arm["format"]) ==
-            ("adpack", "He", "pz", "full", "openmx")]
+            ("adpack", element, "pz", "full", "openmx")]
     if len(arms) != 1:
-        parser.error("need one matched fully relativistic He/PZ ADPACK VPS arm")
+        parser.error(f"need one matched fully relativistic {element}/PZ ADPACK VPS arm")
     trials = [trial for trial in arms[0]["trials"] if not args.trials or trial["id"] in args.trials]
     selected = {trial["id"] for trial in trials}
     if args.trials and set(args.trials) - selected or args.dimer and ("default" not in selected or len(selected) < 2):
@@ -195,11 +212,12 @@ def main():
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
     if args.dimer:
-        report["scope"] = "scalar He2 deformation energies at matched PZ LDA and a measured basis/grid ladder"
-        reference = molecular_reference(args.output)
+        report["scope"] = f"scalar {element}2 deformation energies at matched PZ LDA and a measured basis/grid ladder"
+        reference = molecular_reference(args.output, element)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         runs = [(trial, pool.submit(evaluate, trial, args.native_report.parent, args.output, solver, bases,
-                                    env, settings, geometries, args.timeout)) for trial in trials if trial.get("output")]
+                                    env, settings, geometries, args.timeout, element))
+                for trial in trials if trial.get("output")]
         for trial, future in runs:
             try:
                 result = future.result()

@@ -36,6 +36,10 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--core-hours", type=float, required=True)
     parser.add_argument("--max-trials", type=int)
+    parser.add_argument("--single-arm", nargs=2, metavar=("ENGINE", "FAMILY"),
+                        help="also give Bayesian search a fixed engine/formulation chosen on development data")
+    parser.add_argument("--policies", nargs="+", choices=(*STRATEGIES, "single-arm-bayesian"),
+                        help="run only the named policies")
     args = parser.parse_args()
     budget = design.finite(args.core_hours, "core-hour budget", positive=True)
     if not 0 < budget <= sys.float_info.max / 3600:
@@ -51,6 +55,15 @@ def main():
     protocol = design.load_protocol(source)
     if source.read_bytes() != original:
         raise ValueError("protocol changed during validation")
+    policies = args.policies or [*STRATEGIES, *(("single-arm-bayesian",) if args.single_arm else ())]
+    if len(set(policies)) != len(policies) or ("single-arm-bayesian" in policies and not args.single_arm):
+        parser.error("supply distinct policies and a fixed arm for single-arm-bayesian")
+    arm_ids = set()
+    if args.single_arm:
+        arm_ids = {item["id"] for item in protocol["candidates"]
+                   if [item["engine"], item["family"]] == args.single_arm}
+        if not arm_ids:
+            parser.error("the fixed arm has no candidates in this protocol")
     limit = len(protocol["candidates"]) if args.max_trials is None else args.max_trials
     if not 1 <= limit <= len(protocol["candidates"]):
         parser.error("--max-trials must be within the expanded candidate count")
@@ -62,21 +75,28 @@ def main():
     for case in base["benchmarks"]:
         case["input"] = str(archive / case["input"])
     base["fixed_pseudos"] = {symbol: str(archive / file) for symbol, file in base["fixed_pseudos"].items()}
+    fixed_candidates = [item for item in base["candidates"] if item["id"] in arm_ids]
     runs = []
+    run_policies = {}
     for seed in args.seeds:
-        order = list(STRATEGIES)
+        order = list(policies)
         random.Random(seed).shuffle(order)
-        for strategy in order:
-            run = f"{seed}-{strategy}"
-            case_protocol = {**base, "search": {"strategy": strategy, "seed": seed, "max_trials": limit,
-                                                "training_core_hours": budget}}
+        for policy in order:
+            run = f"{seed}-{policy}"
+            fixed = policy == "single-arm-bayesian"
+            candidates = fixed_candidates if fixed else base["candidates"]
+            case_protocol = {**base, "candidates": candidates,
+                             "search": {"strategy": "bayesian" if fixed else policy, "seed": seed,
+                                        "max_trials": min(limit, len(candidates)), "training_core_hours": budget}}
             path = output / (run + ".json")
             design.write_json(path, case_protocol)
             design.load_protocol(path)
             runs.append(run)
+            run_policies[run] = policy
     manifest = {"scope": "paired local one-logical-CPU training budgets; setup and holdout measured separately",
                 "input_sha256": hashes, "solver_sha256": design.digest(solver), "training_core_hours": budget,
                 "max_trials": limit, "seeds": args.seeds, "run_order": runs,
+                "run_policies": run_policies, "fixed_arm": args.single_arm,
                 "run_protocol_sha256": {run: design.digest(output / (run + ".json")) for run in runs}}
     design.write_json(output / "comparison-plan.json", manifest)
     evidence = []
@@ -87,7 +107,7 @@ def main():
         with path.with_suffix(".log").open("w") as log:
             completed = subprocess.run(command, stdout=log, stderr=log)
         report = json.loads((path / "report.json").read_text())
-        evidence.append(summarize(run, completed.returncode, report))
+        evidence.append({**summarize(run, completed.returncode, report), "policy": run_policies[run]})
         design.write_json(output / "comparison-results.json", {"runs": evidence})
         print(run, evidence[-1]["selected"], evidence[-1]["meets_reference_constraints"], flush=True)
 

@@ -48,8 +48,8 @@ def format6(source, xc):
     return header.encode("ascii") + data
 
 
-def input_text(length, cutoff, mesh, xc):
-    return f"""pseudos "Si.fhi"
+def input_text(length, cutoff, mesh, xc, *, pseudo="Si.fhi", shift="0 0 0"):
+    return f"""pseudos "{pseudo}"
 ixc {IXC[xc]}
 acell 3*{length} bohr
 rprim 0 .5 .5
@@ -64,12 +64,22 @@ xred 0 0 0
 ecut {cutoff}
 ngkpt 3*{mesh}
 nshiftk 1
-shiftk 0 0 0
+shiftk {shift}
 tolvrs 1.0d-12
 nstep 80
 prtden 0
 prtwf 0
 """
+
+
+def parse_energy(log, case):
+    final = re.findall(r"^\s*etotal\s+(" + design.NUMBER + r")", log, re.M)
+    if not re.search(r"At SCF step[^\n]*=>converged\.", log) or "Calculation completed." not in log or not final:
+        raise ValueError(f"ABINIT did not report SCF convergence and a final energy in {case}")
+    energy = float(final[-1].lower().replace("d", "e"))
+    if not math.isfinite(energy):
+        raise ValueError(f"nonfinite final energy in {case}")
+    return energy
 
 
 def evaluate(native, trial, output, solver, env, xc, settings, lengths, timeout):
@@ -89,13 +99,7 @@ def evaluate(native, trial, output, solver, env, xc, settings, lengths, timeout)
             (case / "si.abi").write_text(input_text(length, cutoff, mesh, xc))
             times[name] = design.execute([solver, "si.abi"], case, case / "stdout.log", env, timeout)
             log = (case / "si.abo").read_text(errors="replace")
-            final = re.findall(r"^\s*etotal\s+(" + design.NUMBER + r")", log, re.M)
-            if not re.search(r"At SCF step[^\n]*=>converged\.", log) or "Calculation completed." not in log or not final:
-                raise ValueError(f"ABINIT did not report SCF convergence and a final energy in {case}")
-            energy = float(final[-1].lower().replace("d", "e"))
-            if not math.isfinite(energy):
-                raise ValueError(f"nonfinite final energy in {case}")
-            energies[name] = energy
+            energies[name] = parse_energy(log, case)
         level = {"ecut_Ha": cutoff, "k_mesh": mesh, "energy_Ha": energies, "wall_seconds": times,
                  "energy_Ry": {name: {"energy_Ry": 2 * energy} for name, energy in energies.items()}}
         if len(energies) == 2:

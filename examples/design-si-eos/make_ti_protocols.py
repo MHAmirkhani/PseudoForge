@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a paired Ti metal-to-oxide EOS pilot with fixed oxygen."""
+"""Generate a paired Ti or Mg metal-to-oxide EOS pilot with fixed oxygen."""
 import argparse
 import hashlib
 import json
@@ -12,15 +12,18 @@ from make_protocols import (
 
 OXIDE_SHA256 = "6dd6873cde0d80da9126ef9b5bc8f0489ee3e1ad27d2860fab719591579c11f9"
 ORIGIN = (0.0, 0.0, 0.0)
-FAMILIES = (
-    ("bcc", "train", "Ti-X/BCC", -3, 2, (("Ti", ORIGIN),)),
-    ("fcc", "train", "Ti-X/FCC", 2, 4, (("Ti", ORIGIN),)),
-    ("rocksalt", "test", "Ti-XO", 2, 4, (("Ti", ORIGIN), ("O", (0.5, 0.5, 0.5)))),
-    ("fluorite", "test", "Ti-XO2", 2, 4, (
-        ("Ti", ORIGIN), ("O", (0.25, 0.25, 0.25)), ("O", (0.75, 0.75, 0.75)),
-    )),
-)
-MASSES = {"Ti": 47.867, "O": 15.999}
+MASSES = {"Ti": 47.867, "Mg": 24.305, "O": 15.999}
+
+
+def families(element):
+    return (
+        ("bcc", "train", f"{element}-X/BCC", -3, 2, ((element, ORIGIN),)),
+        ("fcc", "train", f"{element}-X/FCC", 2, 4, ((element, ORIGIN),)),
+        ("rocksalt", "test", f"{element}-XO", 2, 4, ((element, ORIGIN), ("O", (0.5, 0.5, 0.5)))),
+        ("fluorite", "test", f"{element}-XO2", 2, 4, (
+            (element, ORIGIN), ("O", (0.25, 0.25, 0.25)), ("O", (0.75, 0.75, 0.75)),
+        )),
+    )
 
 
 def read_reference(path, checksum):
@@ -35,6 +38,7 @@ def main():
     parser.add_argument("unaries", type=Path)
     parser.add_argument("oxides", type=Path)
     parser.add_argument("oxygen_upf", type=Path, help="same scalar-PBE oxygen UPF for all candidates")
+    parser.add_argument("--element", choices=("Ti", "Mg"), default="Ti")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--k-mesh", type=int, default=12)
     parser.add_argument("--convergence-mesh", type=int, default=16)
@@ -43,6 +47,9 @@ def main():
     parser.add_argument("--stress-tolerance-kbar", type=float,
                         help="include hydrostatic stress inferred from the all-electron EOS fit")
     args = parser.parse_args()
+    element = args.element
+    if args.atompaw_semicore and element != "Ti":
+        parser.error("--atompaw-semicore describes the Ti 3s/3p intervention")
     if not 1 <= args.k_mesh < args.convergence_mesh:
         parser.error("convergence mesh must be larger than the positive base mesh")
     if args.stress_tolerance_kbar is not None and not 0 < args.stress_tolerance_kbar < float("inf"):
@@ -58,7 +65,7 @@ def main():
     args.output.mkdir(parents=True)
     shutil.copyfile(args.oxygen_upf, args.output / "O.fixed.UPF")
     cases = []
-    for family, split, key, ibrav, volume_factor, sites in FAMILIES:
+    for family, split, key, ibrav, volume_factor, sites in families(element):
         reference, checksum = references[split]
         fit = reference["BM_fit_data"][key]
         if reference["num_atoms_in_sim_cell"][key] != len(sites):
@@ -71,7 +78,7 @@ def main():
             volume = factor * fit["min_volume"]
             alat = (volume_factor * volume) ** (1 / 3) / ANGSTROM_PER_BOHR
             (args.output / filename).write_text(cubic_qe_input(
-                ibrav, alat, None, sites, "Ti", MASSES, stress=args.stress_tolerance_kbar is not None))
+                ibrav, alat, None, sites, element, MASSES, stress=args.stress_tolerance_kbar is not None))
             energy = eos_energy(volume, fit["min_volume"], fit["bulk_modulus_ev_ang3"], fit["bulk_deriv"])
             cases.append({
                 "id": case_id, "split": split, "group": family, "input": filename, "relative_to": f"{family}-{other}",
@@ -98,9 +105,10 @@ def main():
         base = {"engine": engine, "family": family, "profile": profile, "ecutwfc": 80, "ecutrho": 640}
         for mode, scales in (("default", (None,)), ("tuned", (0.97, 1.03))):
             protocol = {
-                "schema_version": 1, "element": "Ti", "xc": "pbe", "relativity": "scalar",
+                "schema_version": 1, "element": element, "xc": "pbe", "relativity": "scalar",
                 "timeout_seconds": 1200, "repeats": 1, "selection": "accuracy", "convergence": convergence,
-                "reference_description": "Bosoni et al. all-electron EOS fits; BCC/FCC Ti train, rocksalt TiO and fluorite TiO2 held out. Oxygen is fixed.",
+                "reference_description": (f"Bosoni et al. all-electron EOS fits; BCC/FCC {element} train, "
+                                          f"rocksalt {element}O and fluorite {element}O2 held out. Oxygen is fixed."),
                 "fixed_pseudos": {"O": "O.fixed.UPF"}, "benchmarks": cases,
                 "candidates": [
                     {**base, "id": "default" if scale is None else f"radius-{scale:.2f}",

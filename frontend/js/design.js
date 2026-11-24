@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const table = make('table');
     const head = make('thead'); const header = make('tr');
     const hasConvergence = report.results.some(result => result.training?.convergence);
-    const headings = ['Candidate', 'Status', 'Training time (s)', 'Worst error / tolerance', 'Training frontier'];
+    const headings = ['Candidate', 'Status', 'Base SCF time (s)', 'Worst error / tolerance', 'Training frontier'];
     if (hasConvergence) headings.push('Numerical stability');
     for (const text of headings) header.append(make('th', text));
     head.append(header); table.append(head);
@@ -100,8 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const training = result.training || {};
       const cost = Number.isFinite(training.cost_seconds) ? training.cost_seconds.toFixed(3) : '—';
       const error = Number.isFinite(training.worst_normalized_error) ? training.worst_normalized_error.toFixed(3) : '—';
-      const values = [result.id, result.error || result.status, cost, error, (report.pareto || []).includes(result.id) ? 'yes' : ''];
-      if (hasConvergence) values.push(training.convergence ? (training.convergence.passes ? 'Passed' : 'Failed') : 'Not measured');
+      const levels = Array.isArray(training.convergence?.levels) ? training.convergence.levels : [];
+      const failure = levels.find(level => typeof level?.error === 'string');
+      const status = result.error || failure?.error || (training.passes === true
+        ? 'Feasible' : training.passes === false ? 'Rejected' : result.status);
+      const values = [result.id, status, cost, error, (report.pareto || []).includes(result.id) ? 'yes' : ''];
+      if (hasConvergence) {
+        const ratios = levels.flatMap(level =>
+          [level?.from_base?.worst_normalized_drift, level?.from_previous?.worst_normalized_drift]
+        ).filter(Number.isFinite);
+        const outcome = training.convergence ? (training.convergence.passes ? 'Passed' : 'Failed') : 'Not measured';
+        values.push(ratios.length ? outcome + ' · drift/limit ' + Math.max(...ratios).toFixed(3) : outcome);
+      }
       for (const text of values) row.append(make('td', String(text || '—')));
       body.append(row);
     }

@@ -5,6 +5,29 @@
 **Reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0`  
 **Evidence root**: `/home/mammadzi/.codex/visualizations/2026/11/11/01a1ca5d-75d2-7eb3-bbc3-60e0b6ccaa8b/`
 
+## CPC qualification follow-up
+
+The development baseline for this follow-up is `a4b241f`. The benchmarks
+distinguish valid native files, numerically qualified consumer results, and
+measured physical improvements. Generation uses the requested native deck.
+Candidate promotion in `design` requires that the declared reference limits
+and numerical drift allowances pass.
+
+| Claim | Measurement and scope |
+| --- | --- |
+| ONCVPSP reduced the Si diamond EOS error after a p-channel residual-cutoff change. | Error on the evaluation volumes went from 1.885753 to 0.224082 meV/atom, with 0.0864 meV/atom combined numerical drift. Both splits use diamond. |
+| fhi98PP's Hamann deck reduced the Si diamond EOS error relative to its Troullier–Martins deck. | The separate scalar-PBE ABINIT run measured 1.729513 to 0.485596 meV/atom, with 0.04914 meV/atom combined numerical drift. Both splits use diamond. |
+| The ADPACK source patch prevents invalid native results. | With one output grid point the upstream binary exited successfully and wrote 23 nonfinite tokens. The patched binary returned failure and wrote no VPS. The valid He decks at 10,000 and 14,000 radial points produced byte-identical stock and patched VPS pairs. |
+| The published Si GTH potential is sensitive to its k mesh. | At fixed coefficients, the signed diamond energy difference changed by 14.857 meV/atom between 3³ and 4³ in CP2K (DZVP, 600/90 Ry) and by 14.513 meV/atom in ABINIT (45 Ha). At 3³ the CP2K DZVP-to-TZV2P change was 2.456 meV/atom. The ABINIT result changed by 0.010 meV/atom from 45 Ha/6³ to 55 Ha/8³, where it remained 3.534 meV/atom from the all-electron result. ABINIT used the same scalar matrices with spin–orbit disabled. |
+| A native atomic pass can miss a material failure. | Increasing the `ld1` Mg ultrasoft radii by 3% passed the atomic calculation. QE found a non-positive-definite overlap matrix for the compressed Mg BCC cell. The result remains rejected. |
+
+Previously examined silicon diamond, SiO, SiO₂, Ti, Ge and silicon-containing
+molecules are calibration cases. The Mg training campaigns and rare-gas
+dimers serve as pilots. Independent-family comparisons under matched budgets
+are tracked in the [CPC execution plan](cpc-execution-plan.md). Use the
+[reference-design guide](../how-to/reference-design.md) to reproduce the
+selection and numerical checks.
+
 ---
 
 ## 1. Subsystem Evidence Matrix (All Nine Engines)

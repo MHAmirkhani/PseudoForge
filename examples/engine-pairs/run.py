@@ -180,8 +180,10 @@ def native_diagnostics(engine, project, element):
     return {}
 
 
-def run_arm(output, engine, timeout, env, extended):
+def run_arm(output, engine, timeout, env, extended, adpack_element):
     element, xc, rel, family, profile, fmt, common, variants = ARMS[engine]
+    if engine == "adpack":
+        element = adpack_element
     if extended:
         variants += EXTENDED_VARIANTS.get(engine, ())
         if engine in SCALE_ENGINES:
@@ -237,6 +239,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--timeout", type=int, default=1200, help="per-candidate timeout in seconds")
     parser.add_argument("--engine", action="append", choices=ARMS)
+    parser.add_argument("--adpack-element", choices=("He", "Ne"), default="He")
     parser.add_argument("--extended", action="store_true", help="also screen typed engine-specific variants")
     args = parser.parse_args()
     if args.jobs < 1 or args.timeout < 1:
@@ -245,12 +248,18 @@ def main():
     output.mkdir()
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
+    try:
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+                                           stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.SubprocessError):
+        revision = None
     report = {"schema_version": 1, "scope": "native generation and engine-specific diagnostics",
-              "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "git_commit": revision, "runner_sha256": design.digest(__file__),
               "concurrent_arms": args.jobs, "extended": args.extended, "arms": []}
     engines = list(dict.fromkeys(args.engine or ARMS))
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        pending = {pool.submit(run_arm, output, engine, args.timeout, env, args.extended): engine for engine in engines}
+        pending = {pool.submit(run_arm, output, engine, args.timeout, env, args.extended, args.adpack_element): engine
+                   for engine in engines}
         arms = {}
         for job in as_completed(pending):
             engine = pending[job]

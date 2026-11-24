@@ -61,6 +61,27 @@ candidate on the other volumes. It uses the protocol's declared
 and QE wavefunction cutoff describe different numerical settings.
 Use `--jobs`, `--threads` and `--timeout` to fit the available CPU and memory.
 
+For a fixed-potential diagnostic, repeat `--level BASIS CUTOFF_RY REL_CUTOFF_RY K`
+to specify the CP2K levels. Compare two values of one setting at a time.
+A shell launcher can be supplied as the executable, with `--solver-binary`
+recording the digest of the CP2K binary it invokes.
+
+### Replay the same scalar GTH potential with plane waves
+
+The distributed Si GTH-PBE-q4 blocks for CP2K and ABINIT encode the same
+scalar local coefficients and nonlocal matrices. The ABINIT format includes
+spin–orbit coefficients and an extra zero-coupled p projector. The replay
+checks exact scalar coefficients before running ABINIT with `nspinor 1`. It
+uses the same Si diamond training cells and the Monkhorst–Pack mesh convention
+from the CP2K run. Compare signed deformation energies in meV/atom at matching
+meshes after independently checking the two consumers' numerical settings.
+
+```sh
+python3 examples/engine-pairs/evaluate_gth_abinit.py "$work/si/oncv-nc-default.json" \
+  --abinit /path/to/abinit --level 30 3 --level 45 3 --level 45 4 \
+  --level 45 6 --level 55 8 -o "$work/gth-plane-wave"
+```
+
 ## Check fhi98PP CPI records with ABINIT
 
 ```sh
@@ -99,7 +120,14 @@ using a Python environment with PySCF. The 3 Å geometry anchors the comparison
 at 1.5 and 2.25 Å. The report compares the scalar VPS result with an all-electron
 spin-free X2C PZ-LDA reference, includes the nonrelativistic sensitivity, and
 tests whether the improvement exceeds the observed basis and integration
-drift. This is a He₂ transferability case rather than a survey of materials.
+drift. This He₂ case measures one bonding environment.
+
+For a separate Ne₂ check, prepare the published eight-valence Ne deck and its
+radial-grid variants with `run.py --engine adpack --adpack-element Ne`.
+Pass that catalog to the OpenMX evaluator with `--element Ne --dimer`.
+The four OpenMX levels use the Ne9.0 and Ne11.0 PAOs and a fixed set of
+neon dimer separations. The PySCF reference uses scalar, spin-free X2C
+at the same PZ-LDA functional.
 
 ## Compare equal-size panels on independent silicon families
 
@@ -125,6 +153,39 @@ testing rocksalt SiO and fluorite SiO₂. `--replay-fixed` additionally measures
 every predeclared challenger in singleton panels on the held-out cases.
 Ineligible challengers keep their diagnostic results and remain excluded from
 the verified comparisons.
+
+### Diagnose numerical drift with a frozen UPF
+
+Use `evaluate_qe_convergence.py` to test a fixed potential on one protocol
+split. The study JSON maps IDs to `settings` and names the settings and
+changed fields for each comparison. The runner saves exact UPFs, templates
+and solver digests, and compares signed energy differences, forces or stress
+against the protocol's numerical tolerance. The raw `assessments` report
+reference errors separately. A numerical pass applies to the fixed input
+and the tested range.
+
+```json
+{
+  "settings": {
+    "base": {"ecutwfc": 105, "ecutrho": 840, "k_mesh": [12, 12, 12]},
+    "mesh14": {"ecutwfc": 105, "ecutrho": 840, "k_mesh": [14, 14, 14]}
+  },
+  "comparisons": {
+    "mesh": {"from": "base", "to": "mesh14", "changed": ["k_mesh"]}
+  }
+}
+```
+
+```sh
+python3 examples/engine-pairs/evaluate_qe_convergence.py "$work/si-oxides/protocol.json" \
+  "$work/study.json" --upf "$work/Si.UPF" --upf-sha256 "$si_sha256" \
+  --pw /absolute/path/to/pw.x --split test -o "$work/si-numerical"
+```
+
+An explicit `degauss` or `conv_thr` field must appear in every setting
+if used in the study. The protocol inputs must declare the corresponding
+assignments, and `degauss` requires smearing occupations. Exit status 2
+indicates that a comparison exceeded its allowed drift or an SCF failed.
 
 ## Measure a Ti/O interaction
 

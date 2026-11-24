@@ -123,6 +123,21 @@ def reference_assessment(levels, cases, fraction):
             "reference_passes": all(e["passes"] for e in entries)}
 
 
+def diagnostic_levels(rows):
+    levels = []
+    for basis, *values in rows:
+        if basis not in ("DZVP", "TZVP", "TZV2P"):
+            raise ValueError("use DZVP, TZVP or TZV2P from BASIS_MOLOPT_UZH")
+        settings = tuple(map(int, values))
+        if any(value < 1 for value in settings):
+            raise ValueError("cutoffs and k mesh must be positive integers")
+        level = (basis, *settings)
+        if level in levels:
+            raise ValueError("repeated CP2K diagnostic level")
+        levels.append(level)
+    return levels
+
+
 def evaluate(artifact, native, output, solver, env, cases, levels, timeout, *, folder_name=None):
     folder = output / (folder_name or artifact["id"])
     folder.mkdir()
@@ -169,6 +184,7 @@ def main():
     ap.add_argument("native_report", type=Path)
     ap.add_argument("si_protocol", type=Path)
     ap.add_argument("--cp2k", required=True)
+    ap.add_argument("--solver-binary", type=Path, help="underlying executable if --cp2k is a launcher script")
     ap.add_argument("--basis", required=True, type=Path, help="CP2K BASIS_MOLOPT_UZH")
     ap.add_argument("--jobs", type=int, default=3, help="parallel candidate evaluations")
     ap.add_argument("--threads", type=int, default=1, help="OpenMP threads per candidate")
@@ -177,6 +193,8 @@ def main():
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true", help="run the coarsest settings for consumer acceptance")
     mode.add_argument("--select", action="store_true", help="lock one feasible training candidate for held-out validation")
+    mode.add_argument("--level", nargs=4, action="append", metavar=("BASIS", "CUTOFF_RY", "REL_CUTOFF_RY", "K"),
+                      help="run explicit diagnostic levels on the frozen training cases")
     ap.add_argument("-o", "--output", required=True, type=Path)
     args = ap.parse_args()
     if min(args.jobs, args.threads, args.timeout) < 1:
@@ -185,6 +203,11 @@ def main():
     if not solver:
         ap.error("CP2K executable not found")
     solver = str(Path(solver).resolve())
+    try:
+        levels = diagnostic_levels(args.level) if args.level else LEVELS[:1] if args.smoke else LEVELS
+        solver_binary_sha256 = design.digest(args.solver_binary) if args.solver_binary else None
+    except (ValueError, OSError) as error:
+        ap.error(str(error))
     original = args.si_protocol.read_bytes()
     protocol = design.load_protocol(args.si_protocol)
     if args.si_protocol.read_bytes() != original:
@@ -212,11 +235,11 @@ def main():
     archive = args.output / "protocol-inputs"
     hashes = design.archive_protocol(protocol, original, archive)
     protocol = design.load_protocol(archive / "protocol.json")
-    levels = LEVELS[:1] if args.smoke else LEVELS
     kinds = sorted({case["reference"]["kind"] for case in protocol["benchmarks"]})
     report = {"schema_version": 1, "scope": "CP2K GTH consumer smoke test" if args.smoke else "CP2K GTH EOS numerical ladder",
               "verification_scope": "two-atom scalar-PBE silicon diamond with the declared Gaussian basis and grid ladder",
               "solver_sha256": design.digest(solver), "basis_sha256": design.digest(args.output / "BASIS"), "results": [],
+              "solver_binary_sha256": solver_binary_sha256, "numerical_levels": levels,
               "protocol_sha256": hashes["original.json"], "reference_kinds": kinds,
               "input_sha256": {case["id"]: case["input_sha256"] for case in protocol["benchmarks"]},
               "execution": {"jobs": args.jobs, "omp_threads": args.threads, "scf_timeout_seconds": args.timeout},

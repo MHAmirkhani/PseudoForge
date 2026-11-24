@@ -1,5 +1,7 @@
 # PseudoForge final release plan
 
+Use the [CPC execution plan](cpc-execution-plan.md) for the current experiment order, literature review and release evidence. This page preserves the original v1.4.0 work breakdown.
+
 This plan targets `v1.4.0`. The published `v1.3.7` tag points to `80e8aaf`. The historical development baseline is `39ca4b2` on `codex/physics-controls-and-design`. The branch supports [native manual generation for all nine engines](../how-to/manual-generation.md) and [reference-constrained design](../how-to/reference-design.md) with grid, random, uniform, adaptive and conditional Bayesian search using Quantum ESPRESSO (QE).
 
 The native panel covers one baseline and two variants per generator. Follow-up experiments include Si EOS comparisons, a CP2K/GTH grid and basis ladder, ABINIT/fhi98PP and OpenMX/ADPACK consumer checks, completed Ti/O factorial swaps and QE pressure against an independent all-electron EOS. A separate force pilot checks PySCF basis and integration-grid convergence before producing QE reference cases. Local QE search supports orderly pause and resume, elapsed budgets with one-CPU affinity, and separate accounting for child CPU time, setup and held-out checks. The full independent material benchmark and scheduler-level budget enforcement remain release work.

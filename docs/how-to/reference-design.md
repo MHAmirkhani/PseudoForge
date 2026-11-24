@@ -194,8 +194,9 @@ The worst physical error over repeats is divided by each stated tolerance.
 A candidate is feasible only when every training constraint is satisfied.
 The report includes the nondominated training candidates in cost/error space.
 By default (`"selection": "cost"`), selection chooses the feasible candidate
-with the lowest training cost. Ties use its worst normalized error and then
-its id. With `"selection": "accuracy"`, error comes first and time breaks ties.
+with the lowest measured base-setting SCF time. Ties use its worst normalized
+error across all completed numerical levels and then its ID. With
+`"selection": "accuracy"`, error comes first and time breaks ties.
 Use this mode for matched fixed-cutoff comparisons. A loaded machine can
 change wall-time rankings. The report records the host and solver identity.
 
@@ -227,10 +228,12 @@ runs each tighter level once. It compares forces, stress and signed energy
 differences with the preceding level and with all base repeats. For each
 metric, the maximum drift must fit within the specified fraction of the
 benchmark tolerance. The physical reference limits must also pass at every
-level. A failed level stays in the report. The selection time objective still
-uses the median base-setting simulation time, while the complete generation
-and training trial elapsed times are recorded separately. A pass establishes
-stability across the declared levels and structures.
+level. A failed level stays in the report. `cost_seconds` is the sum of
+per-case median SCF times at the base settings. `qualification_scf_seconds`
+extends this sum to completed tighter levels. The report also retains the
+base error ratio as `base_worst_normalized_error` and the actual elapsed
+generation and training trial times. A pass establishes stability across the
+declared levels and structures.
 
 The report also records OS-reported CPU time for local child processes in
 each generation and training trial, including completed failed attempts.

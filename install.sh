@@ -116,51 +116,23 @@ if [ "$do_deps" = true ]; then
     # shellcheck source=lib/build.sh
     . "$ROOT/lib/build.sh"
 
-    cmd=""
-    case $os in
-        debian)
-            if [ "$build_engines" = yes ]; then
-                cmd="sudo apt-get install -y gfortran gcc make libblas-dev liblapack-dev unzip curl tar gzip"
-            else
-                cmd="sudo apt-get install -y bash coreutils gawk sed grep curl findutils"
-            fi
-            ;;
-        fedora|rhel)
-            if [ "$build_engines" = yes ]; then
-                cmd="sudo dnf install -y gcc-gfortran gcc make blas-devel lapack-devel unzip curl tar gzip"
-            else
-                cmd="sudo dnf install -y bash coreutils gawk sed grep curl findutils"
-            fi
-            ;;
-        arch)
-            if [ "$build_engines" = yes ]; then
-                cmd="sudo pacman -S --needed --noconfirm gcc-fortran gcc make blas lapack unzip curl tar gzip"
-            else
-                cmd="sudo pacman -S --needed --noconfirm bash coreutils gawk sed grep curl findutils"
-            fi
-            ;;
-        suse)
-            if [ "$build_engines" = yes ]; then
-                cmd="sudo zypper install -y gcc-fortran gcc make blas-devel lapack-devel unzip curl tar gzip"
-            else
-                cmd="sudo zypper install -y bash coreutils findutils gawk sed grep curl"
-            fi
-            ;;
-        macos)
-            if [ "$build_engines" = yes ]; then
-                cmd="brew install gcc make openblas unzip curl"
-            else
-                cmd="brew install bash coreutils gawk gnu-sed grep curl"
-            fi
-            ;;
-        *)
-            if [ "$build_engines" = yes ]; then
-                cmd="Please install with your package manager: gfortran, gcc, make, BLAS/LAPACK, unzip, curl"
-            else
-                cmd="Please install with your package manager: bash, coreutils, gawk, sed, grep, curl"
-            fi
-            ;;
-    esac
+    if [ "$build_engines" = yes ]; then
+        install_command=$(build_install_command)
+        if [ -n "$install_command" ]; then
+            cmd="$install_command $(build_packages)"
+        else
+            cmd="Please install with your package manager: gfortran, gcc, make, BLAS/LAPACK, unzip, curl, tar, gzip, patch, python3"
+        fi
+    else
+        case $os in
+            debian)      cmd="sudo apt-get install -y bash coreutils gawk sed grep curl findutils" ;;
+            fedora|rhel) cmd="sudo dnf install -y bash coreutils gawk sed grep curl findutils" ;;
+            arch)        cmd="sudo pacman -S --needed --noconfirm bash coreutils gawk sed grep curl findutils" ;;
+            suse)        cmd="sudo zypper install -y bash coreutils findutils gawk sed grep curl" ;;
+            macos)       cmd="brew install bash coreutils gawk gnu-sed grep curl" ;;
+            *)           cmd="Please install with your package manager: bash, coreutils, gawk, sed, grep, curl" ;;
+        esac
+    fi
 
     if [ "$dry_run" = true ]; then
         echo "$cmd"
@@ -176,7 +148,7 @@ if [ "$do_deps" = true ]; then
             have "$tool" || missing="$missing $tool"
         done
         if [ "$build_engines" = yes ]; then
-            missing="$missing $(build_missing_tools)"
+            missing="$missing $(build_missing_tools all)"
         fi
         trim "$missing"
     }

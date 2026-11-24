@@ -32,11 +32,11 @@ build_detect_os() {
 # compiler and preprocessor, make, and reference BLAS/LAPACK.
 build_packages() {
     case $(build_detect_os) in
-        debian)      echo "gfortran gcc make libblas-dev liblapack-dev unzip tar gzip curl patch" ;;
-        rhel|fedora) echo "gcc-gfortran gcc make blas-devel lapack-devel unzip tar gzip curl patch" ;;
-        arch)        echo "gcc-fortran gcc make blas lapack unzip tar gzip curl patch" ;;
-        suse)        echo "gcc-fortran gcc make blas-devel lapack-devel unzip tar gzip curl patch" ;;
-        macos)       echo "gcc make openblas unzip curl" ;;
+        debian)      echo "gfortran gcc make libblas-dev liblapack-dev unzip curl tar gzip patch python3" ;;
+        rhel|fedora) echo "gcc-gfortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3" ;;
+        arch)        echo "gcc-fortran gcc make blas lapack unzip curl tar gzip patch python" ;;
+        suse)        echo "gcc-fortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3" ;;
+        macos)       echo "gcc make openblas unzip curl python" ;;
         *)           echo "" ;;
     esac
 }
@@ -54,11 +54,15 @@ build_install_command() {
 
 # Which of the build prerequisites are actually missing right now?
 build_missing_tools() {
-    local missing="" t
+    local missing="" t engine=${1:-}
     for t in gfortran gcc make tar gzip curl; do have "$t" || missing="$missing $t"; done
-    if [ "${1:-}" = adpack ]; then
+    if [[ "$engine" == adpack || "$engine" == all ]]; then
         have patch || missing="$missing patch"
-    else
+    fi
+    if [[ "$engine" == opium || "$engine" == all ]]; then
+        have python3 || missing="$missing python3"
+    fi
+    if [ "$engine" != adpack ]; then
         have unzip || have bsdtar || missing="$missing unzip"
     fi
     # cpp is only needed by ONCVPSP, but it comes with gcc everywhere
@@ -946,6 +950,9 @@ build_adpack() {
         -e 's|^CC.*=.*gcc.*-I/usr/local/include.*-I/home/ozaki/include|CC      = gcc -Dnoomp -std=c99 -O3 -fcommon|' \
         -e 's|^LIB.*=.*-L/home/ozaki/lib.*-latlas_p4.*-static|LIB     = -lblas -llapack|' \
         "$mk"
+    if ! grep -q '^CC.*-fcommon' "$mk"; then
+        sed -i '/^CC.*=.*gcc.*-Dnoomp/s/$/ -fcommon/' "$mk"
+    fi
 
     # Verify the patch landed
     grep -q '^CC.*-Dnoomp' "$mk" || {
@@ -958,22 +965,24 @@ build_adpack() {
     }
 
     if [ "${PF_DRY_RUN:-0}" = 1 ]; then
-        info "dry-run: apply the ADPACK input bounds patch"
+        info "dry-run: apply the ADPACK native input patches"
         info "dry-run: ( cd \"$src/source\" && make -B -j\"$(build_jobs)\" )"
         return 0
     fi
 
-    local fix="$PF_ROOT/lib/patches/adpack/0001-check-radial-grid-and-scf-bounds.patch"
     if ! have patch; then
-        error "adpack: install patch to apply the native input bounds fix"
+        error "adpack: install patch to apply the native input fixes"
         return 1
     fi
-    if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
-        patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
-    elif ! patch -d "$src" -p1 -F0 --batch --reverse --dry-run < "$fix" >/dev/null 2>&1; then
-        error "adpack: cannot verify the input bounds fix against $src/source/readfile.c"
-        return 1
-    fi
+    local fix
+    for fix in "$PF_ROOT/lib/patches/adpack"/000{1,2}-*.patch; do
+        if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
+            patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
+        elif ! patch -d "$src" -p1 -F0 --batch --reverse --forward --dry-run < "$fix" >/dev/null 2>&1; then
+            error "adpack: cannot verify ${fix##*/} against $src"
+            return 1
+        fi
+    done
 
     info "compiling adpack"
     # The upstream tarball contains object files and an executable. Build
