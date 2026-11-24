@@ -582,10 +582,12 @@ section "interface audit"
 # Without it, HOME points at the temporary directory and Section F's
 # native-list smoke fails for want of an index.
 audit_store=${PF_NATIVE_DIR:-$ORIG_HOME/pf-native}
-if PF_NATIVE_DIR=$audit_store bash "$ROOT/tools/audit-interfaces.sh" >/dev/null 2>&1; then
+if PF_NATIVE_DIR=$audit_store bash "$ROOT/tools/audit-interfaces.sh" >"$TMP/interface-audit.log" 2>&1; then
     ok_ "the CLI, TUI and wizard agree with the core"
 else
-    bad_ "interface audit" "run: tools/audit-interfaces.sh"
+    audit_failure=$(sed -E 's/\x1B\[[0-9;]*[mK]//g' "$TMP/interface-audit.log" |
+        grep -A3 -E '^[[:space:]]*FAIL([[:space:]]|$)|^[0-9]+ passed,')
+    bad_ "interface audit" "${audit_failure:-$(tail -n 12 "$TMP/interface-audit.log")}"
 fi
 
 # Website and transport suites.

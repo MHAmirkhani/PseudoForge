@@ -342,12 +342,14 @@ print('JOB DONE.')
         self.assertIn("QE overlap matrix is not positive definite", report["assessments"]["tight"]["error"])
 
     def test_gth_scalar_replay_accepts_zero_padding_but_detects_changed_coefficient(self):
-        from evaluate_gth_abinit import TABLES, scalar_payload
+        from evaluate_gth_abinit import TABLES, scalar_payload, serialize_scalar_abinit
 
         cp2k = scalar_payload(TABLES / "cp2k/pbe/Si-q4", abinit=False)
         source = TABLES / "abinit/pbe/Si-q4"
         self.assertEqual(cp2k, scalar_payload(source, abinit=True))
         different = self.root / "Si.abinit"
+        different.write_text(serialize_scalar_abinit(cp2k))
+        self.assertEqual(cp2k, scalar_payload(different, abinit=True))
         different.write_text(source.read_text().replace("2.43127673", "2.43127674"))
         self.assertNotEqual(cp2k, scalar_payload(different, abinit=True))
 

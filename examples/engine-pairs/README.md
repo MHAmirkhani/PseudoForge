@@ -82,6 +82,12 @@ python3 examples/engine-pairs/evaluate_gth_abinit.py "$work/si/oncv-nc-default.j
   --level 45 6 --level 55 8 -o "$work/gth-plane-wave"
 ```
 
+To replay a scalar Si PBE q4 GTH refit, use `--from-cp2k` with
+`--cp2k-potential /path/to/refit.gth`. The evaluator writes an ABINIT format
+10 file and reparses its local coefficients and projector matrices before
+running ABINIT. The serialized spin–orbit matrices are zero. Choose
+`--split test` after locking a candidate on training data.
+
 ## Check fhi98PP CPI records with ABINIT
 
 ```sh

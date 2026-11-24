@@ -27,8 +27,9 @@ def scalar_payload(path, *, abinit):
             raise ValueError("expected an ABINIT format-10 Si q4 PBE potential with s and p channels")
         index = 3
     else:
-        if rows[0][:2] != ["Si", "GTH-PBE-q4"] or tuple(map(int, rows[1])) != (2, 2):
-            raise ValueError("expected a CP2K Si GTH-PBE-q4 potential")
+        if (rows[0][0] != "Si" or rows[0][1] not in ("GTH-PBE-q4", "GTH-PBE-PSEUDOFORGE")
+                or tuple(map(int, rows[1])) != (2, 2)):
+            raise ValueError("expected a four-valence scalar Si PBE GTH potential")
         index = 2
     local_terms = int(rows[index][1])
     if (not 0 <= local_terms <= 4 or int(rows[index + 1][0]) != 2
@@ -59,6 +60,22 @@ def scalar_payload(path, *, abinit):
     return local, channels
 
 
+def serialize_scalar_abinit(payload):
+    """Write format 10 with the scalar coefficients and explicit zero SOC terms."""
+    (local_radius, *local_coefficients), channels = payload
+    lines = ["Scalar Si PBE GTH in ABINIT format 10", "14 4 0", "10 11 1 0 2001 0",
+             " ".join(map(str, (local_radius, len(local_coefficients), *local_coefficients))),
+             str(len(channels))]
+    for angular_momentum, (radius, matrix) in enumerate(channels):
+        count = max((column + 1 for row in matrix for column, value in enumerate(row) if value), default=1)
+        for i in range(count):
+            header = (radius, count) if i == 0 else ()
+            lines.append(" ".join(map(str, (*header, *matrix[i][i:count]))))
+        if angular_momentum:
+            lines.extend(" ".join(["0.0"] * remaining) for remaining in range(count, 0, -1))
+    return "\n".join(lines) + "\n"
+
+
 def evaluate(cases, folder, solver, env, cutoff, mesh, timeout):
     energies, times = {}, {}
     # Match the CP2K MONKHORST-PACK convention. Its even shifted grid in
@@ -87,7 +104,11 @@ def main():
     parser.add_argument("protocol", type=Path)
     parser.add_argument("--abinit", required=True)
     parser.add_argument("--cp2k-potential", type=Path, default=TABLES / "cp2k/pbe/Si-q4")
-    parser.add_argument("--abinit-potential", type=Path, default=TABLES / "abinit/pbe/Si-q4")
+    representation = parser.add_mutually_exclusive_group()
+    representation.add_argument("--abinit-potential", type=Path, default=TABLES / "abinit/pbe/Si-q4")
+    representation.add_argument("--from-cp2k", action="store_true",
+                                help="serialize the supplied scalar coefficients in ABINIT format 10")
+    parser.add_argument("--split", choices=("train", "test"), default="train")
     parser.add_argument("--level", action="append", nargs=2, type=int, required=True, metavar=("ECUT_HA", "K"))
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=900)
@@ -105,7 +126,7 @@ def main():
         if args.protocol.read_bytes() != original or (protocol["element"], protocol["xc"], protocol["relativity"]) != (
                 "Si", "pbe", "scalar"):
             raise ValueError("provide an unchanged scalar-PBE Si diamond EOS protocol")
-        cases = [case for case in protocol["benchmarks"] if case["split"] == "train"]
+        cases = [case for case in protocol["benchmarks"] if case["split"] == args.split]
         for case in cases:
             diamond_length(case)
             if "relative_to" not in case:
@@ -114,20 +135,25 @@ def main():
         out.mkdir()
         cp2k, abinit = out / "Silicon.gth", out / "Silicon.abinit"
         shutil.copyfile(args.cp2k_potential, cp2k)
-        shutil.copyfile(args.abinit_potential, abinit)
-        if scalar_payload(cp2k, abinit=False) != scalar_payload(abinit, abinit=True):
+        payload = scalar_payload(cp2k, abinit=False)
+        if args.from_cp2k:
+            abinit.write_text(serialize_scalar_abinit(payload))
+        else:
+            shutil.copyfile(args.abinit_potential, abinit)
+        if payload != scalar_payload(abinit, abinit=True):
             raise ValueError("CP2K and ABINIT scalar GTH operators differ")
         archive = out / "protocol-inputs"
         hashes = design.archive_protocol(protocol, original, archive)
         cases = [case for case in design.load_protocol(archive / "protocol.json")["benchmarks"]
-                 if case["split"] == "train"]
+                 if case["split"] == args.split]
     except (ValueError, OSError, IndexError, InvalidOperation) as error:
         parser.error(str(error))
     report = {
         "schema_version": 1, "scope": "fixed scalar Si GTH plane-wave convergence diagnostic",
         "solver_sha256": design.digest(solver), "cp2k_gth_sha256": design.digest(cp2k),
         "abinit_gth_sha256": design.digest(abinit), "input_sha256": hashes,
-        "scalar_payload_verified": True, "levels": {}, "complete": False,
+        "scalar_payload_verified": True, "serialized_from_cp2k": args.from_cp2k, "split": args.split,
+        "levels": {}, "complete": False,
     }
     report_path = out / "report.json"
     design.write_json(report_path, report)
