@@ -18,8 +18,11 @@ The Li/Mg paired-resolution calibration compares two types of numerical
 refinement at the same physical settings. Its signed relative energies
 track cutoff/mesh variation and paired gain against both reference codes
 and their average. The independent finer levels check the coarser decisions.
-The development study and the proposed equal-budget external benchmark
-are described in `experiments/paired-resolution/` in the source tree.
+On the finest QE setting, the largest phase errors decreased from 0.1554
+to 0.1508 meV/atom for Li and from 0.7685 to 0.7078 meV/atom for Mg.
+The coarse diagonal and crossed methods made the same decisions at
+different costs. The development study and proposed equal-budget external
+benchmark are described in `experiments/paired-resolution/` in the source tree.
 
 ## CPC qualification follow-up
 

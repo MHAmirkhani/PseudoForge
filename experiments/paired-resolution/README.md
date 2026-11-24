@@ -111,3 +111,23 @@ verified in both runs.
 
 See the [research plan](RESEARCH-PLAN.md) for prospective endpoints,
 literature comparators and the criterion for a CPC submission.
+
+## Measured calibration outcome
+
+The 24 setting and potential combinations each supplied four converged
+volume calculations, for 96 unique SCFs. Six initial attempts hit the
+single-rank timeout. Their original logs were retained. The final replay
+also included 16 successful repeated Low calculations. Each repeated
+relative energy matched at the precision printed by QE.
+
+| Element | Diagonal and crossed decisions | Finest stock error | Finest scaled-radius error | Paired gain |
+| --- | --- | --- | --- | --- |
+| Li | Retain stock | 0.155395 | 0.150769 | 0.004626 |
+| Mg | Advance the challenger | 0.768521 | 0.707839 | 0.060681 |
+
+Values are in meV/atom and use the worst phase residual against the
+all-electron mean EOS. On the two finest settings, the measured paired
+gain exceeded the observed gain variation for both elements. The
+magnitudes are small. Diagonal and crossed selected the same outcomes
+while the crossed evaluations cost more. These cases establish neither
+a cost advantage for crossing nor transfer to a different chemical domain.
