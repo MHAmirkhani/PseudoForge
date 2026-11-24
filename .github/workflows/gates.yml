@@ -29,7 +29,7 @@ jobs:
       - name: install deps
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: shellcheck
-        run: shellcheck -S warning pseudoforge psmaker install.sh lib/*.sh tools/*.sh tests/*.sh deploy/scripts/*.sh
+        run: shellcheck -S warning pseudoforge psmaker install.sh lib/*.sh tools/*.sh tests/*.sh deploy/scripts/*.sh tests/mock/*
       - name: anchors
         run: python3 tools/check-anchors.py
       - name: reference tables
@@ -55,7 +55,7 @@ jobs:
         with:
           ref: ${{ env.PF_TEST_REF }}
       - name: install deps
-        run: sudo apt-get update && sudo apt-get install -y shellcheck python3-venv gfortran liblapack-dev libblas-dev unzip nginx
+        run: sudo apt-get update && sudo apt-get install -y shellcheck python3-venv gfortran liblapack-dev libblas-dev unzip nginx whiptail
       - name: run_tests
         run: |
           set +e
