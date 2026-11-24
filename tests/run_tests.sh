@@ -99,6 +99,15 @@ assert_match "PAW flavour naming"  "kjpaw_psl"   "$PSM" recipe Si -t paw
 assert_match "NC flavour naming"   "pseudotype=2" "$PSM" recipe Si -t nc
 assert_match "full-rel tag"        "rel-pbe"     "$PSM" recipe Si -t paw -r full
 assert_match "full-rel code"       "rel=2"       "$PSM" recipe Si -t paw -r full
+cached_params="$TMP/extracted-params/psl-high/extracted"
+mkdir -p "$cached_params"
+cp "$TMP/si.ours" "$cached_params/Si.in"
+assert_match "a cached ultrasoft deck cannot shadow the NC recipe" "pseudotype=2" \
+    env PARAMS_CACHE="$TMP/extracted-params" "$PSM" recipe Si -t nc -p psl-high
+assert_fail "an explicit native deck must match the requested family" \
+    "$PSM" recipe Si -t nc -p psl-high --params "$cached_params"
+assert_match "an explicit deck for the requested family is still accepted" "pseudotype=3" \
+    "$PSM" recipe Si -t us -p psl-high --params "$cached_params"
 
 # ---------------------------------------------------------------------------
 section "physics overrides"
@@ -664,6 +673,7 @@ run_subsuite "capabilities tool" env PF_NATIVE_DIR="${PF_NATIVE_DIR:-$ORIG_HOME/
 
 section "TUI tools menu"
 run_subsuite "TUI tools menu" env PF_NATIVE_DIR="${PF_NATIVE_DIR:-$ORIG_HOME/pf-native}" bash "$HERE/test_tools_tui.sh"
+run_subsuite "real whiptail navigation" python3 "$HERE/test_tui_pty.py"
 
 section "compare tool"
 run_subsuite "compare tool" env PF_NATIVE_DIR="${PF_NATIVE_DIR:-$ORIG_HOME/pf-native}" bash "$HERE/test_compare.sh"

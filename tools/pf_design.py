@@ -521,10 +521,10 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
         raise ValueError("design requires exactly one generated UPF")
     if "valence_electrons" in protocol:
         header = re.search(r"<PP_HEADER\b[^>]*>", upfs[0].read_text(errors="replace"))
-        charge = re.search(r"\bz_valence\s*=\s*['\"](" + NUMBER + r")[\s'\"]", header[0]) if header else None
+        charge = re.search(r"\bz_valence\s*=\s*(['\"])\s*(" + NUMBER + r")\s*\1", header[0]) if header else None
         if charge is None:
             raise ValueError(f"{upfs[0]}: generated UPF has no valence charge in PP_HEADER")
-        actual = float(charge[1].lower().replace("d", "e"))
+        actual = float(charge[2].lower().replace("d", "e"))
         if not math.isclose(actual, protocol["valence_electrons"], rel_tol=0, abs_tol=1e-6):
             raise ValueError(f"{upfs[0]}: generated UPF has {actual:g} valence electrons, expected {protocol['valence_electrons']:g}")
     numerical = candidate if level is None else level

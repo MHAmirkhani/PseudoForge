@@ -87,6 +87,17 @@ class DesignTests(unittest.TestCase):
         protocol = self.load()
         self.assertEqual(protocol["benchmarks"][0]["composition"], ("Si",))
 
+    def test_frozen_valence_is_checked_before_running_qe(self):
+        self.protocol["valence_electrons"] = 4
+        protocol = self.load()
+        pseudo = self.root / "pseudos" / "Si.UPF"
+        pseudo.parent.mkdir()
+        pseudo.write_text('<PP_HEADER element="Si" z_valence="1.4D+01"/>')
+        with self.assertRaisesRegex(ValueError, "14 valence electrons, expected 4"):
+            design.run_cases(protocol, protocol["candidates"][0], self.root, [], None, {})
+        pseudo.write_text('<PP_HEADER element="Si" z_valence="    4.0E+00 "/>')
+        self.assertTrue(design.run_cases(protocol, protocol["candidates"][0], self.root, [], None, {})["passes"])
+
     def test_gamma_convergence_checks_cutoffs_with_a_fixed_unit_mesh(self):
         self.protocol["convergence"] = {
             "base_k_mesh": [1, 1, 1], "tolerance_fraction": .25,
