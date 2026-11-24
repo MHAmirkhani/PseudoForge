@@ -11,11 +11,18 @@ sys.path.insert(0, str(ROOT / "tools"))
 import pf_design as design
 
 
+def verify_tree(root, hashes):
+    for name, checksum in hashes.items():
+        file = (root / name).resolve(strict=True)
+        if not file.is_relative_to(root) or design.digest(file) != checksum:
+            raise ValueError(f"{name}: file differs from the frozen campaign")
+
+
 def verified_plan(frozen, pw):
     lock_path = frozen / "campaign-lock.json"
     plan = json.loads(lock_path.read_text())
-    design.verify_inputs(frozen, plan["frozen_sha256"])
-    design.verify_inputs(ROOT, plan["code_sha256"])
+    verify_tree(frozen, plan["frozen_sha256"])
+    verify_tree(ROOT, plan["code_sha256"])
     if design.digest(pw) != plan["solver_sha256"]:
         raise ValueError("QE launcher differs from the frozen campaign")
     return plan
