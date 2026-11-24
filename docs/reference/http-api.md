@@ -48,8 +48,8 @@ pseudoforge api POST /api/convert body.json
 | `POST` | `/api/generate` | Refused here: generation is a local operation |
 | `GET` | `/api/defects` | Enumerate known pseudopotential defect taxonomy |
 | `GET` | `/api/defects/:id` | Inspect one defect from the taxonomy |
-| `POST` | `/api/repair/plan` | Detect defects under the configured local repair root |
-| `POST` | `/api/repair/apply` | Apply an available repair under the configured local repair root |
+| `POST` | `/api/repair/plan` | Detect defects and preview repair strategies without execution |
+| `POST` | `/api/repair/apply` | Execute a single-engine or cross-engine repair in an isolated workspace |
 
 <!-- generated:end -->
 
