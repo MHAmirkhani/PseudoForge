@@ -16,13 +16,12 @@ authors:
     website: "https://amirkhani.me"
 repository-code: "https://github.com/MHAmirkhani/PseudoForge"
 url: "https://amirkhani.me"
-date-released: "2026-11-11"
 abstract: >-
   PseudoForge generates and validates pseudopotentials by driving nine
   independent atomic structure codes — Quantum ESPRESSO's ld1, ONCVPSP, the
   Vanderbilt ultrasoft generator, fhi98PP, OPIUM, the Goedecker-Teter-Hutter
   fitting toolchain, AtomPAW, the Atomic Pseudopotential Engine and ADPACK —
-  through a single interface, in pure Bash with no Python dependency.
+  through a Bash CLI and TUI. The reference-design command and web API use Python.
 
   It reproduces published libraries from those libraries' own published
   parameters rather than approximating them: PSlibrary is reproduced
@@ -39,10 +38,9 @@ abstract: >-
   a fingerprint of the binary that ran, because two builds of the same engine
   version do not produce the same pseudopotential.
 
-  The source archives for eight of the nine engines are bundled in the
-  repository under engines-src/, so ./install.sh --bootstrap builds them
-  offline; Quantum ESPRESSO (ld1) is fetched and built on demand the first
-  time a run needs it.
+  Seven generator source archives are bundled under engines-src/ with
+  checksums and their upstream terms. Obtain fhi98PP from its authors.
+  Quantum ESPRESSO provides ld1.x.
 
 keywords:
   - pseudopotential
@@ -53,7 +51,7 @@ keywords:
   - norm-conserving
   - ultrasoft
 license: GPL-2.0-or-later
-version: 1.4.0
+version: 1.4.1
 doi: "10.5281/zenodo.23641884"
 identifiers:
   - type: doi

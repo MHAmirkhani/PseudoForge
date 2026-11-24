@@ -1,17 +1,15 @@
 # Changelog
 
-## Unreleased — repair verification
+## Version 1.4.1 — qualification and release hardening
+
+- Reject mismatched explicit QE native decks and retain the requested formulation when an extracted cache contains another.
+- Qualify generation candidates against frozen valence, physical accuracy and numerical-drift expectations. Add paired fixed-engine, uniform, adaptive and donor-policy experiments.
+- Add real-terminal regression coverage for invalid and edited element selections, cancellation, navigation and the command preview.
+- Validate the ADPACK radial-grid limits and preserve the scalar GTH coefficients when replaying native fits in ABINIT.
 
 - APE Si repair regenerates a native candidate and requires its bound-ghost check and UPF validation. USPP re-export requires the original native coefficients. Other defect entries currently provide diagnostic guidance.
 - Project repair through the API is available under an explicitly configured local root.
 - Withdraw the multi-family L6 and Ge partial-rescue claims. The checked-in multi-family table was a literal tabulation. The Ge run records no usable cross-engine EOS score.
-
-## Version 1.4.0 — native controls and repair interface
-
-- Added the defect taxonomy and repair interfaces in the CLI, TUI and web.
-- Added evidence and benchmark notes alongside the nine native generator adapters.
-
-## Unreleased — physics controls and reference-constrained design
 
 - All nine generators now prepare and adopt complete native inputs through one manual workflow. A shared typed catalogue adds 52 native expert controls; channel radii, coupled scaling, local/core and numerical settings are mapped where applicable. CLI, terminal advanced controls, the engine API and Customize expose the same capabilities and native formats.
 - GTH fitting executes the edited four-file snapshot and keeps atomic/fit radii coupled. Explicit Gaussian radii fix their fit masks unless freed. Custom runs refuse unrelated published format variants. USPP preserves fixed-width records and updates both AE/PS SCF stages. ADPACK refuses unsupported native XC mappings, respects disabled correction and rejects detected bound ghosts.
@@ -25,6 +23,11 @@
 - The optional `design` command performs an explicit grid search against cited reference measurements, selects on training structures and checks only that selection on held-out structures. Reports preserve failures, input snapshots, measurements and scope. The Si example computes its references with QE; it is a demonstration, not all-electron validation or evidence of an improved potential.
 - New Customize and Design web pages expose engine controls, export local protocols and inspect reports. Documentation describes supported controls, units, selection rules and scientific limitations.
 - Radius searches preserve existing output directories instead of deleting earlier projects.
+
+## Version 1.4.0 — native controls and repair interface
+
+- Added the defect taxonomy and repair interfaces in the CLI, TUI and web.
+- Added evidence and benchmark notes alongside the nine native generator adapters.
 
 ## Version 1.3.7 — release audit and web usability
 
