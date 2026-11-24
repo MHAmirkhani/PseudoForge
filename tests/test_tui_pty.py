@@ -70,8 +70,9 @@ class Terminal:
 
 
 def main():
-    whiptail = shutil.which("whiptail")
-    if whiptail is None:
+    mock = ROOT / "tests" / "mock"
+    path = os.pathsep.join(part for part in os.get_exec_path() if Path(part or ".").resolve() != mock)
+    if shutil.which("whiptail", path=path) is None:
         print("0 passed, 0 failed, 1 skipped")
         print("Install whiptail for the real-terminal workflow check.")
         return 0
@@ -79,8 +80,7 @@ def main():
         local = Path(temp)
         config = local / "pseudoforgerc"
         config.touch()
-        mock = ROOT / "tests" / "mock"
-        env = dict(os.environ, TERM="xterm", PF_RC=str(config), ENGINE_DIR=str(local),
+        env = dict(os.environ, PATH=path, TERM="xterm", PF_RC=str(config), ENGINE_DIR=str(local),
                    LD1_BIN=str(mock / "ld1.x"), ONCVPSP_BIN=str(mock / "oncvpsp.x"),
                    TUI_NO_AUTOSKIP="0", DEFAULT_PROFILE="pseudoforge-auto")
         env.pop("PF_FORCE_TEXT", None)
