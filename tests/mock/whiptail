@@ -61,7 +61,6 @@ while [ $i -lt $n ]; do
         # skipping their argument matters or it gets read as a menu tag
         --cancel-button|--ok-button|--default-item|--backtitle)
                      i=$((i + 2)) ;;
-        --backtitle) i=$((i + 2)) ;;
         --menu|--checklist|--radiolist)
             kind=${args[i]#--}
             # <text> <height> <width> <listheight> then tag/item[/state] triples
