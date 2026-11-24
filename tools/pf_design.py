@@ -175,7 +175,7 @@ def convergence_settings(protocol):
 
 def load_protocol(path):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
-    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search"}, "protocol")
+    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons"}, "protocol")
     if type(protocol.get("schema_version")) is not int or protocol["schema_version"] != 1:
         raise ValueError("schema_version must be 1")
     if not re.fullmatch(r"[A-Z][a-z]?", str(protocol.get("element", ""))):
@@ -183,6 +183,8 @@ def load_protocol(path):
     identifier(protocol.get("xc"), "XC")
     if protocol.get("relativity") not in ("nonrel", "scalar", "full"):
         raise ValueError("relativity must be nonrel, scalar or full")
+    if "valence_electrons" in protocol:
+        finite(protocol["valence_electrons"], "valence_electrons", positive=True)
     if protocol.get("selection", "cost") not in ("cost", "accuracy"):
         raise ValueError("selection must be cost or accuracy")
     for key, default, maximum in (("repeats", 3, 20), ("timeout_seconds", 600, 86400)):
@@ -517,6 +519,14 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
     upfs = [p for p in (project / "pseudos").iterdir() if p.suffix.lower() == ".upf" and not p.name.endswith(".fixed.UPF")]
     if len(upfs) != 1:
         raise ValueError("design requires exactly one generated UPF")
+    if "valence_electrons" in protocol:
+        header = re.search(r"<PP_HEADER\b[^>]*>", upfs[0].read_text(errors="replace"))
+        charge = re.search(r"\bz_valence\s*=\s*['\"](" + NUMBER + r")[\s'\"]", header[0]) if header else None
+        if charge is None:
+            raise ValueError(f"{upfs[0]}: generated UPF has no valence charge in PP_HEADER")
+        actual = float(charge[1].lower().replace("d", "e"))
+        if not math.isclose(actual, protocol["valence_electrons"], rel_tol=0, abs_tol=1e-6):
+            raise ValueError(f"{upfs[0]}: generated UPF has {actual:g} valence electrons, expected {protocol['valence_electrons']:g}")
     numerical = candidate if level is None else level
     k_mesh = level["k_mesh"] if level is not None else protocol.get("convergence", {}).get("base_k_mesh")
     directory = "benchmarks" if not index else f"convergence-{index}"

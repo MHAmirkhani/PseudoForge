@@ -454,10 +454,18 @@ recipe_build() {
             RB_ERROR="no ld1 input for $el under explicit --params $PARAMS_DIR"; error "$RB_ERROR"; return 1;
         }
         case $_libdeck in *.in) ;; *) RB_ERROR="--params needs an ld1 .in file"; error "$RB_ERROR"; return 1 ;; esac
+        if ! recipe_deck_family_matches "$_libdeck" "$fam"; then
+            RB_ERROR="ld1 input for $el does not match the requested $fam formulation"
+            error "$RB_ERROR"
+            return 1
+        fi
+        recipe_adopt_deck "$_libdeck" "$el" "$outdir"
+        return $?
     fi
     if _libdeck=$(params_find "$prof" "$el" 2>/dev/null) && [ -n "$_libdeck" ]; then
         case $_libdeck in
-            *.in) recipe_adopt_deck "$_libdeck" "$el" "$outdir" && return 0 ;;
+            *.in) recipe_deck_family_matches "$_libdeck" "$fam" &&
+                  recipe_adopt_deck "$_libdeck" "$el" "$outdir" && return 0 ;;
         esac
     fi
 
@@ -657,14 +665,24 @@ cfg_adapt() {
     return 0
 }
 
-# ---------------------------------------------------------------------------
-# recipe_adopt_deck <deck> <element> <outdir>
-#
-# Run a published ld1.x deck as-is, changing only what this run actually chose:
-# the functional, the relativity and the output name.  Everything that makes it
-# that library's deck -- radii, projectors, augmentation settings -- is left
-# exactly as published.
-# ---------------------------------------------------------------------------
+# Extracted caches can hold one deck per element even when a profile has
+# multiple formulations. Check the native settings before reusing a deck.
+recipe_deck_family_matches() {
+    local source=$1 requested=$2 pseudotype lpaw
+    pseudotype=$(nml_get "$source" inputp pseudotype)
+    lpaw=$(nml_get "$source" inputp lpaw)
+    case $pseudotype in
+        1|2|+1|+2) [ "$requested" = nc ] ;;
+        3|+3)
+            case ${lpaw,,} in
+                .true.|true|t) [ "$requested" = paw ] ;;
+                *) [ "$requested" = us ] ;;
+            esac ;;
+        *) return 0 ;;
+    esac
+}
+
+# Keep the published radii, projectors and augmentation parameters.
 recipe_adopt_deck() {
     local src=$1 el=$2 outdir=$3
     local deck upf fct gfun nrel
