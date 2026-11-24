@@ -5,6 +5,7 @@
 psmaker-output/
 pseudoforge-output/
 *.UPF
+!tests/fixtures/upf/Si.pbe-oncv.UPF
 WORK/
 TEST/
 PSEUDOPOTENTIALS/
