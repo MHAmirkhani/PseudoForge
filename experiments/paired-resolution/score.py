@@ -130,6 +130,9 @@ def replay_recovery(path, original, frozen, mode, study, run_lock, series, seen)
             or report["solver"]["launcher_sha256"] != design.digest(archive / "qe-launcher")
             or report["original_report_sha256"] != design.digest(original)):
         raise ValueError(f"{frozen.name}/{mode}: invalid recovery archive")
+    for name, checksum in report.get("lane_launchers_sha256", {}).items():
+        if design.digest(archive / name) != checksum:
+            raise ValueError(f"{frozen.name}/{mode}: recovery launcher {name} mismatch")
     first = json.loads(original.read_text())
     expected = {"low"} | {s for s, info in first["assessments"].items()
                           if info.get("error", "").startswith("command timed out;")}
@@ -159,6 +162,7 @@ def replay_recovery(path, original, frozen, mode, study, run_lock, series, seen)
         series.update(recovered)
     return {"accepted": verified, "low_changes_meV_atom": low_changes, "reused_cases": reused,
             "recovered_settings": sorted(recovered), "assigned_cpus": report["cpu_affinity"],
+            "lanes": report.get("lanes", []),
             "cost_and_failures": {name: {key: result[key] for key in ("cost_seconds", "error") if key in result}
                                   for name, result in report["assessments"].items()}}
 

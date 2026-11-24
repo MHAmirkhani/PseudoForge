@@ -101,10 +101,13 @@ python3 experiments/paired-resolution/score.py "$work" --use-recovery \
 ```
 
 The recovery report records the launcher, affinity, reused cases and
-repeated SCFs. Replay retains the original result and calculates a second
-decision. It accepts the recovered settings when the two signed relative
-energies on the Low level reproduce within 0.01 meV/atom. The paired
-physical input decks and potential digests are verified in both runs.
+repeated SCFs. A larger allocation can use `--lanes 0,8 2,10` after pinning
+the script to the union of those cores. Each lane runs a distinct group of
+cases and preserves its generated launcher. Replay retains the original
+result and calculates a second decision. It accepts the recovered settings
+when the two signed relative energies on the Low level reproduce within
+0.01 meV/atom. The paired physical input decks and potential digests are
+verified in both runs.
 
 See the [research plan](RESEARCH-PLAN.md) for prospective endpoints,
 literature comparators and the criterion for a CPC submission.
