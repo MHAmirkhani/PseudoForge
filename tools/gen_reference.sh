@@ -199,8 +199,15 @@ gen_http_api() {
 
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
-gen_coverage() {
+gen_coverage() (
     load_lib
+    # The published table describes the checkout and must be independent of
+    # any additional inputs and engines installed on the generator's host.
+    local PARAMS_DIR="" FHI98PP_ROOT="" USPP_ROOT=""
+    local DEFAULT_XC=pbe DEFAULT_RELATIVITY=scalar
+    local PARAMS_CACHE
+    PARAMS_CACHE=$(mktemp -d) || return 1
+    trap 'rmdir -- "$PARAMS_CACHE"' EXIT
     pf_profiles_load 2>/dev/null || true
     pf_engines_load 2>/dev/null || true
     pf_elements_load 2>/dev/null || true
@@ -227,8 +234,11 @@ gen_coverage() {
     printf '### Profiles and what they cover\n\n'
     printf '| Profile | Engine | Families | Functionals | Elements |\n'
     printf '|---|---|---|---|---|\n'
-    local p eng fams xcs fam n parts first_xc first_rel
-    for p in $(prof_list 2>/dev/null | sort); do
+    local p eng fams xcs fam parts first_xc first_rel el
+    local -a profiles covered
+    local -A membership=()
+    mapfile -t profiles < <(prof_list 2>/dev/null | LC_ALL=C sort)
+    for p in "${profiles[@]}"; do
         eng=${PROF_ENGINE[$p]:-ld1}
         fams=$(printf '%s' "${PROF_FAMILIES[$p]:-}" | tr '[:lower:]' '[:upper:]')
         xcs=${PROF_XC[$p]:-any}
@@ -247,27 +257,21 @@ gen_coverage() {
         esac
         SPEC[xc]="$first_xc"
         SPEC[rel]="$first_rel"
-        # What the "elements" column means depends on where the decks come
-        # from.  A profile backed by a library that publishes decks (psl-*,
-        # gbrv, sg15, pseudodojo, cp2k-gth, hgh, adpack, gipaw) has a fixed
-        # set of elements, and prof_coverage_count counts them.  A profile
-        # whose decks are built by the engine from the element's ground-state
-        # configuration (opium, atompaw, fhi98pp, vanderbilt) has no cached
-        # decks to count -- every element the table covers can be produced.
-        # Printing "0" there would say the profile covers nothing, which is
-        # the opposite of the truth.
-        local kind
-        kind=$(params_kind "$p" 2>/dev/null || echo none)
+        # fhi98PP and Vanderbilt read the element tables from their source
+        # trees. The other columns count constructible or bundled inputs.
         parts=""
         for fam in ${PROF_FAMILIES[$p]:-}; do
-            SPEC[family]=$fam
-            case $kind in
-                engine)
-                    parts="$parts ${fam^^}:any" ;;
-                *)
-                    n=$(prof_coverage_count "$p" "$fam" 2>/dev/null || echo 0)
-                    parts="$parts ${fam^^}:$n" ;;
+            if ! eng_supports_family "$eng" "$fam"; then
+                parts="$parts ${fam^^}:library-only"
+                continue
+            fi
+            case $p in
+                fhi|vanderbilt) parts="$parts ${fam^^}:engine-source"; continue ;;
             esac
+            SPEC[family]=$fam
+            mapfile -t covered < <(prof_covered_elements "$p" "$fam" "$first_xc" "$first_rel" 2>/dev/null)
+            for el in "${covered[@]}"; do membership[$p,$el]=1; done
+            parts="$parts ${fam^^}:${#covered[@]}"
         done
         parts=$(printf '%s' "$parts" | sed 's/^ //')
         # No anchor: profiles.md is a table, not headings.  Link to the page.
@@ -290,36 +294,15 @@ gen_coverage() {
 
     # ----- 3. Per element: which profiles cover it -------------------------
     #
-    # For each element we ask each profile in each of its families.  That is
-    # 100+ elements × 20+ profiles × up to three families -- about 6,000
-    # probes.  Acceptable here: this script is not on any hot path, and the
-    # alternative is a hand-written table that drifts.
+    # Use the same membership used for the count above.
     printf '### Elements and the profiles that cover them\n\n'
     printf '| Element | Profiles |\n'
     printf '|---|---|\n'
-    local el
     for el in "${EL_ORDER[@]}"; do
         parts=""
-        for p in $(prof_list 2>/dev/null | sort); do
-            xcs=${PROF_XC[$p]:-any}
-            first_xc=${xcs%% *}
-            case $first_xc in
-                any|varies|"") first_xc=${DEFAULT_XC:-pbe} ;;
-            esac
-            first_rel=${PROF_REL[$p]:-scalar}
-            first_rel=${first_rel%% *}
-            case $first_rel in
-                "") first_rel=${DEFAULT_RELATIVITY:-scalar} ;;
-            esac
-            SPEC[xc]="$first_xc"
-            SPEC[rel]="$first_rel"
-            for fam in ${PROF_FAMILIES[$p]:-}; do
-                SPEC[family]=$fam
-                if prof_covers_element "$p" "$el" "$fam" "$first_xc" "$first_rel" 2>/dev/null; then
-                    parts="$parts $(printf '`%s`' "$p")"
-                    break
-                fi
-            done
+        for p in "${profiles[@]}"; do
+            [ "${membership[$p,$el]:-}" = 1 ] || continue
+            printf -v parts '%s `%s`' "$parts" "$p"
         done
         parts=$(printf '%s' "$parts" | sed 's/^ //')
         [ -n "$parts" ] || parts="--"
@@ -327,7 +310,7 @@ gen_coverage() {
     done
 
     printf '\n%s\n' "$END"
-}
+)
 
 splice() {   # splice <page>
     local page=$1 tmp gen target
