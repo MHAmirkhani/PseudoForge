@@ -833,6 +833,7 @@ spec_cmdline() {
     [ -z "${PARAMS_DIR:-}" ] || out="$out --params $(spec_shell_quote "$PARAMS_DIR")"
     if [ "${GTH_REFIT:-0}" = 1 ]; then
         out="$out --refit --refit-cycles $(spec_shell_quote "${GTH_CYCLES:-200}")"
+        [ -z "${GTH_SEED:-}" ] || out="$out --refit-seed $(spec_shell_quote "$GTH_SEED")"
     fi
     [ "${RUN_LD1_TESTS:-1}" = 0 ]     && out="$out --no-test"
     [ "${RUN_CUTOFF_SCAN:-0}" = 1 ]   && out="$out --cutoff-scan"
@@ -955,6 +956,7 @@ rcp_save() {
         printf 'run.params=%s\n'       "${PARAMS_DIR:-}"
         printf 'run.gth_refit=%s\n'    "${GTH_REFIT:-0}"
         printf 'run.gth_cycles=%s\n'   "${GTH_CYCLES:-200}"
+        [ -z "${GTH_SEED:-}" ] || printf 'run.gth_seed=%s\n' "$GTH_SEED"
     } > "$f" || { error "cannot write $f"; return 1; }
     printf '%s\n' "$f"
 }
@@ -984,6 +986,7 @@ rcp_load() {
         return 1
     fi
 
+    GTH_SEED=
     while IFS= read -r line; do
         case $line in ''|\#*) continue ;; esac
         k=${line%%=*}; v=${line#*=}
@@ -1003,6 +1006,7 @@ rcp_load() {
             run.params)       PARAMS_DIR=$v ;;
             run.gth_refit)    GTH_REFIT=$v ;;
             run.gth_cycles)   GTH_CYCLES=$v; GTH_CYCLES_EXPLICIT=${GTH_REFIT:-0} ;;
+            run.gth_seed)     GTH_SEED=$v ;;
             *)                bad="$bad $k" ;;
         esac
     done < "$f"

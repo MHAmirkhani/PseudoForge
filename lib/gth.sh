@@ -213,13 +213,13 @@ gth_psp_to_cp2k() {
 }
 
 # ---------------------------------------------------------------------------
-# gth_run_fit <workdir> <element> <inputs-dir> [cycles]
+# gth_run_fit <workdir> <element> <inputs-dir> [cycles] [seed]
 #
 # The two-stage GTH generation.  Both stages need OMP_NUM_THREADS=1: the
 # fitting code spin-waits otherwise, the same trap ld1.x falls into here.
 # ---------------------------------------------------------------------------
 gth_run_fit() {
-    local work=$1 el=$2 inputs=$3 cycles=${4:-200} bin dir rc declared blocks
+    local work=$1 el=$2 inputs=$3 cycles=${4:-200} seed=${5:-} bin dir rc declared blocks
 
     bin=$(eng_resolve gth) || { error "GTH engine not installed -- run: pseudoforge engines build gth"; return 1; }
     dir=$(dirname "$bin")
@@ -233,6 +233,13 @@ gth_run_fit() {
     # like output but is the template.  Keeping them apart is what the
     # published build trees do.
     mkdir -p "$work/atom" "$work/psp" || return 1
+    if [ -n "$seed" ] && ! (
+        cd "$work/psp" &&
+        timeout 5 "$dir/pseudo.x" --pf-seed-info 2>/dev/null | grep -Fxq "PseudoForge GTH seed support"
+    ); then
+        error "GTH: this binary lacks --refit-seed support. Rebuild with: pseudoforge engines build gth"
+        return 1
+    fi
     cp "$inputs/atom/atom.dat" "$work/atom/" || return 1
     cp "$inputs"/psp_*/psp.par "$inputs"/psp_*/weights.par "$inputs"/psp_*/FITPAR "$work/psp/" || return 1
 
@@ -254,10 +261,14 @@ gth_run_fit() {
     fi
     cp "$work/atom/atom.ae" "$work/psp/" || return 1
 
-    ( cd "$work/psp" && OMP_NUM_THREADS=1 timeout "${GTH_FIT_TIMEOUT:-1800}" \
+    ( cd "$work/psp" && PF_GTH_RANDOM_SEED="$seed" OMP_NUM_THREADS=1 timeout "${GTH_FIT_TIMEOUT:-1800}" \
         "$dir/pseudo.x" -orth -c"$cycles" -n400 ) > "$work/psp/fit.log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "GTH: the fit failed for $el (see $work/psp/fit.log)"; return 1; }
+    if [ -n "$seed" ] && ! grep -Fxq "PseudoForge RNG seed: $seed" "$work/psp/fit.log"; then
+        error "GTH: the fit did not confirm seed $seed (see $work/psp/fit.log)"
+        return 1
+    fi
     [ -s "$work/psp/psp.par" ] || { error "GTH: no psp.par after the fit"; return 1; }
 
     # pseudo.x reports a refusal on stdout and still exits 0, leaving the input

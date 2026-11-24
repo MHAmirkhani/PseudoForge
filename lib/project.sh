@@ -47,6 +47,18 @@ project_default_name() {
            "$(xc_tag "${SPEC[xc]}" "${SPEC[rel]}")" "$(date +%Y%m%d-%H%M%S)"
 }
 
+project_check_gth_seed() {
+    [ "${RESUME:-1}" = 1 ] || return 0
+    local previous=""
+    if [ -f "$PROJECT_DIR/manifest" ]; then
+        previous=$(sed -n 's/^gth_refit_seed=//p' "$PROJECT_DIR/manifest")
+    fi
+    if [ "$previous" != "${GTH_SEED:-}" ] && [ "$(state_count)" -gt 0 ]; then
+        error "GTH seed differs from the existing project. Use a new output directory or --no-resume."
+        return 1
+    fi
+}
+
 project_write_manifest() {
     {
         printf '# PseudoForge %s run manifest\n' "$PSEUDOFORGE_VERSION"
@@ -57,6 +69,9 @@ project_write_manifest() {
         printf 'pw_bin=%s\n' "${PW_BIN:-}"
         printf 'elements=%s\n' "$*"
         spec_dump
+        if [ -n "${GTH_SEED:-}" ]; then
+            printf 'gth_refit_seed=%s\n' "$GTH_SEED"
+        fi
         printf 'xc_generator=%s\n' "$(xc_generator "${SPEC[xc]}")"
         printf 'xc_qe_string=%s\n' "$(xc_qe_string "${SPEC[xc]}")"
         printf 'xc_status=%s\n' "${XC_STATUS[${SPEC[xc]}]}"

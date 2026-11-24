@@ -108,6 +108,7 @@ PHYSICS OPTIONS
                             the published one but is not it, and is labelled
                             PSEUDOFORGE.
         --refit-cycles N    fit cycles for --refit (default 200)
+        --refit-seed N      reproducible native GTH fit seed (0..999999999)
         --grid XMIN:DX:RMAX radial grid, e.g. -7.0:0.0125:100.0
         --beta VALUE        SCF mixing factor
         --tr2 VALUE         SCF convergence threshold
@@ -431,7 +432,7 @@ cli_parse() {
     cli_recipe_preload "$@"
     while [ $# -gt 0 ]; do
         case $1 in
-            -e|--elements|-t|--family|--type|-p|--profile|-x|--xc|--functional|-r|--rel|--relativity|--recipe|--variant|--upf|-o|--output|-j|--jobs|--author|--config|--core-hole|--zed|--zval|--nlcc|--rcore|--rho0|--augfun|--which-augfun|--rmatch|--lloc|--rcloc|--projector|--rcut-scale|--nc-form|--refit-cycles|--grid|--beta|--tr2|--plot-dir|--plot-format|--plot-bands|--plot-dos|--plot-rlderiv|--cutoffs|--cutoff-tol|--pw-template|--attempts|--engine|--source|--params|--mirror|--format|--formats|--show-citation)
+            -e|--elements|-t|--family|--type|-p|--profile|-x|--xc|--functional|-r|--rel|--relativity|--recipe|--variant|--upf|-o|--output|-j|--jobs|--author|--config|--core-hole|--zed|--zval|--nlcc|--rcore|--rho0|--augfun|--which-augfun|--rmatch|--lloc|--rcloc|--projector|--rcut-scale|--nc-form|--refit-cycles|--refit-seed|--grid|--beta|--tr2|--plot-dir|--plot-format|--plot-bands|--plot-dos|--plot-rlderiv|--cutoffs|--cutoff-tol|--pw-template|--attempts|--engine|--source|--params|--mirror|--format|--formats|--show-citation)
                 [ $# -ge 2 ] && [ -n "$2" ] || die "missing argument for $1"
                 case $2 in --*) die "missing argument for $1 (got option '$2')" ;; esac ;;
         esac
@@ -488,6 +489,7 @@ cli_parse() {
             --gipaw)        SPEC[gipaw]=1; shift ;;
             --refit)        GTH_REFIT=1; export GTH_REFIT; shift ;;
             --refit-cycles) GTH_CYCLES=$2; GTH_CYCLES_EXPLICIT=1; export GTH_CYCLES; shift 2 ;;
+            --refit-seed)   GTH_SEED=$2; shift 2 ;;
             --grid)         grid=$2
                             [[ "$grid" =~ ^[^:]+:[^:]+:[^:]+$ ]] || die "--grid needs xmin:dx:rmax"
                             SPEC[xmin]=${grid%%:*}
@@ -789,6 +791,7 @@ cmd_generate() {
     local dir=${CLI_OUTPUT:-$OUTPUT_BASE_DIR/$(project_default_name)}
     physics_source_check "$dir/inputs" || return 1
     project_init "$dir"
+    project_check_gth_seed || return 1
     project_write_manifest "${elements[*]}"
 
     banner "PseudoForge $PSEUDOFORGE_VERSION"

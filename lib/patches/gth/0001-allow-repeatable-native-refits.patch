@@ -1,0 +1,40 @@
+--- a/potentials/Goedecker/pseudo/v2.2/pseudo.f
++++ b/potentials/Goedecker/pseudo/v2.2/pseudo.f
+@@ -36,10 +36,37 @@
+       character fname*30,tname*10,string*25,strcyc*10,form*25
+       character*80 label
+       integer namoeb,nsmplx
++      integer seed_value,seed_length,seed_status,seed_size,seed_i
++      integer, allocatable :: seed_vector(:)
++      character*24 seed_text
+
+
+       common /ecalc/ energ
+       INCLUDE 'func.inc'
++c     Optional reproducible random stream for the simplex and SCF mixing.
++      call get_command_argument(1,seed_text)
++      if (seed_text.eq.'--pf-seed-info') then
++         write(6,'(a)') 'PseudoForge GTH seed support'
++         stop
++      endif
++      call get_environment_variable('PF_GTH_RANDOM_SEED',seed_text,
++     :     length=seed_length,status=seed_status)
++      if (seed_length.gt.0) then
++         if (seed_status.ne.0.or.seed_length.gt.9) stop 7
++         if (verify(seed_text(1:seed_length),'0123456789').ne.0)
++     :        stop 7
++         read(seed_text,*,iostat=seed_status) seed_value
++         if (seed_status.ne.0) stop 7
++         call random_seed(size=seed_size)
++         allocate(seed_vector(seed_size))
++         do seed_i=1,seed_size
++            seed_vector(seed_i)=1+
++     :           mod(seed_value+104729*seed_i,1000000000)
++         enddo
++         call random_seed(put=seed_vector)
++         deallocate(seed_vector)
++         write(6,'(a,i0)') 'PseudoForge RNG seed: ',seed_value
++      endif
+ c     initialize som counters
+       ntime=0
+       itertot=0

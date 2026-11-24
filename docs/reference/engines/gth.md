@@ -26,6 +26,23 @@ pseudoforge engines build gth
 
 The binary is `pseudo.x`.
 
+## Reproducible refits
+
+Rebuild the engine to use a declared seed for the native fitting and
+randomized SCF mixing. Use the same seed, input hashes, executable build
+and fitting options to reproduce a fit.
+
+```bash
+pseudoforge generate -e Si -t nc -x pbe -r scalar -p cp2k-gth \
+  --engine gth --format gth --source local --refit --refit-cycles 80 \
+  --refit-seed 73 -o ./gth-si-seed-73
+```
+
+The native log confirms the seed and the project manifest records it.
+Supply the same seed when resuming that project. The seed controls the
+native fit's random stream. A different compiler, solver build or
+hardware environment requires a separate reproduction check.
+
 ## Why there is no UPF
 
 A GTH pseudopotential *is* its coefficients. There is no radial table to

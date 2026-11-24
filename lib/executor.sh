@@ -925,7 +925,7 @@ exec_gth() {
     if [ "${GTH_REFIT:-0}" = 1 ]; then
         inputs=$deck
         physics_gth_check "$inputs" "$el" || { EXEC_MESSAGE="invalid prepared GTH inputs"; printf '\n'; return 1; }
-        psp=$(gth_run_fit "$wd/fit" "$el" "$inputs" "${GTH_CYCLES:-200}") || {
+        psp=$(gth_run_fit "$wd/fit" "$el" "$inputs" "${GTH_CYCLES:-200}" "${GTH_SEED:-}") || {
             EXEC_MESSAGE="the GTH fit failed for $el"; printf '\n'; return 1
         }
         valence=$(gth_valence_from_atom_dat "$inputs/atom/atom.dat")

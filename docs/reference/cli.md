@@ -65,7 +65,7 @@ is the same as `pseudoforge generate -e Si …`.
 
 | Flag | Takes a value | Sets |
 |---|---|---|
-| `-e`, `--elements`, `-t`, `--family`, `--type`, `-p`, `--profile`, `-x`, `--xc`, `--functional`, `-r`, `--rel`, `--relativity`, `--recipe`, `--variant`, `--upf`, `-o`, `--output`, `-j`, `--jobs`, `--author`, `--config`, `--core-hole`, `--zed`, `--zval`, `--nlcc`, `--rcore`, `--rho0`, `--augfun`, `--which-augfun`, `--rmatch`, `--lloc`, `--rcloc`, `--projector`, `--rcut-scale`, `--nc-form`, `--refit-cycles`, `--grid`, `--beta`, `--tr2`, `--plot-dir`, `--plot-format`, `--plot-bands`, `--plot-dos`, `--plot-rlderiv`, `--cutoffs`, `--cutoff-tol`, `--pw-template`, `--attempts`, `--engine`, `--source`, `--params`, `--mirror`, `--format`, `--formats`, `--show-citation` | no | `--` |
+| `-e`, `--elements`, `-t`, `--family`, `--type`, `-p`, `--profile`, `-x`, `--xc`, `--functional`, `-r`, `--rel`, `--relativity`, `--recipe`, `--variant`, `--upf`, `-o`, `--output`, `-j`, `--jobs`, `--author`, `--config`, `--core-hole`, `--zed`, `--zval`, `--nlcc`, `--rcore`, `--rho0`, `--augfun`, `--which-augfun`, `--rmatch`, `--lloc`, `--rcloc`, `--projector`, `--rcut-scale`, `--nc-form`, `--refit-cycles`, `--refit-seed`, `--grid`, `--beta`, `--tr2`, `--plot-dir`, `--plot-format`, `--plot-bands`, `--plot-dos`, `--plot-rlderiv`, `--cutoffs`, `--cutoff-tol`, `--pw-template`, `--attempts`, `--engine`, `--source`, `--params`, `--mirror`, `--format`, `--formats`, `--show-citation` | no | `--` |
 | `-e`, `--elements` | yes | `CLI_ELEMENTS` |
 | `-t`, `--family`, `--type` | yes | `SPEC[family]` |
 | `-p`, `--profile` | yes | `SPEC[profile]` |
@@ -97,6 +97,7 @@ is the same as `pseudoforge generate -e Si …`.
 | `--gipaw` | no | `SPEC[gipaw]` |
 | `--refit` | no | `GTH_REFIT` |
 | `--refit-cycles` | yes | `GTH_CYCLES` |
+| `--refit-seed` | yes | `GTH_SEED` |
 | `--grid` | yes | `SPEC[xmin]` |
 | `--beta` | yes | `SPEC[beta]` |
 | `--tr2` | yes | `--` |

@@ -56,7 +56,7 @@ build_install_command() {
 build_missing_tools() {
     local missing="" t engine=${1:-}
     for t in gfortran gcc make tar gzip curl; do have "$t" || missing="$missing $t"; done
-    if [[ "$engine" == adpack || "$engine" == all ]]; then
+    if [[ "$engine" == adpack || "$engine" == gth || "$engine" == all ]]; then
         have patch || missing="$missing patch"
     fi
     if [[ "$engine" == opium || "$engine" == all ]]; then
@@ -625,12 +625,19 @@ build_opium() {
 # file that looks superficially fine.  Restoring static storage fixes it.
 # ---------------------------------------------------------------------------
 build_gth() {
-    local build src log rc pdir
+    local build src log rc pdir fix
     build=$(eng_builddir)/gth
     log=$(eng_builddir)/gth-build.log
     mkdir -p "$build" "$(eng_builddir)"
 
     src=$(build_prepare_src gth "potentials/Goedecker/atom/atom.f") || return 1
+    fix=$PF_ROOT/lib/patches/gth/0001-allow-repeatable-native-refits.patch
+    if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
+        patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
+    elif ! patch -d "$src" -p1 -F0 --batch --reverse --forward --dry-run < "$fix" >/dev/null 2>&1; then
+        error "GTH: cannot verify the reproducible seed patch against $src"
+        return 1
+    fi
 
     info "compiling the GTH all-electron atom code (log: $log)"
     ( cd "$src/potentials/Goedecker/atom" &&

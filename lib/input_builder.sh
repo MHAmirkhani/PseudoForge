@@ -120,6 +120,13 @@ ib_check_options() {
             error "--refit-cycles must be an integer in 1..9999999"; failed=1
         fi
     fi
+    if [ -n "${GTH_SEED:-}" ]; then
+        if [ "$eng" != gth ] || [ "${GTH_REFIT:-0}" != 1 ]; then
+            error "--refit-seed requires gth with --refit"; failed=1
+        elif [[ ! "$GTH_SEED" =~ ^(0|[1-9][0-9]{0,8})$ ]]; then
+            error "--refit-seed must be an integer in 0..999999999"; failed=1
+        fi
+    fi
     local entry channel radius aug seen=" "
     for entry in ${SPEC[extra_projectors]:-}; do
         if [[ ! "$entry" =~ ^[1-9][spdfSPDF]:[^:]+$ ]] || ! ib_number "${entry#*:}"; then

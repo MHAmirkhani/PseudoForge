@@ -531,6 +531,7 @@ j-dependent projectors for it to use."
 
     recipe_apply_auto_suffix
     project_init "$WIZ_OUTPUT"
+    project_check_gth_seed || return 1
     # shellcheck disable=SC2086
     project_write_manifest $WIZ_ELEMENT_LIST
 

@@ -61,6 +61,20 @@ if (
 else
     bad_ "the archive prerequisite does not match the requested engine"
 fi
+if seed_cmd=$("$PSM" build-command -e Si -t nc -x pbe --engine gth -p cp2k-gth \
+              --format gth --source local --refit --refit-seed 73) &&
+   [[ "$seed_cmd" == *"--refit-seed 73"* ]]; then
+    ok_ "the generated command preserves the reproducible refit seed"
+else
+    bad_ "the generated command lost the GTH seed"
+fi
+if "$PSM" build-command -e Si -t nc -x pbe --engine gth -p cp2k-gth \
+          --format gth --source local --refit-seed 73 > "$TMP/seed-validation" 2>&1 ||
+   ! grep -Fq -- '--refit-seed requires gth with --refit' "$TMP/seed-validation"; then
+    bad_ "a coefficient table was allowed to claim a GTH fit seed"
+else
+    ok_ "a GTH seed requires native refitting"
+fi
 
 # ---------------------------------------------------------------------------
 section "functional mapping"
