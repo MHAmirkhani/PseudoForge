@@ -1,11 +1,12 @@
 Goedecker-Teter-Hutter (GTH) pseudopotential coefficient tables
 ===============================================================
 
-Redistributed verbatim from the CP2K data repository so PseudoForge can offer
-them offline.  Not PseudoForge's work; PseudoForge's licence does not apply.
+Redistributed verbatim from the CP2K data repository for offline use.
+The upstream licence accompanies the PseudoForge source distribution.
 
   source : https://github.com/cp2k/cp2k-data/tree/master/potentials/Goedecker
-  terms  : see the CP2K distribution
+  terms  : ../../../engines-src/CP2K-DATA-LICENSE.txt
+           https://github.com/cp2k/cp2k-data/blob/2121dd8df597fe37435dc75fa75d5654340a38ff/LICENSE
   cite   : S. Goedecker, M. Teter, J. Hutter, Phys. Rev. B 54, 1703 (1996);
            C. Hartwigsen, S. Goedecker, J. Hutter, Phys. Rev. B 58, 3641 (1998)
 

@@ -12,6 +12,12 @@ The form CP2K, CPMD and ABINIT read directly.
 | **Licence** | GPL-2.0-or-later |
 | **Upstream** | <https://github.com/cp2k/cp2k-data> |
 
+The source distribution includes the CP2K data repository's upstream GPL
+text in `engines-src/CP2K-DATA-LICENSE.txt`. It accompanies the bundled
+fitting archive and coefficient tables. The fitting archive contains
+source code and inputs. The build compiles both executables locally,
+including when an existing source tree is used. [Upstream licence](https://github.com/cp2k/cp2k-data/blob/2121dd8df597fe37435dc75fa75d5654340a38ff/LICENSE)
+
 ## Installing
 
 ```bash

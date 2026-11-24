@@ -62,9 +62,11 @@ build_missing_tools() {
     if [[ "$engine" == opium || "$engine" == all ]]; then
         have python3 || missing="$missing python3"
     fi
-    if [ "$engine" != adpack ]; then
-        have unzip || have bsdtar || missing="$missing unzip"
-    fi
+    case "$engine" in
+        ''|all|oncvpsp|fhi98pp)
+            have unzip || have bsdtar || missing="$missing unzip"
+            ;;
+    esac
     # cpp is only needed by ONCVPSP, but it comes with gcc everywhere
     build_have_lapack || missing="$missing lapack/blas"
     trim "$missing"
@@ -643,7 +645,8 @@ build_gth() {
     # input sets do not use.
     pdir=$src/potentials/Goedecker/pseudo/v2.2
     info "compiling the GTH fitting code"
-    ( cd "$pdir" && make FC=gfortran \
+    # Cached source trees may still contain objects from another toolchain.
+    ( cd "$pdir" && make -B FC=gfortran \
         "FFLAGS=-O2 -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon -cpp" ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] && [ -x "$pdir/pseudo.x" ] || {

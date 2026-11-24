@@ -42,6 +42,26 @@ section() { printf '\n%s== %s%s\n' "$DIM" "$1" "$RESET"; }
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
+section "source archive and tool selection"
+archive="$ROOT/engines-src/cp2k-data.tar.gz"
+if tar -tzf "$archive" > "$TMP/members" &&
+   ! grep -Eq '\.(o|mod|a|exe|x)$' "$TMP/members" &&
+   tar -xOzf "$archive" gthsrc/LICENSE | cmp -s - "$ROOT/engines-src/CP2K-DATA-LICENSE.txt"; then
+    ok_ "GTH archive contains sources and the original licence"
+else
+    bad_ "GTH archive includes build artifacts or lacks the upstream licence"
+fi
+if (
+    . "$PF_LIB/build.sh"
+    have() { [[ "$1" != unzip && "$1" != bsdtar ]]; }
+    build_have_lapack() { return 0; }
+    [[ -z $(build_missing_tools gth) && $(build_missing_tools oncvpsp) == unzip ]]
+); then
+    ok_ "GTH builds without ZIP tools and ONCVPSP checks for them"
+else
+    bad_ "the archive prerequisite does not match the requested engine"
+fi
+
 # ---------------------------------------------------------------------------
 section "functional mapping"
 # ---------------------------------------------------------------------------
