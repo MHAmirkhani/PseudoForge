@@ -30,13 +30,21 @@ document.addEventListener('DOMContentLoaded', () => {
       save.disabled = false;
     } catch (error) { notice.textContent = textarea.value.trim() ? error.message : 'Your data stays in this browser.'; }
   };
-  const read = async (file, handler) => {
+  const read = async (input, handler, showError) => {
+    const file = input.files[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { notice.textContent = 'Choose a JSON file smaller than 2 MB.'; return; }
-    try { handler(await file.text()); }
-    catch (error) { notice.textContent = error.message; }
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error('Choose a JSON file no larger than 2 MiB.');
+      const text = await file.text();
+      if (input.files[0] === file) handler(text);
+    } catch (error) {
+      if (input.files[0] === file) showError(error.message);
+    }
   };
-  upload.addEventListener('change', () => read(upload.files[0], text => { textarea.value = text; validate(); }));
+  upload.addEventListener('change', () => read(upload, text => {
+    textarea.value = text;
+    validate();
+  }, message => { notice.textContent = message; }));
   textarea.addEventListener('input', validate);
   save.addEventListener('click', () => {
     validate(); if (save.disabled) return;
@@ -52,9 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
   reportLabel.append(reportFile);
   const view = make('div'); view.id = 'design-results'; view.setAttribute('aria-live', 'polite');
   const renderReport = text => {
-    view.replaceChildren();
     const report = JSON.parse(text);
-    if (!report || report.schema_version !== 1 || !Array.isArray(report.results)) throw new Error('This is not a PseudoForge design report.');
+    if (!report || report.schema_version !== 1 || !Array.isArray(report.results)
+        || !report.results.every(row => row && typeof row.id === 'string')) {
+      throw new Error('Choose a PseudoForge design report with candidate IDs.');
+    }
+    view.replaceChildren();
     const checkpoint = report.checkpoint;
     if (checkpoint?.version === 1) {
       const phases = {training: 'Training', heldout: 'Held-out evaluation', complete: 'Complete'};
@@ -86,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const verified = report.meets_reference_constraints === true;
     view.append(make('p', verified ? 'The selected candidate meets the supplied reference constraints.' : 'The report does not establish that the selected candidate meets the reference constraints.', verified ? 'success' : 'hint'));
     view.append(make('p', report.verification_scope || 'Results apply only to the supplied structures, references and tolerances.', 'hint'));
-    if (report.reference_kinds && report.reference_kinds.includes('synthetic-test')) view.append(make('p', 'Synthetic test data: these results are not a physical verification.', 'error'));
+    if (Array.isArray(report.reference_kinds) && report.reference_kinds.includes('synthetic-test')) view.append(make('p', 'Synthetic test data: these results are not a physical verification.', 'error'));
     const table = make('table');
     const head = make('thead'); const header = make('tr');
     const hasConvergence = report.results.some(result => result.training?.convergence);
@@ -104,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const failure = levels.find(level => typeof level?.error === 'string');
       const status = result.error || failure?.error || (training.passes === true
         ? 'Feasible' : training.passes === false ? 'Rejected' : result.status);
-      const values = [result.id, status, cost, error, (report.pareto || []).includes(result.id) ? 'yes' : ''];
+      const values = [result.id, status, cost, error, Array.isArray(report.pareto) && report.pareto.includes(result.id) ? 'yes' : ''];
       if (hasConvergence) {
         const ratios = levels.flatMap(level =>
           [level?.from_base?.worst_normalized_drift, level?.from_previous?.worst_normalized_drift]
@@ -124,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       view.append(details);
     }
   };
-  reportFile.addEventListener('change', () => read(reportFile.files[0], renderReport));
+  reportFile.addEventListener('change', () => read(reportFile, renderReport,
+    message => view.replaceChildren(make('p', message, 'error'))));
   results.append(reportLabel, view); host.append(intro, guide, make('p'), custom, editor, results); validate();
 });
