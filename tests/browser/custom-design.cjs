@@ -80,6 +80,14 @@ const {AxeBuilder} = require('@axe-core/playwright');
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', {name: 'Download protocol'}).click();
     assert.equal((await downloadPromise).suggestedFilename(), 'protocol.json');
+    const uploadedReport = page.locator('#design-report-file');
+    await uploadedReport.setInputFiles({name: 'invalid-report.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({schema_version: 1, results: [null]}))});
+    await page.locator('#design-results').getByText('Choose a PseudoForge design report with candidate IDs.').waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isEnabled(), true);
+    await uploadedReport.setInputFiles({name: 'oversized-report.json', mimeType: 'application/json',
+      buffer: Buffer.alloc(2 * 1024 * 1024 + 1, ' ')});
+    await page.locator('#design-results').getByText('Choose a JSON file no larger than 2 MiB.').waitFor();
     const report = {schema_version: 1, selected: 'fixture', meets_reference_constraints: false,
       checkpoint: {version: 1, phase: 'heldout', paused: true},
       search: {strategy: 'adaptive', training_core_hours: 0.05, trial_order: ['fixture']},
@@ -89,7 +97,7 @@ const {AxeBuilder} = require('@axe-core/playwright');
         passes: false, cost_seconds: 1, worst_normalized_error: 0.2,
         convergence: {passes: false, levels: [{from_base: {worst_normalized_drift: 1.5}}]}
       }}]};
-    await page.locator('#design-report-file').setInputFiles({name: 'report.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(report))});
+    await uploadedReport.setInputFiles({name: 'report.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(report))});
     await page.getByText('Synthetic test data: these results are not a physical verification.', {exact: true}).waitFor();
     assert.equal(await page.locator('#design-results img').count(), 0);
     assert.match(await page.locator('#design-results').innerText(), /<img src=x/);

@@ -55,6 +55,9 @@ cases. Identical input templates in both splits are refused. For scientific
 benchmarks, give each case a `group` for its structural family or material.
 The runner refuses a declared group in both splits and energy anchors from
 different groups. Group labels should follow the protocol's physical design.
+Set `valence_electrons` to a positive number when comparing a fixed valence
+partition. The runner checks the generated UPF header before starting QE and
+keeps a mismatch as a failed attempt.
 
 A candidate describes `id`, `engine`, `family`, `profile`, `ecutwfc`, `ecutrho`,
 and `options`. The supported option keys follow the shared physics specification:
