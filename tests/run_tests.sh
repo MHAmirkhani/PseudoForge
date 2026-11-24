@@ -645,6 +645,7 @@ run_subsuite "native input round-trip and physics controls" bash "$HERE/test_nat
 
 section "reference-constrained design"
 run_subsuite "reference-constrained design" python3 "$HERE/test_design.py"
+run_subsuite "paired numerical resolution" python3 "$HERE/test_paired_resolution.py"
 run_subsuite "defect repair outcomes" bash "$HERE/test_repair.sh"
 
 section "REST interface"

@@ -5,6 +5,22 @@
 **Reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0`  
 **Evidence root**: `/home/mammadzi/.codex/visualizations/2026/11/11/01a1ca5d-75d2-7eb3-bbc3-60e0b6ccaa8b/`
 
+## Later qualification studies
+
+The locked version 1.4.1 C/Al comparison produced zero qualified blocks out
+of two for each of four policies. The carbon mesh refinement exceeded the
+numerical allowance. The aluminium ONCV trials failed atomic generation
+and the evaluated `ld1` trials exceeded the numerical allowance. The
+four-policy study under `experiments/multi-family-l6/` defines the
+frozen inputs and the raw-output replay.
+
+The Li/Mg paired-resolution calibration compares two types of numerical
+refinement at the same physical settings. Its signed relative energies
+track cutoff/mesh variation and paired gain against both reference codes
+and their average. The independent finer levels check the coarser decisions.
+The development study and the proposed equal-budget external benchmark
+are described in `experiments/paired-resolution/` in the source tree.
+
 ## CPC qualification follow-up
 
 The development baseline for this follow-up is `a4b241f`. The benchmarks
@@ -154,4 +170,7 @@ Under strict pre-registration rules, **any geometry or chemical system evaluated
 4. **Silane ($SiH_4$)** (displaced molecular training geometry).
 5. **Silanone ($H_2SiO$)** (displaced molecular holdout geometry evaluated in pilot and diagnosis).
 
-Ge diamond was also examined and belongs to calibration. A new L6 claim needs previously unexamined families and phase-matched reference data.
+Ge diamond, the C and Al structures in the frozen policy comparison, and
+the Li and Mg phase panels also belong to calibration for later studies.
+A new L6 claim needs previously unexamined families and phase-matched
+reference data.
