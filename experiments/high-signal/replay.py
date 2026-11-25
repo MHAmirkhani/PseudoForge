@@ -71,7 +71,9 @@ def replay(work):
         if digest(work / "references" / name) != value:
             raise ValueError(f"{name}: published reference file differs from lock")
     stage = read(work / "stock-qualification.json")
-    if stock_gate(work) != stage:
+    # The sealed JSON uses arrays for in-memory numerical edge tuples.
+    recomputed = json.loads(json.dumps(stock_gate(work), allow_nan=False))
+    if recomputed != stage:
         raise ValueError("recomputed stock admission differs from sealed result")
     result = {"stock": stage, "policy_comparison_performed": False}
     if (work / "stop.json").exists():

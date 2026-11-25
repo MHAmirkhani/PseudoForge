@@ -123,3 +123,28 @@ The main campaign returns status 2 when the locked eligibility stop
 rule fires. Replay accepts this outcome after reproducing the recorded
 admission decisions from the archived raw QE outputs and PySCF point
 records. The solver-agnostic replay can run from a clean extraction.
+
+## Measured applicability
+
+The compact numerical screen failed for all seven stock blocks before
+any search. A subsequent exploratory test replayed 42 native QE SCFs
+with separate numerical refinement directions. The tested HF, HCl and
+N₂ ONCVPSP stock geometries cleared their refined numerical checks.
+Their original all-electron basis/grid paths still exceeded at least
+one reference gate. The measured conditions identify where a numerical
+refinement can remove one rejection while leaving a separate reference
+requirement in force.
+
+The exploratory HF cross-engine check held the valence, ligand,
+geometry, cutoff and cell fixed. The two largest all-electron basis
+families agreed within 0.0359 meV/atom. The measured stock energy-error
+improvement of 1.001 meV/atom was within the 1.530 meV/atom paired
+resolution allowance. Both stock operators missed the force target at
+every measured level with both reference bases. The smallest measured
+maximum force errors were 0.011544 and 0.007400 Ry/bohr against a 0.004
+Ry/bohr target. This boundary concerns the tested HF deformation only.
+
+For the completed archive, `report.py` recomputes the manuscript table
+and `provenance.py` checks the native UPFs used by the consumer. The
+separate diagnostic locks include the inputs and affinity for the
+directional, translation, cross-basis and matched-stock follow-ups.

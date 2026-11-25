@@ -24,6 +24,18 @@ The coarse diagonal and crossed methods made the same decisions at
 different costs. The development study and proposed equal-budget external
 benchmark are described in `experiments/paired-resolution/` in the source tree.
 
+The molecular high-signal campaign under `experiments/high-signal/`
+admitted none of the seven provisional blocks to search. The stock
+screen reports six first failures associated with the compact cell
+change and one first cutoff failure. An exploratory refinement
+cleared the numerical thresholds on the first HF, HCl and N₂
+ONCVPSP prototypes. The original all-electron reference paths in these
+three cases still crossed their declared thresholds. A subsequent
+matched HF stock comparison with two high-resolution references
+showed that both potentials exceeded the measured force tolerance.
+This establishes a numerical and physical boundary for the recorded
+conditions. The policy comparison was stopped before trials.
+
 ## CPC qualification follow-up
 
 The development baseline for this follow-up is `a4b241f`. The benchmarks

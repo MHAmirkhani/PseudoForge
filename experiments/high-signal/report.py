@@ -107,6 +107,16 @@ settings and enter no estimate of cross-engine performance.
                     f"{oncv[0]:.3f} and {ld1[0]:.3f} meV/atom and "
                     f"{oncv[1]:.6f} and {ld1[1]:.6f} Ry/bohr for ONCVPSP and ld1, respectively. "
                     "This exploratory comparison concerns two stock potentials for a single prototype. ")
+        energy_gain = hf["comparison"]["energy_gain_meV_atom"]
+        energy_resolution = hf["comparison"]["energy_empirical_resolution_meV_atom"]
+        content += (f"The paired energy-error gain of {energy_gain:.3f} meV/atom is smaller than the "
+                    f"{energy_resolution:.3f} meV/atom paired empirical allowance. ")
+        if all(row["all_measured_force_errors_exceed_limit"] for row in hf["outcomes"].values()):
+            minimum = [hf["outcomes"][engine]["minimum_measured_force_error_Ry_bohr"]
+                       for engine in ("oncvpsp", "ld1")]
+            content += (f"Every measured setting with either fine reference exceeds the force tolerance. "
+                        f"The smallest measured errors were {minimum[0]:.6f} and {minimum[1]:.6f} Ry/bohr "
+                        "for the two potentials, respectively. ")
     content += (f"The exploratory HCl calibration outcome was: {report['mechanism']['outcome']}. "
                 "Reference convergence therefore remains a separate condition on any transfer claim.\n")
     content += r"""
