@@ -79,6 +79,11 @@ const {AxeBuilder} = require('@axe-core/playwright');
     await page.locator('#design-protocol').waitFor();
     await page.fill('#design-protocol', '{');
     assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isDisabled(), true);
+    const automatic = {schema_version: 1, portfolio: {families: ['nc']}, benchmarks: [{split: 'train'}, {split: 'test'}]};
+    await page.fill('#design-protocol', JSON.stringify(automatic));
+    assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isEnabled(), true);
+    await page.fill('#design-protocol', JSON.stringify({...automatic, candidates: [{id: 'example'}]}));
+    assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isDisabled(), true);
     await page.fill('#design-protocol', JSON.stringify({schema_version: 1, candidates: [{id: 'example'}], benchmarks: [{split: 'train'}, {split: 'test'}]}));
     assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isEnabled(), true);
     const downloadPromise = page.waitForEvent('download');
@@ -95,6 +100,8 @@ const {AxeBuilder} = require('@axe-core/playwright');
     const report = {schema_version: 1, selected: 'fixture', meets_reference_constraints: false,
       checkpoint: {version: 1, phase: 'heldout', paused: true},
       search: {strategy: 'adaptive', training_core_hours: 0.05, trial_order: ['fixture']},
+      portfolio: {included: [{engine: 'oncvpsp', family: 'nc', profile: 'sg15'}],
+        excluded: [{engine: 'gth', family: 'nc', reason: 'No UPF route'}]},
       resource_accounting: {training_trial_cpu_seconds: 20.5, training_elapsed_core_hours: 0.01},
       reference_kinds: ['synthetic-test'], pareto: [], test: {passes: false, convergence: {passes: false}},
       results: [{id: '<img src=x onerror=alert(1)>', status: 'evaluated', training: {
@@ -110,6 +117,9 @@ const {AxeBuilder} = require('@axe-core/playwright');
     assert.equal(await page.getByRole('cell', {name: 'Failed · drift/limit 1.500', exact: true}).count(), 1);
     assert.equal(await page.getByText('Held-out numerical stability failed.', {exact: true}).count(), 1);
     assert.equal(await page.getByText('Held-out evaluation paused. Resume from the local output directory.', {exact: true}).isVisible(), true);
+    await page.getByText('Engine discovery', {exact: true}).click();
+    assert.equal(await page.getByText('Included: oncvpsp / nc (sg15)', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('gth / nc · No UPF route', {exact: true}).isVisible(), true);
     await page.getByText('Search allocation and budget', {exact: true}).click();
     assert.equal(await page.getByText('Measured training CPU time: 20.50 s', {exact: true}).isVisible(), true);
     assert.equal(await page.getByText('Local training budget: 0.05 core-hours', {exact: true}).isVisible(), true);

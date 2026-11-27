@@ -5,10 +5,14 @@ Literature checked on 18 November 2026. The implemented foundation is the
 [nine-engine manual workflow](../how-to/manual-generation.md), its typed
 controls, input snapshots and failure reporting. The current `design` command
 evaluates a finite grid through QE, with random, uniform and cost-aware UCB
-allocation over engine/formulation pairs. It supports optional cutoff/k-mesh
+allocation over engine/formulation pairs. It can discover installed compatible
+QE engines from the shared registry or use explicitly supplied candidates
+and native input decks. It supports optional cutoff/k-mesh
 stability checks, declared structural-family splits and a local training
 time budget. A conditional GP-UCB strategy proposes parameter combinations
-within the declared native grid. The matched native panel exercises all nine
+within the declared native grid. An optional NC experiment can prioritize one
+radius probe using a measured donor improvement and a numerical drift check.
+The recipient still needs its own independent evaluation. The matched native panel exercises all nine
 generators. Separate replays check GTH in CP2K, fhi98PP's semilocal data in
 ABINIT and ADPACK's VPS data in OpenMX. Independent material references for
 the latter two and a measured advantage over equal-budget baselines remain open.
@@ -69,7 +73,7 @@ method over heterogeneous construction families, with an open benchmark that
 establishes when the extra choice is useful. We have not established priority
 for that contribution or measured its benefit yet.
 
-## Method to implement
+## Method and experiments
 
 1. Build a capability graph from generator, family, XC, relativity, native
    parameters and consumer-readable formats. Each engine owns a separate

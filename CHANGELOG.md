@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added automatic QE engine discovery and budgeted portfolio search to CLI
+  and TUI, with exclusion reasons, manual native input snapshots, and an
+  opt-in evidence-gated NC radius proposal between supported engines.
+
 - Added a reference-design launcher to the TUI and made the generation
   review show native input and failure-recovery behavior.
 - Fixed the manual `prepare` follow-up command to use a separate result

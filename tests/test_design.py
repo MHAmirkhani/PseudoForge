@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
@@ -115,6 +116,88 @@ class DesignTests(unittest.TestCase):
         args = design.generation_args(protocol, protocol["candidates"][0], self.root / "candidate")
         self.assertIn("--no-autofix", args)
         self.assertIn("--rcut-scale", args)
+
+    def test_portfolio_discovers_compatible_arms_and_freezes_options(self):
+        self.protocol.pop("candidates")
+        self.protocol["valence_electrons"] = 4
+        self.protocol["portfolio"] = {"families": ["nc"], "ecutwfc": 40, "ecutrho": 160,
+                                      "training_core_hours": 0.1,
+                                      "overrides": {"ld1": {"grid": {"rcut_scale": [0.95]}}}}
+        control = [{"key": "rcut_scale", "mode": "native"}]
+        engines = [
+            {"id": name, "available": available, "formats": formats, "families": "nc",
+             "controls": control, "default_profile": profile}
+            for name, available, formats, profile in [
+                ("ld1", True, ["upf"], "psl-high"), ("oncvpsp", True, ["upf"], "sg15"),
+                ("gth", True, ["gth"], "cp2k-gth"), ("ape", False, ["upf"], "pseudoforge-auto"),
+            ]
+        ]
+        with patch.object(design, "local_catalog", return_value=engines), patch.object(design, "command_refusal", return_value=None):
+            protocol = self.load()
+        self.assertEqual(len(protocol["candidates"]), 5)
+        self.assertEqual({item["engine"] for item in protocol["portfolio_discovery"]["excluded"]}, {"gth", "ape"})
+        self.assertEqual(protocol["search"]["training_core_hours"], 0.1)
+        trials = [(item, None) for item in protocol["candidates"]]
+        self.assertTrue(all(t[0]["stock"] for t in design.order_trials(trials, {**protocol["search"], "strategy": "uniform"})[:2]))
+        archive = self.root / "archive"
+        design.archive_protocol(protocol, b"{}", archive)
+        with patch.object(design, "local_catalog", side_effect=AssertionError("unexpected rediscovery")):
+            self.assertEqual(design.load_protocol(archive / "protocol.json")["candidates"],
+                             [{k: v for k, v in item.items() if k != "grid"} for item in protocol["candidates"]])
+
+    def test_manual_native_inputs_are_snapshotted_and_checked(self):
+        source = self.root / "editable inputs"
+        source.mkdir()
+        deck = source / "Si.in"
+        deck.write_text("native input\n")
+        self.protocol["candidates"][0]["params"] = source.name
+        protocol = self.load()
+        archive = self.root / "archive"
+        manifest = design.archive_protocol(protocol, b"{}", archive)
+        deck.write_text("later edit\n")
+        frozen = design.load_protocol(archive / "protocol.json")
+        params = Path(frozen["candidates"][0]["params"])
+        self.assertEqual((params / "Si.in").read_text(), "native input\n")
+        self.assertIn(str(params), design.generation_args(frozen, frozen["candidates"][0], self.root / "output"))
+        design.verify_inputs(archive, manifest)
+        (params / "new.in").touch()
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            design.verify_inputs(archive, manifest)
+
+    def test_transfer_nominates_a_radius_only_trial_in_another_engine(self):
+        def candidate(engine, scale=None, **options):
+            if scale is not None:
+                options["rcut_scale"] = scale
+            return {"id": engine + str(scale), "engine": engine, "family": "nc", "profile": engine,
+                    "ecutwfc": 50, "ecutrho": 200, "stock": scale is None, "options": options}
+
+        def result(item, error, drift):
+            level = {edge: {"worst_normalized_drift": drift} for edge in ("from_base", "from_previous")}
+            return {"id": item["id"], "candidate": item, "training": {"worst_normalized_error": error,
+                    "convergence": {"passes": True, "levels": [level]}}}
+
+        stock, improved, receiver = candidate("opium"), candidate("opium", 0.94), candidate("oncvpsp")
+        pending = [candidate("oncvpsp", 1.04), candidate("oncvpsp", 0.94, nlcc="on"), candidate("oncvpsp", 0.96)]
+        arms = {("oncvpsp", "nc"): [(item, None) for item in pending]}
+        data = [result(stock, 1.2, 0.2), result(improved, 0.5, 0.25), result(receiver, 0.8, 0.1)]
+        self.assertEqual(design.transfer_proposal(arms, data, 0.2)[-1], 2)
+        data[1]["training"]["worst_normalized_error"] = 1.15
+        self.assertIsNone(design.transfer_proposal(arms, data, 0.2))
+
+        decisions, results = [], []
+        trials = [(item, None) for item in (stock, improved, receiver, *pending)]
+        search = {"strategy": "bayesian", "seed": 73, "max_trials": 4, "transfer_radii": True}
+        for item, _ in design.adaptive_trials(trials, search, results, decisions, 0.2):
+            error = {stock["id"]: 0.5, receiver["id"]: 2, improved["id"]: 0.2}.get(item["id"], 0.3)
+            outcome = result(item, error, 0.1)
+            outcome["training"]["passes"] = error <= 1
+            outcome["trial_cpu_seconds"] = 1
+            results.append(outcome)
+        self.assertEqual(decisions[-1]["id"], pending[-1]["id"])
+        self.assertEqual(decisions[-1]["transfer"]["donor_id"], improved["id"])
+        replay = []
+        list(design.adaptive_trials(trials, search, results, replay, 0.2))
+        self.assertEqual(replay, decisions)
 
     def test_seeded_plan_reports_and_limits_trials(self):
         self.protocol["candidates"][0]["grid"] = {"rcut_scale": [0.95, 1.0, 1.05]}

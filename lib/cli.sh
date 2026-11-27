@@ -130,6 +130,7 @@ WORKFLOWS
     optimise sweeps radii using atomic checks on supported engines.
     design runs a separate, opt-in search with your training and held-out
     references in Quantum ESPRESSO. It writes candidates to its own project.
+    Use design --auto for compatible engine discovery. See design --help.
 
 BEHAVIOUR
         --resume / --no-resume      skip elements already finished (default: on)
@@ -396,6 +397,7 @@ EOF
         repair)  cmd_repair --help ;;
         design) cat <<'EOF'
 usage: pseudoforge design <protocol.json> [-o DIR] [--pw /path/to/pw.x]
+       pseudoforge design <protocol.json> --auto --families nc [options] -o DIR
        pseudoforge design <protocol.json> --plan -o DIR
        pseudoforge design --status -o DIR
        pseudoforge design --resume -o DIR
@@ -403,6 +405,7 @@ usage: pseudoforge design <protocol.json> [-o DIR] [--pw /path/to/pw.x]
 Search and evaluate pseudopotential candidates against reference data using
 explicit grid, seeded random, uniform, cost-aware adaptive UCB, or conditional
 Gaussian-process (GP-UCB) strategies with checkpoint/resume and file locking.
+Run 'pseudoforge design --help' for the complete option list.
 
 NOTE: training_core_hours is single-logical-CPU active training wall time
 enforced by CPU affinity. It is not a scheduler reservation; cluster-accounting

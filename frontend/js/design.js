@@ -24,8 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
     save.disabled = true;
     try {
       const protocol = JSON.parse(textarea.value);
-      if (!protocol || protocol.schema_version !== 1 || !Array.isArray(protocol.candidates) || !Array.isArray(protocol.benchmarks)) throw new Error('Expected schema_version 1, candidates and benchmarks.');
-      if (!protocol.candidates.length || !protocol.benchmarks.some(c => c.split === 'train') || !protocol.benchmarks.some(c => c.split === 'test')) throw new Error('Include candidates and separate train and test cases.');
+      if (!protocol || protocol.schema_version !== 1 || !Array.isArray(protocol.benchmarks)) throw new Error('Expected schema_version 1 and benchmarks.');
+      const manual = Array.isArray(protocol.candidates) && protocol.candidates.length > 0;
+      const automatic = !!protocol.portfolio && Array.isArray(protocol.portfolio.families);
+      if (manual === automatic || !protocol.benchmarks.some(c => c.split === 'train') || !protocol.benchmarks.some(c => c.split === 'test')) throw new Error('Include candidates or an automatic portfolio, plus separate train and test cases.');
       notice.textContent = 'JSON structure checked. Run the local --plan command for complete physics, path and reference validation.';
       save.disabled = false;
     } catch (error) { notice.textContent = textarea.value.trim() ? error.message : 'Your data stays in this browser.'; }
@@ -74,6 +76,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof checkpoint.active?.id === 'string') view.append(make('p', 'Active candidate: ' + checkpoint.active.id));
     }
     view.append(make('p', 'Selected from training cases: ' + (report.selected || 'none')));
+    if (Array.isArray(report.portfolio?.excluded)) {
+      const details = make('details');
+      details.append(make('summary', 'Engine discovery'));
+      const included = report.portfolio.included;
+      if (Array.isArray(included)) {
+        details.append(make('p', 'Included: ' + included.filter(item => item && typeof item.engine === 'string')
+          .map(item => item.engine + ' / ' + item.family + ' (' + item.profile + ')').join(', ')));
+      }
+      const excluded = make('ul');
+      for (const item of report.portfolio.excluded) {
+        if (item && typeof item.reason === 'string') excluded.append(make('li', item.engine + ' / ' + item.family + ' · ' + item.reason));
+      }
+      if (excluded.childElementCount) details.append(excluded);
+      else details.append(make('p', 'All requested engine and formulation pairs were included.'));
+      view.append(details);
+    }
     if (report.search && typeof report.search.strategy === 'string') {
       const details = make('details');
       details.append(make('summary', 'Search allocation and budget'));

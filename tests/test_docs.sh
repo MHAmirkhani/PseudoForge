@@ -59,6 +59,7 @@ sort -u "$TMP/verbs" -o "$TMP/verbs"
 # rather than only its first token.
 grep -ohE '^[[:space:]]+[^);]*\)' "$PF_LIB"/*.sh \
     | tr -d ' )' | tr '|' '\n' | grep '^-' | sort -u > "$TMP/flags"
+sed -nE 's/.*add_argument\("(--[a-z][a-z-]+)".*/\1/p' "$ROOT/tools/pf_design.py" >> "$TMP/flags"
 sort -u "$TMP/flags" -o "$TMP/flags"
 
 nverbs=$(grep -c . "$TMP/verbs"); nflags=$(grep -c . "$TMP/flags")

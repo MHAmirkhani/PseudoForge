@@ -78,6 +78,10 @@ and the [molecular force benchmark](examples/design-forces/README.md).
 | Compare radius scales | `pseudoforge optimise` | An atomic radius sweep on a supported engine |
 | Search for a potential on supplied material benchmarks | `pseudoforge design` or **Reference design** in the TUI | Native candidate generation and local QE training and held-out checks |
 
+Automatic Design discovers compatible local generators for the reference
+protocol and fills in baseline and parameter variants. Use the manual
+candidate list or per-engine overrides to control the exact native inputs.
+
 Ordinary generation uses the chosen profile and controls. A verified research
 candidate is specific to its protocol and stays in that project's outputs.
 Use [Customize](https://pseudo.amirkhani.me/customize/) to build an exact

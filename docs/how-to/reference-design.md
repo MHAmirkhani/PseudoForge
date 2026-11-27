@@ -20,12 +20,79 @@ reads local reports; [custom generation](https://pseudo.amirkhani.me/customize/)
 shows engine-specific controls and builds commands.
 
 Open **Reference design** from the main terminal menu to plan a protocol,
-start a local run, show its checkpoint, or resume. The menu uses the same CLI
-runner. A design starts only when you supply a protocol with candidates,
-benchmarks, reference values and tolerances. Ordinary generation and typed
-or manual native controls run a chosen recipe. `optimise` is a separate
-atomic radius sweep. The candidate assessed by `design` belongs to its
-output project and its verification applies to the recorded domain.
+start a local run, show its checkpoint, or resume. Select **Discover and
+preview compatible engines** to build the candidate list automatically.
+In guided generation, choose **Search compatible engines with reference data**
+at the **Engine** menu before selecting an individual generator, or at
+**Review**. The action carries the selected element, formulation, functional
+and relativity into the same procedure. The protocol must match those choices.
+Ordinary generation runs the requested recipe. `optimise` runs an atomic
+radius sweep. Design writes its chosen candidates in its own output project.
+
+## Automatic engine discovery
+
+Use a protocol containing the training and held-out references and a
+`valence_electrons` value for the target. Set common initial plane-wave
+cutoffs in Ry and a single-core training budget. Preview first.
+
+```bash
+pseudoforge design references.json --auto --families nc --ecutwfc 90 \
+  --ecutrho 360 --budget-core-hours 0.5 --plan -o ./engine-plan
+pseudoforge design references.json --auto --families nc --ecutwfc 90 \
+  --ecutrho 360 --budget-core-hours 0.5 -o ./engine-search
+```
+
+Use `--engines ld1,oncvpsp,opium` to narrow the list. Multiple
+formulations can be requested with `--families nc,us,paw`. The generator
+registry and the local CLI checks decide which arm has a usable route to
+QE. The report records included profiles and reasons for exclusion. The
+automatic runner evaluates UPFs in QE. OpenMX VPS, GTH, and other engine
+outputs remain available through their own generation workflows and
+consumers. A compatible input can still fail native generation; its
+attempt and reason remain visible. Adaptive and uniform schedules start
+each arm with its declared baseline as budget permits.
+
+To keep all choices in the reference JSON, replace `candidates` with a
+`portfolio` object. These fields can also override the defaults when
+using `--auto`.
+
+```json
+{
+  "families": ["nc"],
+  "ecutwfc": 90,
+  "ecutrho": 360,
+  "training_core_hours": 0.5,
+  "radius_scales": [0.96, 1.04],
+  "overrides": {
+    "opium": {
+      "profile": "opium",
+      "options": {"engine_options": ["method=tm"]},
+      "grid": {"rcut_scale": [0.92, 0.96, 1.04]}
+    }
+  }
+}
+```
+
+Each override belongs to its engine. It can supply a profile, fixed native
+options, a search grid, and a `params` directory from `prepare` or an
+existing vetted native deck. An empty `radius_scales` list requests only
+the baselines plus explicit overrides. With a manual `candidates` list,
+`params` is also available per candidate. The runner archives the
+directory and checks it on resume. Keep output outside the input directory.
+
+### Optional NC radius transfer
+
+`--transfer-radii` (or `portfolio.transfer_radii: true`) allows a single
+transfer-guided proposal on an adaptive or Bayesian run with fixed valence
+and convergence data. When a bounded radius-only change beats its donor
+baseline by more than the measured QE drift and a practical margin, it may
+prioritize a same-direction trial already in a different recipient
+engine's NC grid. The supported mappings are limited to `ld1`,
+`oncvpsp`, and `opium`. The recipient retains its own native deck, and
+its trial consumes the ordinary budget. The result still needs its own
+training and held-out measurements. Each activated proposal is recorded
+with the donor candidate in `search.decisions`. A nonzero proposal count
+records an attempt, and the report gives its measured outcome.
 
 ### Reproduce the settings of a reported candidate
 

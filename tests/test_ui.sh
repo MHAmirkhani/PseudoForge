@@ -163,6 +163,18 @@ printf '\n%s== progress, history, theme%s\n' "$DIM" "$RESET"
 declare -F tui_gauge >/dev/null && ok_ "progress uses whiptail --gauge" || bad_ "no gauge helper"
 declare -F tui_run_with_progress >/dev/null \
     && ok_ "long operations can run behind a gauge" || bad_ "no progress wrapper"
+if (
+    tui_gauge() { cat >/dev/null; }
+    tui_run_with_progress "Test" "Running" bash -c 'printf "test failure\n"; exit 7'
+    rc=$?
+    output=$(cat "$TUI_LAST_OUTPUT")
+    rm -f "$TUI_LAST_OUTPUT"
+    [ "$rc" -eq 7 ] && [ "$output" = "test failure" ]
+); then
+    ok_ "progress gauge preserves the command's failure status and output"
+else
+    bad_ "progress gauge hid the command's failure"
+fi
 
 TUI_HISTORY=$TMP/history
 tui_history_add "pseudoforge generate -e Si -t paw"
@@ -243,6 +255,29 @@ case " $paw_els " in
     *" Fe "*|*" Si "*) ok_ "paw available elements includes Fe and Si" ;;
     *) bad_ "paw available elements missing Fe/Si: $paw_els" ;;
 esac
+
+if (
+    SPEC[source]=local
+    SPEC[engine]=ld1
+    CLI_ELEMENTS=Si
+    TUI_NO_AUTOSKIP=1
+    ui_menu() {
+        shift 4
+        case " $* " in *" reference-design "*) ;; *) return 1 ;; esac
+        if [ -e "$TMP/design-menu-seen" ]; then return 1; fi
+        touch "$TMP/design-menu-seen"
+        printf 'reference-design\n'
+    }
+    tui_design() { printf '%s\n' "$*" > "$TMP/design-theory"; }
+    tui_layer_engine
+    rc=$?
+    [ "$rc" -eq 1 ] && [ "${SPEC[engine]}" = ld1 ] &&
+        [ "$(cat "$TMP/design-theory")" = 'paw Si pbe scalar' ]
+); then
+    ok_ "engine menu can search all compatible generators using the selected theory"
+else
+    bad_ "engine search lost the selected theory or changed the generator"
+fi
 
 printf '\n%s== interactive element selection%s\n' "$DIM" "$RESET"
 if (

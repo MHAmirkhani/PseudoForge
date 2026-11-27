@@ -51,6 +51,12 @@ another material.
 
 ## "Recipes ship here" — what it means
 
+A profile identifies where the native input or distributed file comes from.
+Several profiles can use one generator. The library browser can also show
+published datasets for import or comparison. The generation picker filters
+those datasets out. Automatic Design considers installed generators and
+records the profile selected for each compatible arm.
+
 **yes**
 : The library's own generation inputs are shipped with PseudoForge, and running
   a generation reproduces the library's published file from its own recipe.

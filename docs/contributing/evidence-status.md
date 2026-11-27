@@ -3,7 +3,8 @@
 **Document status**: Updated with pre-registered 6-block solid-state campaign (`positive_cpc`, lock `2026-11-27T07:38:33Z`)  
 **Baseline date**: 2026-11-27  
 **Baseline reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0` (historical v1.4.0 root; multi-block evidence archived in `experiments/final-campaign/`)  
-**Evidence root**: `/home/mammadzi/.codex/visualizations/2026/11/11/01a1ca5d-75d2-7eb3-bbc3-60e0b6ccaa8b/`
+**Evidence locations**: Paths in the historical subsystem table are relative
+to the corresponding evidence archive.
 
 ## Later qualification studies
 
@@ -48,7 +49,7 @@ and numerical drift allowances pass.
 | --- | --- |
 | ONCVPSP reduced the Si diamond EOS error after a p-channel residual-cutoff change. | Error on the evaluation volumes went from 1.885753 to 0.224082 meV/atom, with 0.0864 meV/atom combined numerical drift. Both splits use diamond. |
 | fhi98PP's Hamann deck reduced the Si diamond EOS error relative to its Troullier–Martins deck. | The separate scalar-PBE ABINIT run measured 1.729513 to 0.485596 meV/atom, with 0.04914 meV/atom combined numerical drift. Both splits use diamond. |
-| The ADPACK source patch prevents invalid native results. | With one output grid point the upstream binary exited successfully and wrote 23 nonfinite tokens. The patched binary returned failure and wrote no VPS. The valid He decks at 10,000 and 14,000 radial points produced byte-identical stock and patched VPS pairs. |
+| The ADPACK source patch prevents invalid native results. | With one output grid point the upstream binary exited successfully and wrote 23 nonfinite tokens. The patched binary returned failure and wrote no VPS. The stock and patched VPS checksums matched for the valid He decks at 10,000 and 14,000 radial points. |
 | The published Si GTH potential is sensitive to its k mesh. | At fixed coefficients, the signed diamond energy difference changed by 14.857 meV/atom between 3³ and 4³ in CP2K (DZVP, 600/90 Ry) and by 14.513 meV/atom in ABINIT (45 Ha). At 3³ the CP2K DZVP-to-TZV2P change was 2.456 meV/atom. The ABINIT result changed by 0.010 meV/atom from 45 Ha/6³ to 55 Ha/8³, where it remained 3.534 meV/atom from the all-electron result. ABINIT used the same scalar matrices with spin–orbit disabled. |
 | GTH charge weighting improved the Si training error within the refit panel. | The default, eigenvalue-weighted and charge-weighted refits gave 2.839, 2.760 and 2.608 meV/atom error at ABINIT 45 Ha and 6³. Each changed by roughly 0.035 meV/atom from 4³. Every refit exceeded the 2 meV/atom acceptance target, so this panel selected no held-out candidate. |
 | The frozen SG15 Si potential met the oxide numerical allowance. | The largest change in the signed SiO and SiO₂ deformation energies was 0.670 meV/atom among the 14³, 16³ and 18³ meshes at 120/1000 Ry. At 18³ the worst reference error was 0.633 meV/atom. This is calibration of the stock potential on the two oxide prototypes. |

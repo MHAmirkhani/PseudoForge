@@ -257,6 +257,7 @@ http_engine_json() {
     done < <(ib_option_keys) | http_json_array
     printf ',"native_inputs":true,"formats":'
     fmt_for_engine "$e" | while IFS= read -r key; do http_json_str "$key"; printf '\n'; done | http_json_array
+    printf ',"default_profile":%s' "$(http_json_str "$(eng_default_profile "$e")")"
     printf ',"native_options":'
     awk -F'\t' -v engine="$e" '
         function esc(s, i,c,r){

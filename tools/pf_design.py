@@ -96,6 +96,15 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def native_files(source):
+    if not source.is_dir():
+        return []
+    entries = sorted(source.rglob("*"))
+    if any(entry.is_symlink() for entry in entries):
+        raise ValueError("candidate native input directories must not contain symbolic links")
+    return [entry for entry in entries if entry.is_file()]
+
+
 def option_args(options):
     keys(options, set(FLAGS), "candidate options")
     result = []
@@ -173,9 +182,94 @@ def convergence_settings(protocol):
             previous = current
 
 
-def load_protocol(path):
+def automatic_portfolio(protocol, settings):
+    """Build QE candidates from the local generation registry and CLI validator."""
+    keys(settings, {"families", "engines", "ecutwfc", "ecutrho", "radius_scales", "overrides",
+                    "training_core_hours", "max_trials", "transfer_radii"}, "portfolio")
+    families = settings.get("families")
+    if not isinstance(families, list) or not families or any(f not in ("nc", "us", "paw") for f in families):
+        raise ValueError("portfolio families must be a list containing nc, us or paw")
+    if len(set(families)) != len(families):
+        raise ValueError("portfolio families must be unique")
+    if "valence_electrons" not in protocol:
+        raise ValueError("automatic comparison requires valence_electrons in the reference protocol")
+    wave = finite(settings.get("ecutwfc"), "portfolio ecutwfc", positive=True)
+    rho = finite(settings.get("ecutrho"), "portfolio ecutrho", positive=True)
+    if rho < wave:
+        raise ValueError("portfolio ecutrho must be >= ecutwfc")
+    scales = settings.get("radius_scales", [0.96, 1.04])
+    if not isinstance(scales, list) or len(scales) > 12:
+        raise ValueError("portfolio radius_scales must be a list with at most 12 entries")
+    scales = sorted({finite(s, "portfolio radius scale", positive=True) for s in scales} - {1})
+    overrides = settings.get("overrides", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("portfolio overrides must be keyed by engine")
+    requested = settings.get("engines")
+    if requested is not None and (not isinstance(requested, list) or not requested
+                                  or any(not isinstance(e, str) for e in requested)):
+        raise ValueError("portfolio engines must be a nonempty list of engine IDs")
+    registered = local_catalog("/api/engines")
+    known = {e["id"] for e in registered}
+    unknown = (set(requested or []) | set(overrides)) - known
+    if unknown:
+        raise ValueError("unknown portfolio engines: " + ", ".join(sorted(unknown)))
+
+    candidates, excluded = [], []
+    for engine in registered:
+        name = engine["id"]
+        override = overrides.get(name, {})
+        keys(override, {"profile", "options", "grid", "params"}, "portfolio engine override")
+        option_args(override.get("options", {}))
+        if "params" in override and not isinstance(override["params"], str):
+            raise ValueError("portfolio params must be a local native-input directory path")
+        grid = override.get("grid", {})
+        keys(grid, set(FLAGS), "portfolio override grid")
+        if any(not isinstance(values, list) or not values for values in grid.values()):
+            raise ValueError("portfolio grid parameters need nonempty lists")
+        for family in families:
+            arm = f"{name}-{family}"
+            reason = None
+            if requested is not None and name not in requested:
+                reason = "outside the requested engine list"
+            elif not engine["available"]:
+                reason = "generator executable unavailable"
+            elif family not in engine["families"].split():
+                reason = "unsupported formulation"
+            elif "upf" not in engine["formats"]:
+                reason = "no UPF route for the QE consumer"
+            if reason:
+                excluded.append({"engine": name, "family": family, "reason": reason})
+                continue
+            stock = {"id": arm + "-stock", "engine": name, "family": family,
+                     "ecutwfc": wave, "ecutrho": rho, "options": override.get("options", {}), "stock": True}
+            if "params" in override:
+                stock["params"] = override["params"]
+            profiles = ([identifier(override["profile"], "portfolio profile")] if "profile" in override
+                        else [engine["default_profile"], "pseudoforge-auto"])
+            for profile in dict.fromkeys(profiles):
+                stock["profile"] = identifier(profile, "portfolio profile")
+                reason = command_refusal(generation_args(protocol, stock, ROOT / "unused-design-preview"))
+                if reason is None:
+                    break
+            if reason is not None:
+                excluded.append({"engine": name, "family": family, "reason": reason})
+                continue
+            candidates.append(stock)
+            variant = {**stock, "id": arm + "-variant", "stock": False}
+            radius_mode = next((c["mode"] for c in engine["controls"] if c["key"] == "rcut_scale"), "unsupported")
+            if grid:
+                candidates.append({**variant, "grid": grid})
+            elif scales and radius_mode == "native" and "rcut_scale" not in stock["options"]:
+                candidates.append({**variant, "grid": {"rcut_scale": scales}})
+    if not candidates:
+        details = "; ".join(f"{e['engine']}/{e['family']}: {e['reason']}" for e in excluded)
+        raise ValueError(f"no compatible local QE generation candidates ({details})")
+    return candidates, excluded
+
+
+def load_protocol(path, auto=None):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
-    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons"}, "protocol")
+    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery"}, "protocol")
     if type(protocol.get("schema_version")) is not int or protocol["schema_version"] != 1:
         raise ValueError("schema_version must be 1")
     if not re.fullmatch(r"[A-Z][a-z]?", str(protocol.get("element", ""))):
@@ -192,17 +286,60 @@ def load_protocol(path):
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
             raise ValueError(f"{key} must be an integer in 1..{maximum}")
         protocol[key] = value
+    if auto is not None or "portfolio" in protocol:
+        if auto is None and protocol.get("candidates"):
+            raise ValueError("choose either a portfolio or an explicit candidate list")
+        settings = protocol.pop("portfolio", {})
+        if not isinstance(settings, dict):
+            raise ValueError("portfolio must be an object")
+        settings = {**settings, **(auto or {})}
+        candidates, excluded = automatic_portfolio(protocol, settings)
+        protocol["candidates"] = candidates
+        protocol["portfolio_discovery"] = {
+            "requested": settings, "excluded": excluded,
+            "included": [{k: c[k] for k in ("engine", "family", "profile")} for c in candidates if c["stock"]],
+        }
+        search = protocol.get("search", {})
+        if not isinstance(search, dict):
+            raise ValueError("search must be an object")
+        count = sum(math.prod(len(items) for items in c.get("grid", {}).values()) for c in candidates)
+        cap = settings.get("max_trials", search.get("max_trials"))
+        if cap is not None and (type(cap) is not int or cap < sum(c["stock"] for c in candidates)):
+            raise ValueError("automatic comparison needs at least one trial per included engine/formulation")
+        protocol["search"] = {**search, "strategy": search.get("strategy", "bayesian"),
+                              "seed": search.get("seed", 37), "max_trials": min(cap if cap is not None else count, count)}
+        if "training_core_hours" in settings:
+            protocol["search"].pop("training_wall_seconds", None)
+            protocol["search"]["training_core_hours"] = settings["training_core_hours"]
+        if not any(key in protocol["search"] for key in ("training_core_hours", "training_wall_seconds")):
+            raise ValueError("automatic comparison requires an explicit training budget")
+        if "transfer_radii" in settings:
+            protocol["search"]["transfer_radii"] = settings["transfer_radii"]
     candidates = protocol.get("candidates")
     if not isinstance(candidates, list) or not candidates or len(candidates) > 256:
         raise ValueError("provide 1..256 candidate definitions")
-    expanded, names = [], set()
+    expanded, names, stock_arms = [], set(), set()
     for candidate in candidates:
-        keys(candidate, {"id", "engine", "family", "profile", "options", "grid", "ecutwfc", "ecutrho"}, "candidate")
+        keys(candidate, {"id", "engine", "family", "profile", "options", "grid", "ecutwfc", "ecutrho", "stock", "params"}, "candidate")
         name = identifier(candidate.get("id"), "candidate id")
         for key in ("engine", "profile"):
             identifier(candidate.get(key), key)
         if candidate.get("family") not in ("nc", "us", "paw"):
             raise ValueError("candidate family must be nc, us or paw")
+        if type(candidate.get("stock", False)) is not bool:
+            raise ValueError("candidate stock must be a boolean")
+        if candidate.get("stock"):
+            arm = candidate["engine"], candidate["family"]
+            if "grid" in candidate or arm in stock_arms:
+                raise ValueError("each engine/formulation may declare one stock candidate without a grid")
+            stock_arms.add(arm)
+        if "params" in candidate:
+            if not isinstance(candidate["params"], str):
+                raise ValueError("candidate params must be a local native-input directory")
+            source = (path.parent / candidate["params"]).resolve(strict=True)
+            if not native_files(source):
+                raise ValueError("candidate params must contain native inputs")
+            candidate["params"] = str(source)
         for key in ("ecutwfc", "ecutrho"):
             finite(candidate.get(key), key, positive=True)
         if candidate["ecutrho"] < candidate["ecutwfc"]:
@@ -233,9 +370,16 @@ def load_protocol(path):
     convergence_settings(protocol)
     if "search" in protocol:
         search = protocol["search"]
-        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours"}, "search")
+        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours", "transfer_radii"}, "search")
         if search.get("strategy") not in ("random", "uniform", "adaptive", "bayesian"):
             raise ValueError("search strategy must be random, uniform, adaptive or bayesian")
+        if type(search.get("transfer_radii", False)) is not bool:
+            raise ValueError("transfer_radii must be a boolean")
+        if search.get("transfer_radii") and (
+            search["strategy"] not in ("adaptive", "bayesian") or "convergence" not in protocol
+            or "valence_electrons" not in protocol
+        ):
+            raise ValueError("radius transfer requires adaptive or Bayesian search, fixed valence and convergence checks")
         if type(search.get("seed")) is not int or not 0 <= search["seed"] < 2**64:
             raise ValueError("seeded search requires an unsigned 64-bit seed")
         if type(search.get("max_trials")) is not int or not 1 <= search["max_trials"] <= len(expanded):
@@ -374,7 +518,8 @@ def generation_args(protocol, candidate, output):
     return [str(ROOT / "pseudoforge"), "generate", "-e", protocol["element"], "-x", protocol["xc"],
             "-r", protocol["relativity"], "-t", candidate["family"], "-p", candidate["profile"],
             "--engine", candidate["engine"], "--format", "upf", "--source", "local",
-            "--no-autofix", "-j", "1", *option_args(candidate["options"]), "-o", str(output)]
+            "--no-autofix", "-j", "1", *option_args(candidate["options"]),
+            *(["--params", candidate["params"]] if "params" in candidate else []), "-o", str(output)]
 
 
 def parse_qe(text, nat):
@@ -668,7 +813,7 @@ def order_trials(trials, search):
     for trial in trials:
         candidate = trial[0]
         arms[candidate["engine"], candidate["family"]].append(trial)
-    active = deque(arms.values())
+    active = deque(deque(sorted(items, key=lambda t: not t[0].get("stock"))) for items in arms.values())
     selected = []
     while len(selected) < limit:
         arm = active.popleft()
@@ -757,7 +902,63 @@ def posterior_scores(candidates, observed, domain):
     return scores
 
 
-def adaptive_trials(trials, search, results, decisions):
+def transfer_proposal(arms, results, fraction):
+    """Prioritize a preregistered NC radius trial using resolved training evidence."""
+    # These three NC paths expose a multiplicative matching-radius control.
+    # A direction is a search hint, and each recipient keeps its own deck.
+    radius_engines = {"ld1", "oncvpsp", "opium"}
+    stock = {}
+    for result in results:
+        candidate = result["candidate"]
+        if candidate.get("stock") and candidate["family"] == "nc":
+            stock[candidate["engine"]] = result
+
+    def score(result):
+        assessment = result["training"]
+        drift = max(level[edge]["worst_normalized_drift"]
+                    for level in assessment["convergence"]["levels"]
+                    for edge in ("from_base", "from_previous"))
+        return assessment["worst_normalized_error"], drift * fraction
+
+    def resolved(result):
+        return result and result.get("training", {}).get("convergence", {}).get("passes")
+
+    def is_probe(candidate, baseline):
+        # Require the radius-only perturbation to preserve other settings.
+        options = dict(candidate["options"])
+        scale = options.pop("rcut_scale", None)
+        base = baseline["candidate"]
+        return (type(scale) in (int, float) and 0.9 <= scale <= 1.1 and scale != 1
+                and options == base["options"]
+                and all(candidate.get(k) == base.get(k) for k in ("profile", "params", "ecutwfc", "ecutrho")))
+
+    choices = []
+    for donor in results:
+        candidate = donor["candidate"]
+        engine = candidate["engine"]
+        baseline = stock.get(engine)
+        if (candidate["family"] != "nc" or engine not in radius_engines or not resolved(baseline)
+                or not resolved(donor) or not is_probe(candidate, baseline)):
+            continue
+        offset = candidate["options"]["rcut_scale"] - 1
+        base_error, base_drift = score(baseline)
+        donor_error, donor_drift = score(donor)
+        excess = base_error - donor_error - base_drift - donor_drift
+        if excess <= 0.05:
+            continue
+        for arm, pending in arms.items():
+            if arm[0] == engine or arm[0] not in radius_engines or arm[1] != "nc" or not resolved(stock.get(arm[0])):
+                continue
+            for position, (recipient, _) in enumerate(pending):
+                if not is_probe(recipient, stock[arm[0]]):
+                    continue
+                shift = recipient["options"]["rcut_scale"] - 1
+                if offset * shift > 0:
+                    choices.append((excess, -abs(shift - offset), donor["id"], arm, position))
+    return max(choices) if choices else None
+
+
+def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0):
     """Sample every arm once when budget permits, then use cost-aware UCB."""
     arms = defaultdict(deque)
     costs = defaultdict(list)
@@ -769,11 +970,20 @@ def adaptive_trials(trials, search, results, decisions):
         arm = candidate["engine"], candidate["family"]
         arms[arm].append((candidate, command))
         domains[arm].append(candidate)
+    for arm, pending in arms.items():
+        arms[arm] = deque(sorted(pending, key=lambda trial: not trial[0].get("stock")))
     for index in range(search["max_trials"]):
         untried = [arm for arm in arms if not rewards[arm]]
+        proposal = None
+        if (not untried and search.get("transfer_radii")
+                and not any("transfer" in entry for entry in decisions)):
+            proposal = transfer_proposal(arms, results[:index], convergence_fraction)
         if untried:
             arm = untried[0]
             reason = {"stage": "initial exploration"}
+        elif proposal:
+            excess, _, donor_id, arm, position = proposal
+            reason = {"stage": "radius transfer trial", "transfer": {"donor_id": donor_id, "resolved_margin": excess}}
         else:
             typical_cost = statistics.median(cost for values in costs.values() for cost in values)
             scores = {
@@ -785,7 +995,10 @@ def adaptive_trials(trials, search, results, decisions):
             reason = {"stage": "cost-aware UCB",
                       "scores": [{"engine": key[0], "family": key[1], "score": value}
                                  for key, value in scores.items()]}
-        if search.get("strategy") == "bayesian" and observed[arm]:
+        if proposal:
+            candidate, command = arms[arm][position]
+            del arms[arm][position]
+        elif search.get("strategy") == "bayesian" and observed[arm]:
             scores = posterior_scores([item for item, _ in arms[arm]], observed[arm], domains[arm])
             position = max(range(len(scores)), key=scores.__getitem__)
             candidate, command = arms[arm][position]
@@ -839,18 +1052,26 @@ def core_allocation(search, *, plan):
         os.sched_setaffinity(0, cpus)
 
 
+def local_catalog(route):
+    response = subprocess.run([str(ROOT / "pseudoforge"), "api", "GET", route],
+                              capture_output=True, text=True, check=True, timeout=30)
+    return json.loads(response.stdout)
+
+
+def command_refusal(command):
+    checked = subprocess.run([str(ROOT / "pseudoforge"), "build-command", *command[2:]],
+                             capture_output=True, text=True, timeout=60)
+    return (checked.stderr.strip() or "incompatible generation settings") if checked.returncode else None
+
+
 def validate_commands(protocol, commands):
     # Use exactly the same capability checks as ordinary Bash generation.
-    response = subprocess.run([str(ROOT / "pseudoforge"), "api", "GET", "/api/xc"],
-                              capture_output=True, text=True, check=True, timeout=30)
-    found = next((item for item in json.loads(response.stdout) if item["id"] == protocol["xc"]), None)
+    found = next((item for item in local_catalog("/api/xc") if item["id"] == protocol["xc"]), None)
     if not found or found.get("status") == "proxy":
         raise ValueError("design requires a native XC functional; functional proxies cannot match its references")
     for candidate, command in zip(protocol["candidates"], commands):
-        checked = subprocess.run([str(ROOT / "pseudoforge"), "build-command", *command[2:]],
-                                 capture_output=True, text=True, timeout=60)
-        if checked.returncode:
-            raise ValueError(f"{candidate['id']}: unsupported generation settings: {checked.stderr.strip()}")
+        if reason := command_refusal(command):
+            raise ValueError(f"{candidate['id']}: unsupported generation settings: {reason}")
 
 
 def execution_identity(protocol, pw, env):
@@ -879,6 +1100,8 @@ def execution_identity(protocol, pw, env):
 
 
 def archive_protocol(protocol, original, archive):
+    if any(archive.is_relative_to(Path(c["params"])) for c in protocol["candidates"] if "params" in c):
+        raise ValueError("use a design output outside the supplied native input directory")
     archive.mkdir()
     (archive / "original.json").write_bytes(original)
     portable = json.loads(json.dumps(protocol))
@@ -896,15 +1119,32 @@ def archive_protocol(protocol, original, archive):
         if digest(snapshot) != original_digest:
             raise ValueError(f"{symbol}: fixed pseudopotential changed during snapshot")
         portable["fixed_pseudos"][symbol] = snapshot.name
+    sources = {}
     for candidate in portable["candidates"]:
         candidate.pop("grid", None)
+        if "params" in candidate:
+            source = Path(candidate["params"])
+            if source not in sources:
+                target = archive / "native" / candidate["id"]
+                for file in native_files(source):
+                    snapshot = target / file.relative_to(source)
+                    snapshot.parent.mkdir(parents=True, exist_ok=True)
+                    checksum = digest(file)
+                    shutil.copyfile(file, snapshot)
+                    if digest(snapshot) != checksum:
+                        raise ValueError("a native input changed during snapshot")
+                sources[source] = str(target.relative_to(archive))
+            candidate["params"] = sources[source]
     write_json(archive / "protocol.json", portable)
-    return {file.name: digest(file) for file in sorted(archive.iterdir())}
+    return {str(file.relative_to(archive)): digest(file) for file in sorted(archive.rglob("*")) if file.is_file()}
 
 
 def verify_inputs(archive, hashes):
+    files = native_files(archive)
+    if {str(file.relative_to(archive)) for file in files} != hashes.keys():
+        raise ValueError("checkpoint input inventory differs from its recorded files")
     for name, checksum in hashes.items():
-        if Path(name).name != name or digest(archive / name) != checksum:
+        if digest(archive / name) != checksum:
             raise ValueError(f"checkpoint input differs from its recorded checksum: {name}")
 
 
@@ -921,6 +1161,7 @@ def progress(report):
         "active": checkpoint.get("active"),
         "completed_trials": len(report["results"]),
         "selected": report["selected"],
+        "meets_reference_constraints": report.get("meets_reference_constraints", False),
         "resource_accounting": report.get("resource_accounting"),
     }
 
@@ -948,7 +1189,8 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
     trials = list(zip(protocol["candidates"], commands))
     decisions = []
     adaptive = search["strategy"] in ("adaptive", "bayesian")
-    schedule = adaptive_trials(trials, search, results, decisions) if adaptive else order_trials(trials, search)
+    fraction = protocol.get("convergence", {}).get("tolerance_fraction", 1.0)
+    schedule = adaptive_trials(trials, search, results, decisions, fraction) if adaptive else order_trials(trials, search)
     for index, (candidate, command) in enumerate(schedule):
         candidate_id = candidate["id"]
         if index < len(results):
@@ -1017,6 +1259,12 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
         print(candidate_id, item["status"], flush=True)
     if deadline is not None and time.monotonic() >= deadline:
         search["stop_reason"] = "training budget exhausted"
+    if "portfolio" in report:
+        stock_trials = [item for item in results if item["candidate"].get("stock")]
+        report["portfolio"]["stock_attempts"] = len(stock_trials)
+        report["portfolio"]["stock_evaluations"] = sum(item["status"] == "evaluated" for item in stock_trials)
+    if search.get("transfer_radii"):
+        search["transfer_trials"] = sum("transfer" in entry for entry in search["decisions"])
 
     report["pareto"] = pareto(results)
     feasible = [item for item in results if item.get("training", {}).get("passes")]
@@ -1096,13 +1344,20 @@ def design_run(args, output, check_stop):
             raise ValueError("output must be a new or empty directory; existing runs are never removed")
         protocol_path = args.protocol.resolve(strict=True)
         original = protocol_path.read_bytes()
-        protocol = load_protocol(protocol_path)
+        protocol = load_protocol(protocol_path, args.auto_settings)
+        if args.expect and tuple(args.expect) != (protocol["element"], protocol["xc"], protocol["relativity"]):
+            raise ValueError("reference protocol must match the selected element, XC and relativity")
         if protocol_path.read_bytes() != original:
             raise ValueError("the protocol changed while loading it")
     commands = [generation_args(protocol, candidate, output / candidate["id"])
                 for candidate in protocol["candidates"]]
     trials = list(zip(protocol["candidates"], commands))
     search = protocol.get("search", {"strategy": "grid", "max_trials": len(trials)})
+    if not args.resume and "portfolio_discovery" in protocol:
+        included = sorted({f"{c['engine']}/{c['family']}" for c in protocol["candidates"]})
+        print("Included for QE: " + ", ".join(included), flush=True)
+        for item in protocol["portfolio_discovery"]["excluded"]:
+            print(f"Skipped {item['engine']}/{item['family']}: {item['reason']}", flush=True)
     adaptive = search["strategy"] in ("adaptive", "bayesian")
     validate_commands(protocol, commands)
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
@@ -1124,6 +1379,9 @@ def design_run(args, output, check_stop):
         else:
             hashes = archive_protocol(protocol, original, archive)
             protocol = load_protocol(archive / "protocol.json")
+            commands = [generation_args(protocol, candidate, output / candidate["id"])
+                        for candidate in protocol["candidates"]]
+            trials = list(zip(protocol["candidates"], commands))
             report = {
                 "schema_version": 1, "protocol_sha256": hashes["original.json"], "selection_uses": "train only",
                 "selection_objective": protocol.get("selection", "cost"), "frozen_protocol_sha256": hashes["protocol.json"],
@@ -1140,6 +1398,8 @@ def design_run(args, output, check_stop):
                                    for el, file in protocol["fixed_pseudos"].items()},
                 "search": {**search, "trial_order": [], "candidate_count": len(commands)},
             }
+            if "portfolio_discovery" in protocol:
+                report["portfolio"] = protocol["portfolio_discovery"]
             if not adaptive:
                 report["search"]["planned_order"] = [candidate["id"] for candidate, _ in order_trials(trials, search)]
             if args.plan:
@@ -1187,6 +1447,8 @@ def design_run(args, output, check_stop):
             print(f"Design paused; resume with pseudoforge design --resume -o {shlex.quote(str(output))}", file=sys.stderr)
             raise
     print(f"Selected using training data: {report['selected'] or 'none'}; report: {path}")
+    print("Verified on supplied held-out references." if report["meets_reference_constraints"]
+          else "No candidate was verified on the supplied held-out references.")
     return 0 if report["meets_reference_constraints"] else 2
 
 
@@ -1202,10 +1464,33 @@ def main(argv=None):
     parser.add_argument("protocol", type=Path, nargs="?")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--pw", help="QE executable (defaults to PW_BIN or pw.x on new runs)")
+    parser.add_argument("--auto", action="store_true", help="discover installed QE-compatible candidates for a reference protocol")
+    parser.add_argument("--families", help="comma-separated formulations for --auto (nc,us,paw)")
+    parser.add_argument("--engines", help="optional comma-separated generator allowlist for --auto")
+    parser.add_argument("--ecutwfc", type=float, help="common initial QE wavefunction cutoff in Ry for --auto")
+    parser.add_argument("--ecutrho", type=float, help="common initial QE charge cutoff in Ry for --auto")
+    parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
+    parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
+    parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
+    parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     needs_protocol = not (args.resume or args.status)
     if bool(args.protocol) != needs_protocol:
         parser.error("provide a protocol for a new run, or use --resume or --status with an output directory")
+    auto_settings = {"ecutwfc": args.ecutwfc, "ecutrho": args.ecutrho,
+                     "training_core_hours": args.budget_core_hours, "max_trials": args.max_trials}
+    if args.families is not None:
+        auto_settings["families"] = [family.strip() for family in args.families.split(",")]
+    if args.engines is not None:
+        auto_settings["engines"] = [engine.strip() for engine in args.engines.split(",")]
+    if args.transfer_radii:
+        auto_settings["transfer_radii"] = True
+    auto_settings = {key: value for key, value in auto_settings.items() if value is not None}
+    if (args.auto or auto_settings or args.expect) and not needs_protocol:
+        parser.error("automatic discovery and reference checks apply only to a new run or plan")
+    if auto_settings and not args.auto:
+        parser.error("automatic discovery options require --auto")
+    args.auto_settings = auto_settings if args.auto else None
     output = args.output.resolve()
     if "'" in str(output) or "\n" in str(output) or "\r" in str(output):
         raise ValueError("output path cannot contain apostrophes or newlines because QE consumes it as a Fortran path")

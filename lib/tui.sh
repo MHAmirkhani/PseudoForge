@@ -73,6 +73,7 @@ tui_help() {
         format)     doc=explanation/conversion.md ;;
         validation) doc=explanation/physics.md;  anchor="After generation" ;;
         advanced)   doc=explanation/physics.md;  anchor="Cut-off radii" ;;
+        design)     doc=how-to/reference-design.md ;;
         elements)   doc=getting-started/quickstart.md ;;
         evidence|ladder) doc=contributing/evidence-status.md; anchor="Evidence ladder" ;;
         repair)     doc=how-to/cross-engine-repair.md ;;
@@ -105,35 +106,29 @@ PseudoForge Evidence Ladder (L1-L6) & Verification Status
 =========================================================
 
 L1: Native Generation
-    Underlying engine completes without crash or non-zero exit code.
-    Status: Verified across all 9 engines (69/0/0 audit).
+    The requested atomic calculation produces its native output.
 
 L2: Valid Serialisation
-    Generated pseudopotential parses cleanly under upf_validate and lib/formats.
-    Status: Verified across all 9 engines.
+    The potential passes the format's structural and numerical checks.
 
 L3: Consumer SCF Convergence
-    Target DFT consumer (Quantum ESPRESSO, etc.) reaches ground-state SCF.
-    Status: Verified across all 9 engines.
+    The intended electronic-structure solver converges on the test case.
 
 L4: Atomic Diagnostics
-    Ghost checks, logarithmic derivatives, core-valence energy conservation.
-    Status: Strong across all 9 engines.
+    The candidate passes the atomic tests applicable to its generator and deck.
 
 L5: Material Accuracy
-    Lattice constant / bulk modulus vs independent all-electron reference (ACWF).
-    Status: Verified for Silicon (ONCVPSP 1.89 -> 1.26 meV/atom, ld1 ~0.3 meV/atom).
+    The material observables meet limits against an independent reference.
 
 L6: Independent Transferability
-    Verification on an independent chemical family with non-overlapping calibration.
-    Status: EMPTY.
-    - Holdout lockbox permanently in calibration: Si diamond, TiO, TiO2, silane, silanone.
-    - Germanium diamond row-4 cross-engine transfer failed (negative result registered).
+    The locked candidate passes a fresh structural or chemical family.
 
-Semantics & Budget:
-  training_core_hours is single-logical-CPU active training wall time enforced by
-  CPU affinity. It is not a scheduler reservation; cluster-accounting adapters are
-  future work.
+Evidence belongs to a specific candidate, material, solver and tolerance.
+Open contributing/evidence-status.md in the documentation for measurements.
+
+Budget
+    training_core_hours charges active training time on one logical CPU.
+    Held-out evaluation time is reported separately.
 EOF
     ui_text "Evidence Ladder (L1-L6)" "$tmp" 24 78
     rm -f "$tmp"
@@ -218,11 +213,14 @@ tui_run_with_progress() {   # tui_run_with_progress <title> <text> <command...>
             printf '%s\n' "$pct"
             sleep 1
         done
-        wait "$pid"; TUI_LAST_RC=$?
+        local command_rc=0
+        wait "$pid" || command_rc=$?
         printf '100\n'
+        exit "$command_rc"
     } | tui_gauge "$title" "$text"
+    TUI_LAST_RC=${PIPESTATUS[0]}
     TUI_LAST_OUTPUT=$tmp
-    return "${TUI_LAST_RC:-0}"
+    return "$TUI_LAST_RC"
 }
 
 # ---------------------------------------------------------------------------
@@ -315,8 +313,9 @@ tui_review() {
         UI_OK_LABEL=Run UI_CANCEL_LABEL=Back
         choice=$(ui_menu "Review" \
 "\n$(ui_generation_mode)\n\nEquivalent command:\n  $cmd\n" \
-            21 6 \
+            22 7 \
             run     "Run it now" \
+            design  "Search compatible engines with reference data" \
             copy    "Show it on its own, to copy" \
             save    "Save these choices as a recipe" \
             back    "Change something" \
@@ -325,6 +324,7 @@ tui_review() {
 
         case $choice in
             run)  tui_history_add "$cmd"; tui_do_run; return 0 ;;
+            design) tui_design_from_selection ;;
             copy) ui_msg "Command" "$cmd\n\nSelect it with the mouse, or read it from\n$TUI_HISTORY after you run it." 12 74 ;;
             save) tui_save_recipe "$cmd" ;;
             back) return 1 ;;
@@ -423,17 +423,21 @@ tui_layer_source()     { tui_simple_layer source     ui_pick_source ; }
 # when the user actively cancelled; that is the one case the layer
 # forwards.
 tui_layer_engine() {
-    tui_simple_layer engine ui_pick_engine
-    local rc=$?
-    case $rc in
-        0|3)
-            ui_ensure_engine
-            local enc=$?
-            [ "$enc" -eq 1 ] && return 1
-            return "$rc"
-            ;;
-        *) return "$rc" ;;
-    esac
+    local rc enc
+    while :; do
+        ui_pick_engine --offer-design
+        rc=$?
+        case $rc in
+            0|3)
+                ui_ensure_engine
+                enc=$?
+                [ "$enc" -eq 1 ] && return 1
+                return "$rc"
+                ;;
+            5) tui_design_from_selection ;;
+            *) return "$rc" ;;
+        esac
+    done
 }
 tui_layer_format()     { tui_simple_layer format     ui_pick_format ; }
 tui_layer_validation() { tui_simple_layer validation ui_validation_settings ; }
@@ -503,26 +507,63 @@ tui_main() {
     done
 }
 
+tui_design_from_selection() {
+    local -a targets=() selectors=()
+    read -r -a selectors <<< "$CLI_ELEMENTS"
+    mapfile -t targets < <(el_expand "${selectors[@]}")
+    if [ "${#targets[@]}" -ne 1 ]; then
+        ui_msg "Select one element" "Each reference design has one target element." 8 72
+    else
+        tui_design "${SPEC[family]}" "${targets[0]}" "${SPEC[xc]}" "${SPEC[rel]}"
+    fi
+}
+
 tui_design() {
-    local action protocol dir pw
+    local action protocol dir pw family=${1:-} wave rho budget
+    local target=${2:-} functional=${3:-} relativity=${4:-}
     local -a args=()
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
-    action=$(ui_menu "Reference design" \
-        "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 17 4 \
-        plan "Check a protocol without running solvers" \
-        run "Run a protocol in a new project" \
-        status "Read an existing project's status" \
-        resume "Resume an existing project") || return 0
+    if [ -n "$target" ]; then
+        action=$(ui_menu "Reference design" \
+            "\nSearch compatible generators for $target, $family, $functional, $relativity.\nSupply reference data with the same theory.\n" 16 2 \
+            auto-plan "Preview compatible candidates" \
+            auto-run "Start a budgeted multi-engine search") || return 0
+        args+=(--expect "$target" "$functional" "$relativity")
+    else
+        action=$(ui_menu "Reference design" \
+            "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 20 7 \
+            plan "Check a protocol without running solvers" \
+            run "Run a protocol in a new project" \
+            auto-plan "Discover and preview compatible engines" \
+            auto-run "Discover and compare compatible engines" \
+            status "Read an existing project's status" \
+            resume "Resume an existing project" \
+            help "Read protocol, manual controls and examples") || return 0
+    fi
 
     case $action in
-        plan|run)
+        help)
+            tui_help design ;;
+        plan|run|auto-plan|auto-run)
             protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0
             if [ ! -f "$protocol" ]; then
                 ui_msg "Protocol not found" "Choose an existing JSON file." 8 62
                 return 0
             fi
             args+=("$protocol")
-            if [ "$action" = plan ]; then
+            if [[ "$action" = auto-* ]]; then
+                if [ -z "$family" ]; then
+                    family=$(ui_input "Formulations" "Choose nc, us or paw. Separate multiple choices with commas." 10 80 nc) || return 0
+                fi
+                wave=$(ui_input "QE cutoff" "Common wavefunction cutoff in Ry for the initial comparison." 9 80 "") || return 0
+                rho=$(ui_input "QE charge cutoff" "Common charge-density cutoff in Ry for the initial comparison." 9 80 "") || return 0
+                budget=$(ui_input "Training budget" "Maximum active single-core hours for the search." 9 80 "") || return 0
+                args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget")
+                if ui_yesno "Radius transfer" "Allow one evidence-gated NC radius proposal across compatible engines? The protocol must include convergence checks and fixed valence." 12 76; then
+                    args+=(--transfer-radii)
+                fi
+            fi
+            if [[ "$action" = *plan ]]; then
                 args+=(--plan)
             else
                 pw=$(ui_input "Quantum ESPRESSO" "Optional path to pw.x. Leave blank to use your local configuration." 10 80 "") || return 0

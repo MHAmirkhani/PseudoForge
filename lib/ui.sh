@@ -765,9 +765,13 @@ ui_pick_engine() {
         return 3
     fi
 
+    if [ "${1:-}" = --offer-design ]; then
+        menu_items+=(reference-design "Search compatible engines with reference data")
+    fi
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
     c=$(ui_menu "Engine" \
-"\nSelect the atomic code to generate $(upper "$fam") with $(upper "$(xc_qe_string "$xc")").\n" 19 6 "${menu_items[@]}") || return $?
+"\nSelect the atomic code to generate $(upper "$fam") with $(upper "$(xc_qe_string "$xc")").\n" 20 7 "${menu_items[@]}") || return $?
+    [ "$c" != reference-design ] || return 5
     ui_set_engine "$c"
     return 0
 }
@@ -1412,27 +1416,27 @@ ui_browse_recipes() {
 }
 
 ui_browse_profiles() {
-    local items=() id c tmp
+    local items=() id c tmp fam set
     for id in $(prof_list_sorted); do
         items+=("$id" "$(printf '%s%s' "$(prof_star "$id")" "${PROF_LABEL[$id]}")")
     done
-    c=$(ui_menu "Library profiles" "\nSelect one to read its description and coverage.\n" 24 15 "${items[@]}") || return
-    tmp=$(mktemp)
-    { NO_COLOR=1 C_BOLD='' C_RESET='' prof_describe "$c"
-      printf '\n'
-      if prof_is_generatable "$c" && [ "$c" != pseudoforge-auto ]; then
-          local fam set
-          for fam in paw us nc; do
-              set=$(prof_psl_set "$c" "$fam"); [ -n "$set" ] || continue
-              printf '\n%s -- %s elements:\n' "$(upper "$fam")" "$(psl_set_elements "$set" | wc -l | tr -d ' ')"
-              psl_set_elements "$set" | tr '\n' ' ' | fold -s -w 70 | sed 's/^/  /'
-              printf '\n'
-          done
-      fi
-    } > "$tmp"
-    ui_text "$c" "$tmp" 26 92
-    rm -f "$tmp"
-    ui_browse_profiles
+    while c=$(ui_menu "Library profiles" "\nProfiles name recipe or catalog sources. * marks catalog-only profiles.\nSelect one for its description and coverage.\n" 24 14 "${items[@]}"); do
+        tmp=$(mktemp) || return
+        {
+            NO_COLOR=1 C_BOLD='' C_RESET='' prof_describe "$c"
+            printf '\n'
+            if prof_is_generatable "$c" && [ "$c" != pseudoforge-auto ]; then
+                for fam in paw us nc; do
+                    set=$(prof_psl_set "$c" "$fam"); [ -n "$set" ] || continue
+                    printf '\n%s -- %s elements:\n' "$(upper "$fam")" "$(psl_set_elements "$set" | wc -l | tr -d ' ')"
+                    psl_set_elements "$set" | tr '\n' ' ' | fold -s -w 70 | sed 's/^/  /'
+                    printf '\n'
+                done
+            fi
+        } > "$tmp"
+        ui_text "$c" "$tmp" 26 92
+        rm -f "$tmp"
+    done
 }
 
 ui_browse_xc() {
