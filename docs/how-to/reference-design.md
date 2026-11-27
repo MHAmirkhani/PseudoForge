@@ -37,8 +37,9 @@ pseudoforge generate -e O --engine opium -p opium -t nc -x pbe -r scalar \
   --rcut-scale 0.84 --engine-option method=tm --no-autofix -o ./oxygen-ox-011
 ```
 
-Compare the new UPF checksum to the archived candidate when reproducing the
-exact benchmark. The default OPIUM profile retains its ordinary recipe. The
+Use the archived UPF for byte-for-byte benchmark reproduction. A fresh OPIUM
+run can record a different execution timestamp even when the operator's
+data match. The default OPIUM profile retains its ordinary recipe. The
 strength and scope of the tuned case are recorded in the
 [evidence status](../contributing/evidence-status.md).
 

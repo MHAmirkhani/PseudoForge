@@ -462,7 +462,7 @@ tui_main() {
         UI_OK_LABEL=Select UI_CANCEL_LABEL=Exit
         choice=$(ui_menu "$PSEUDOFORGE_NAME $PSEUDOFORGE_VERSION" \
 "\n$PSEUDOFORGE_TAGLINE\n\nA pseudopotential is decided by nine layers.  The guided\nroute walks them in order and explains each one.\n" \
-            26 17 \
+            24 17 \
             guided   "Generate -- guided, layer by layer" \
             quick    "Generate -- I know what I want" \
             design   "Reference design -- search a local protocol" \
@@ -532,7 +532,7 @@ tui_design() {
         status|resume) args+=("--$action") ;;
         *) return 0 ;;
     esac
-    dir=$(ui_input "Design project" "Enter the project directory. A plan and a new run each need a new or empty directory." 11 82 "") || return 0
+    dir=$(ui_input "Design project" "Enter the project directory. A plan and a new run each need a new or empty directory." 11 80 "") || return 0
     [ -n "$dir" ] || return 0
     clear
     "$PF_ROOT/pseudoforge" design "${args[@]}" -o "$dir"
