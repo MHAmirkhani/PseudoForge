@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Rank a frozen shortlist against qualification cases, return the verified
+  recommendation and native settings, and optionally audit the locked choice.
+- Apply a resolved NC donor radius scale to the recipient's own native deck
+  and evaluate it within the training budget.
+
 ## Version 1.4.1 — qualification and release hardening
 
 - Added paired held-out checks for the locked training choice and its declared

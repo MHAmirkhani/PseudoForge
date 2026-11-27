@@ -8,6 +8,26 @@ to the corresponding evidence archive.
 
 ## Later qualification studies
 
+### Exact cross-engine oxygen radius mapping and final recommendation
+
+A retrospective run trained on BeO and qualified candidates on CaO
+compression energies. The measured decrease from the OPIUM stock error
+triggered an exact relative-radius map of 0.84 into a newly generated
+ONCVPSP deck. Its BeO training error changed from 0.7652 to 0.5292 in
+error/tolerance units against its own ONCVPSP stock. The locked shortlist
+reported 1.185 meV/atom for stock ONCVPSP and 0.707 meV/atom for the mapped
+variant on CaO. Both passed the gates. The program then audited only the
+locked ONCVPSP variant on the separate MgO group. It passed at 1.923
+meV/atom and the tool returned the associated UPF and exact settings.
+The observed CaO error reduction was 40.3%. These oxide families were
+available in earlier development runs. This result demonstrates an actual
+transfer, native regeneration and recommendation on measured inputs.
+
+In a separate TM-controlled replay, reducing the same OPIUM radii worsened
+the MgO training score, so the donor gate abstained. On the qualification
+set, the TM variant beat the training winner and the other finalists.
+It passed the separately assigned BeO audit and became the recommendation.
+
 ### Frozen P/S polymorph study
 
 All eight runs exhausted their declared grids within the same 0.09 active

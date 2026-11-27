@@ -32,9 +32,10 @@ deck qualified on the same cases. A separately frozen phosphorus/sulfur
 polymorph check compares a fixed engine, uniform allocation, adaptive
 allocation, and guarded transfer under identical training caps. None of
 the eight runs qualified a candidate on the specified evaluation groups.
-The results
-illustrate how the workflow distinguishes a successful construction, a
-training improvement, and an independently measured qualification.
+A separate retrospective oxygen run transferred a relative radius scale
+from OPIUM into a newly generated ONCVPSP deck. Its CaO compression-energy
+error decreased from 1.185 to 0.707~meV/atom relative to ONCVPSP stock,
+and the locked recommendation passed a separate MgO audit.
 \end{abstract}
 
 \begin{keyword}
@@ -45,7 +46,7 @@ Numerical convergence \sep Reproducibility
 
 \section*{Program summary}
 \begin{description}
-\item[Program title] PseudoForge 1.4.1
+\item[Program title] PseudoForge, development revision after 1.4.1
 \item[Software repository] \url{https://github.com/MHAmirkhani/PseudoForge}
 \item[License] GPL-2.0-or-later. External codes, parameter data and
 pseudopotentials carry their respective terms.
@@ -145,6 +146,16 @@ one predeclared NC radius change after the donor's measured gain exceeds
 paired numerical drift and a specified margin. The recipient retains its
 native deck and undergoes its own measurement.
 
+The exact-map mode prepares eligible recipient definitions before searching.
+It applies a bounded dimensionless radius scale to the recipient's own
+matching radii and reserves that deck for a measured donor decision.
+The transferred trial spends an ordinary training slot. In recommendation
+mode a frozen shortlist includes the feasible training finalists and the
+available stock decks of their engines and formulations. Qualification
+re-ranks the passing finalists on a separate set. With an audit split,
+only the locked recommendation reaches it. An audit failure leaves the
+recommendation empty.
+
 The runtime records separate setup, training and held-out costs. New
 attempts keep isolated working directories. Checkpointing preserves completed
 trials, input hashes and the locked selection. The report exposes whether
@@ -220,6 +231,40 @@ Processes were pinned to single logical CPUs. The concurrent unary
 jobs could share physical cores, so elapsed times describe the
 recorded execution environment. The comparison concerns final
 qualification and carries no speedup claim.
+
+\subsection{Exact inter-engine radius mapping and recommendation}
+
+We ran a retrospective demonstration with BeO for training, CaO for
+qualification, and a separate MgO audit. A predeclared ONCVPSP recipient
+deck kept the ONCVPSP stock inputs and modified only its native matching
+radii by the exact OPIUM donor factor 0.84. The training scheduler spent
+one trial on native regeneration after resolving the donor's improvement.
+The oxygen s-channel radius changed from 1.28705 to 1.081122 bohr in the
+recipient deck. QE measured the regenerated UPF through the same protocol.
+
+The shortlist evaluated the mapped and stock ONCVPSP potentials on CaO
+compression energy at the declared cutoff and k-mesh levels. Their worst
+errors were 0.707 and 1.185~meV/atom, respectively, with maximum numerical
+drifts of 0.036 and 0.028~meV/atom. The 40.3\% reduction refers to this
+observable and pair. The program locked the mapped variant as the
+recommendation and tested only that potential on MgO. Its worst error
+there was 1.923~meV/atom and it passed the 5~meV/atom tolerance and the
+1~meV/atom drift threshold. The report includes the exact parameter,
+operator and checksum. Replay verified 54 solver measurements.
+
+A separate TM-controlled demonstration gives a complementary outcome.
+Training in MgO favored stock OPIUM. A decrease in radius under unchanged
+TM settings gave insufficient evidence for a transfer. Evaluating the
+frozen finalists on CaO instead favored the tuned OPIUM recipe, whose
+worst error was 0.699~meV/atom. That locked decision passed a separate BeO
+audit. The results show why separating training rank from a verified
+recommendation can affect the returned operator.
+
+These oxide environments were available in previous development work.
+The examples demonstrate native transfer, numerical qualification and
+result selection with observed physical improvements for specific cases.
+A prospective equal-budget comparison on untouched tasks is needed to
+measure the general benefit of this transfer rule.
 
 \section{Scope and reproducibility}
 

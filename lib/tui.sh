@@ -564,7 +564,7 @@ tui_design() {
                 wave=$(ui_input "QE cutoff" "Common wavefunction cutoff in Ry for the initial comparison." 9 80 "") || return 0
                 rho=$(ui_input "QE charge cutoff" "Common charge-density cutoff in Ry for the initial comparison." 9 80 "") || return 0
                 budget=$(ui_input "Training budget" "Maximum active single-core hours for the search." 9 80 "") || return 0
-                args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget")
+                args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget" --qualify-top 3)
                 if [[ "$action" = auto-expert-* ]]; then
                     engines=$(ui_input "Engine list" "Comma-separated generator IDs, or blank to use the protocol." 10 80 "") || return 0
                     [ -z "$engines" ] || args+=(--engines "$engines")
@@ -583,8 +583,8 @@ tui_design() {
                     read -r -a controls <<< "$varied"
                     for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
                 fi
-                if ui_yesno "Radius transfer" "Allow one evidence-gated NC radius proposal across compatible engines? The protocol must include convergence checks and fixed valence." 12 76; then
-                    args+=(--transfer-radii)
+                if ui_yesno "Radius transfer" "Allow evidence-gated transfer of NC radius scales to other compatible engines? Requires convergence checks and fixed valence." 12 76; then
+                    args+=(--transfer-exact)
                 fi
             fi
             if [[ "$action" = *plan ]]; then

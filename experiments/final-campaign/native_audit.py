@@ -25,11 +25,17 @@ def check_report(evidence, report_path):
                 raise ValueError(f"{project}: archived potential changed: {filename}")
 
         stages = [result.get("training") or {}]
-        if candidate == report.get("selected"):
-            stages.append(report.get("test") or {})
-        baseline = report.get("baseline") or {}
-        if candidate == baseline.get("id") and candidate != report.get("selected"):
-            stages.append(baseline.get("test") or {})
+        if pool := report.get("qualification"):
+            stages.extend(entry["test"] for entry in pool["results"] if entry["id"] == candidate)
+            audit = pool.get("audit") or {}
+            if candidate == audit.get("id"):
+                stages.append(audit["test"])
+        else:
+            if candidate == report.get("selected"):
+                stages.append(report.get("test") or {})
+            baseline = report.get("baseline") or {}
+            if candidate == baseline.get("id") and candidate != report.get("selected"):
+                stages.append(baseline.get("test") or {})
         for stage in stages:
             work_root = report_path.parent / stage["project"] if "project" in stage else project
             assessments = [("benchmarks", stage)]

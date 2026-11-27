@@ -185,7 +185,7 @@ def convergence_settings(protocol):
 def automatic_portfolio(protocol, settings):
     """Build QE candidates from the local generation registry and CLI validator."""
     keys(settings, {"families", "engines", "ecutwfc", "ecutrho", "radius_scales", "overrides",
-                    "training_core_hours", "max_trials", "transfer_radii", "strategy"}, "portfolio")
+                    "training_core_hours", "max_trials", "transfer_radii", "transfer_exact", "strategy"}, "portfolio")
     families = settings.get("families")
     if not isinstance(families, list) or not families or any(f not in ("nc", "us", "paw") for f in families):
         raise ValueError("portfolio families must be a list containing nc, us or paw")
@@ -312,9 +312,14 @@ def portfolio_controls(settings, fixed, varied):
             target["engine_options"] = native_options if varying else native_options[0]
 
 
-def load_protocol(path, auto=None, fixed=(), varied=()):
+def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
-    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery"}, "protocol")
+    keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery", "qualify_top"}, "protocol")
+    if qualify_top is not None:
+        protocol["qualify_top"] = qualify_top
+    limit = protocol.get("qualify_top", 0)
+    if type(limit) is not int or not 0 <= limit <= 12:
+        raise ValueError("qualify_top must be an integer from 0 to 12")
     if type(protocol.get("schema_version")) is not int or protocol["schema_version"] != 1:
         raise ValueError("schema_version must be 1")
     if not re.fullmatch(r"[A-Z][a-z]?", str(protocol.get("element", ""))):
@@ -331,7 +336,8 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
             raise ValueError(f"{key} must be an integer in 1..{maximum}")
         protocol[key] = value
-    if auto is not None or "portfolio" in protocol:
+    discover = auto is not None or "portfolio" in protocol
+    if discover:
         if auto is None and protocol.get("candidates"):
             raise ValueError("choose either a portfolio or an explicit candidate list")
         settings = protocol.pop("portfolio", {})
@@ -362,12 +368,14 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             raise ValueError("automatic comparison requires an explicit training budget")
         if "transfer_radii" in settings:
             protocol["search"]["transfer_radii"] = settings["transfer_radii"]
+        if "transfer_exact" in settings:
+            protocol["search"]["transfer_exact"] = settings["transfer_exact"]
     candidates = protocol.get("candidates")
     if not isinstance(candidates, list) or not candidates or len(candidates) > 256:
         raise ValueError("provide 1..256 candidate definitions")
     expanded, names, stock_arms = [], set(), set()
     for candidate in candidates:
-        keys(candidate, {"id", "engine", "family", "profile", "options", "grid", "ecutwfc", "ecutrho", "stock", "params"}, "candidate")
+        keys(candidate, {"id", "engine", "family", "profile", "options", "grid", "ecutwfc", "ecutrho", "stock", "params", "transfer_only"}, "candidate")
         name = identifier(candidate.get("id"), "candidate id")
         for key in ("engine", "profile"):
             identifier(candidate.get(key), key)
@@ -375,6 +383,10 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             raise ValueError("candidate family must be nc, us or paw")
         if type(candidate.get("stock", False)) is not bool:
             raise ValueError("candidate stock must be a boolean")
+        if type(candidate.get("transfer_only", False)) is not bool:
+            raise ValueError("candidate transfer_only must be a boolean")
+        if candidate.get("transfer_only") and (candidate.get("stock") or "grid" in candidate):
+            raise ValueError("mapped candidates must be single non-stock definitions")
         if candidate.get("stock"):
             arm = candidate["engine"], candidate["family"]
             if "grid" in candidate or arm in stock_arms:
@@ -413,15 +425,17 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             item["options"] = {**options, **dict(zip(grid, values))}
             option_args(item["options"])
             expanded.append(item)
-    protocol["candidates"] = expanded
-    convergence_settings(protocol)
     if "search" in protocol:
         search = protocol["search"]
-        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours", "transfer_radii"}, "search")
+        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours", "transfer_radii", "transfer_exact"}, "search")
         if search.get("strategy") not in ("random", "uniform", "adaptive", "bayesian"):
             raise ValueError("search strategy must be random, uniform, adaptive or bayesian")
         if type(search.get("transfer_radii", False)) is not bool:
             raise ValueError("transfer_radii must be a boolean")
+        if type(search.get("transfer_exact", False)) is not bool:
+            raise ValueError("transfer_exact must be a boolean")
+        if search.get("transfer_exact") and not search.get("transfer_radii"):
+            raise ValueError("exact radius transfer requires transfer_radii")
         if search.get("transfer_radii") and (
             search["strategy"] not in ("adaptive", "bayesian") or "convergence" not in protocol
             or "valence_electrons" not in protocol
@@ -429,6 +443,10 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             raise ValueError("radius transfer requires adaptive or Bayesian search, fixed valence and convergence checks")
         if type(search.get("seed")) is not int or not 0 <= search["seed"] < 2**64:
             raise ValueError("seeded search requires an unsigned 64-bit seed")
+        if search.get("transfer_exact"):
+            expanded = attach_radius_maps(expanded)
+            if discover:
+                search["max_trials"] = min(cap if cap is not None else len(expanded), len(expanded))
         if type(search.get("max_trials")) is not int or not 1 <= search["max_trials"] <= len(expanded):
             raise ValueError("max_trials must be between 1 and the expanded candidate count")
         if "training_wall_seconds" in search:
@@ -439,6 +457,10 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             hours = finite(search["training_core_hours"], "training core-hour budget", positive=True)
             if not math.isfinite(hours * 3600):
                 raise ValueError("training core-hour budget is too large")
+    if not protocol.get("search", {}).get("transfer_exact") and any(c.get("transfer_only") for c in expanded):
+        raise ValueError("mapped candidates require exact radius transfer")
+    protocol["candidates"] = expanded
+    convergence_settings(protocol)
     fixed = protocol.get("fixed_pseudos", {})
     if not isinstance(fixed, dict):
         raise ValueError("fixed_pseudos must map symbols to local UPF paths")
@@ -454,14 +476,18 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
     if not isinstance(cases, list) or not 2 <= len(cases) <= 200:
         raise ValueError("provide 2..200 benchmark cases with train and test splits")
     case_ids, environments, groups = set(), {}, {}
+    splits = ("train", "test", "audit") if limit else ("train", "test")
+    independent = any(isinstance(case, dict) and case.get("split") == "audit" for case in cases)
     for case in cases:
         keys(case, {"id", "split", "group", "input", "reference", "tolerances", "relative_to"}, "benchmark")
         name = identifier(case.get("id"), "benchmark id")
         if name in case_ids:
             raise ValueError("benchmark ids must be unique")
         case_ids.add(name)
-        if case.get("split") not in ("train", "test"):
-            raise ValueError("benchmark split must be train or test")
+        if case.get("split") not in splits:
+            raise ValueError("benchmark split must be train or test; audit requires qualify_top")
+        if independent and "group" not in case:
+            raise ValueError("an independent audit requires a group on every benchmark")
         if "group" in case:
             group = identifier(case["group"], "benchmark group")
             if groups.setdefault(group, case["split"]) != case["split"]:
@@ -520,7 +546,7 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
         case["input_sha256"] = digest(file)
         fingerprint = re.sub(r"!.*", "", text).strip()
         if fingerprint in environments and environments[fingerprint] != case["split"]:
-            raise ValueError("the same input appears in both train and test splits")
+            raise ValueError("the same input appears in more than one benchmark split")
         environments[fingerprint] = case["split"]
         ref = case.get("reference")
         keys(ref, {"source", "kind", "xc", "relativity", "energy_Ry", "forces_Ry_bohr", "stress_kbar"}, "reference")
@@ -556,7 +582,7 @@ def load_protocol(path, auto=None, fixed=(), varied=()):
             if case.get("group") != anchor.get("group"):
                 raise ValueError("energy anchor must belong to the same declared benchmark group")
             finite(anchor["reference"].get("energy_Ry"), "anchor reference energy")
-    if {c["split"] for c in cases} != {"train", "test"}:
+    if not {"train", "test"} <= {c["split"] for c in cases}:
         raise ValueError("both train and held-out test cases are required")
     return protocol
 
@@ -871,7 +897,7 @@ def order_trials(trials, search):
         arms[candidate["engine"], candidate["family"]].append(trial)
     active = deque(deque(sorted(items, key=lambda t: not t[0].get("stock"))) for items in arms.values())
     selected = []
-    while len(selected) < limit:
+    while active and len(selected) < limit:
         arm = active.popleft()
         selected.append(arm.popleft())
         if arm:
@@ -958,11 +984,54 @@ def posterior_scores(candidates, observed, domain):
     return scores
 
 
-def transfer_proposal(arms, results, fraction):
+RADIUS_ENGINES = {"ld1", "oncvpsp", "opium"}
+
+
+def radius_probe(candidate, baseline, *, exact=False):
+    options = dict(candidate["options"])
+    scale = options.pop("rcut_scale", None)
+    lower, upper = (0.8, 1.2) if exact else (0.9, 1.1)
+    if (type(scale) in (int, float) and lower <= scale <= upper and scale != 1
+            and options == baseline["options"] and all(
+                candidate.get(k) == baseline.get(k) for k in ("profile", "params", "ecutwfc", "ecutrho"))):
+        return scale
+    return None
+
+
+def attach_radius_maps(candidates):
+    """Freeze exact recipient decks before observing any solver results."""
+    stocks = {c["engine"]: c for c in candidates
+              if c["family"] == "nc" and c["engine"] in RADIUS_ENGINES and c.get("stock")}
+    by_engine = defaultdict(set)
+    for candidate in candidates:
+        engine = candidate["engine"]
+        if candidate["family"] == "nc" and engine in stocks:
+            scale = radius_probe(candidate, stocks[engine], exact=True)
+            if scale is not None and not candidate.get("transfer_only"):
+                by_engine[engine].add(scale)
+    names = {c["id"] for c in candidates}
+    existing = {(c["engine"], c["options"].get("rcut_scale")): c for c in candidates
+                if c["family"] == "nc" and c["engine"] in stocks and
+                radius_probe(c, stocks[c["engine"]], exact=True) is not None}
+    extra = []
+    for engine, stock in sorted(stocks.items()):
+        others = set().union(*(scales for name, scales in by_engine.items() if name != engine))
+        for i, scale in enumerate(sorted(others), 1):
+            if (engine, scale) not in existing:
+                name = f"{engine}-nc-map-{i:03d}"
+                if name in names:
+                    raise ValueError(f"candidate id reserved for radius transfer: {name}")
+                extra.append({**stock, "id": name, "stock": False, "transfer_only": True,
+                              "options": {**stock["options"], "rcut_scale": scale}})
+    if len(candidates) + len(extra) > 256:
+        raise ValueError("candidate grid plus radius maps exceeds 256; narrow the search")
+    return candidates + extra
+
+
+def transfer_proposal(arms, results, fraction, *, exact=False, blocked=()):
     """Prioritize a preregistered NC radius trial using resolved training evidence."""
     # These three NC paths expose a multiplicative matching-radius control.
     # A direction is a search hint, and each recipient keeps its own deck.
-    radius_engines = {"ld1", "oncvpsp", "opium"}
     stock = {}
     for result in results:
         candidate = result["candidate"]
@@ -979,37 +1048,34 @@ def transfer_proposal(arms, results, fraction):
     def resolved(result):
         return result and result.get("training", {}).get("convergence", {}).get("passes")
 
-    def is_probe(candidate, baseline):
-        # Require the radius-only perturbation to preserve other settings.
-        options = dict(candidate["options"])
-        scale = options.pop("rcut_scale", None)
-        base = baseline["candidate"]
-        return (type(scale) in (int, float) and 0.9 <= scale <= 1.1 and scale != 1
-                and options == base["options"]
-                and all(candidate.get(k) == base.get(k) for k in ("profile", "params", "ecutwfc", "ecutrho")))
-
     choices = []
     for donor in results:
         candidate = donor["candidate"]
         engine = candidate["engine"]
         baseline = stock.get(engine)
-        if (candidate["family"] != "nc" or engine not in radius_engines or not resolved(baseline)
-                or not resolved(donor) or not is_probe(candidate, baseline)):
+        if (candidate["family"] != "nc" or engine not in RADIUS_ENGINES or not resolved(baseline)
+                or not resolved(donor) or candidate.get("transfer_only")):
             continue
-        offset = candidate["options"]["rcut_scale"] - 1
+        scale = radius_probe(candidate, baseline["candidate"], exact=exact)
+        if scale is None:
+            continue
+        offset = scale - 1
         base_error, base_drift = score(baseline)
         donor_error, donor_drift = score(donor)
         excess = base_error - donor_error - base_drift - donor_drift
         if excess <= 0.05:
             continue
         for arm, pending in arms.items():
-            if arm[0] == engine or arm[0] not in radius_engines or arm[1] != "nc" or not resolved(stock.get(arm[0])):
+            if (arm[0] == engine or arm[0] not in RADIUS_ENGINES or arm[1] != "nc" or arm in blocked
+                    or not resolved(stock.get(arm[0]))):
                 continue
             for position, (recipient, _) in enumerate(pending):
-                if not is_probe(recipient, stock[arm[0]]):
+                target_scale = radius_probe(recipient, stock[arm[0]]["candidate"], exact=exact)
+                if target_scale is None:
                     continue
-                shift = recipient["options"]["rcut_scale"] - 1
-                if offset * shift > 0:
+                shift = target_scale - 1
+                matches = target_scale == scale if exact else offset * shift > 0
+                if matches:
                     choices.append((excess, -abs(shift - offset), donor["id"], arm, position))
     return max(choices) if choices else None
 
@@ -1021,7 +1087,15 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
     rewards = defaultdict(list)
     observed = defaultdict(list)
     domains = defaultdict(list)
-    seeded = order_trials(trials, {**search, "strategy": "random", "max_trials": len(trials)})
+    reserves = defaultdict(list)
+    regular = []
+    for candidate, command in trials:
+        if candidate.get("transfer_only"):
+            reserves[(candidate["engine"], candidate["family"])].append((candidate, command))
+        else:
+            regular.append((candidate, command))
+    exact = search.get("transfer_exact", False)
+    seeded = order_trials(regular, {**search, "strategy": "random", "max_trials": len(regular)})
     for candidate, command in seeded:
         arm = candidate["engine"], candidate["family"]
         arms[arm].append((candidate, command))
@@ -1031,15 +1105,20 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
     for index in range(search["max_trials"]):
         untried = [arm for arm in arms if not rewards[arm]]
         proposal = None
-        if (not untried and search.get("transfer_radii")
-                and not any("transfer" in entry for entry in decisions)):
-            proposal = transfer_proposal(arms, results[:index], convergence_fraction)
+        transferred = {(entry["engine"], entry["family"]) for entry in decisions if "transfer" in entry}
+        available = arms if not exact else {arm: [*arms.get(arm, []), *reserves.get(arm, [])]
+                                            for arm in dict.fromkeys((*arms, *reserves))}
+        if not untried and search.get("transfer_radii") and (exact or not transferred):
+            proposal = transfer_proposal(available, results[:index], convergence_fraction,
+                                         exact=exact, blocked=transferred)
         if untried:
             arm = untried[0]
             reason = {"stage": "initial exploration"}
         elif proposal:
             excess, _, donor_id, arm, position = proposal
             reason = {"stage": "radius transfer trial", "transfer": {"donor_id": donor_id, "resolved_margin": excess}}
+        elif not arms:
+            break
         else:
             typical_cost = statistics.median(cost for values in costs.values() for cost in values)
             scores = {
@@ -1052,8 +1131,14 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
                       "scores": [{"engine": key[0], "family": key[1], "score": value}
                                  for key, value in scores.items()]}
         if proposal:
-            candidate, command = arms[arm][position]
-            del arms[arm][position]
+            candidate, command = available[arm][position]
+            if candidate.get("transfer_only"):
+                reserves[arm].remove((candidate, command))
+            else:
+                del arms[arm][position]
+            if exact:
+                reason["transfer"].update(mode="exact relative radius scale",
+                                          applied_scale=candidate["options"]["rcut_scale"])
         elif search.get("strategy") == "bayesian" and observed[arm]:
             scores = posterior_scores([item for item, _ in arms[arm]], observed[arm], domains[arm])
             position = max(range(len(scores)), key=scores.__getitem__)
@@ -1062,7 +1147,7 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
             reason["parameter_acquisition"] = {"kind": "GP-UCB", "score": scores[position]}
         else:
             candidate, command = arms[arm].popleft()
-        if not arms[arm]:
+        if arm in arms and not arms[arm]:
             del arms[arm]
         decisions.append({"id": candidate["id"], "engine": arm[0], "family": arm[1], **reason})
         yield candidate, command
@@ -1274,6 +1359,15 @@ def outcome(report):
         return "paused"
     if checkpoint.get("phase") in ("training", "heldout"):
         return checkpoint["phase"]
+    if report.get("qualify_top"):
+        choice = report.get("recommended")
+        if not choice:
+            return "no_verified_candidate"
+        if choice["id"] == report["selected"]:
+            return "selected_qualified"
+        if choice["id"] == (report.get("baseline") or {}).get("id"):
+            return "baseline_qualified"
+        return "alternative_qualified"
     if report.get("meets_reference_constraints"):
         return "selected_qualified"
     if (report.get("baseline") or {}).get("qualified"):
@@ -1291,6 +1385,7 @@ def progress(report):
         "active": checkpoint.get("active"),
         "completed_trials": len(report["results"]),
         "selected": report["selected"],
+        "recommended": report.get("recommended"),
         "meets_reference_constraints": report.get("meets_reference_constraints", False),
         "baseline": (report.get("baseline") or {}).get("id"),
         "resource_accounting": report.get("resource_accounting"),
@@ -1300,6 +1395,27 @@ def progress(report):
 def save_report(path, report):
     report["outcome"] = outcome(report)
     write_json(path, report)
+
+
+def rank_trial(item, assessment, objective):
+    error, cost = assessment["worst_normalized_error"], assessment["cost_seconds"]
+    primary = (error, cost) if objective == "accuracy" else (cost, error)
+    return (*primary, item["id"])
+
+
+def recommend(report, candidate_id, scope):
+    item = next(item for item in report["results"] if item["id"] == candidate_id)
+    pseudos = {name: checksum for name, checksum in item["pseudo_sha256"].items()
+               if not name.endswith(".fixed.UPF")}
+    report["recommended"] = {
+        "id": candidate_id, "candidate": item["candidate"], "project": item["project"],
+        "pseudo_sha256": pseudos, "scope": scope,
+    }
+
+
+def design_exit_status(report):
+    qualified = report.get("recommended") if report.get("qualify_top") else report["meets_reference_constraints"]
+    return 0 if qualified else 2
 
 
 def run_training(protocol, output, report, commands, pw, env, check_stop):
@@ -1403,10 +1519,8 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
     report["pareto"] = pareto(results)
     feasible = [item for item in results if item.get("training", {}).get("passes")]
     if feasible:
-        criteria = ("cost_seconds", "worst_normalized_error")
-        if report["selection_objective"] == "accuracy":
-            criteria = tuple(reversed(criteria))
-        winner = min(feasible, key=lambda item: (*(item["training"][key] for key in criteria), item["id"]))
+        feasible.sort(key=lambda item: rank_trial(item, item["training"], report["selection_objective"]))
+        winner = feasible[0]
         report["selected"] = winner["id"]
         arm = (winner["candidate"]["engine"], winner["candidate"]["family"])
         baseline = next((item for item in results if item["candidate"].get("stock") and
@@ -1414,6 +1528,14 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
                          item.get("pseudo_sha256")), None)
         if baseline:
             report["baseline"] = {"id": baseline["id"], "test": None, "qualified": False}
+        if limit := report.get("qualify_top"):
+            finalists = feasible[:limit]
+            ids = [item["id"] for item in finalists]
+            arms = {(item["candidate"]["engine"], item["candidate"]["family"]) for item in finalists}
+            ids.extend(item["id"] for item in results if item["id"] not in ids and
+                       item["candidate"].get("stock") and item.get("pseudo_sha256") and
+                       (item["candidate"]["engine"], item["candidate"]["family"]) in arms)
+            report["qualification"] = {"shortlist": ids, "results": [], "locked": None, "audit": None}
         checkpoint["phase"] = "heldout"
     else:
         checkpoint["phase"] = "complete"
@@ -1425,10 +1547,14 @@ def holdout_attempt(protocol, output, report, pw, env, check_stop, *, role, cand
     checkpoint = report["checkpoint"]
     item = next(item for item in report["results"] if item["id"] == candidate_id)
     project = output / item["project"]
-    heldout = [case for case in protocol["benchmarks"] if case["split"] == "test"]
-    retries = sum(entry["phase"] == "heldout" and entry["id"] == candidate_id
+    split = "audit" if role == "audit" else "test"
+    heldout = [case for case in protocol["benchmarks"] if case["split"] == split]
+    retries = sum(entry["phase"] == "heldout" and entry["id"] == candidate_id and
+                  entry.get("role", role) == role
                   for entry in checkpoint["interruptions"])
-    work_dir = project / ".heldout-retries" / str(retries + 1) if retries else project
+    work_dir = project / role if role in ("qualification", "audit") else project
+    if retries:
+        work_dir = work_dir / ".heldout-retries" / str(retries + 1)
     path = work_dir.relative_to(output)
     checkpoint["active"] = active_attempt(candidate_id, path, "heldout", role=role)
     save_report(output / "report.json", report)
@@ -1461,14 +1587,59 @@ def holdout_attempt(protocol, output, report, pw, env, check_stop, *, role, cand
         if role == "selected":
             report["test"] = assessment
             report["meets_reference_constraints"] = qualified
-        else:
+        elif role == "baseline":
             report["baseline"].update(test=assessment, qualified=qualified)
+        elif role == "audit":
+            report["qualification"]["audit"] = {"id": candidate_id, "test": assessment, "qualified": qualified}
+        else:
+            report["qualification"]["results"].append({"id": candidate_id, "test": assessment, "qualified": qualified})
     save_report(output / "report.json", report)
     if interrupted:
         raise interrupted
 
 
 def run_heldout(protocol, output, report, pw, env, check_stop):
+    pool = report.get("qualification")
+    if pool is not None:
+        independent = any(case["split"] == "audit" for case in protocol["benchmarks"])
+        completed = {entry["id"] for entry in pool["results"]}
+        for candidate_id in pool["shortlist"]:
+            if candidate_id not in completed:
+                holdout_attempt(protocol, output, report, pw, env, check_stop,
+                                role="qualification", candidate_id=candidate_id)
+        by_id = {entry["id"]: entry for entry in pool["results"]}
+        selection = by_id[report["selected"]]
+        report["test"] = selection["test"]
+        report["meets_reference_constraints"] = selection["qualified"] and not independent
+        if baseline := report.get("baseline"):
+            entry = by_id[baseline["id"]]
+            baseline.update(test=entry["test"], qualified=entry["qualified"])
+        qualified = [entry for entry in pool["results"] if entry["qualified"]]
+        if qualified:
+            if pool["locked"] is None:
+                pool["locked"] = min(qualified, key=lambda entry: rank_trial(
+                    entry, entry["test"], report["selection_objective"]))["id"]
+                save_report(output / "report.json", report)
+            if independent:
+                if pool["audit"] is None:
+                    holdout_attempt(protocol, output, report, pw, env, check_stop,
+                                    role="audit", candidate_id=pool["locked"])
+                if pool["audit"]["qualified"]:
+                    recommend(report, pool["locked"], "independent_audit")
+                    report["meets_reference_constraints"] = pool["locked"] == report["selected"]
+            else:
+                recommend(report, pool["locked"], "qualification_cases")
+    else:
+        run_paired_heldout(protocol, output, report, pw, env, check_stop)
+        if report["meets_reference_constraints"]:
+            recommend(report, report["selected"], "heldout_selection")
+        elif (baseline := report.get("baseline")) and baseline["qualified"]:
+            recommend(report, baseline["id"], "heldout_baseline")
+    report["checkpoint"]["phase"] = "complete"
+    save_report(output / "report.json", report)
+
+
+def run_paired_heldout(protocol, output, report, pw, env, check_stop):
     if report["test"] is None:
         holdout_attempt(protocol, output, report, pw, env, check_stop,
                         role="selected", candidate_id=report["selected"])
@@ -1479,8 +1650,6 @@ def run_heldout(protocol, output, report, pw, env, check_stop):
         else:
             holdout_attempt(protocol, output, report, pw, env, check_stop,
                             role="baseline", candidate_id=baseline["id"])
-    report["checkpoint"]["phase"] = "complete"
-    save_report(output / "report.json", report)
 
 
 def design_run(args, output, check_stop):
@@ -1495,7 +1664,7 @@ def design_run(args, output, check_stop):
             raise ValueError("this report has no resumable design checkpoint")
         if checkpoint["phase"] == "complete":
             print(json.dumps(progress(report)))
-            return 0 if report["meets_reference_constraints"] else 2
+            return design_exit_status(report)
         verify_inputs(archive, checkpoint["inputs"])
         protocol = load_protocol(archive / "protocol.json")
         for item in report["results"]:
@@ -1506,7 +1675,7 @@ def design_run(args, output, check_stop):
             raise ValueError("output must be a new or empty directory; existing runs are never removed")
         protocol_path = args.protocol.resolve(strict=True)
         original = protocol_path.read_bytes()
-        protocol = load_protocol(protocol_path, args.auto_settings, args.fixed_native, args.vary_native)
+        protocol = load_protocol(protocol_path, args.auto_settings, args.fixed_native, args.vary_native, args.qualify_top)
         if args.expect and tuple(args.expect) != (protocol["element"], protocol["xc"], protocol["relativity"]):
             raise ValueError("reference protocol must match the selected element, XC and relativity")
         if protocol_path.read_bytes() != original:
@@ -1556,6 +1725,7 @@ def design_run(args, output, check_stop):
                 "reference_kinds": sorted({case["reference"]["kind"] for case in protocol["benchmarks"]}),
                 "solver": None if args.plan else identity["solver"],
                 "results": [], "selected": None, "pareto": [], "test": None, "baseline": None,
+                "qualify_top": protocol.get("qualify_top", 0), "recommended": None,
                 "meets_reference_constraints": False, "plan_only": args.plan,
                 "commands": [shlex.join(command) for command in commands],
                 "fixed_pseudos": {el: {"path": file, "sha256": digest(file)}
@@ -1568,7 +1738,10 @@ def design_run(args, output, check_stop):
                 report["search"]["planned_order"] = [candidate["id"] for candidate, _ in order_trials(trials, search)]
             if args.plan:
                 previews = []
-                for candidate, command in order_trials(trials, {**search, "strategy": "uniform"} if adaptive else search):
+                regular = [trial for trial in trials if not trial[0].get("transfer_only")]
+                reserves = [trial for trial in trials if trial[0].get("transfer_only")]
+                preview_search = {**search, "strategy": "uniform"} if adaptive else search
+                for candidate, command in [*order_trials(regular, preview_search), *reserves]:
                     preview = output / "previews" / candidate["id"]
                     command = command[:-1] + [str(preview), "--dry-run"]
                     execute(command, ROOT, output / (candidate["id"] + ".preview.log"), env,
@@ -1611,12 +1784,27 @@ def design_run(args, output, check_stop):
             print(f"Design paused; resume with pseudoforge design --resume -o {shlex.quote(str(output))}", file=sys.stderr)
             raise
     print(f"Selected using training data: {report['selected'] or 'none'}; report: {path}")
-    print("Selection verified on supplied held-out references." if report["meets_reference_constraints"]
-          else "The training selection did not qualify on the supplied held-out references.")
-    if (baseline := report.get("baseline")) and baseline["id"] != report["selected"]:
-        print(f"Declared baseline {baseline['id']}: " +
-              ("verified on the same held-out references." if baseline["qualified"] else "not verified."))
-    return 0 if report["meets_reference_constraints"] else 2
+    if pool := report.get("qualification"):
+        accepted = sum(entry["qualified"] for entry in pool["results"])
+        print(f"Qualification: {accepted}/{len(pool['shortlist'])} finalists passed.")
+        if audit := pool.get("audit"):
+            print(f"Independent audit of {audit['id']}: " + ("passed" if audit["qualified"] else "failed"))
+    else:
+        print("Selection verified on supplied held-out references." if report["meets_reference_constraints"]
+              else "The training selection did not qualify on the supplied held-out references.")
+        if (baseline := report.get("baseline")) and baseline["id"] != report["selected"]:
+            print(f"Declared baseline {baseline['id']}: " +
+                  ("verified on the same held-out references." if baseline["qualified"] else "not verified."))
+    if recommendation := report.get("recommended"):
+        print(f"Recommended potential: {recommendation['id']} ({recommendation['scope']})")
+        candidate = recommendation["candidate"]
+        print(f"{candidate['engine']} / {candidate['family']} / {candidate['profile']}  "
+              + json.dumps(candidate["options"], sort_keys=True))
+        for filename in recommendation["pseudo_sha256"]:
+            print(output / recommendation["project"] / "pseudos" / filename)
+    elif report.get("qualify_top"):
+        print("No verified recommendation on the supplied reference cases.")
+    return design_exit_status(report)
 
 
 def main(argv=None):
@@ -1646,6 +1834,8 @@ def main(argv=None):
     parser.add_argument("--vary-native", action="append", default=[], metavar="ENGINE:KEY=VALUE,VALUE",
                         help="vary an engine-specific control for --auto")
     parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
+    parser.add_argument("--transfer-exact", action="store_true", help="map resolved NC radius scales onto recipient-native decks for --auto")
+    parser.add_argument("--qualify-top", type=int, help="evaluate up to N training finalists plus stock and recommend a qualified result")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     needs_protocol = not (args.resume or args.status)
@@ -1660,11 +1850,13 @@ def main(argv=None):
         auto_settings["families"] = [family.strip() for family in args.families.split(",")]
     if args.engines is not None:
         auto_settings["engines"] = [engine.strip() for engine in args.engines.split(",")]
-    if args.transfer_radii:
+    if args.transfer_radii or args.transfer_exact:
         auto_settings["transfer_radii"] = True
+    if args.transfer_exact:
+        auto_settings["transfer_exact"] = True
     auto_settings = {key: value for key, value in auto_settings.items() if value is not None}
     has_overrides = args.fixed_native or args.vary_native
-    if (args.auto or auto_settings or has_overrides or args.expect) and not needs_protocol:
+    if (args.auto or auto_settings or has_overrides or args.expect or args.qualify_top is not None) and not needs_protocol:
         parser.error("automatic discovery and reference checks apply only to a new run or plan")
     if (auto_settings or has_overrides) and not args.auto:
         parser.error("automatic discovery options require --auto")

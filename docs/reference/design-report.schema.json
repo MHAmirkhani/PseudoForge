@@ -6,9 +6,20 @@
   "properties": {
     "schema_version": {"const": 1},
     "outcome": {
-      "enum": ["planned", "paused", "training", "heldout", "selected_qualified", "baseline_qualified", "no_verified_candidate"]
+      "enum": ["planned", "paused", "training", "heldout", "selected_qualified", "baseline_qualified", "alternative_qualified", "no_verified_candidate"]
     },
     "selected": {"type": ["string", "null"]},
+    "recommended": {
+      "type": ["object", "null"],
+      "required": ["id", "candidate", "project", "pseudo_sha256", "scope"],
+      "properties": {
+        "id": {"type": "string"},
+        "candidate": {"type": "object"},
+        "project": {"type": "string"},
+        "pseudo_sha256": {"type": "object", "additionalProperties": {"type": "string"}},
+        "scope": {"enum": ["qualification_cases", "independent_audit", "heldout_selection", "heldout_baseline"]}
+      }
+    },
     "meets_reference_constraints": {"type": "boolean"},
     "test": {"$ref": "#/$defs/assessment"},
     "baseline": {
@@ -18,6 +29,16 @@
         "id": {"type": "string"},
         "qualified": {"type": "boolean"},
         "test": {"$ref": "#/$defs/assessment"}
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "required": ["shortlist", "results", "locked", "audit"],
+      "properties": {
+        "shortlist": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "results": {"type": "array", "items": {"$ref": "#/$defs/qualification_result"}},
+        "locked": {"type": ["string", "null"]},
+        "audit": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/qualification_result"}]}
       }
     },
     "results": {
@@ -34,6 +55,15 @@
     }
   },
   "$defs": {
+    "qualification_result": {
+      "type": "object",
+      "required": ["id", "test", "qualified"],
+      "properties": {
+        "id": {"type": "string"},
+        "test": {"$ref": "#/$defs/assessment"},
+        "qualified": {"type": "boolean"}
+      }
+    },
     "assessment": {
       "type": ["object", "null"],
       "required": ["passes"],

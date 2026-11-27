@@ -199,6 +199,63 @@ class DesignTests(unittest.TestCase):
         list(design.adaptive_trials(trials, search, results, replay, 0.2))
         self.assertEqual(replay, decisions)
 
+        # The exact choice remains unavailable to the ordinary scheduler.
+        regular = [stock, improved, receiver]
+        mapped = design.attach_radius_maps(regular)
+        self.assertEqual(design.attach_radius_maps(mapped), mapped)
+        self.assertTrue(mapped[-1]["transfer_only"])
+        self.assertEqual(mapped[-1]["options"]["rcut_scale"], 0.94)
+        decisions, results = [], []
+        trials = [(item, None) for item in mapped]
+        for item, _ in design.adaptive_trials(trials, {**search, "transfer_exact": True}, results, decisions, 0.2):
+            error = {stock["id"]: 0.5, receiver["id"]: 2, improved["id"]: 0.2}.get(item["id"], 0.3)
+            observation = result(item, error, 0.1)
+            observation["training"]["passes"] = error <= 1
+            observation["trial_cpu_seconds"] = 1
+            results.append(observation)
+        self.assertEqual(decisions[-1]["id"], mapped[-1]["id"])
+        self.assertEqual(decisions[-1]["transfer"]["applied_scale"], 0.94)
+        replay = []
+        list(design.adaptive_trials(trials, {**search, "transfer_exact": True}, results, replay, 0.2))
+        self.assertEqual(replay, decisions)
+
+    def test_shortlist_locks_only_one_candidate_for_independent_audit(self):
+        cases = [{"split": "test"}, {"split": "audit"}]
+        report = {
+            "selected": "train-choice", "qualify_top": 3, "selection_objective": "accuracy",
+            "reference_kinds": ["all-electron"], "test": None, "baseline": None,
+            "resource_accounting": {}, "checkpoint": {"phase": "heldout", "interruptions": []},
+            "qualification": {"shortlist": ["train-choice", "alt", "third"],
+                              "results": [], "locked": None, "audit": None},
+            "results": [{"id": name, "candidate": {"id": name}, "project": name,
+                         "pseudo_sha256": {"Si.UPF": "digest", "C.fixed.UPF": "partner"}}
+                        for name in ("train-choice", "alt", "third")],
+        }
+
+        def assess(protocol, candidate, project, group, *args, **kwargs):
+            name = candidate["id"]
+            observations.append((name, group[0]["split"]))
+            if group[0]["split"] == "audit":
+                return {"passes": audit_pass}
+            error = {"train-choice": 2, "alt": .3, "third": .5}[name]
+            return {"passes": error <= 1, "worst_normalized_error": error, "cost_seconds": 2}
+
+        for audit_pass in (True, False):
+            data, observations = copy.deepcopy(report), []
+            with patch.object(design, "evaluate", side_effect=assess):
+                design.run_heldout({"benchmarks": cases}, self.root, data, None, None, lambda: None)
+            self.assertEqual(observations, [("train-choice", "test"), ("alt", "test"), ("third", "test"), ("alt", "audit")])
+            self.assertEqual(data["qualification"]["locked"], "alt")
+            self.assertEqual(data["selected"], "train-choice")
+            if audit_pass:
+                self.assertEqual(data["recommended"]["pseudo_sha256"], {"Si.UPF": "digest"})
+                self.assertEqual(data["outcome"], "alternative_qualified")
+                self.assertEqual(design.design_exit_status(data), 0)
+            else:
+                self.assertIsNone(data.get("recommended"))
+                self.assertEqual(data["outcome"], "no_verified_candidate")
+                self.assertEqual(design.design_exit_status(data), 2)
+
     def test_seeded_plan_reports_and_limits_trials(self):
         self.protocol["candidates"][0]["grid"] = {"rcut_scale": [0.95, 1.0, 1.05]}
         self.protocol["search"] = {"strategy": "random", "seed": 19, "max_trials": 2}
@@ -296,7 +353,7 @@ class DesignTests(unittest.TestCase):
 
     def test_training_test_duplication_and_missing_split_are_refused(self):
         (self.root / "test.in").write_text((self.root / "train.in").read_text())
-        with self.assertRaisesRegex(ValueError, "both train and test"):
+        with self.assertRaisesRegex(ValueError, "more than one benchmark split"):
             self.load()
         self.protocol["benchmarks"][1]["split"] = "train"
         with self.assertRaisesRegex(ValueError, "both train and held-out"):

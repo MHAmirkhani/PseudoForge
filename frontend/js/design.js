@@ -113,7 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
       view.append(details);
     }
     const verified = report.meets_reference_constraints === true;
-    const outcome = verified ? 'Held-out reference constraints passed.'
+    const qualification = report.qualification;
+    const outcome = qualification && Array.isArray(qualification.results) && Array.isArray(qualification.shortlist)
+      ? `Qualification: ${qualification.results.filter(item => item?.qualified === true).length}/${qualification.shortlist.length} finalists passed.`
+      : verified ? 'Held-out reference constraints passed.'
       : report.test?.error ? 'Held-out calculation stopped: ' + report.test.error
       : report.test ? 'Held-out reference constraints failed.'
       : report.selected ? 'Held-out verification is pending.'
@@ -128,6 +131,23 @@ document.addEventListener('DOMContentLoaded', () => {
         : result ? 'did not qualify' : 'evaluation pending';
       view.append(make('p', `Declared baseline ${baseline.id} · ${status}.`,
         baseline.qualified === true ? 'success' : 'hint'));
+    }
+    const recommendation = report.recommended;
+    if (typeof recommendation?.id === 'string') {
+      const audit = recommendation.scope === 'independent_audit';
+      view.append(make('p', `Recommended potential ${recommendation.id} · ${audit
+        ? 'passed the independent audit' : 'qualified on the supplied cases'}.`, 'success'));
+      const candidate = recommendation.candidate;
+      if (typeof candidate?.engine === 'string') {
+        view.append(make('p', [candidate.engine, candidate.family, candidate.profile].filter(Boolean).join(' / ')));
+      }
+      if (recommendation.pseudo_sha256 && typeof recommendation.project === 'string') {
+        for (const filename of Object.keys(recommendation.pseudo_sha256)) {
+          view.append(make('p', recommendation.project + '/pseudos/' + filename, 'hint'));
+        }
+      }
+    } else if (report.qualification?.audit?.qualified === false) {
+      view.append(make('p', 'The locked recommendation failed the independent audit.', 'error'));
     }
     view.append(make('p', report.verification_scope || 'Results apply only to the supplied structures, references and tolerances.', 'hint'));
     if (Array.isArray(report.reference_kinds) && report.reference_kinds.includes('synthetic-test')) view.append(make('p', 'Synthetic test data: these results are not a physical verification.', 'error'));

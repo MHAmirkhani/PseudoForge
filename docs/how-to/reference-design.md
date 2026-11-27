@@ -39,7 +39,7 @@ cutoffs in Ry and a single-core training budget. Preview first.
 pseudoforge design references.json --auto --families nc --ecutwfc 90 \
   --ecutrho 360 --budget-core-hours 0.5 --plan -o ./engine-plan
 pseudoforge design references.json --auto --families nc --ecutwfc 90 \
-  --ecutrho 360 --budget-core-hours 0.5 -o ./engine-search
+  --ecutrho 360 --budget-core-hours 0.5 --qualify-top 3 -o ./engine-search
 ```
 
 Use `--engines ld1,oncvpsp,opium` to narrow the list. Multiple
@@ -111,6 +111,38 @@ its trial consumes the ordinary budget. The result still needs its own
 training and held-out measurements. Each activated proposal is recorded
 with the donor candidate in `search.decisions`. A nonzero proposal count
 records an attempt, and the report gives its measured outcome.
+
+Use `--transfer-exact` with automatic discovery, or set both
+`search.transfer_exact` and `search.transfer_radii` in a manual protocol, to
+map the donor's exact dimensionless radius scale onto another generator's own
+NC stock radii. For example, a resolved donor scale of 0.94 means scaling the
+recipient's native radii by 0.94. Both engines keep their own base radii and
+native files. This mode freezes any missing recipient deck before running
+the search and reserves it for an evidence-gated proposal. It accepts donor
+scales within 0.80–1.20, allows one mapped trial per recipient engine, and
+charges each to the existing training budget and candidate limit. Records
+in `search.decisions` carry the donor ID and applied scale. Rank the
+recipient using its own measurements. The map currently supports only the
+three NC paths listed above.
+
+### Recommend an evaluated finalist
+
+Use `--qualify-top 3` or set `"qualify_top": 3` in the protocol. The
+runner freezes a shortlist from feasible training results and adds the
+generated stock of each represented engine/formulation. It evaluates them
+on the cases marked `test` and ranks the candidates that pass according
+to the protocol's cost or accuracy objective. These cases are now a
+qualification set. Their measurements contribute to the recommendation.
+For an independent assessment, add separate cases and groups marked
+`audit`. The locked recommendation is evaluated once on that split.
+The run reports an empty recommendation if the independent audit fails.
+
+The `recommended` object identifies the chosen generator, native options,
+project path and UPF fingerprints. Its scope tells you which assessments
+were run. With a shortlist, exit code 0 means a qualified recommendation
+was recorded. Exit code 2 means none was recorded. Training limits cover
+generation and training runs. Qualification and independent audit are
+accounted separately.
 
 ### Reproduce the settings of a reported candidate
 

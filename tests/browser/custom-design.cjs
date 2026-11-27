@@ -125,10 +125,14 @@ const {AxeBuilder} = require('@axe-core/playwright');
     assert.equal(await page.getByText('Local training budget: 0.05 core-hours', {exact: true}).isVisible(), true);
     const paired = {...report, outcome: 'baseline_qualified', reference_kinds: ['all-electron'],
       checkpoint: {version: 1, phase: 'complete'},
-      baseline: {id: 'stock', qualified: true, test: {passes: true}}};
+      baseline: {id: 'stock', qualified: true, test: {passes: true}},
+      recommended: {id: 'stock', scope: 'qualification_cases', project: 'stock',
+        candidate: {engine: 'oncvpsp', family: 'nc', profile: 'sg15'}, pseudo_sha256: {'O.UPF': 'sample'}}};
     await uploadedReport.setInputFiles({name: 'paired.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(paired))});
     await page.getByText('Declared baseline stock · qualified on the same held-out cases.', {exact: true}).waitFor();
+    await page.getByText('Recommended potential stock · qualified on the supplied cases.', {exact: true}).waitFor();
+    assert.equal(await page.getByText('stock/pseudos/O.UPF', {exact: true}).isVisible(), true);
     const designViolations = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(designViolations.violations.map(v => v.id), [], 'design page accessibility');
     for (const route of ['/customize/', '/design/', '/repair/']) {
