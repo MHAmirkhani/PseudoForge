@@ -21,7 +21,7 @@ USAGE
     tui                     the full menu (guided, quick, browse, settings)
                             -- also what a bare PseudoForge runs
     engines <sub>           list | build <name>|all | show <name> | path <name>
-    generate                generate pseudopotentials
+    generate                run a native recipe with your requested controls
     validate <file>...      structural check of existing files (any format)
     convert <file> --to F   convert between formats (--list shows the paths)
     import <dir>            register third-party UPFs into a project and test them
@@ -46,7 +46,7 @@ USAGE
     optimise -e EL [opts]   sweep --rcut-scale and pick the softest radii that
                             still pass transferability (ld1 oncvpsp opium ape)
     repair <project> [opts] detect and repair defects in pseudopotential outputs
-    design protocol.json   search candidates against reference data (Python 3.10+)
+    design protocol.json   run a separate search against reference data (Python 3.10+)
     plot <project>          draw log derivatives and wavefunctions for a run
     doctor                  check the environment and the recipe database
     advise -e EL [opts]     physics reasoning on which pseudopotential to choose
@@ -64,8 +64,8 @@ ENGINE AND SOURCE
   --source local|online       generate here, or download a published file
   --channel-rc L:R[:RAUG]      set a native channel radius in bohr (physics ENGINE)
   --engine-option KEY=VALUE   repeat a typed native physics control (physics ENGINE)
-  --params DIR                a library's own generator inputs, for a real
-                              reproduction rather than PseudoForge's construction
+  --params DIR                read supplied native input files; use --no-autofix
+                              to prevent failure recovery from changing physics
   --mirror URL                override MIRROR_URL for this run
 
 GENERATION OPTIONS
@@ -124,6 +124,13 @@ VALIDATION OPTIONS
                                     {{UPF}} {{MASS}} {{ECUTWFC}} {{ECUTRHO}}
                                     {{PSEUDO_DIR}} {{OUTDIR}} {{PREFIX}} {{CELLDM}}
 
+WORKFLOWS
+    generate runs your selected recipe and checks the result.
+    prepare writes editable decks. Edit inputs/ and run the command it prints.
+    optimise sweeps radii using atomic checks on supported engines.
+    design runs a separate, opt-in search with your training and held-out
+    references in Quantum ESPRESSO. It writes candidates to its own project.
+
 BEHAVIOUR
         --resume / --no-resume      skip elements already finished (default: on)
         --autofix / --no-autofix    retry failures with relaxed parameters (default: on)
@@ -164,7 +171,20 @@ HELPEOF
 cli_help_for() {
     local sub=$1
     case $sub in
-        generate|wizard|prepare) cli_usage ;;
+        generate|wizard) cli_usage ;;
+        prepare) cat <<'EOF'
+usage: pseudoforge prepare [generation options] -o NEW_DIR
+
+Write native input files without running a generator. The selected
+engine, recipe and requested overrides determine the files in NEW_DIR/inputs.
+Edit those files and run the printed generate command. It uses --params
+and --no-autofix and writes a separate result project. Keep the selected
+element, functional and relativity consistent with the edited deck.
+
+See pseudoforge generate --help for physics options and
+pseudoforge physics ENGINE for native controls and units.
+EOF
+        ;;
         physics) cmd_physics --help ;;
         version) printf 'usage: pseudoforge version\n\nPrint the version, the copyright and the author.\n' ;;
         help)    cli_usage ;;

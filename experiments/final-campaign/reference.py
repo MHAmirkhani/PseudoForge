@@ -1,7 +1,9 @@
 """Independent all-electron reference verification (ACWF FLEUR/WIEN2k + Elk 10.4.9)."""
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -88,6 +90,7 @@ def run_elk_single(
     k_mesh: list[int],
     rmt_scale: float = 1.0,
     timeout: int = 360,
+    raw_dir: Path | None = None,
 ) -> dict:
     """Run one pinned single-core Elk 10.4.9 FP-LAPW+lo SCF calculation."""
     s1, s2 = proto["species"]
@@ -111,7 +114,10 @@ def run_elk_single(
     for q in p2:
         atoms += f"  {q[0]:.6f} {q[1]:.6f} {q[2]:.6f}  0.0 0.0 0.0\n"
 
-    with tempfile.TemporaryDirectory(prefix="pf_elk_ref_") as td:
+    if raw_dir is not None:
+        raw_dir.mkdir(parents=True)
+    workspace = nullcontext(raw_dir) if raw_dir is not None else tempfile.TemporaryDirectory(prefix="pf_elk_ref_")
+    with workspace as td:
         work = Path(td)
         (work / f"{s1}.in").write_text(_rewrite_species_rmt(s1, proto["rmts"][s1] * rmt_scale))
         (work / f"{s2}.in").write_text(_rewrite_species_rmt(s2, proto["rmts"][s2] * rmt_scale))
@@ -127,39 +133,42 @@ def run_elk_single(
             OMP_NUM_THREADS="1",
             OPENBLAS_NUM_THREADS="1",
             MKL_NUM_THREADS="1",
-            OMPI_MCA_btl="^uct",
         )
-        subprocess.run(
-            [str(ELK_BIN)],
+        env.setdefault("OMPI_MCA_btl", "^uct")
+        run = subprocess.run(
+            ["taskset", "-c", str(cpu), str(ELK_BIN)],
             cwd=work,
             env=env,
             capture_output=True,
             text=True,
-            check=True,
             timeout=timeout,
-            preexec_fn=lambda: os.sched_setaffinity(0, {cpu}),
         )
-        info = (work / "INFO.OUT").read_text()
-        energies = re.findall(r"total energy\s*:\s*([-+0-9.E]+)", info)
-        if not energies:
-            raise ValueError(f"Elk failed to converge energy for {proto['id']} {kind}")
-        forces = None
-        if tforce:
-            blocks = re.findall(r"Forces\s*:.*?(?=\n\s*\n|\nTotal atomic)", info, re.S)
-            tots = re.findall(r"total force\s*:\s*([-+0-9.E\s]+)", blocks[-1]) if blocks else []
-            if len(tots) != nat:
-                raise ValueError(f"Missing Elk force rows for {proto['id']}")
-            forces = [[float(v) * 2.0 for v in row.split()] for row in tots]
-        warn = (work / "WARNING.OUT").read_text().strip() if (work / "WARNING.OUT").exists() else ""
-        return {
-            "energy_Ha": float(energies[-1]),
-            "energy_Ry": float(energies[-1]) * 2.0,
-            "forces_Ry_bohr": forces,
-            "warning": warn,
-        }
+        if raw_dir is not None:
+            (work / "stdout.log").write_text(run.stdout)
+            (work / "stderr.log").write_text(run.stderr)
+        run.check_returncode()
+        return parse_elk_point(work, nat, tforce)
 
 
-def compute_prototype_reference(proto: dict, cpu: int) -> dict:
+def parse_elk_point(work: Path, nat: int, tforce: bool) -> dict:
+    info = (work / "INFO.OUT").read_text()
+    energies = re.findall(r"total energy\s*:\s*([-+0-9.E]+)", info)
+    if not energies or "Convergence targets achieved" not in info:
+        raise ValueError(f"{work}: Elk did not report a converged calculation")
+    forces = None
+    if tforce:
+        blocks = re.findall(r"Forces\s*:.*?(?=\n\s*\n|\nTotal atomic)", info, re.S)
+        tots = re.findall(r"total force\s*:\s*([-+0-9.E\s]+)", blocks[-1]) if blocks else []
+        if len(tots) != nat:
+            raise ValueError(f"{work}: missing Elk force rows")
+        forces = [[float(v) * 2.0 for v in row.split()] for row in tots]
+    warning = work / "WARNING.OUT"
+    energy = float(energies[-1])
+    return {"energy_Ha": energy, "energy_Ry": energy * 2, "forces_Ry_bohr": forces,
+            "warning": warning.read_text().strip() if warning.exists() else ""}
+
+
+def compute_prototype_reference(proto: dict, cpu: int, raw_root: Path | None = None) -> dict:
     """Compute Elk fine/medium/rmt96 convergence and attach ACWF AE EOS if present."""
     nat = len(proto["p1"]) + len(proto["p2_eq"])
     k_ref = list(proto["k_mesh"])
@@ -168,15 +177,19 @@ def compute_prototype_reference(proto: dict, cpu: int) -> dict:
     levels = [("r8", 8.0, 1.0), ("r9", 9.0, 1.0), ("rmt96", 8.0, 0.96)]
     raw = {}
     for label, rgk, rmt_sc in levels:
-        eq = run_elk_single(cpu, proto, "eq", rgk, k_ref, rmt_sc, timeout=600)
-        dp = run_elk_single(cpu, proto, "dp", rgk, k_ref, rmt_sc, timeout=600)
+        directory = raw_root / label if raw_root is not None else None
+        eq = run_elk_single(cpu, proto, "eq", rgk, k_ref, rmt_sc, timeout=600,
+                            raw_dir=directory / "eq" if directory else None)
+        dp = run_elk_single(cpu, proto, "dp", rgk, k_ref, rmt_sc, timeout=600,
+                            raw_dir=directory / "dp" if directory else None)
         entry = {
             "dp_meV_atom": (dp["energy_Ha"] - eq["energy_Ha"]) * HA_TO_MEV / nat,
             "forces_Ry_bohr": dp["forces_Ry_bohr"],
             "fz0_Ry_bohr": dp["forces_Ry_bohr"][0][2],
         }
         if need_elk_c94:
-            c94 = run_elk_single(cpu, proto, "c94", rgk, k_ref, rmt_sc, timeout=600)
+            c94 = run_elk_single(cpu, proto, "c94", rgk, k_ref, rmt_sc, timeout=600,
+                                 raw_dir=directory / "c94" if directory else None)
             entry["c94_meV_atom"] = (c94["energy_Ha"] - eq["energy_Ha"]) * HA_TO_MEV / nat
         raw[label] = entry
 
@@ -279,7 +292,37 @@ def ensure_references(force: bool = False) -> dict:
 
 
 def main() -> int:
-    ensure_references()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify-prototype", nargs="+", metavar="ID")
+    parser.add_argument("--raw-dir", type=Path)
+    args = parser.parse_args()
+    if not args.verify_prototype:
+        if args.raw_dir:
+            parser.error("--raw-dir requires --verify-prototype")
+        ensure_references()
+        return 0
+    if not args.raw_dir:
+        parser.error("--verify-prototype requires a new --raw-dir")
+    lock = json.loads((CACHE_ROOT / "campaign-lock.json").read_text())
+    prototypes = {p["id"]: p for block in lock["blocks"] for p in block["prototypes"]}
+    cpus = [c for c in PHYSICAL_CORES if c in os.sched_getaffinity(0)]
+    if len(args.verify_prototype) > len(cpus) or len(set(args.verify_prototype)) != len(args.verify_prototype):
+        parser.error("Choose distinct prototypes with one available CPU each")
+    if missing := set(args.verify_prototype) - prototypes.keys():
+        parser.error("Unknown prototype IDs: " + ", ".join(sorted(missing)))
+    args.raw_dir.mkdir(parents=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(args.verify_prototype)) as pool:
+        jobs = {pid: pool.submit(compute_prototype_reference, prototypes[pid], cpu, args.raw_dir / pid)
+                for pid, cpu in zip(args.verify_prototype, cpus)}
+        measurements = {pid: job.result() for pid, job in jobs.items()}
+    original = json.loads((CACHE_ROOT / "references.json").read_text())["prototypes"]
+    differences = {pid: [key for key, value in record.items() if value != original[pid][key]]
+                   for pid, record in measurements.items()}
+    (args.raw_dir / "verification.json").write_text(canonical_json({
+        "references_sha256": sha256_file(CACHE_ROOT / "references.json"),
+        "differences": differences, "measurements": measurements,
+    }))
+    print(canonical_json(differences), end="")
     return 0
 
 

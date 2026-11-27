@@ -16,6 +16,8 @@ http://127.0.0.1:8080 — same API, same frontend, same docs.
 | Convert it to another format | yes, where the conversion is honest |
 | Validate a file you have | yes, structurally |
 | Compare two files | yes, with one command locally |
+| Customize native inputs | build local generation and manual-edit commands |
+| Search against material references | prepare a local protocol and view the resulting report |
 | **Generate a new pseudopotential** | **no — that runs on your machine** |
 
 The server is one core with no engines. It is a shop front and a converter, and
@@ -69,6 +71,14 @@ pseudoforge generate -e Fe -t paw -p psl-high -x pbe -r scalar -o ./out
 
 with links to [installation](../getting-started/installation.md) and the
 [tutorials](../tutorials/index.md).
+
+Use [Customize](/customize/) to choose typed physics controls. The page
+also offers two commands for full native editing. Run `prepare`, edit
+the files on your computer, then run the printed import command in a
+different project. The manual path disables physics-changing retries.
+Use [Design](/design/) to open a reference protocol or view a local
+`report.json`. It distinguishes training selection, held-out pass, failure,
+and pending evaluation. Run calculations from the terminal.
 
 ### Compare
 

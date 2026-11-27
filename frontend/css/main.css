@@ -2138,6 +2138,8 @@ main > *, .panel, .grid > * { min-width: 0; }
   background: var(--input-bg); border: 1px solid var(--line); border-radius: .4rem; font: inherit;
 }
 .custom-fields input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
+.custom-recovery { display: flex; align-items: baseline; gap: .55rem; margin: 1rem 0; }
+.custom-recovery input { width: auto; margin: 0; }
 #design-app section { margin-top: 2rem; }
 #design-app textarea { font-family: var(--mono); margin: .5rem 0; }
 .table-scroll { max-width: 100%; overflow-x: auto; }

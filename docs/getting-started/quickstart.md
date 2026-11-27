@@ -13,6 +13,13 @@ open **Elements**. **Type a selection** accepts symbols, ranges and exclusions.
 The menu shows your current selection. Reopen the input to edit it or use
 **Back** to keep the previous selection.
 
+**Generate** runs the selected native parameter recipe. Use **Advanced
+settings → Prepare / edit complete native inputs** to control the actual
+input deck, or choose **Reference design** from the main TUI menu to plan
+and run a separate QE search against your material references.
+[Manual generation](../how-to/manual-generation.md) ·
+[Reference design](../how-to/reference-design.md)
+
 ## 1. Check the machine
 
 ```bash

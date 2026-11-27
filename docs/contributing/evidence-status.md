@@ -106,6 +106,29 @@ references (`96953342...78fea`).
   (188 files, SHA-256 `07f4c44aad60219f48c2c3f50e5f8afab89ceb3df09372d22bae7e9d91f188e7`,
   clean-extract offline replay verified).
 
+The two passing Be entries share the same BeS and BeSe environments.
+Passing donor-policy runs in the OPIUM O and AtomPAW Be blocks were fallback
+searches after donor abstention. The policy result therefore establishes a
+scoped recipe improvement or force tradeoff. It supplies no positive
+cross-engine donor experiment.
+
+### Additional OPIUM oxygen transfer check
+
+We held the stock and tuned oxygen coefficients fixed and used the same
+PseudoDojo cation in each pair. On two additional rocksalt oxides, the
+compression-energy error changed from 3.007 to 1.687 meV/atom in MgO and
+from 3.199 to 0.668 meV/atom in CaO. Those gains exceeded the measured
+paired allowances of 0.091 and 0.178 meV/atom, respectively. Force
+improvement was unresolved for MgO. The CaO force comparison exceeded the
+numerical and all-electron reference tolerances. These are separate,
+post-campaign measurements of a frozen operator.
+
+The native evidence package adds QE inputs, outputs and actual UPFs, plus
+the MgO and CaO Elk inputs and raw logs. Native replay reparses 2,148
+recorded QE measurements and checks their potential fingerprints. The
+ordinary generation profiles continue to follow their declared native
+inputs. The benchmark recipes stay identified by their own evidence.
+
 ---
 
 ## 1. Subsystem Evidence Matrix (All Nine Engines)

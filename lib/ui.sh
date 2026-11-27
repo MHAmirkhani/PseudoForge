@@ -1046,8 +1046,11 @@ gipaw|gipaw|GIPAW reconstruction
 lsd|lsd|Spin-polarised generation
 ncform|nc_form|Norm-conserving form
 CONTROLS
-        [ "$engine" != gth ] || controls+=(gthfit "GTH: refit or reproduce coefficients")
-        controls+=(engineopts "Native physics controls and units" native "Prepare / edit complete native inputs" params "Use an existing native-input directory" reset "Clear override controls" valid "Validation and execution options")
+        if [ "${SPEC[source]:-local}" != online ]; then
+            [ "$engine" != gth ] || controls+=(gthfit "GTH: refit or reproduce coefficients")
+            controls+=(engineopts "Native physics controls and units" native "Prepare / edit complete native inputs" params "Use an existing native-input directory")
+        fi
+        controls+=(reset "Clear override controls" valid "Validation and execution options")
         c=$(ui_menu "Advanced settings" \
 "\nOnly controls implemented for $engine are offered. Published decks may
 restrict configuration changes. Leave defaults to reproduce their inputs.\n" \
@@ -1076,9 +1079,16 @@ use Prepare / edit complete native inputs instead." 15 84 "${SPEC[engine_options
         native) ui_prepare_native ;;
         params)
             v=$(ui_input "Native input directory" "Directory containing prepared or supplied inputs for $engine.
-The source must be separate from the output project." 12 80 "${PARAMS_DIR:-}") && {
-                if [ -z "$v" ] || [ -d "$v" ]; then PARAMS_DIR=$v
-                else ui_msg "Not a directory" "$v" 10 72; fi
+Use a separate output project. Choosing a directory disables failure retries.
+Existing explicit physics overrides still apply. Leave blank to clear." 13 80 "${PARAMS_DIR:-}") && {
+                if [ -z "$v" ]; then
+                    PARAMS_DIR=
+                elif [ -d "$v" ]; then
+                    PARAMS_DIR=$v
+                    AUTOFIX_ENABLED=0
+                else
+                    ui_msg "Not a directory" "$v" 10 72
+                fi
             } ;;
         reset)
             while IFS= read -r key; do
@@ -1276,6 +1286,16 @@ ui_validation_settings() {
 # and a second copy in an interface module is how they stop agreeing.
 ui_cmdline() { spec_cmdline; }
 
+ui_generation_mode() {
+    if [ "${SPEC[source]:-local}" = online ]; then
+        printf '%s\n' 'Fetch a published potential. Missing files can be built locally on request.'
+    elif [ -n "${PARAMS_DIR:-}" ]; then
+        printf '%s\n' 'Run the supplied native input with the explicitly selected overrides.'
+    else
+        printf '%s\n' 'Run the selected native recipe and generation controls.'
+    fi
+}
+
 ui_review_and_run() {
     local n dir tmp
     n=$(el_expand $CLI_ELEMENTS | wc -l | tr -d ' ')
@@ -1303,9 +1323,12 @@ ui_review_and_run() {
                 && echo 'download (official source, then mirror)' \
                 || echo "build here with $eng_lbl")"
         printf '  elements     %s\n' "$n"
+        printf '  operation    %s\n' "$(ui_generation_mode)"
         printf '  parallel     %s job(s)\n' "$MAX_PARALLEL_JOBS"
-        printf '  tests        %s\n' "$([ "${RUN_LD1_TESTS:-1}" = 1 ] && echo "transferability" || echo none)"
+        printf '  tests        %s\n' "$([ "${RUN_LD1_TESTS:-1}" = 1 ] && echo "atomic transferability where available" || echo none)"
         printf '  cutoff scan  %s\n' "$([ "${RUN_CUTOFF_SCAN:-0}" = 1 ] && echo "yes ($CUTOFF_SCAN_LIST Ry)" || echo no)"
+        printf '  auto-fix     %s\n' "$([ "${AUTOFIX_ENABLED:-1}" = 1 ] && echo 'failure retries may adjust inputs' || echo 'disabled')"
+        printf '  optimization use Reference design for a separate materials search\n'
         printf '  output       %s\n\n' "$dir"
         printf 'Equivalent command line\n-----------------------\n\n'
         ui_cmdline | fold -s -w 76 | sed 's/^/  /'

@@ -191,5 +191,8 @@ if (
 ) && [ -s "$tmp/no-engine-preparation/inputs/Si.atompaw.input" ]; then
     ok 'preparing editable native inputs does not require an installed solver'
 else bad 'preparation required a solver binary'; fi
+if grep -Eq '^pseudoforge generate .*--no-autofix .*no-engine-preparation-result( |$)' "$tmp/no-engine-preparation.log"; then
+    ok 'prepared inputs print a strict command with a separate result project'
+else bad 'prepared inputs did not print a strict command with a separate result project'; fi
 printf '%d passed, %d failed, 0 skipped\n' "$pass" "$fail"
 [ "$fail" = 0 ]

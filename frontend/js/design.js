@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (className) node.className = className;
     return node;
   };
-  const intro = make('p', 'Design runs locally with atomic generators and Quantum ESPRESSO. Define candidates, structures, reference values and error limits. Training cases select the candidate; held-out cases check that choice.');
+  const intro = make('p', 'Choose candidates, structures, reference values and error limits in the protocol. Training selects the candidate. The held-out calculation checks the locked choice.');
   const guide = make('a', 'Protocol format and worked example'); guide.href = '/docs/how-to/reference-design/';
   const custom = make('a', 'Explore engine-specific physics controls'); custom.href = '/customize/';
   const editor = make('section'); editor.append(make('h2', 'Prepare a local run'));
@@ -95,7 +95,13 @@ document.addEventListener('DOMContentLoaded', () => {
       view.append(details);
     }
     const verified = report.meets_reference_constraints === true;
-    view.append(make('p', verified ? 'The selected candidate meets the supplied reference constraints.' : 'The report does not establish that the selected candidate meets the reference constraints.', verified ? 'success' : 'hint'));
+    const outcome = verified ? 'Held-out reference constraints passed.'
+      : report.test?.error ? 'Held-out calculation stopped: ' + report.test.error
+      : report.test ? 'Held-out reference constraints failed.'
+      : report.selected ? 'Held-out verification is pending.'
+      : report.plan_only ? 'The plan contains no measured candidates.'
+      : 'No candidate has qualified in training.';
+    view.append(make('p', outcome, verified ? 'success' : report.test ? 'error' : 'hint'));
     view.append(make('p', report.verification_scope || 'Results apply only to the supplied structures, references and tolerances.', 'hint'));
     if (Array.isArray(report.reference_kinds) && report.reference_kinds.includes('synthetic-test')) view.append(make('p', 'Synthetic test data: these results are not a physical verification.', 'error'));
     const table = make('table');
@@ -120,8 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const ratios = levels.flatMap(level =>
           [level?.from_base?.worst_normalized_drift, level?.from_previous?.worst_normalized_drift]
         ).filter(Number.isFinite);
-        const outcome = training.convergence ? (training.convergence.passes ? 'Passed' : 'Failed') : 'Not measured';
-        values.push(ratios.length ? outcome + ' · drift/limit ' + Math.max(...ratios).toFixed(3) : outcome);
+        const stability = training.convergence ? (training.convergence.passes ? 'Passed' : 'Failed') : 'Not measured';
+        values.push(ratios.length ? stability + ' · drift/limit ' + Math.max(...ratios).toFixed(3) : stability);
       }
       for (const text of values) row.append(make('td', String(text || '—')));
       body.append(row);

@@ -246,6 +246,12 @@ class FinalCampaignTests(unittest.TestCase):
                 "resource_accounting": {"training_cpu_seconds": 100.0, "training_core_hours": 0.0278},
             }))
             (rdir / "fine_confirmation.json").write_text(canonical_json(mk_assess(all_p, 9.0)))
+            with self.assertRaisesRegex(ValueError, "missing frozen run"):
+                replay_campaign(root)
+            for policy in ("uniform", "donor"):
+                empty = root / "runs" / bid / policy / "seed_37"
+                empty.mkdir(parents=True)
+                (empty / "report.json").write_text(canonical_json({"selected": None, "results": []}))
 
             summary = replay_campaign(root)
             self.assertEqual(summary["verdict"], "negative_pivot")
@@ -256,7 +262,7 @@ class FinalCampaignTests(unittest.TestCase):
             self.assertTrue(Path(out["decision_memo"]).is_file())
             self.assertTrue(Path(out["manuscript_pdf"]).is_file())
             self.assertIn("negative_pivot", Path(out["decision_memo"]).read_text())
-            bundle = build_delivery_bundle(root, verify=True)
+            bundle = build_delivery_bundle(root, verify=True, include_native=False)
             self.assertTrue(bundle["clean_extract_verified"])
 
 

@@ -68,6 +68,21 @@ Calculations select a candidate on training structures, locking the choice befor
 structures or molecular-force benchmarks are opened. It requires Python 3.10+ (standard
 library) and local Quantum ESPRESSO. See the [reference-design guide](docs/how-to/reference-design.md)
 and the [molecular force benchmark](examples/design-forces/README.md).
+
+### Choose a workflow
+
+| Goal | Entry point | What runs |
+| --- | --- | --- |
+| Generate one recipe with selected controls | `pseudoforge generate` or **Generate** in the TUI | The native atomic recipe, output checks, and any enabled atomic test or cutoff scan |
+| Edit the complete native input | `pseudoforge prepare` or **Prepare / edit complete native inputs** | Preparation writes a deck. The printed follow-up command runs your edited input with failure recovery disabled. |
+| Compare radius scales | `pseudoforge optimise` | An atomic radius sweep on a supported engine |
+| Search for a potential on supplied material benchmarks | `pseudoforge design` or **Reference design** in the TUI | Native candidate generation and local QE training and held-out checks |
+
+Ordinary generation uses the chosen profile and controls. A verified research
+candidate is specific to its protocol and stays in that project's outputs.
+Use [Customize](https://pseudo.amirkhani.me/customize/) to build an exact
+local command or [Design](https://pseudo.amirkhani.me/design/) to work with
+protocols and reports.
 This is a constrained search workflow; broader benchmarks are required to
 establish improvements over published pseudopotentials.
 

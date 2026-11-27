@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added a reference-design launcher to the TUI and made the generation
+  review show native input and failure-recovery behavior.
+- Fixed the manual `prepare` follow-up command to use a separate result
+  directory. The custom-generation page now exposes exact-input recovery
+  behavior and the design page reports held-out outcomes explicitly.
+
 ## Version 1.4.1 — qualification and release hardening
 
 - Reject mismatched explicit QE native decks and retain the requested formulation when an extracted cache contains another.

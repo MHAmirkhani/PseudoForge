@@ -84,6 +84,7 @@ case $cmd in
     physics)
         shift; cmd_physics "$@" ;;
     prepare)
+        case "${2:-}" in -h|--help) cli_help_for prepare; exit 0 ;; esac
         shift; cli_parse "$@"; cmd_prepare ;;
     optimise|optimize)
         shift; cmd_optimise "$@" ;;

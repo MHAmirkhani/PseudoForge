@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local, reference-constrained pseudopotential search (Python standard library).
+"""Run a separate local pseudopotential search with an explicit reference protocol.
 
 Generation stays in the Bash core. QE measures the same physical observables
 for every candidate. A candidate is selected using training cases only; held

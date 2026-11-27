@@ -56,7 +56,7 @@ def build_claim_register(lock: dict, refs: dict, summary: dict) -> dict:
 
 def render_decision_memo(lock: dict, summary: dict) -> str:
     verdict = summary["verdict"]
-    heading = "POSITIVE CPC VALIDATION" if verdict == "positive_cpc" else "HONEST NEGATIVE / NULL PIVOT"
+    heading = "Frozen benchmark rule passed" if verdict == "positive_cpc" else "Frozen benchmark rule did not pass"
     lines = [
         f"# PseudoForge Final Campaign Decision Memo: `{verdict}` ({heading})",
         "",
@@ -74,7 +74,7 @@ def render_decision_memo(lock: dict, summary: dict) -> str:
         by = bsum.get("policies", {}).get("bayesian", {})
         un = bsum.get("policies", {}).get("uniform", {})
         dn = bsum.get("policies", {}).get("donor", {})
-        qual = "PASS (CPC)" if bid in summary["qualifying_blocks"] else "FAIL"
+        qual = "PASS" if bid in summary["qualifying_blocks"] else "FAIL"
         lines.append(
             f"| `{bid}` | `{blk['engine']}` | "
             f"{_fmt(st.get('max_relative_energy_error_meV_atom'), '.2f')} / {_fmt(st.get('max_numerical_drift_meV_atom'), '.3f')} | "
@@ -101,6 +101,15 @@ def render_decision_memo(lock: dict, summary: dict) -> str:
         lines.append(
             "Zero blocks satisfied all three frozen held-out conditions across seeds; in accordance with the pre-registered decision rule, claims are scoped strictly to the measured negative/mixed empirical boundary and reproducibility archive."
         )
+    if "beryllium-ld1-Be" in summary["qualifying_blocks"] and "beryllium-atompaw-Be" in summary["qualifying_blocks"]:
+        lines.append(
+            "The two qualifying Be blocks use the same BeS and BeSe evaluation structures. "
+            "Their successes cover two generators in one chemistry family."
+        )
+    lines.append(
+        "Donor-policy pass counts can include an unmodified search after abstention. "
+        "Review the recorded gate before attributing any result to transfer."
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -187,7 +196,7 @@ def render_full_report(lock: dict, refs: dict, summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
+def render_manuscript_tex(lock: dict, summary: dict, oxide: dict | None = None) -> tuple[str, str]:
     """Generate qualification-results.tex section and standalone main.tex."""
     verdict = summary["verdict"]
     n_qual = len(summary["qualifying_blocks"])
@@ -201,8 +210,9 @@ def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
         un = bsum.get("policies", {}).get("uniform", {})
         dn = bsum.get("policies", {}).get("donor", {})
         status = "Pass" if bid in summary["qualifying_blocks"] else "Fail"
+        tex_block = bid.replace("_", r"\_")
         rows.append(
-            f"\\texttt{{{bid.replace('_', '\\_')}}} & {blk['engine']} & "
+            f"\\texttt{{{tex_block}}} & {blk['engine']} & "
             f"{_fmt(st.get('max_relative_energy_error_meV_atom'), '.2f')} & "
             f"{_fmt(by.get('mean_max_rel_err_meV_atom'), '.2f')} & "
             f"{_fmt(by.get('mean_max_drift_meV_atom'), '.3f')} & "
@@ -223,8 +233,9 @@ def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
     non_qual = [b["block_id"] for b in lock["blocks"] if b["block_id"] not in summary["qualifying_blocks"]]
     if verdict == "positive_cpc":
         if non_qual:
+            tex_non_qual = ", ".join(non_qual).replace("_", r"\_")
             boundary_sentence = (
-                f"Non-qualifying block(s) (\\texttt{{{', '.join(x.replace('_', '\\_') for x in non_qual)}}}) "
+                f"Non-qualifying block(s) (\\texttt{{{tex_non_qual}}}) "
                 "remained honestly documented where held-out accuracy, drift, or force-SNR gates did not simultaneously clear, "
                 "while cross-element donor transfer operated strictly behind an explicit engine, formulation, control-space, and valence-shell compatibility gate."
             )
@@ -237,6 +248,27 @@ def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
         boundary_sentence = (
             "Cross-element donor transfer operated strictly behind an explicit engine, formulation, control-space, "
             "and valence-shell compatibility gate across all non-qualifying blocks."
+        )
+
+    followup = []
+    if oxide:
+        followup.append(r"\paragraph{Additional oxides with frozen coefficients.}")
+        followup.append(
+            "We reused the OPIUM oxygen operator in rocksalt MgO and CaO with fixed "
+            "PBE partners and no further fit. QE cutoffs and meshes were separately "
+            "refined and the all-electron checks varied the Elk basis, mesh and muffin-tin radii."
+        )
+        for element, values in sorted(oxide.items()):
+            stock = values["errors"]["stock"]["c94"]
+            tuned = values["errors"]["tuned"]["c94"]
+            budget = values["paired_allowance"]["c94"]
+            followup.append(
+                f"For {element}O the compression-energy error changed from {stock:.3f} "
+                f"to {tuned:.3f} meV/atom with a paired allowance of {budget:.3f} meV/atom."
+            )
+        followup.append(
+            "A force improvement was unresolved on both additional oxides under the "
+            "measured numerical and reference allowances."
         )
 
     sec_tex = "\n".join([
@@ -255,6 +287,9 @@ def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
         "",
         outcome_sentence,
         boundary_sentence,
+        "The two Be recipes use identical BeS and BeSe evaluation geometries. "
+        "Donor-policy pass counts include fallback runs when a compatibility check abstained.",
+        *followup,
         "",
         r"\begin{table}[h]",
         r"\centering",
@@ -284,7 +319,8 @@ def render_manuscript_tex(lock: dict, summary: dict) -> tuple[str, str]:
     return sec_tex, main_tex
 
 
-def generate_reports(cache_root: Path | None = None) -> dict:
+def generate_reports(cache_root: Path | None = None, *, output_dir: Path | None = None,
+                     oxide_transfer: Path | None = None) -> dict:
     root = cache_root or CACHE_ROOT
     lock = json.loads((root / "campaign-lock.json").read_text())
     refs = json.loads((root / "references.json").read_text())
@@ -293,13 +329,30 @@ def generate_reports(cache_root: Path | None = None) -> dict:
     memo = render_decision_memo(lock, summary)
     full = render_full_report(lock, refs, summary)
     claims = build_claim_register(lock, refs, summary)
-    sec_tex, main_tex = render_manuscript_tex(lock, summary)
+    oxide = json.loads(oxide_transfer.read_text()) if oxide_transfer is not None else None
+    if oxide:
+        claims["oxide_transfer"] = {"source": "oxide-transfer/results.json", "measurements": oxide}
+        full += (
+            "\n## 5. Additional rocksalt oxides with frozen OPIUM coefficients\n\n"
+            "| Oxide | Stock compression error | Tuned compression error | Paired allowance | Resolved force gain |\n"
+            "|---|---:|---:|---:|---|\n"
+        )
+        for element, values in sorted(oxide.items()):
+            full += (
+                f"| {element}O | {values['errors']['stock']['c94']:.3f} | {values['errors']['tuned']['c94']:.3f} | "
+                f"{values['paired_allowance']['c94']:.3f} | "
+                f"{'yes' if values['resolved_improvement']['force'] else 'no'} |\n"
+            )
+        full += "\nEnergies are in meV per atom. The same oxygen coefficients were used in both additional structures.\n"
+    sec_tex, main_tex = render_manuscript_tex(lock, summary, oxide)
 
-    (root / "DECISION_MEMO.md").write_text(memo)
-    (root / "REPORT.md").write_text(full)
-    (root / "claim-register.json").write_text(canonical_json(claims))
+    output = output_dir or root
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "DECISION_MEMO.md").write_text(memo)
+    (output / "REPORT.md").write_text(full)
+    (output / "claim-register.json").write_text(canonical_json(claims))
 
-    tex_dir = root / "manuscript"
+    tex_dir = output / "manuscript"
     tex_dir.mkdir(parents=True, exist_ok=True)
     (tex_dir / "qualification-results.tex").write_text(sec_tex)
     (tex_dir / "main.tex").write_text(main_tex)
@@ -313,9 +366,9 @@ def generate_reports(cache_root: Path | None = None) -> dict:
         )
 
     return {
-        "decision_memo": str(root / "DECISION_MEMO.md"),
-        "report": str(root / "REPORT.md"),
-        "claim_register": str(root / "claim-register.json"),
+        "decision_memo": str(output / "DECISION_MEMO.md"),
+        "report": str(output / "REPORT.md"),
+        "claim_register": str(output / "claim-register.json"),
         "manuscript_pdf": str(tex_dir / "main.pdf") if (tex_dir / "main.pdf").is_file() else None,
     }
 
@@ -323,8 +376,10 @@ def generate_reports(cache_root: Path | None = None) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-root", type=Path, default=CACHE_ROOT)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--oxide-transfer", type=Path)
     args = parser.parse_args(argv)
-    out = generate_reports(args.cache_root)
+    out = generate_reports(args.cache_root, output_dir=args.output_dir, oxide_transfer=args.oxide_transfer)
     print(json.dumps(out, indent=2))
     return 0
 

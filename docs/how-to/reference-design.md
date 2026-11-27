@@ -19,6 +19,29 @@ ESPRESSO `pw.x`. The public server does not run these calculations. Its
 reads local reports; [custom generation](https://pseudo.amirkhani.me/customize/)
 shows engine-specific controls and builds commands.
 
+Open **Reference design** from the main terminal menu to plan a protocol,
+start a local run, show its checkpoint, or resume. The menu uses the same CLI
+runner. A design starts only when you supply a protocol with candidates,
+benchmarks, reference values and tolerances. Ordinary generation and typed
+or manual native controls run a chosen recipe. `optimise` is a separate
+atomic radius sweep. The candidate assessed by `design` belongs to its
+output project and its verification applies to the recorded domain.
+
+### Reproduce the settings of a reported candidate
+
+Read the candidate's engine, profile and options from its report. For example,
+the solid campaign's OPIUM oxygen candidate `ox-011` uses these settings:
+
+```bash
+pseudoforge generate -e O --engine opium -p opium -t nc -x pbe -r scalar \
+  --rcut-scale 0.84 --engine-option method=tm --no-autofix -o ./oxygen-ox-011
+```
+
+Compare the new UPF checksum to the archived candidate when reproducing the
+exact benchmark. The default OPIUM profile retains its ordinary recipe. The
+strength and scope of the tuned case are recorded in the
+[evidence status](../contributing/evidence-status.md).
+
 ## Run the worked Si example
 
 From the repository root, with `ld1`, ONCVPSP and AtomPAW installed:

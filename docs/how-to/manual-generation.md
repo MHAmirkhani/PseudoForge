@@ -5,6 +5,23 @@ All nine adapters can prepare complete native inputs, adopt them with
 reference configurations, semicore partitions, occupations, projector bases,
 and coupled settings that cannot be expressed by a single common flag.
 
+## What your choices control
+
+- Typed options such as `--channel-rc` and `--engine-option` update the
+  selected recipe in its native units. Review the resulting deck with
+  `generate --dry-run`.
+- Full deck edits become the input for the follow-up `generate --params`
+  command. PseudoForge prepares a working copy and handles runtime filenames,
+  metadata and adapter validation. Keep an explicit XC or relativity change
+  consistent with the command as well as all coupled native records.
+- Failure recovery may change the physics for supported engines. The command
+  printed by `prepare` disables it. The TUI does the same when you adopt a
+  directory in Advanced settings. When writing a CLI command yourself, include
+  `--no-autofix` to request this behavior.
+- Use [reference design](reference-design.md) when you want candidate settings
+  to be searched against explicit material references. A normal or manual
+  generation run checks the chosen deck and creates the requested output.
+
 ## One workflow
 
 ```bash
@@ -22,6 +39,8 @@ sha256sum -c inputs.sha256
 Its inputs already include requested overrides. Its printed follow-up command
 clears those overrides, adopts the snapshot, and disables automatic physics
 changes. Repeating a global scale on the imported input would scale it again.
+The printed command targets a sibling result project. Choose another distinct
+output directory when you need to retain results from multiple edits.
 Source and output input directories must not overlap. Ordinary generation also
 writes `inputs.sha256` for retained native files. Successful APE/ADPACK retries
 retain both requested and executed input versions, so both are hashed.

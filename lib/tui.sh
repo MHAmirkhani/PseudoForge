@@ -314,8 +314,8 @@ tui_review() {
     while : ; do
         UI_OK_LABEL=Run UI_CANCEL_LABEL=Back
         choice=$(ui_menu "Review" \
-"\nNothing has run yet.  This is the command your choices add up to:\n\n  $cmd\n" \
-            20 6 \
+"\n$(ui_generation_mode)\n\nEquivalent command:\n  $cmd\n" \
+            21 6 \
             run     "Run it now" \
             copy    "Show it on its own, to copy" \
             save    "Save these choices as a recipe" \
@@ -462,9 +462,10 @@ tui_main() {
         UI_OK_LABEL=Select UI_CANCEL_LABEL=Exit
         choice=$(ui_menu "$PSEUDOFORGE_NAME $PSEUDOFORGE_VERSION" \
 "\n$PSEUDOFORGE_TAGLINE\n\nA pseudopotential is decided by nine layers.  The guided\nroute walks them in order and explains each one.\n" \
-            24 16 \
+            26 17 \
             guided   "Generate -- guided, layer by layer" \
             quick    "Generate -- I know what I want" \
+            design   "Reference design -- search a local protocol" \
             recipe   "Start from a recipe saved earlier" \
             advanced "Advanced options are $([ "$TUI_ADVANCED" = 1 ] && echo shown || echo hidden)" \
             tools    "Advisory, provenance, coverage, and more" \
@@ -483,6 +484,7 @@ tui_main() {
         case $choice in
             guided)   tui_wizard ;;
             quick)    ui_quick ;;
+            design)   tui_design ;;
             recipe)   tui_load_recipe && tui_review ;;
             advanced) TUI_ADVANCED=$([ "$TUI_ADVANCED" = 1 ] && echo 0 || echo 1) ;;
             tools)    tui_tools ;;
@@ -499,6 +501,42 @@ tui_main() {
             help)     tui_help_menu ;;
         esac
     done
+}
+
+tui_design() {
+    local action protocol dir pw
+    local -a args=()
+    UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
+    action=$(ui_menu "Reference design" \
+        "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 17 4 \
+        plan "Check a protocol without running solvers" \
+        run "Run a protocol in a new project" \
+        status "Read an existing project's status" \
+        resume "Resume an existing project") || return 0
+
+    case $action in
+        plan|run)
+            protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0
+            if [ ! -f "$protocol" ]; then
+                ui_msg "Protocol not found" "Choose an existing JSON file." 8 62
+                return 0
+            fi
+            args+=("$protocol")
+            if [ "$action" = plan ]; then
+                args+=(--plan)
+            else
+                pw=$(ui_input "Quantum ESPRESSO" "Optional path to pw.x. Leave blank to use your local configuration." 10 80 "") || return 0
+                [ -z "$pw" ] || args+=(--pw "$pw")
+            fi
+            ;;
+        status|resume) args+=("--$action") ;;
+        *) return 0 ;;
+    esac
+    dir=$(ui_input "Design project" "Enter the project directory. A plan and a new run each need a new or empty directory." 11 82 "") || return 0
+    [ -n "$dir" ] || return 0
+    clear
+    "$PF_ROOT/pseudoforge" design "${args[@]}" -o "$dir"
+    ui_pause
 }
 
 # The doctor panel: the same records the CLI and the JSON endpoint use.

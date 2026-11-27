@@ -61,11 +61,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const refit = make('input'); refit.type = 'checkbox'; refit.id = 'custom-refit'; refit.checked = true;
   refitLabel.append(refit); fields.append(refitLabel);
   form.append(fields);
-  const hint = make('p', 'Generation runs on your computer. This page builds a validated command; final deck checks happen locally.', 'hint');
+  const hint = make('p', 'Run the command on your computer. PseudoForge builds and checks a native deck using these choices.', 'hint');
   form.append(hint);
   const controls = make('div', '', 'custom-fields'); controls.id = 'physics-controls'; form.append(controls);
   const inputByKey = new Map();
   const nativeByKey = new Map();
+  const exactLabel = make('label', 'Disable failure recovery that can change the requested physics', 'custom-recovery');
+  const exact = make('input');
+  exact.type = 'checkbox'; exact.id = 'custom-no-autofix'; exact.checked = true;
+  exactLabel.prepend(exact);
+  form.append(exactLabel);
   const result = make('div'); result.id = 'custom-result'; result.setAttribute('aria-live', 'polite');
   const submit = make('button', 'Build command', 'btn primary'); submit.type = 'submit';
   form.append(submit); host.append(form, result);
@@ -155,6 +160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const token = ++revision;
     const query = new URLSearchParams({element: element.value, engine: engine.value, family: family.value,
       xc: xc.value, relativity: relativity.value, profile: profile.value, format: format.value});
+    if (exact.checked) query.set('no_autofix', '1');
     if (engine.value === 'gth' && refit.checked) query.set('refit', '1');
     for (const [key, input] of inputByKey) {
       if (input.type === 'checkbox') { if (input.checked) query.set(key, '1'); }
@@ -170,13 +176,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       result.append(make('p', response.body.reason || response.body.message || 'The command could not be built. Try again.', 'error'));
       return;
     }
-    const pre = make('pre', response.body.command); pre.id = 'custom-command'; result.append(pre);
+    const pre = make('pre', response.body.command); pre.id = 'custom-command';
+    result.append(make('h2', 'Run with these controls'), pre);
     const copy = make('button', 'Copy command', 'btn'); copy.type = 'button';
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(pre.textContent); copy.textContent = 'Copied'; }
       catch (_) { copy.textContent = 'Select and copy the command above'; }
     });
-    result.append(copy, make('p', 'Run with --dry-run first to inspect the exact native input before generation.', 'hint'));
+    result.append(copy);
     const manualQuery = new URLSearchParams({element: element.value, engine: engine.value, family: family.value,
       xc: xc.value, relativity: relativity.value, profile: profile.value, format: format.value,
       params: './native-inputs/inputs', no_autofix: '1'});
@@ -184,7 +191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const manual = await API.buildCommand(manualQuery);
     if (token !== revision) return;
     result.append(make('h2', 'Edit the complete native physics input'));
-    result.append(make('p', 'Prepare into a new directory, edit the native files, then generate into a separate project. The prepared files already contain the settings above; the second command preserves those files without applying them twice. Keep XC and relativity consistent with your choices.'));
+    result.append(make('p', 'Prepare a new directory, edit the native files, then generate into a separate project. The first command writes the controls into the deck. The second uses your edits with automatic failure recovery disabled. Keep XC and relativity consistent with the deck.'));
     if (manual.status === 200 && manual.body.command) {
       const prepare = response.body.command.replace(/^pseudoforge generate\b/, 'pseudoforge prepare') + ' -o ./native-inputs';
       const steps = make('pre', prepare + '\n\n# Edit files in ./native-inputs/inputs, then run:\n' + manual.body.command + ' -o ./manual-result');

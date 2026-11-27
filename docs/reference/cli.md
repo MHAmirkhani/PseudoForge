@@ -28,7 +28,7 @@ is the same as `pseudoforge generate -e Si …`.
 | `wizard` | -- | guided flow, straight to the first layer |
 | `tui` | -- | the full menu (guided, quick, browse, settings) |
 | `engines` | `<sub>` | list \| build <name>\|all \| show <name> \| path <name> |
-| `generate` | -- | generate pseudopotentials |
+| `generate` | -- | run a native recipe with your requested controls |
 | `validate` | `<file>...` | structural check of existing files (any format) |
 | `convert` | `<file> --to F` | convert between formats (--list shows the paths) |
 | `import` | `<dir>` | register third-party UPFs into a project and test them |
@@ -51,7 +51,7 @@ is the same as `pseudoforge generate -e Si …`.
 | `xc` | `<sub>` | list \| add \| remove (functionals) |
 | `api` | `<method> <path>` | call the local API server (api --routes lists them) |
 | `optimise` | `-e EL [opts]` | sweep --rcut-scale and pick the softest radii that |
-| `design` | `protocol.json` | search candidates against reference data (Python 3.10+) |
+| `design` | `protocol.json` | run a separate search against reference data (Python 3.10+) |
 | `plot` | `<project>` | draw log derivatives and wavefunctions for a run |
 | `doctor` | -- | check the environment and the recipe database |
 | `advise` | `-e EL [opts]` | physics reasoning on which pseudopotential to choose |

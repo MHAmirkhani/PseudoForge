@@ -31,6 +31,7 @@ PHYSICAL_CORES = [0, 2, 4, 6, 8, 10]
 ATOMIC_MASSES = {
     "Be": 9.01218,
     "O": 15.999,
+    "Mg": 24.305,
     "S": 32.06,
     "Se": 78.971,
     "Te": 127.60,
@@ -363,7 +364,11 @@ def canonical_json(data: object) -> str:
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def render_qe_template(proto: dict, target_element: str, kind: str, k_mesh_override: list[int] | None = None) -> str:

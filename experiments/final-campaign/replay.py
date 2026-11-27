@@ -24,7 +24,7 @@ def _extract_metrics(block: dict, assessment_base: dict, assessment_fine: dict |
             continue
         pid = p["id"]
         if f"{pid}_eq" not in c_base:
-            continue
+            raise ValueError(f"Missing recorded base measurement for {pid}")
         nat = len(p["p1"]) + len(p["p2_eq"])
         ref = refs["prototypes"][pid]
 
@@ -144,7 +144,7 @@ def replay_campaign(cache_root: Path | None = None) -> dict:
         intake_rep_path = root / "intake" / bid / "design_base_fine" / "report.json"
         intake_kf_path = root / "intake" / bid / "design_kfine" / "report.json"
         if not intake_rep_path.is_file() or not intake_kf_path.is_file():
-            continue
+            raise ValueError(f"{bid}: missing stock cutoff or k-mesh report")
         rep_s = json.loads(intake_rep_path.read_text())
         rep_kf = json.loads(intake_kf_path.read_text())
         stock_tr = rep_s["results"][0]["training"]
@@ -179,8 +179,10 @@ def replay_campaign(cache_root: Path | None = None) -> dict:
                 rpath = rdir / "report.json"
                 kfpath = rdir / "fine_confirmation.json"
                 if not rpath.is_file():
-                    continue
+                    raise ValueError(f"{bid}/{policy}/seed_{seed}: missing frozen run")
                 rep = json.loads(rpath.read_text())
+                if rep.get("checkpoint") and rep["checkpoint"].get("phase") != "complete":
+                    raise ValueError(f"{bid}/{policy}/seed_{seed}: campaign run is incomplete")
                 sel_id = rep.get("selected")
                 kf_assessment = json.loads(kfpath.read_text()) if kfpath.is_file() else None
                 if sel_id is None:
@@ -205,6 +207,8 @@ def replay_campaign(cache_root: Path | None = None) -> dict:
                 tr_base = res_entry["training"]
                 tr_fine = tr_base["convergence"]["levels"][0]["assessment"]
                 te_base = rep.get("test") or {}
+                if "convergence" in te_base and te_base.get("cases") and kf_assessment is None:
+                    raise ValueError(f"{bid}/{policy}/seed_{seed}: missing dense-mesh confirmation")
                 train_m = _extract_metrics(blk, tr_base, tr_fine, kf_assessment, refs, split_filter="train")
                 if "convergence" in te_base and te_base.get("cases"):
                     te_fine = te_base["convergence"]["levels"][0]["assessment"]

@@ -197,7 +197,7 @@ cmd_prepare() {
     fi
     [ "${SPEC[source]:-${CLI_SOURCE:-local}}" != online ] || { error "prepare requires local generation"; return 1; }
     CLI_DRYRUN=1
-    cmd_generate || return 1
+    cmd_generate || { CLI_DRYRUN=0; return 1; }
     local input_dir key
     input_dir=$PROJECT_DIR/inputs
     # The snapshot already contains every requested control. Do not apply its
@@ -209,5 +209,5 @@ cmd_prepare() {
     CLI_DRYRUN=0
     info "edit native files in $input_dir; keep XC/relativity consistent with the command"
     info "generate into a separate project, preserving the edited inputs:"
-    spec_cmdline
+    printf '%s -o %s\n' "$(spec_cmdline)" "$(spec_shell_quote "${PROJECT_DIR%/}-result")"
 }
