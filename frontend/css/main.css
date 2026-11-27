@@ -2065,12 +2065,13 @@ main > *, .panel, .grid > * { min-width: 0; }
   inset: .5rem auto auto .5rem;
   z-index: 100;
   transform: translateY(-200%);
+  clip-path: inset(50%);
   padding: .5rem 1rem;
   border-radius: .5rem;
   background: var(--accent);
   color: var(--accent-fg);
 }
-.skip-link:focus { transform: none; }
+.skip-link:focus { transform: none; clip-path: none; }
 .recent-list, .el-family-section { overflow-x: auto; }
 .pv-value, .card-title { overflow-wrap: anywhere; }
 .loading::before {
@@ -2138,9 +2139,12 @@ main > *, .panel, .grid > * { min-width: 0; }
   background: var(--input-bg); border: 1px solid var(--line); border-radius: .4rem; font: inherit;
 }
 .custom-fields input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
-.custom-recovery { display: flex; align-items: baseline; gap: .55rem; margin: 1rem 0; }
+.custom-recovery { display: flex; flex-direction: row; align-items: center; gap: .55rem; margin: 1rem 0; }
 .custom-recovery input { width: auto; margin: 0; }
 #design-app section { margin-top: 2rem; }
 #design-app textarea { font-family: var(--mono); margin: .5rem 0; }
 .table-scroll { max-width: 100%; overflow-x: auto; }
-#custom-command, #design-app pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#custom-command, #custom-manual-command, #design-app pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .intro > p { text-align: start; hyphens: manual; }
+}

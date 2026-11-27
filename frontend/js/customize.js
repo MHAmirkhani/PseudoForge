@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   host.replaceChildren(make('p', 'Loading engine controls…', 'loading'));
   const [engines, profiles, functionals] = await Promise.all([API.engines(), API.profiles(), API.xc()]);
-  if ([engines, profiles, functionals].some(result => result.status !== 200 || !Array.isArray(result.body))) {
+  if ([engines, profiles, functionals].some(result => result.status !== 200 || !Array.isArray(result.body) || !result.body.length)) {
     host.replaceChildren(make('p', 'Controls could not be loaded. Reload to try again.', 'error'));
     return;
   }
@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const element = make('input'); element.id = 'custom-element'; element.value = 'Si';
   element.required = true; element.pattern = '[A-Z][a-z]?'; elementLabel.append(element); fields.append(elementLabel);
   const engine = select('custom-engine', 'Generator', engines.body);
+  if (engines.body.some(item => item.id === 'ld1')) engine.value = 'ld1';
   const family = select('custom-family', 'Formulation', [{id: 'nc'}, {id: 'us'}, {id: 'paw'}]);
   const xc = select('custom-xc', 'Functional', functionals.body.filter(item => item.status !== 'proxy' || ['r2scan', 'r2scan-01'].includes(item.id)));
   xc.value = 'pbe';
@@ -74,6 +75,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const result = make('div'); result.id = 'custom-result'; result.setAttribute('aria-live', 'polite');
   const submit = make('button', 'Build command', 'btn primary'); submit.type = 'submit';
   form.append(submit); host.append(form, result);
+  const copyButton = (node, name) => {
+    const button = make('button', name, 'btn');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(node.textContent); button.textContent = 'Copied'; }
+      catch (_) { button.textContent = 'Select and copy the text above'; }
+    });
+    return button;
+  };
   let revision = 0;
   let previousEngine = '';
   const invalidate = () => { revision++; result.replaceChildren(); };
@@ -178,12 +188,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const pre = make('pre', response.body.command); pre.id = 'custom-command';
     result.append(make('h2', 'Run with these controls'), pre);
-    const copy = make('button', 'Copy command', 'btn'); copy.type = 'button';
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(pre.textContent); copy.textContent = 'Copied'; }
-      catch (_) { copy.textContent = 'Select and copy the command above'; }
-    });
-    result.append(copy);
+    result.append(copyButton(pre, 'Copy command'));
     const manualQuery = new URLSearchParams({element: element.value, engine: engine.value, family: family.value,
       xc: xc.value, relativity: relativity.value, profile: profile.value, format: format.value,
       params: './native-inputs/inputs', no_autofix: '1'});
@@ -195,7 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (manual.status === 200 && manual.body.command) {
       const prepare = response.body.command.replace(/^pseudoforge generate\b/, 'pseudoforge prepare') + ' -o ./native-inputs';
       const steps = make('pre', prepare + '\n\n# Edit files in ./native-inputs/inputs, then run:\n' + manual.body.command + ' -o ./manual-result');
-      steps.id = 'custom-manual-command'; result.append(steps);
+      steps.id = 'custom-manual-command'; result.append(steps, copyButton(steps, 'Copy manual workflow'));
     } else result.append(make('p', 'Manual command could not be prepared: ' + (manual.body.reason || 'try again'), 'error'));
   });
   update();
