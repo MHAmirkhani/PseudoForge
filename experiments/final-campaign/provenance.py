@@ -137,7 +137,7 @@ def build_delivery_bundle(cache_root: Path | None = None, verify: bool = True, *
 def verify_clean_extract(tar_path: Path, expected_summary_path: Path) -> bool:
     """Extract bundle into a fresh temp directory, check SHA256SUMS, and verify deterministic replay."""
     expected_bytes = Path(expected_summary_path).read_bytes()
-    with tempfile.TemporaryDirectory(prefix="pf_verify_extract_") as td:
+    with tempfile.TemporaryDirectory(prefix="pf_verify_extract_", dir=tar_path.parent) as td:
         with tarfile.open(tar_path, "r:gz") as tf:
             tf.extractall(td, filter="data")
         extracted = Path(td) / "PseudoForge-final-campaign"
@@ -151,7 +151,8 @@ def verify_clean_extract(tar_path: Path, expected_summary_path: Path) -> bool:
             raise AssertionError("Replayed summary in clean extract differs from delivered replay-summary.json")
         expected_ledger = extracted / "native-ledger.json"
         oxide = extracted / "oxide-transfer"
-        if expected_ledger.is_file() or oxide.is_dir():
+        headline = extracted / "headline-elk"
+        if expected_ledger.is_file() or oxide.is_dir() or headline.is_dir():
             checkout = Path(td) / "checkout"
             checkout.mkdir()
             with tarfile.open(source / "PseudoForge-source.tar.gz", "r:gz") as tf:
@@ -166,6 +167,9 @@ def verify_clean_extract(tar_path: Path, expected_summary_path: Path) -> bool:
                                                    str(oxide), "--replay"], env=env)
                 if results != (oxide / "results.json").read_bytes():
                     raise AssertionError("Oxide transfer metrics differ after reparsing extracted raw outputs")
+            if headline.is_dir():
+                subprocess.run([sys.executable, str(scripts / "reference.py"),
+                                "--replay-verification", str(extracted)], check=True, capture_output=True, env=env)
     return True
 
 

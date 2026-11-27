@@ -168,6 +168,11 @@ def parse_elk_point(work: Path, nat: int, tforce: bool) -> dict:
             "warning": warning.read_text().strip() if warning.exists() else ""}
 
 
+def elk_observables(eq: dict, dp: dict, nat: int) -> dict:
+    return {"dp_meV_atom": (dp["energy_Ha"] - eq["energy_Ha"]) * HA_TO_MEV / nat,
+            "forces_Ry_bohr": dp["forces_Ry_bohr"], "fz0_Ry_bohr": dp["forces_Ry_bohr"][0][2]}
+
+
 def compute_prototype_reference(proto: dict, cpu: int, raw_root: Path | None = None) -> dict:
     """Compute Elk fine/medium/rmt96 convergence and attach ACWF AE EOS if present."""
     nat = len(proto["p1"]) + len(proto["p2_eq"])
@@ -182,11 +187,7 @@ def compute_prototype_reference(proto: dict, cpu: int, raw_root: Path | None = N
                             raw_dir=directory / "eq" if directory else None)
         dp = run_elk_single(cpu, proto, "dp", rgk, k_ref, rmt_sc, timeout=600,
                             raw_dir=directory / "dp" if directory else None)
-        entry = {
-            "dp_meV_atom": (dp["energy_Ha"] - eq["energy_Ha"]) * HA_TO_MEV / nat,
-            "forces_Ry_bohr": dp["forces_Ry_bohr"],
-            "fz0_Ry_bohr": dp["forces_Ry_bohr"][0][2],
-        }
+        entry = elk_observables(eq, dp, nat)
         if need_elk_c94:
             c94 = run_elk_single(cpu, proto, "c94", rgk, k_ref, rmt_sc, timeout=600,
                                  raw_dir=directory / "c94" if directory else None)
@@ -295,7 +296,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-prototype", nargs="+", metavar="ID")
     parser.add_argument("--raw-dir", type=Path)
+    parser.add_argument("--replay-verification", type=Path, metavar="EXTRACTED_CAMPAIGN")
     args = parser.parse_args()
+    if args.replay_verification:
+        print(canonical_json(replay_verification(args.replay_verification)), end="")
+        return 0
     if not args.verify_prototype:
         if args.raw_dir:
             parser.error("--raw-dir requires --verify-prototype")
@@ -324,6 +329,29 @@ def main() -> int:
     }))
     print(canonical_json(differences), end="")
     return 0
+
+
+def replay_verification(root: Path) -> dict:
+    archive = root / "headline-elk"
+    record = json.loads((archive / "verification.json").read_text())
+    if record["references_sha256"] != sha256_file(root / "references.json"):
+        raise ValueError("Headline verification does not match the locked reference file")
+    lock = json.loads((root / "campaign-lock.json").read_text())
+    prototypes = {p["id"]: p for block in lock["blocks"] for p in block["prototypes"]}
+    for pid, result in record["measurements"].items():
+        proto = prototypes[pid]
+        nat = len(proto["p1"]) + len(proto["p2_eq"])
+        for level, expected in result["elk_levels"].items():
+            folder = archive / pid / level
+            eq = parse_elk_point(folder / "eq", nat, False)
+            dp = parse_elk_point(folder / "dp", nat, True)
+            measured = elk_observables(eq, dp, nat)
+            if "c94_meV_atom" in expected:
+                c94 = parse_elk_point(folder / "c94", nat, False)
+                measured["c94_meV_atom"] = (c94["energy_Ha"] - eq["energy_Ha"]) * HA_TO_MEV / nat
+            if measured != expected:
+                raise ValueError(f"{folder}: raw Elk measurements differ from verification receipt")
+    return record["differences"]
 
 
 if __name__ == "__main__":

@@ -49,6 +49,7 @@ python3 checkout/experiments/final-campaign/native_audit.py . > native-audit-rep
 cmp native-ledger.json native-audit-replayed.json
 python3 checkout/experiments/final-campaign/oxide_transfer.py oxide-transfer --replay > oxide-replayed.json
 cmp oxide-transfer/results.json oxide-replayed.json
+python3 checkout/experiments/final-campaign/reference.py --replay-verification .
 ```
 
 Native verification covers the recorded QE measurements and fingerprints.
