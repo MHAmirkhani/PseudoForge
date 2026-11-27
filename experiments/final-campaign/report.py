@@ -115,13 +115,17 @@ def render_decision_memo(lock: dict, summary: dict) -> str:
 
 def render_full_report(lock: dict, refs: dict, summary: dict) -> str:
     lines = [
-        "# PseudoForge Pre-Registered Multi-Block Solid Campaign Report",
+        "# PseudoForge locked multi-block solid campaign",
         "",
         f"- **Final Verdict**: `{summary['verdict']}`",
         f"- **Qualifying Blocks**: `{summary['qualifying_blocks']}`",
         f"- **Hardware Affinity**: physical cores `{lock['hardware_policy']['physical_cores']}`, `OMP_NUM_THREADS=1`, `OMPI_MCA_btl=^uct`",
         f"- **Seeds**: `{lock['seeds']}`",
         f"- **References SHA-256**: `{lock['references_sha256']}`",
+        "",
+        "Feasibility probes and an interrupted early campaign informed the final lock. "
+        "Held-out refers to exclusion from selection in the recorded final policy runs. "
+        "The history includes observations from the earlier probes.",
         "",
         "## 1. Independent All-Electron References & Uncertainty",
         "",
@@ -272,7 +276,7 @@ def render_manuscript_tex(lock: dict, summary: dict, oxide: dict | None = None) 
         )
 
     sec_tex = "\n".join([
-        r"\subsection{Pre-registered multi-block solid qualification and search}",
+        r"\subsection{Locked multi-block solid qualification and search}",
         r"\label{sec:final-solid-campaign}",
         "",
         (
@@ -287,6 +291,8 @@ def render_manuscript_tex(lock: dict, summary: dict, oxide: dict | None = None) 
         "",
         outcome_sentence,
         boundary_sentence,
+        "Feasibility probes and an interrupted pilot informed the final lock. "
+        "The term held-out refers to the selection procedure in the recorded final runs.",
         "The two Be recipes use identical BeS and BeSe evaluation geometries. "
         "Donor-policy pass counts include fallback runs when a compatibility check abstained.",
         *followup,
@@ -311,7 +317,7 @@ def render_manuscript_tex(lock: dict, summary: dict, oxide: dict | None = None) 
         r"\documentclass[11pt]{article}",
         r"\usepackage[landscape,margin=0.9in]{geometry}",
         r"\begin{document}",
-        r"\section*{PseudoForge Pre-Registered Solid Qualification Results}",
+        r"\section*{PseudoForge Solid Qualification Results}",
         sec_tex,
         r"\end{document}",
         "",

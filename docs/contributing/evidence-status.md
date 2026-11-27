@@ -112,6 +112,11 @@ searches after donor abstention. The policy result therefore establishes a
 scoped recipe improvement or force tradeoff. It supplies no positive
 cross-engine donor experiment.
 
+The final lock followed exploratory solver probes and an interrupted early
+run that informed candidate and budget choices. Held-out means exclusion from
+the final policy's selection. A prospective test of policy generalization
+needs untouched families selected before their results are opened.
+
 ### Additional OPIUM oxygen transfer check
 
 We held the stock and tuned oxygen coefficients fixed and used the same
