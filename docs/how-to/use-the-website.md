@@ -72,11 +72,11 @@ pseudoforge generate -e Fe -t paw -p psl-high -x pbe -r scalar -o ./out
 with links to [installation](../getting-started/installation.md) and the
 [tutorials](../tutorials/index.md).
 
-Use [Customize](/customize/) to choose typed physics controls. The page
+Use [Customize](https://pseudo.amirkhani.me/customize/) to choose typed physics controls. The page
 also offers two commands for full native editing. Run `prepare`, edit
 the files on your computer, then run the printed import command in a
 different project. The manual path disables physics-changing retries.
-Use [Design](/design/) to open a reference protocol or view a local
+Use [Design](https://pseudo.amirkhani.me/design/) to open a reference protocol or view a local
 `report.json`. It distinguishes training selection, held-out pass, failure,
 and pending evaluation. Run calculations from the terminal.
 
