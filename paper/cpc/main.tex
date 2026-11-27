@@ -3,6 +3,7 @@
 \usepackage{amsmath,booktabs,tabularx}
 \usepackage[hidelinks]{hyperref}
 \journal{Computer Physics Communications}
+\setlength{\emergencystretch}{2em}
 
 \begin{document}
 \begin{frontmatter}
@@ -81,7 +82,7 @@ A successful native calculation and a readable output file establish two
 prerequisites for testing that construction.
 
 Hamann's ONCV formulation controls the residual kinetic energy of
-pseudo-wavefunctions \cite{hamann}. Schlipf and Gygi optimized ONCV
+pseudo-wave functions \cite{hamann}. Schlipf and Gygi optimized ONCV
 parameters against material references \cite{schlipf}. Hansel et al. used
 multi-objective search over PAW controls \cite{hansel}. PseudoDojo and
 SSSP established extensive construction and verification workflows
@@ -232,8 +233,9 @@ allocation or donor transfer requires matched trials on more families and
 seeds, stronger fixed-engine competitors, and appropriate published
 potentials under comparable error budgets.
 
-The review package includes the exact program version, commands, checksummed
-protocols and outputs, and a script to reconstruct the tables. The
+The review package includes the exact program version and commands.
+It also provides checksums for protocols and outputs, and a script to
+reconstruct the tables. The
 higher-cost examples retain their raw QE logs for offline replay. External
 codes and reference datasets are attributed in the program records.
 Program material is available from the software repository and the

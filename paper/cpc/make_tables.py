@@ -32,6 +32,7 @@ def result_columns(report):
 
 def emit_table(path, caption, label, header, rows):
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
+             r"\setlength{\tabcolsep}{4pt}",
              rf"\caption{{{caption}}}", rf"\label{{{label}}}",
              r"\begin{tabular}{" + "l" * len(header) + "}", r"\toprule",
              " & ".join(header) + r" \\", r"\midrule"]
