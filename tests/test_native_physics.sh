@@ -194,5 +194,20 @@ else bad 'preparation required a solver binary'; fi
 if grep -Eq '^pseudoforge generate .*--no-autofix .*no-engine-preparation-result( |$)' "$tmp/no-engine-preparation.log"; then
     ok 'prepared inputs print a strict command with a separate result project'
 else bad 'prepared inputs did not print a strict command with a separate result project'; fi
+if (
+    spec_init; SPEC[engine]=opium; PARAMS_DIR=$tmp/resume-params; RESUME=1
+    mkdir "$PARAMS_DIR"
+    printf 'original radius\n' > "$PARAMS_DIR/o.param"
+    project_init "$tmp/resume-result"
+    original=$(project_native_input_hash) || exit 1
+    printf 'native_resume_sha256=%s\n' "$original" > "$PROJECT_DIR/manifest"
+    project_check_native_resume "$(project_native_input_hash)" || exit 1
+    printf 'edited radius\n' > "$PARAMS_DIR/o.param"
+    updated=$(project_native_input_hash) || exit 1
+    ! project_check_native_resume "$updated" || exit 1
+    RESUME=0; project_check_native_resume "$updated"
+) > "$tmp/native-resume.log" 2>&1; then
+    ok 'native resume keeps unchanged inputs and refuses changed physics'
+else bad 'native resume accepted a changed deck'; fi
 printf '%d passed, %d failed, 0 skipped\n' "$pass" "$fail"
 [ "$fail" = 0 ]

@@ -808,10 +808,12 @@ cmd_generate() {
     mapfile -t elements < <(el_expand $CLI_ELEMENTS)
     [ ${#elements[@]} -gt 0 ] || die "element selection '$CLI_ELEMENTS' matched nothing"
 
-    local dir=${CLI_OUTPUT:-$OUTPUT_BASE_DIR/$(project_default_name)}
+    local dir=${CLI_OUTPUT:-$OUTPUT_BASE_DIR/$(project_default_name)} native_resume_sha256
     physics_source_check "$dir/inputs" || return 1
+    native_resume_sha256=$(project_native_input_hash) || { error "could not fingerprint native inputs"; return 1; }
     project_init "$dir"
     project_check_gth_seed || return 1
+    project_check_native_resume "$native_resume_sha256" || return 1
     project_write_manifest "${elements[*]}"
 
     banner "PseudoForge $PSEUDOFORGE_VERSION"

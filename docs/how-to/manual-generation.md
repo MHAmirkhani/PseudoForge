@@ -41,6 +41,9 @@ clears those overrides, adopts the snapshot, and disables automatic physics
 changes. Repeating a global scale on the imported input would scale it again.
 The printed command targets a sibling result project. Choose another distinct
 output directory when you need to retain results from multiple edits.
+Resuming an existing manual project checks the input and generation
+settings fingerprint. A changed deck needs its own project or an explicit
+`--no-resume` run.
 Source and output input directories must not overlap. Ordinary generation also
 writes `inputs.sha256` for retained native files. Successful APE/ADPACK retries
 retain both requested and executed input versions, so both are hashed.
