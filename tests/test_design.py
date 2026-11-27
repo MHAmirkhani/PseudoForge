@@ -516,6 +516,29 @@ print('JOB DONE.')
         self.assertEqual(len(report["search"]["decisions"]), 2)
         self.assertTrue(report["test"]["passes"])
 
+    def test_upf_v1_z_valence_is_checked(self):
+        self.load()
+        v1_upf = self.root / "Si.v1.UPF"
+        v1_upf.write_text(
+            "<PP_INFO>\n</PP_INFO>\n<PP_HEADER>\n"
+            "  0  Version Number\n  Si  Element\n  NC  Norm-Conserving\n"
+            "  4  Z valence\n</PP_HEADER>\n"
+        )
+        project = self.root / "proj"
+        (project / "pseudos").mkdir(parents=True)
+        (project / "pseudos" / "Si.UPF").write_text(v1_upf.read_text())
+        pw = self.root / "pw-v1"
+        pw.write_text("#!/usr/bin/env python3\nprint('! total energy = -10.0 Ry')\nprint('atom 1 type 1 force = 0 0 0')\nprint('JOB DONE.')\n")
+        pw.chmod(0o755)
+        protocol = self.load()
+        protocol["valence_electrons"] = 4
+        case = protocol["benchmarks"][0]
+        res = design.run_cases(protocol, {"id": "v1", "ecutwfc": 30, "ecutrho": 120}, project, [case], str(pw), dict(os.environ))
+        self.assertTrue(res["passes"])
+        protocol["valence_electrons"] = 14
+        with self.assertRaises(ValueError):
+            design.run_cases(protocol, {"id": "v1", "ecutwfc": 30, "ecutrho": 120}, project, [case], str(pw), dict(os.environ))
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))
