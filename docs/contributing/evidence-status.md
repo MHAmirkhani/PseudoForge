@@ -8,6 +8,25 @@ to the corresponding evidence archive.
 
 ## Later qualification studies
 
+### Automatic engine portfolio on the oxygen oxide development set
+
+With a shared 0.30 active single-core-hour cap and one seed, uniform,
+Bayesian, and radius-transfer-enabled policies all selected the same
+ONCVPSP radius variant on BeO. The OPIUM-only arm exhausted its five
+candidates without a qualifying training result. No radius transfer was
+executed. The ONCVPSP variant lowered the worst training error from
+0.7652 to 0.5292 times the observable tolerance. On the held-out ZnO and
+ZrO₂ structures, the variant scored 0.1784 against 0.1103 for the stock
+ONCVPSP deck. The variant failed the numerical stability gate because the
+displaced ZnO force moved by 0.0004022 Ry/bohr between the base setting and
+the finest setting. The allowed drift was 0.0004 Ry/bohr. The stock deck
+passed both held-out gates. The policy study reused previously measured
+oxide families and supplies no prospective estimate of policy performance.
+Frozen protocols, raw QE outputs, potential checksums and a replay are in
+`PseudoForge-engine-portfolio-evidence.tar.gz`.
+
+### Prior development studies
+
 The locked version 1.4.1 C/Al comparison produced zero qualified blocks out
 of two for each of four policies. The carbon mesh refinement exceeded the
 numerical allowance. The aluminium ONCV trials failed atomic generation
