@@ -1,0 +1,5 @@
+- Nine atomic generators share native input preparation and provenance.
+- Reference-constrained search retains the locked choice and stock control.
+- Numerical refinement rejected an oxygen variant that improved training.
+- Eight frozen P/S runs measured where the candidate pool failed.
+- Archived solver outputs reproduce the tables and trial schedules.

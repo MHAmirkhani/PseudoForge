@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## Version 1.4.1 — qualification and release hardening
+
+- Added paired held-out checks for the locked training choice and its declared
+  stock baseline. The versioned report distinguishes baseline qualification.
+- Added terminal and CLI expert controls for portfolio strategies and native
+  search axes. Persist checkpoints durably and recover active attempts after
+  a verified Linux kernel reboot with conservative budget accounting.
 
 - Added automatic QE engine discovery and budgeted portfolio search to CLI
   and TUI, with exclusion reasons, manual native input snapshots, and an
@@ -11,8 +17,6 @@
 - Fixed the manual `prepare` follow-up command to use a separate result
   directory. The custom-generation page now exposes exact-input recovery
   behavior and the design page reports held-out outcomes explicitly.
-
-## Version 1.4.1 — qualification and release hardening
 
 - Reject mismatched explicit QE native decks and retain the requested formulation when an extracted cache contains another.
 - Qualify generation candidates against frozen valence, physical accuracy and numerical-drift expectations. Add paired fixed-engine, uniform, adaptive and donor-policy experiments.

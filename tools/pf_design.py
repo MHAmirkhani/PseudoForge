@@ -185,7 +185,7 @@ def convergence_settings(protocol):
 def automatic_portfolio(protocol, settings):
     """Build QE candidates from the local generation registry and CLI validator."""
     keys(settings, {"families", "engines", "ecutwfc", "ecutrho", "radius_scales", "overrides",
-                    "training_core_hours", "max_trials", "transfer_radii"}, "portfolio")
+                    "training_core_hours", "max_trials", "transfer_radii", "strategy"}, "portfolio")
     families = settings.get("families")
     if not isinstance(families, list) or not families or any(f not in ("nc", "us", "paw") for f in families):
         raise ValueError("portfolio families must be a list containing nc, us or paw")
@@ -258,7 +258,19 @@ def automatic_portfolio(protocol, settings):
             variant = {**stock, "id": arm + "-variant", "stock": False}
             radius_mode = next((c["mode"] for c in engine["controls"] if c["key"] == "rcut_scale"), "unsupported")
             if grid:
-                candidates.append({**variant, "grid": grid})
+                varied = grid
+                fixed_native = stock["options"].get("engine_options", [])
+                if fixed_native and "engine_options" in grid:
+                    fixed_keys = {item.partition("=")[0] for item in fixed_native}
+                    combined = []
+                    for group in grid["engine_options"]:
+                        option_args({"engine_options": group})
+                        if fixed_keys & {item.partition("=")[0] for item in group}:
+                            raise ValueError(f"{name}: a native control cannot be both fixed and varied")
+                        combined.append([*fixed_native, *group])
+                    varied = {**grid, "engine_options": combined}
+                    variant["options"] = {k: v for k, v in stock["options"].items() if k != "engine_options"}
+                candidates.append({**variant, "grid": varied})
             elif scales and radius_mode == "native" and "rcut_scale" not in stock["options"]:
                 candidates.append({**variant, "grid": {"rcut_scale": scales}})
     if not candidates:
@@ -267,7 +279,40 @@ def automatic_portfolio(protocol, settings):
     return candidates, excluded
 
 
-def load_protocol(path, auto=None):
+def portfolio_controls(settings, fixed, varied):
+    overrides = settings.setdefault("overrides", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("portfolio overrides must be keyed by engine")
+    for groups, varying in ((fixed, False), (varied, True)):
+        by_engine = defaultdict(dict)
+        for expression in groups:
+            engine, colon, native = expression.partition(":")
+            key, equals, values = native.partition("=")
+            values = [v.strip() for v in values.split(",")] if varying else [values.strip()]
+            if not colon or not equals or not key or not all(values):
+                raise ValueError("expected ENGINE:NATIVE_KEY=VALUE or ENGINE:NATIVE_KEY=VALUE,VALUE")
+            identifier(engine, "override engine")
+            if key in by_engine[engine]:
+                raise ValueError(f"duplicate native control: {engine}:{key}")
+            by_engine[engine][key] = values
+        for engine, controls in by_engine.items():
+            override = overrides.setdefault(engine, {})
+            keys(override, {"profile", "options", "grid", "params"}, "portfolio engine override")
+            field = "grid" if varying else "options"
+            target = override.setdefault(field, {})
+            keys(target, set(FLAGS), "portfolio " + field)
+            if "engine_options" in target:
+                raise ValueError(f"{engine}: native controls already supplied in the {field} object")
+            if math.prod(len(values) for values in controls.values()) > 256:
+                raise ValueError("native option grid exceeds 256 combinations")
+            native_options = [
+                [f"{key}={value}" for key, value in zip(controls, values)]
+                for values in itertools.product(*controls.values())
+            ]
+            target["engine_options"] = native_options if varying else native_options[0]
+
+
+def load_protocol(path, auto=None, fixed=(), varied=()):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
     keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery"}, "protocol")
     if type(protocol.get("schema_version")) is not int or protocol["schema_version"] != 1:
@@ -293,6 +338,8 @@ def load_protocol(path, auto=None):
         if not isinstance(settings, dict):
             raise ValueError("portfolio must be an object")
         settings = {**settings, **(auto or {})}
+        if fixed or varied:
+            portfolio_controls(settings, fixed, varied)
         candidates, excluded = automatic_portfolio(protocol, settings)
         protocol["candidates"] = candidates
         protocol["portfolio_discovery"] = {
@@ -306,7 +353,7 @@ def load_protocol(path, auto=None):
         cap = settings.get("max_trials", search.get("max_trials"))
         if cap is not None and (type(cap) is not int or cap < sum(c["stock"] for c in candidates)):
             raise ValueError("automatic comparison needs at least one trial per included engine/formulation")
-        protocol["search"] = {**search, "strategy": search.get("strategy", "bayesian"),
+        protocol["search"] = {**search, "strategy": settings.get("strategy", search.get("strategy", "bayesian")),
                               "seed": search.get("seed", 37), "max_trials": min(cap if cap is not None else count, count)}
         if "training_core_hours" in settings:
             protocol["search"].pop("training_wall_seconds", None)
@@ -563,10 +610,19 @@ def measure_errors(case, result, all_results, by_id):
 
 
 def write_json(path, value):
-    # Replacing one file prevents an interrupted update from corrupting it.
+    # A checkpoint must survive a crash both before and after the rename.
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    with temporary.open("w") as stream:
+        json.dump(value, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
     temporary.replace(path)
+    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 def child_cpu_seconds():
@@ -1153,17 +1209,97 @@ def project_hashes(project):
             if file.is_file() and file.suffix.lower() == ".upf"}
 
 
+def system_id(path):
+    try:
+        return Path(path).read_text().strip() or None
+    except OSError:
+        return None
+
+
+def boot_id():
+    return system_id("/proc/sys/kernel/random/boot_id")
+
+
+def machine_id():
+    identifier = system_id("/etc/machine-id")
+    return hashlib.sha256(identifier.encode()).hexdigest() if identifier else None
+
+
+def active_attempt(candidate_id, path, phase, **fields):
+    return {"id": candidate_id, "path": str(path), "phase": phase,
+            "boot_id": boot_id(), "machine_id": machine_id(), "started_unix": time.time(), **fields}
+
+
+def training_budget(search):
+    if "training_core_hours" in search:
+        return search["training_core_hours"] * 3600
+    return search.get("training_wall_seconds")
+
+
+def recover_attempt(report):
+    """Cross a verified reboot boundary, keeping uncertain work out of CPU totals."""
+    checkpoint = report["checkpoint"]
+    active = checkpoint["active"]
+    current = boot_id()
+    machine = machine_id()
+    if (not machine or active.get("machine_id") != machine or
+            not current or not active.get("boot_id") or active["boot_id"] == current):
+        raise ValueError("an unclean active attempt requires a verified system reboot before recovery")
+    accounting = report["resource_accounting"]
+    elapsed = time.time() - active["started_unix"]
+    charged = max(0, elapsed)
+    if active["phase"] == "training":
+        budget = training_budget(report["search"])
+        spent = accounting["training_active_wall_seconds"]
+        if budget is not None:
+            remaining = max(0, budget - spent)
+            charged = remaining if elapsed < 0 else min(charged, remaining)
+        accounting["training_active_wall_seconds"] += charged
+        if "training_core_hours" in report["search"]:
+            accounting["training_elapsed_core_hours"] = accounting["training_active_wall_seconds"] / 3600
+    else:
+        # Actual CPU and wall time lost on reboot cannot be reconstructed.
+        charged = 0
+    checkpoint["interruptions"].append({**active, "reason": "verified_reboot",
+                                        "cpu_seconds": None, "wall_seconds": None,
+                                        "charged_training_wall_seconds": charged})
+    checkpoint["active"] = None
+
+
+def outcome(report):
+    checkpoint = report.get("checkpoint", {})
+    if report.get("plan_only"):
+        return "planned"
+    if checkpoint.get("paused"):
+        return "paused"
+    if checkpoint.get("phase") in ("training", "heldout"):
+        return checkpoint["phase"]
+    if report.get("meets_reference_constraints"):
+        return "selected_qualified"
+    if (report.get("baseline") or {}).get("qualified"):
+        return "baseline_qualified"
+    return "no_verified_candidate"
+
+
 def progress(report):
     checkpoint = report.get("checkpoint", {})
     return {
+        "schema_version": 1,
+        "outcome": outcome(report),
         "phase": checkpoint.get("phase", "plan" if report.get("plan_only") else "legacy"),
         "paused": checkpoint.get("paused", False),
         "active": checkpoint.get("active"),
         "completed_trials": len(report["results"]),
         "selected": report["selected"],
         "meets_reference_constraints": report.get("meets_reference_constraints", False),
+        "baseline": (report.get("baseline") or {}).get("id"),
         "resource_accounting": report.get("resource_accounting"),
     }
+
+
+def save_report(path, report):
+    report["outcome"] = outcome(report)
+    write_json(path, report)
 
 
 def run_training(protocol, output, report, commands, pw, env, check_stop):
@@ -1173,9 +1309,7 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
     results = report["results"]
     elapsed_before = accounting["training_active_wall_seconds"]
     started = time.monotonic()
-    budget = search.get("training_wall_seconds")
-    if "training_core_hours" in search:
-        budget = search["training_core_hours"] * 3600  # affinity gives this run one logical CPU
+    budget = training_budget(search)
     deadline = None if budget is None else started + max(0, budget - elapsed_before)
 
     def save():
@@ -1183,7 +1317,7 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
         accounting["training_active_wall_seconds"] = elapsed
         if "training_core_hours" in search:
             accounting["training_elapsed_core_hours"] = elapsed / 3600
-        write_json(output / "report.json", report)
+        save_report(output / "report.json", report)
 
     train = [case for case in protocol["benchmarks"] if case["split"] == "train"]
     trials = list(zip(protocol["candidates"], commands))
@@ -1212,7 +1346,7 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
         project = output / path
         log = output / (candidate_id + ".generation.log") if not prior else project.with_suffix(".generation.log")
         log.parent.mkdir(parents=True, exist_ok=True)
-        checkpoint["active"] = {"id": candidate_id, "path": str(path), "phase": "training"}
+        checkpoint["active"] = active_attempt(candidate_id, path, "training")
         save()
         item = {"id": candidate_id, "candidate": candidate, "status": "failed", "project": str(path)}
         trial_start = time.monotonic()
@@ -1250,7 +1384,7 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
             save()
             raise interrupted
         if prior:
-            item["prior_interrupted_cpu_seconds"] = sum(entry["cpu_seconds"] for entry in prior)
+            item["prior_interrupted_cpu_seconds"] = sum(entry["cpu_seconds"] or 0 for entry in prior)
         results.append(item)
         search["trial_order"].append(candidate_id)
         if adaptive:
@@ -1274,33 +1408,40 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
             criteria = tuple(reversed(criteria))
         winner = min(feasible, key=lambda item: (*(item["training"][key] for key in criteria), item["id"]))
         report["selected"] = winner["id"]
+        arm = (winner["candidate"]["engine"], winner["candidate"]["family"])
+        baseline = next((item for item in results if item["candidate"].get("stock") and
+                         (item["candidate"]["engine"], item["candidate"]["family"]) == arm and
+                         item.get("pseudo_sha256")), None)
+        if baseline:
+            report["baseline"] = {"id": baseline["id"], "test": None, "qualified": False}
         checkpoint["phase"] = "heldout"
     else:
         checkpoint["phase"] = "complete"
     save()
 
 
-def run_heldout(protocol, output, report, pw, env, check_stop):
+def holdout_attempt(protocol, output, report, pw, env, check_stop, *, role, candidate_id):
     check_stop()
     checkpoint = report["checkpoint"]
-    winner = next(item for item in report["results"] if item["id"] == report["selected"])
-    project = output / winner["project"]
+    item = next(item for item in report["results"] if item["id"] == candidate_id)
+    project = output / item["project"]
     heldout = [case for case in protocol["benchmarks"] if case["split"] == "test"]
-    retries = sum(entry["phase"] == "heldout" for entry in checkpoint["interruptions"])
+    retries = sum(entry["phase"] == "heldout" and entry["id"] == candidate_id
+                  for entry in checkpoint["interruptions"])
     work_dir = project / ".heldout-retries" / str(retries + 1) if retries else project
-    checkpoint["active"] = {"id": winner["id"], "path": str(work_dir.relative_to(output)), "phase": "heldout"}
-    write_json(output / "report.json", report)
+    path = work_dir.relative_to(output)
+    checkpoint["active"] = active_attempt(candidate_id, path, "heldout", role=role)
+    save_report(output / "report.json", report)
     started = time.monotonic()
     cpu_before = child_cpu_seconds()
     interrupted = None
     try:
-        report["test"] = evaluate(protocol, winner["candidate"], project, heldout, pw, env,
-                                  check_stop=check_stop, work_dir=work_dir)
-        report["meets_reference_constraints"] = report["test"]["passes"] and "synthetic-test" not in report["reference_kinds"]
+        assessment = evaluate(protocol, item["candidate"], project, heldout, pw, env,
+                              check_stop=check_stop, work_dir=work_dir)
     except DesignInterrupted as error:
         interrupted = error
     except (ValueError, OSError) as error:
-        report["test"] = {"passes": False, "error": str(error)}
+        assessment = {"passes": False, "error": str(error)}
     cpu = child_cpu_seconds() - cpu_before
     elapsed = time.monotonic() - started
     accounting = report["resource_accounting"]
@@ -1313,10 +1454,33 @@ def run_heldout(protocol, output, report, pw, env, check_stop):
         checkpoint["interruptions"].append({**active, "signal": interrupted.signum,
                                             "cpu_seconds": cpu, "wall_seconds": elapsed})
     else:
-        checkpoint["phase"] = "complete"
-    write_json(output / "report.json", report)
+        assessment["project"] = str(path)
+        assessment["wall_seconds"] = elapsed
+        assessment["cpu_seconds"] = cpu
+        qualified = assessment["passes"] and "synthetic-test" not in report["reference_kinds"]
+        if role == "selected":
+            report["test"] = assessment
+            report["meets_reference_constraints"] = qualified
+        else:
+            report["baseline"].update(test=assessment, qualified=qualified)
+    save_report(output / "report.json", report)
     if interrupted:
         raise interrupted
+
+
+def run_heldout(protocol, output, report, pw, env, check_stop):
+    if report["test"] is None:
+        holdout_attempt(protocol, output, report, pw, env, check_stop,
+                        role="selected", candidate_id=report["selected"])
+    baseline = report.get("baseline")
+    if baseline is not None and baseline["test"] is None:
+        if baseline["id"] == report["selected"]:
+            baseline.update(test=report["test"], qualified=report["meets_reference_constraints"])
+        else:
+            holdout_attempt(protocol, output, report, pw, env, check_stop,
+                            role="baseline", candidate_id=baseline["id"])
+    report["checkpoint"]["phase"] = "complete"
+    save_report(output / "report.json", report)
 
 
 def design_run(args, output, check_stop):
@@ -1332,8 +1496,6 @@ def design_run(args, output, check_stop):
         if checkpoint["phase"] == "complete":
             print(json.dumps(progress(report)))
             return 0 if report["meets_reference_constraints"] else 2
-        if checkpoint["active"]:
-            raise ValueError("an unclean exit left an active attempt; its process and budget could not be verified. Start a fresh run")
         verify_inputs(archive, checkpoint["inputs"])
         protocol = load_protocol(archive / "protocol.json")
         for item in report["results"]:
@@ -1344,7 +1506,7 @@ def design_run(args, output, check_stop):
             raise ValueError("output must be a new or empty directory; existing runs are never removed")
         protocol_path = args.protocol.resolve(strict=True)
         original = protocol_path.read_bytes()
-        protocol = load_protocol(protocol_path, args.auto_settings)
+        protocol = load_protocol(protocol_path, args.auto_settings, args.fixed_native, args.vary_native)
         if args.expect and tuple(args.expect) != (protocol["element"], protocol["xc"], protocol["relativity"]):
             raise ValueError("reference protocol must match the selected element, XC and relativity")
         if protocol_path.read_bytes() != original:
@@ -1375,6 +1537,8 @@ def design_run(args, output, check_stop):
         if args.resume:
             if identity != checkpoint["execution"]:
                 raise ValueError("solver, generator, configuration or source changed since the checkpoint")
+            if checkpoint["active"]:
+                recover_attempt(report)
             checkpoint["resume_count"] += 1
         else:
             hashes = archive_protocol(protocol, original, archive)
@@ -1391,7 +1555,7 @@ def design_run(args, output, check_stop):
                 "verification_scope": "only the supplied cases, reference theory and tolerances; no guarantee for other materials",
                 "reference_kinds": sorted({case["reference"]["kind"] for case in protocol["benchmarks"]}),
                 "solver": None if args.plan else identity["solver"],
-                "results": [], "selected": None, "pareto": [], "test": None,
+                "results": [], "selected": None, "pareto": [], "test": None, "baseline": None,
                 "meets_reference_constraints": False, "plan_only": args.plan,
                 "commands": [shlex.join(command) for command in commands],
                 "fixed_pseudos": {el: {"path": file, "sha256": digest(file)}
@@ -1414,7 +1578,7 @@ def design_run(args, output, check_stop):
                 if adaptive:
                     report["search"]["preview_schedule"] = "uniform preview; actual allocation depends on training results"
                 report["previews"] = previews
-                write_json(path, report)
+                save_report(path, report)
                 print(f"Validated {len(commands)} candidates and {len(protocol['benchmarks'])} cases; planned trials: {len(previews)}; report: {path}")
                 return 0
             if adaptive:
@@ -1434,7 +1598,7 @@ def design_run(args, output, check_stop):
         if cpu is not None:
             accounting.setdefault("training_cpu_affinity_sessions", []).append(cpu)
         checkpoint["paused"] = False
-        write_json(path, report)
+        save_report(path, report)
         try:
             if checkpoint["phase"] == "training":
                 run_training(protocol, output, report, commands, pw, env, check_stop)
@@ -1443,12 +1607,15 @@ def design_run(args, output, check_stop):
         except DesignInterrupted:
             if not checkpoint["paused"]:
                 checkpoint["paused"] = True
-                write_json(path, report)
+                save_report(path, report)
             print(f"Design paused; resume with pseudoforge design --resume -o {shlex.quote(str(output))}", file=sys.stderr)
             raise
     print(f"Selected using training data: {report['selected'] or 'none'}; report: {path}")
-    print("Verified on supplied held-out references." if report["meets_reference_constraints"]
-          else "No candidate was verified on the supplied held-out references.")
+    print("Selection verified on supplied held-out references." if report["meets_reference_constraints"]
+          else "The training selection did not qualify on the supplied held-out references.")
+    if (baseline := report.get("baseline")) and baseline["id"] != report["selected"]:
+        print(f"Declared baseline {baseline['id']}: " +
+              ("verified on the same held-out references." if baseline["qualified"] else "not verified."))
     return 0 if report["meets_reference_constraints"] else 2
 
 
@@ -1471,6 +1638,13 @@ def main(argv=None):
     parser.add_argument("--ecutrho", type=float, help="common initial QE charge cutoff in Ry for --auto")
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
     parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
+    parser.add_argument("--search-strategy", choices=("random", "uniform", "adaptive", "bayesian"),
+                        help="trial allocation for --auto")
+    parser.add_argument("--radius-scales", help="comma-separated radius scales for --auto (empty means baselines only)")
+    parser.add_argument("--fixed-native", action="append", default=[], metavar="ENGINE:KEY=VALUE",
+                        help="fix an engine-specific control for --auto")
+    parser.add_argument("--vary-native", action="append", default=[], metavar="ENGINE:KEY=VALUE,VALUE",
+                        help="vary an engine-specific control for --auto")
     parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -1478,7 +1652,10 @@ def main(argv=None):
     if bool(args.protocol) != needs_protocol:
         parser.error("provide a protocol for a new run, or use --resume or --status with an output directory")
     auto_settings = {"ecutwfc": args.ecutwfc, "ecutrho": args.ecutrho,
-                     "training_core_hours": args.budget_core_hours, "max_trials": args.max_trials}
+                     "training_core_hours": args.budget_core_hours, "max_trials": args.max_trials,
+                     "strategy": args.search_strategy}
+    if args.radius_scales is not None:
+        auto_settings["radius_scales"] = [float(v) for v in args.radius_scales.split(",")] if args.radius_scales else []
     if args.families is not None:
         auto_settings["families"] = [family.strip() for family in args.families.split(",")]
     if args.engines is not None:
@@ -1486,9 +1663,10 @@ def main(argv=None):
     if args.transfer_radii:
         auto_settings["transfer_radii"] = True
     auto_settings = {key: value for key, value in auto_settings.items() if value is not None}
-    if (args.auto or auto_settings or args.expect) and not needs_protocol:
+    has_overrides = args.fixed_native or args.vary_native
+    if (args.auto or auto_settings or has_overrides or args.expect) and not needs_protocol:
         parser.error("automatic discovery and reference checks apply only to a new run or plan")
-    if auto_settings and not args.auto:
+    if (auto_settings or has_overrides) and not args.auto:
         parser.error("automatic discovery options require --auto")
     args.auto_settings = auto_settings if args.auto else None
     output = args.output.resolve()

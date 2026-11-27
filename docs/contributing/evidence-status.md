@@ -8,6 +8,20 @@ to the corresponding evidence archive.
 
 ## Later qualification studies
 
+### Frozen P/S polymorph study
+
+All eight runs exhausted their declared grids within the same 0.09 active
+single-core-hour cap. Four policies evaluated P and S separately, using
+simple-cubic structures for selection and BCC and diamond structures for
+held-out energy checks. Fixed ONCVPSP selected its P stock deck. The three
+portfolio policies selected the same `ld1` P radius variant. The held-out
+worst deformation-energy errors were 11.86 and 16.14 meV/atom, respectively,
+against a 5 meV/atom limit. Both failed the numerical drift limit as well.
+The matched `ld1` stock check also failed. Every S policy returned no
+feasible training candidate. No transfer was activated in either task.
+The frozen inputs and offline replay under `experiments/portfolio-release/`
+support these results. The filled report tables accompany the CPC draft.
+
 ### Automatic engine portfolio on the oxygen oxide development set
 
 With a shared 0.30 active single-core-hour cap and one seed, uniform,

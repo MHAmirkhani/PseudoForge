@@ -1,0 +1,19 @@
+Dear Editors,
+
+We submit “PseudoForge: Reproducible pseudopotential generation and
+reference-constrained search across atomic generators” for consideration
+as a Computer Programs in Physics article.
+
+PseudoForge provides a common physical specification and editable native
+inputs for nine atomic generators. Its reference-design workflow searches
+compatible QE-readable representations under a local training budget and
+retains independently evaluated results for the locked choice and a
+declared baseline. The manuscript demonstrates the workflow on oxide and
+unary-polymorph cases and identifies where numerical drift or material
+error prevents qualification. The accompanying review package supplies
+source, exact input and output checksums, QE logs, and offline replay.
+
+Thank you for considering the manuscript.
+
+Mohammad Hossein Amirkhani
+Corresponding author

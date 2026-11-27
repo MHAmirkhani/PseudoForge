@@ -120,6 +120,15 @@ document.addEventListener('DOMContentLoaded', () => {
       : report.plan_only ? 'The plan contains no measured candidates.'
       : 'No candidate has qualified in training.';
     view.append(make('p', outcome, verified ? 'success' : report.test ? 'error' : 'hint'));
+    const baseline = report.baseline;
+    if (typeof baseline?.id === 'string' && baseline.id !== report.selected) {
+      const result = baseline.test;
+      const status = baseline.qualified === true ? 'qualified on the same held-out cases'
+        : result?.error ? 'calculation stopped'
+        : result ? 'did not qualify' : 'evaluation pending';
+      view.append(make('p', `Declared baseline ${baseline.id} · ${status}.`,
+        baseline.qualified === true ? 'success' : 'hint'));
+    }
     view.append(make('p', report.verification_scope || 'Results apply only to the supplied structures, references and tolerances.', 'hint'));
     if (Array.isArray(report.reference_kinds) && report.reference_kinds.includes('synthetic-test')) view.append(make('p', 'Synthetic test data: these results are not a physical verification.', 'error'));
     const table = make('table');

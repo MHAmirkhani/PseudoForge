@@ -52,6 +52,24 @@ consumers. A compatible input can still fail native generation; its
 attempt and reason remain visible. Adaptive and uniform schedules start
 each arm with its declared baseline as budget permits.
 
+Choose **Choose engines and controls, then preview** in the TUI to set an
+engine list, strategy, candidate limit, radius scales, and native controls
+without editing the reference file. For example, the CLI version fixes the
+ONCVPSP s-channel basis size and varies its p-channel optimization cutoff:
+
+```bash
+pseudoforge design references.json --auto --families nc --engines oncvpsp \
+  --ecutwfc 90 --ecutrho 360 --budget-core-hours 0.5 --search-strategy uniform \
+  --fixed-native oncvpsp:nbas.s=8 --vary-native oncvpsp:qcut.p=5.0,5.4 \
+  --plan -o ./expert-plan
+```
+
+Repeat `--vary-native` for independent axes. Each engine's native
+capability checker validates the expanded combinations. A custom native
+grid replaces the default radius sweep for that engine. Use
+`--radius-scales ""` to turn off the default sweep entirely. Expert
+controls set in the protocol remain available in the automatic workflow.
+
 To keep all choices in the reference JSON, replace `candidates` with a
 `portfolio` object. These fields can also override the defaults when
 using `--auto`.
@@ -227,9 +245,15 @@ chosen from training. The output directory has one writer at a time.
 Resume uses the archived protocol and checksums, including fixed
 pseudopotentials. It checks the identified generator and solver executables,
 configuration, installed sources and saved pseudopotentials. Keep any external
-engine parameters and runtime libraries pinned for the run. When an unclean
-exit leaves an active attempt, launch a fresh run to establish a reliable
-resource ledger. The public report viewer displays the saved phase and usage.
+engine parameters and runtime libraries pinned for the run. An unclean active
+attempt can be recovered when the same Linux installation reports a different
+kernel boot ID.
+Completed measurements remain intact. Recovery preserves interrupted files
+and starts any retry in a new directory. For training, the elapsed wall
+interval since the attempt began is charged up to the remaining budget. A
+clock rollback charges the remaining capped budget. Lost CPU time stays
+unknown. An unchanged or missing boot ID leaves recovery blocked because
+an earlier solver group may still be running. The viewer shows phase and usage.
 
 Every benchmark has an `id`, `split`, local `input` template, `reference` and
 `tolerances`. A reference contains:
@@ -347,11 +371,25 @@ the locked selection, held-out results, reference kinds, checksums and scope.
 Generated inputs, UPFs, atomic diagnostics and every QE input/log remain in
 the candidate directories. Timeouts terminate the complete solver process group.
 
-`meets_reference_constraints` becomes true only if the selected candidate passes
-the held-out cases and the references are not labelled `synthetic-test`.
-Exit code 0 means that condition holds, 2 means no verified choice, and 1 means
-invalid inputs or an execution setup error. A successful `--plan` returns 0
-but performs no physical measurement and leaves the flag false.
+When the selected engine and formulation have a generated candidate declared
+with `"stock": true`, the runner locks that baseline before starting the
+held-out calculations. It evaluates both operators on the same cases and
+records the baseline under `baseline`, including its own accuracy, drift
+and runtime. If the selected candidate is the baseline, its assessment is
+reused. A fixed native override on a stock definition also applies to that
+declared baseline. The `selected` field always identifies the training pick.
+No alternative is promoted after inspecting the test data.
+
+The [version 1 report schema](../reference/design-report.schema.json) includes
+`outcome`. The final states are `selected_qualified`, `baseline_qualified`
+and `no_verified_candidate`. When only the baseline passes the outcome is
+`baseline_qualified`. In that case the baseline is verified on the supplied
+cases and `meets_reference_constraints` for the training pick remains false.
+Synthetic fixtures leave both qualification flags false.
+Exit code 0 means the training selection qualified, 2 means it did not
+qualify, and 1 means an input or setup error. A successful `--plan` returns 0
+and records no physical measurement. Older schema version 1 reports may omit
+`baseline` and `outcome`.
 An orderly SIGINT or SIGTERM exits with 130 or 143 after saving the pause.
 
 This implements the measurement and selection workflow. Establishing a new

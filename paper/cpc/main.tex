@@ -1,0 +1,251 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\journal{Computer Physics Communications}
+
+\begin{document}
+\begin{frontmatter}
+\title{PseudoForge: Reproducible pseudopotential generation and reference-constrained search across atomic generators}
+\author[iust]{Mohammad Hossein Amirkhani\corref{cor}}
+\ead{mohammadhossienamirkhani@gmail.com}
+\author[iust]{Amirhossein Ahmadkhan Kordbacheh}
+\cortext[cor]{Corresponding author.}
+\affiliation[iust]{organization={Iran University of Science and Technology}, city={Tehran}, country={Iran}}
+
+\begin{abstract}
+Atomic generators expose different physical controls, native input formats,
+and diagnostics. PseudoForge provides a common specification, native input
+editing, and recorded provenance across nine generators for norm-conserving,
+ultrasoft, and projector augmented-wave construction. Its reference-design
+runner allocates a capped local training budget across compatible
+generator/formulation pairs. It selects from a finite native parameter grid
+using material observables and numerical refinement checks, then assesses the
+locked choice and its declared baseline on held-out structures. We demonstrate
+replay of the search schedule and numerical measurements from archived solver
+outputs. In an oxygen-oxide development study, training selected an ONCVPSP
+radius variant in three multi-generator policies. Its worst normalized
+training error decreased by approximately 31\% relative to the stock deck.
+The variant failed the held-out numerical-stability gate, while the stock
+deck qualified on the same cases. A separately frozen phosphorus/sulfur
+polymorph check compares a fixed engine, uniform allocation, adaptive
+allocation, and guarded transfer under identical training caps. None of
+the eight runs qualified a candidate on the specified evaluation groups.
+The results
+illustrate how the workflow distinguishes a successful construction, a
+training improvement, and an independently measured qualification.
+\end{abstract}
+
+\begin{keyword}
+Electronic structure \sep Pseudopotentials \sep Quantum ESPRESSO \sep
+Numerical convergence \sep Reproducibility
+\end{keyword}
+\end{frontmatter}
+
+\section*{Program summary}
+\begin{description}
+\item[Program title] PseudoForge 1.4.1
+\item[Software repository] \url{https://github.com/MHAmirkhani/PseudoForge}
+\item[License] GPL-2.0-or-later. External codes, parameter data and
+pseudopotentials carry their respective terms.
+\item[Programming languages] Bash for the generation core and terminal
+interface, Python for reference design and optional HTTP transport, and
+JavaScript for the browser client.
+\item[Dependencies] Linux or WSL, Bash and standard Unix utilities.
+Reference design uses Python~3.10 or later and Quantum ESPRESSO
+\texttt{pw.x}. Generation additionally requires the selected external
+atomic executable and any format-specific converters.
+\item[Nature of the problem] The result of an atomic pseudopotential
+calculation depends on matching method, native input, and theory
+conventions. Its usability for a material depends on independent
+observable errors and numerical resolution.
+\item[Solution method] Resolve a physics specification against an engine
+registry, retain native inputs, evaluate compatible operators under an
+explicit reference protocol, lock the training choice, and replay
+held-out measurements against the declared baseline.
+\item[Running time] Workload dependent. The oxygen study capped each
+policy at 0.30 active single-core hours for training. Setup and held-out
+evaluation are recorded separately. The review package contains a smaller
+silicon example.
+\end{description}
+
+\section{Physical problem and related work}
+
+Pseudopotentials reduce the cost of electronic-structure calculations by
+representing the interaction of valence states with an ionic core.
+The norm-conserving (NC), ultrasoft (US) and projector augmented-wave
+(PAW) representations expose different choices for local channels,
+matching radii, projectors and augmentation. The appropriate construction
+depends on the reference theory and the intended observables and environment.
+A successful native calculation and a readable output file establish two
+prerequisites for testing that construction.
+
+Hamann's ONCV formulation controls the residual kinetic energy of
+pseudo-wavefunctions \cite{hamann}. Schlipf and Gygi optimized ONCV
+parameters against material references \cite{schlipf}. Hansel et al. used
+multi-objective search over PAW controls \cite{hansel}. PseudoDojo and
+SSSP established extensive construction and verification workflows
+\cite{dojo,sssp}. PSML transports norm-conserving operators and metadata
+between codes \cite{psml}. Bosoni et al. established a reproducible
+all-electron equation-of-state reference panel \cite{bosoni}.
+Bayesian optimization has also been applied to ADPACK for fractional
+nuclear charges \cite{yamashita}. PseudoForge's contribution here is the
+implementation and assessment of a reproducible design procedure across
+heterogeneous generators, with explicit compatibility, numerical
+qualification and attribution of a change relative to its baseline.
+
+\section{Generation and reference design}
+
+The registry describes each generator's formulations, functional and
+relativity coverage, native controls, profiles and output formats.
+The generation core runs \texttt{ld1}, ONCVPSP, Vanderbilt USPP, fhi98PP,
+OPIUM, the GTH fitting tools, AtomPAW, APE and ADPACK. Operators can be
+generated from a published profile or from an edited native input.
+Preparation writes the complete engine deck and an import command. The
+production report records the effective method, input and output
+fingerprints, executable identity, and native diagnostic information.
+
+In the common reference-design runner, automatic discovery intersects
+installed generators, declared theory and formulation, and the ability to
+produce a QE-readable UPF \cite{qe}. Other formats use separate native
+consumer workflows for CP2K, ABINIT and OpenMX. An automatic design can
+fix or vary engine-specific controls while respecting the adapter's native
+units and constraints. The runner retains each failure and evaluates the
+requested deck with automatic substitution disabled. It can require a fixed
+number of valence electrons across the comparison. A potential can still
+fail generation or a material SCF calculation after passing preflight.
+
+Let \(y_{g,i,j}(c,\ell)\) denote observable \(j\) for candidate \(c\),
+structure \(i\) in group \(g\), at numerical level \(\ell\).
+With reference \(y^*_{g,i,j}\) and tolerance \(\tau_{g,i,j}>0\), define
+\[
+ E(c)=\max_{g,i,j,\ell}
+ \frac{|y_{g,i,j}(c,\ell)-y^*_{g,i,j}|}{\tau_{g,i,j}}.
+\]
+Energy observables are composition-matched deformation energies per atom.
+Forces and stresses use the maximum component deviation. At the tested
+levels, feasibility requires \(E(c)\leq1\) and changes between the declared
+levels within the drift allowance \(\eta\tau_{g,i,j}\), \(0<\eta\leq1\).
+The runner checks each level against its predecessor and the base level.
+This is an empirical finite-resolution check. References and thresholds
+belong to the supplied physical task.
+
+The scheduler supports uniform allocation and cost-aware upper confidence
+bounds for choosing engine/formulation pairs. Conditional Gaussian-process
+upper confidence bounds can propose the next candidate within one pair.
+All trials, including timed failures, spend training budget. In the
+experiments here the accuracy objective minimizes \(E(c)\) over feasible
+training candidates, with measured base-setting cost and candidate ID as
+tie-breakers. Evaluation uses only the training group until the choice is
+fixed. The held-out stage assesses the locked choice and the available stock
+of the same engine and formulation. If the choice already is the stock,
+one assessment serves both roles. An optional transfer policy can prioritize
+one predeclared NC radius change after the donor's measured gain exceeds
+paired numerical drift and a specified margin. The recipient retains its
+native deck and undergoes its own measurement.
+
+The runtime records separate setup, training and held-out costs. New
+attempts keep isolated working directories. Checkpointing preserves completed
+trials, input hashes and the locked selection. The report exposes whether
+the baseline, the selection or neither qualified. A failed held-out
+evaluation leaves the training decision fixed.
+
+\section{Computational studies}
+
+\subsection{Oxygen-oxide development panel}
+
+We tested scalar PBE oxygen NC potentials with six valence electrons,
+using fixed cation potentials. Three BeO zincblende structures were assigned
+to training. Three rocksalt ZnO and three fluorite ZrO$_2$ structures were
+held out from selection. The reference protocol combines Elk
+FP-LAPW+lo measurements and ACWF PBE-v1 all-electron equation-of-state
+data \cite{bosoni}. It uses 5~meV/atom and 0.002~Ry/bohr as the applicable
+energy and force tolerances, with \(\eta=0.20\). QE~7.6 was run at
+90/360~Ry on a \(6^3\) mesh and refined to 105/420~Ry on \(6^3\) and
+\(8^3\) meshes. Each policy received a 0.30 active single-core-hour training
+cap. The fixed OPIUM policy had five declared candidates. Each multi-engine
+policy used the same 15 candidates across OPIUM, ONCVPSP and \texttt{ld1}.
+The seed was 73. The oxide structures had previously been studied in
+development, so this panel evaluates the procedure on known materials.
+
+\input{oxide-results.tex}
+
+All three multi-engine policies selected the same ONCVPSP deck with
+radius scale 0.84. The worst training error divided by tolerance
+decreased from 0.7652 for stock ONCVPSP to 0.5292. The variant's held-out
+error ratio was 0.1784 and its maximum observed numerical drift was
+0.2011 of the observable tolerance. The displaced ZnO force changed by
+\(4.022\times10^{-4}\)~Ry/bohr against a declared allowance of
+\(4.000\times10^{-4}\)~Ry/bohr. The selected variant therefore failed
+qualification. The separate matched stock control had error and drift
+ratios of 0.1103 and 0.0338, respectively, and qualified. The difference
+in error ratios lies within the sum of the observed paired drifts.
+No cross-engine transfer was executed in this panel. Offline replay
+reparsed 381 policy measurements and 36 stock-control measurements
+and checked the associated operator fingerprints.
+
+\subsection{Frozen phosphorus and sulfur polymorph check}
+
+For each element, a pair of simple-cubic cells defines training and pairs
+of bcc and diamond cells define the held-out groups, using equilibrium
+and 6\% compressed volumes. The observable is deformation energy
+relative to the endpoint in the same group. Reference energies come from the
+pinned ACWF PBE-v1 all-electron average fit. The scalar PBE NC design
+uses five valence electrons for P and six for S. The cutoff pairs
+are 70/280 and 90/360~Ry, with \(6^3\) and \(8^3\) k-point meshes.
+The energy tolerance is 5~meV/atom and the maximum numerical deviation
+is 1~meV/atom. Each policy receives a 0.09 active single-core-hour training
+cap and seed 73. The fixed policy uses ONCVPSP. The multi-generator
+policies use eligible NC routes among ONCVPSP, OPIUM and \texttt{ld1},
+with stock and radius scales 0.96 and 1.04. Protocols and input checksums
+were recorded before execution.
+
+\input{unary-results.tex}
+
+Table~\ref{tab:unary} records all eight runs. Each policy exhausted its
+finite candidate pool before its time cap. Fixed ONCVPSP selected the
+ONCVPSP stock P deck. The three portfolio policies selected the
+\texttt{ld1} radius-scale 1.04 P deck. The two choices had worst
+held-out errors of 11.86 and 16.14~meV/atom, respectively, and also
+failed numerical stability. The corresponding declared stock comparison
+for the \texttt{ld1} variant gave 16.69~meV/atom and failed the
+held-out gates. No sulfur candidate passed both training gates. The
+shortlist and budget did not yield a qualifying solution for either task.
+The transfer-enabled arm never activated a donor proposal. Offline replay
+checked 444 QE measurements and their pseudopotential fingerprints.
+
+Both panels used QE~7.6 on WSL2 on an AMD Ryzen~5~4600H workstation.
+Processes were pinned to single logical CPUs. The concurrent unary
+jobs could share physical cores, so elapsed times describe the
+recorded execution environment. The comparison concerns final
+qualification and carries no speedup claim.
+
+\section{Scope and reproducibility}
+
+The generation matrix tests supported native files and resume behavior for
+the nine installed generators. It measures successful construction and
+serialization. The common material runner currently compares QE/UPF paths.
+The studies here have few tasks and one seed per panel. They support claims
+about the execution and qualification procedure and report the measured
+outcomes for these settings. Demonstrating a general benefit from adaptive
+allocation or donor transfer requires matched trials on more families and
+seeds, stronger fixed-engine competitors, and appropriate published
+potentials under comparable error budgets.
+
+The review package includes the exact program version, commands, checksummed
+protocols and outputs, and a script to reconstruct the tables. The
+higher-cost examples retain their raw QE logs for offline replay. External
+codes and reference datasets are attributed in the program records.
+Program material is available from the software repository and the
+accompanying review package. The archival program identifiers can be
+associated with these same checksums at deposit.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+OpenAI Codex assisted with drafting, source inspection, and the preparation
+of experiment and replay scripts. Reported measurements are computed from
+the archived solver outputs. The authors review and take responsibility for
+the submitted text and results.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

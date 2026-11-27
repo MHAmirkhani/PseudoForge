@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PseudoForge reference design report v1",
+  "type": "object",
+  "required": ["schema_version", "results", "selected", "test", "meets_reference_constraints"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "outcome": {
+      "enum": ["planned", "paused", "training", "heldout", "selected_qualified", "baseline_qualified", "no_verified_candidate"]
+    },
+    "selected": {"type": ["string", "null"]},
+    "meets_reference_constraints": {"type": "boolean"},
+    "test": {"$ref": "#/$defs/assessment"},
+    "baseline": {
+      "type": ["object", "null"],
+      "required": ["id", "qualified", "test"],
+      "properties": {
+        "id": {"type": "string"},
+        "qualified": {"type": "boolean"},
+        "test": {"$ref": "#/$defs/assessment"}
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"enum": ["evaluated", "failed"]},
+          "training": {"$ref": "#/$defs/assessment"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assessment": {
+      "type": ["object", "null"],
+      "required": ["passes"],
+      "properties": {
+        "passes": {"type": "boolean"},
+        "error": {"type": "string"},
+        "project": {"type": "string"},
+        "cost_seconds": {"type": "number", "minimum": 0},
+        "cpu_seconds": {"type": "number", "minimum": 0},
+        "wall_seconds": {"type": "number", "minimum": 0},
+        "worst_normalized_error": {"type": "number", "minimum": 0},
+        "convergence": {
+          "type": "object",
+          "required": ["passes"],
+          "properties": {"passes": {"type": "boolean"}}
+        }
+      }
+    }
+  }
+}

@@ -482,6 +482,77 @@ print('JOB DONE.')
                    for i, (p, c, e) in enumerate([(True, 1, .5), (True, 2, .6), (True, 3, .2), (False, .1, 2)])]
         self.assertEqual(design.pareto(results), ["0", "2"])
 
+    def test_verified_reboot_charges_time_and_keeps_completed_attempts(self):
+        report = {"results": [{"id": "completed"}],
+                  "search": {"training_core_hours": 0.01},
+                  "checkpoint": {"active": {"id": "running", "path": "running",
+                                               "phase": "training", "boot_id": "before", "machine_id": "local",
+                                               "started_unix": 10}, "interruptions": []},
+                  "resource_accounting": {"training_active_wall_seconds": 8}}
+        with patch.object(design, "boot_id", return_value="before"), patch.object(design, "machine_id", return_value="local"):
+            with self.assertRaisesRegex(ValueError, "verified system reboot"):
+                design.recover_attempt(report)
+        with patch.object(design, "boot_id", return_value="after"), patch.object(design, "machine_id", return_value="different"):
+            with self.assertRaisesRegex(ValueError, "verified system reboot"):
+                design.recover_attempt(report)
+        with patch.object(design, "boot_id", return_value="after"), patch.object(design, "machine_id", return_value="local"), patch.object(design.time, "time", return_value=200):
+            design.recover_attempt(report)
+        self.assertIsNone(report["checkpoint"]["active"])
+        interrupted = report["checkpoint"]["interruptions"][0]
+        self.assertEqual(interrupted["charged_training_wall_seconds"], 28)
+        self.assertIsNone(interrupted["cpu_seconds"])
+        self.assertEqual(report["resource_accounting"]["training_elapsed_core_hours"], 0.01)
+        self.assertEqual(report["results"], [{"id": "completed"}])
+
+    def test_end_to_end_baseline_is_locked_and_reported_when_selection_fails(self):
+        stock = self.protocol["candidates"][0]
+        stock["stock"] = True
+        self.protocol["selection"] = "accuracy"
+        self.protocol["candidates"].append({**stock, "id": "tuned", "stock": False, "ecutwfc": 40})
+        for case in self.protocol["benchmarks"]:
+            # Mock numerical values exercise report classification; this is a test fixture.
+            case["reference"]["kind"] = "converged-pseudopotential"
+        self.load()
+        solver = self.root / "pw-fixture"
+        solver.write_text("""#!/usr/bin/env python3
+import sys
+text = sys.stdin.read()
+tuned = 'ecutwfc=40,' in text
+force = (0.01 if tuned else 0) if '! test' in text else (0 if tuned else 0.0005)
+print('! total energy = -10 Ry')
+print('atom 1 type 1 force =', force, '0 0')
+print('JOB DONE.')
+""")
+        solver.chmod(0o755)
+        rc_file = self.root / "rc"
+        rc_file.touch()
+        env = dict(os.environ, PF_RC=str(rc_file), LD1_BIN=str(ROOT / "tests/mock/ld1.x"),
+                   MOCK_FAIL_ELEMENTS="", MOCK_FAIL_ALWAYS="")
+        output = self.root / "paired"
+        command = [str(ROOT / "pseudoforge"), "design", "-o", str(output)]
+        run = subprocess.run([*command, str(self.root / "protocol.json"), "--pw", str(solver)],
+                             env=env, text=True, capture_output=True, timeout=120)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        report = json.loads((output / "report.json").read_text())
+        self.assertEqual(report["selected"], "tuned")
+        self.assertEqual(report["baseline"]["id"], "si")
+        self.assertTrue(report["baseline"]["qualified"])
+        self.assertFalse(report["test"]["passes"])
+        self.assertEqual(report["outcome"], "baseline_qualified")
+        status = subprocess.run([*command, "--status"], capture_output=True, check=True, timeout=15)
+        self.assertEqual(json.loads(status.stdout)["outcome"], "baseline_qualified")
+
+    def test_expert_controls_expand_independent_native_axes(self):
+        settings = {}
+        design.portfolio_controls(settings, ["oncvpsp:nbas.s=8"],
+                                  ["oncvpsp:qcut.s=5.0,5.2", "oncvpsp:qcut.p=5.4,5.6"])
+        native = settings["overrides"]["oncvpsp"]
+        self.assertEqual(native["options"]["engine_options"], ["nbas.s=8"])
+        self.assertEqual(native["grid"]["engine_options"], [
+            ["qcut.s=5.0", "qcut.p=5.4"], ["qcut.s=5.0", "qcut.p=5.6"],
+            ["qcut.s=5.2", "qcut.p=5.4"], ["qcut.s=5.2", "qcut.p=5.6"],
+        ])
+
     def test_end_to_end_keeps_held_out_failure_and_never_certifies_synthetic_data(self):
         self.load()
         # This is an execution fixture, explicitly labelled synthetic-test.

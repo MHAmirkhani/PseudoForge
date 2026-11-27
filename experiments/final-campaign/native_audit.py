@@ -18,7 +18,7 @@ def check_report(evidence, report_path):
     checks = []
     for result in report["results"]:
         candidate = result["id"]
-        project = report_path.parent / candidate
+        project = report_path.parent / result.get("project", candidate)
         pseudos = result.get("pseudo_sha256", {})
         for filename, expected in pseudos.items():
             if sha256_file(project / "pseudos" / filename) != expected:
@@ -27,14 +27,18 @@ def check_report(evidence, report_path):
         stages = [result.get("training") or {}]
         if candidate == report.get("selected"):
             stages.append(report.get("test") or {})
+        baseline = report.get("baseline") or {}
+        if candidate == baseline.get("id") and candidate != report.get("selected"):
+            stages.append(baseline.get("test") or {})
         for stage in stages:
+            work_root = report_path.parent / stage["project"] if "project" in stage else project
             assessments = [("benchmarks", stage)]
             assessments.extend((f"convergence-{i}", entry.get("assessment", {}))
                                for i, entry in enumerate(stage.get("convergence", {}).get("levels", []), 1))
             for folder, assessment in assessments:
                 for case in assessment.get("cases", []):
                     for index, expected in enumerate(case["measurements"], 1):
-                        work = project / folder / case["id"] / str(index)
+                        work = work_root / folder / case["id"] / str(index)
                         input_path = work / "input.in"
                         output_path = work / "output.out"
                         template = input_path.read_text()

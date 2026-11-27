@@ -521,21 +521,27 @@ tui_design_from_selection() {
 tui_design() {
     local action protocol dir pw family=${1:-} wave rho budget
     local target=${2:-} functional=${3:-} relativity=${4:-}
+    local engines strategy scales limit fixed varied control
     local -a args=()
+    local -a controls=()
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
     if [ -n "$target" ]; then
         action=$(ui_menu "Reference design" \
-            "\nSearch compatible generators for $target, $family, $functional, $relativity.\nSupply reference data with the same theory.\n" 16 2 \
+            "\nSearch compatible generators for $target, $family, $functional, $relativity.\nSupply reference data with the same theory.\n" 18 4 \
             auto-plan "Preview compatible candidates" \
-            auto-run "Start a budgeted multi-engine search") || return 0
+            auto-run "Start a budgeted multi-engine search" \
+            auto-expert-plan "Choose engines and controls, then preview" \
+            auto-expert-run "Choose engines and controls, then run") || return 0
         args+=(--expect "$target" "$functional" "$relativity")
     else
         action=$(ui_menu "Reference design" \
-            "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 20 7 \
+            "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 22 9 \
             plan "Check a protocol without running solvers" \
             run "Run a protocol in a new project" \
             auto-plan "Discover and preview compatible engines" \
             auto-run "Discover and compare compatible engines" \
+            auto-expert-plan "Choose engines and controls, then preview" \
+            auto-expert-run "Choose engines and controls, then run" \
             status "Read an existing project's status" \
             resume "Resume an existing project" \
             help "Read protocol, manual controls and examples") || return 0
@@ -544,7 +550,7 @@ tui_design() {
     case $action in
         help)
             tui_help design ;;
-        plan|run|auto-plan|auto-run)
+        plan|run|auto-*)
             protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0
             if [ ! -f "$protocol" ]; then
                 ui_msg "Protocol not found" "Choose an existing JSON file." 8 62
@@ -559,6 +565,24 @@ tui_design() {
                 rho=$(ui_input "QE charge cutoff" "Common charge-density cutoff in Ry for the initial comparison." 9 80 "") || return 0
                 budget=$(ui_input "Training budget" "Maximum active single-core hours for the search." 9 80 "") || return 0
                 args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget")
+                if [[ "$action" = auto-expert-* ]]; then
+                    engines=$(ui_input "Engine list" "Comma-separated generator IDs, or blank to use the protocol." 10 80 "") || return 0
+                    [ -z "$engines" ] || args+=(--engines "$engines")
+                    strategy=$(ui_menu "Search strategy" "Choose how to spend the training budget." 15 5 \
+                        protocol "Use the protocol or its default" bayesian "Bayesian" adaptive "Adaptive" \
+                        uniform "Uniform" random "Seeded random") || return 0
+                    [ "$strategy" = protocol ] || args+=(--search-strategy "$strategy")
+                    scales=$(ui_input "Radius scales" "Comma-separated scales, stock for no default sweep, or blank for the protocol." 10 80 "") || return 0
+                    if [ "$scales" = stock ]; then args+=(--radius-scales ""); elif [ -n "$scales" ]; then args+=(--radius-scales "$scales"); fi
+                    limit=$(ui_input "Trial limit" "Maximum number of candidates. Blank uses the protocol." 10 80 "") || return 0
+                    [ -z "$limit" ] || args+=(--max-trials "$limit")
+                    fixed=$(ui_input "Fixed native controls" "Space-separated assignments, e.g. oncvpsp:qcut.s=5.12. Blank keeps the protocol." 11 80 "") || return 0
+                    read -r -a controls <<< "$fixed"
+                    for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
+                    varied=$(ui_input "Native search grid" "Space-separated axes, e.g. oncvpsp:qcut.p=5.0,5.4. Blank keeps the protocol." 11 80 "") || return 0
+                    read -r -a controls <<< "$varied"
+                    for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
+                fi
                 if ui_yesno "Radius transfer" "Allow one evidence-gated NC radius proposal across compatible engines? The protocol must include convergence checks and fixed valence." 12 76; then
                     args+=(--transfer-radii)
                 fi
