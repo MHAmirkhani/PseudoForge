@@ -2,6 +2,15 @@
 
 This plan takes the project from nine working atomic generators to a reproducible way to choose, tune, and verify a pseudopotential for a stated application. It covers native engine work, physical validation, the optimizer, every product surface, release engineering, and the CPC submission. It builds on the [historical release plan](final-release-plan.md) and the [engine-portfolio research proposal](engine-portfolio.md).
 
+> **Campaign update (2026-11-27)**: The pre-registered 6-block, 54-run scalar-PBE
+> multi-block campaign (`experiments/final-campaign/`, lock `2026-11-27T07:38:33Z`)
+> completed with verdict `positive_cpc`: `3/6` non-calibration blocks
+> (`beryllium-ld1-Be`, `beryllium-atompaw-Be`, `oxide-opium-O`) satisfied all
+> three held-out criteria across seeds, while `indium-opium-In`,
+> `telluride-opium-Te`, and `zinc-ld1-Zn` are recorded as non-qualifying blocks
+> alongside the offline replay bundle (`07f4c44aad60219f48c2c3f50e5f8afab89ceb3df09372d22bae7e9d91f188e7`).
+> See [Evidence status](evidence-status.md).
+
 ## Starting point and success criteria
 
 The 2026-11-24 checkout had `main` at `a4b241f`. The existing `v1.4.0` tag and local `origin/main` tracked `a48d905`. Resolve the public release and deployed website versions before choosing the next version. Preserve existing tags and both manuscript snapshots as historical evidence. Rebuild the submission from the exact new release candidate and its verified results.

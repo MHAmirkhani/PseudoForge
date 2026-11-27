@@ -1,8 +1,8 @@
 # PseudoForge Evidence Status and Scientific Ledger
 
-**Document status**: Frozen for v1.4.0 development  
-**Baseline date**: 2026-11-19  
-**Reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0`  
+**Document status**: Updated with pre-registered 6-block solid-state campaign (`positive_cpc`, lock `2026-11-27T07:38:33Z`)  
+**Baseline date**: 2026-11-27  
+**Baseline reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0` (historical v1.4.0 root; multi-block evidence archived in `experiments/final-campaign/`)  
 **Evidence root**: `/home/mammadzi/.codex/visualizations/2026/11/11/01a1ca5d-75d2-7eb3-bbc3-60e0b6ccaa8b/`
 
 ## Later qualification studies
@@ -63,6 +63,48 @@ dimers serve as pilots. Independent-family comparisons under matched budgets
 are tracked in the [CPC execution plan](cpc-execution-plan.md). Use the
 [reference-design guide](../how-to/reference-design.md) to reproduce the
 selection and numerical checks.
+
+## Pre-registered multi-block solid campaign (`positive_cpc`)
+
+Under `experiments/final-campaign/`, six non-calibration solid-state blocks
+(one training prototype and two held-out prototypes per block; 54 total runs
+across `uniform`, `bayesian`, and `donor` policies at seeds `37`, `73`, `109`
+pinned to single physical CPU cores) were locked at `2026-11-27T07:38:33Z`
+against ACWF PBE-v1 AE-average EOS and converged Elk 10.4.9 FP-LAPW+lo
+references (`96953342...78fea`).
+
+- **Overall verdict**: `positive_cpc` (`3 / 6` qualifying blocks passing all
+  three held-out gates simultaneously on `>= 2/3` seeds: max `|ΔE| < 5.0`
+  meV/atom, cutoff + `k_fine` drift `< 1.0` meV/atom, and optical-phonon force
+  improvement above combined QE numerical drift and AE reference uncertainty).
+- **Qualifying blocks (`3 / 6`)**:
+  - `oxide-opium-O` (`opium`, NC): stock failed at `6.867` meV/atom (`0.102`
+    drift); `uniform` and `donor` both passed `2/3` seeds via `ox-011` (`0.586`
+    meV/atom, `0.194` drift) and `bayesian` passed `1/3` (`ox-008`: `2.039`
+    meV/atom, `0.384` drift, resolved `zno_rs` and `zro2_fl` forces).
+  - `beryllium-ld1-Be` (`ld1`, NC): stock `0.946` meV/atom (`0.059` drift);
+    `uniform` passed `2/3` seeds via `be-015` (`2.977` meV/atom, `0.028` drift);
+    `bayesian` and `donor` recorded `0/3`.
+  - `beryllium-atompaw-Be` (`atompaw`, PAW): stock `3.637` meV/atom (`0.028`
+    drift); `donor` passed `2/3` (`bep-012` at `2.218` / `0.073`, `bep-018` at
+    `0.611` / `0.041`) and `uniform` passed `1/3` (`bep-018`); `bayesian` `0/3`.
+- **Non-qualifying blocks (`3 / 6`)**:
+  - `indium-opium-In` (`opium`, NC): stock `31.948` meV/atom (`0.229` drift);
+    `uniform` seed `37` passed (`in-013`, `2.138` / `0.242` meV/atom), while
+    `donor` (`ACCEPT_COMPATIBLE_DONORS` from `telluride-opium-Te`, distance
+    `1.57`) converged `3/3` seeds to `in-017` (`15.707` / `0.206` meV/atom,
+    resolving `inn_zb` forces `+0.005710` vs `0.000383` unc but failing the
+    `< 5.0` energy gate).
+  - `telluride-opium-Te` (`opium`, NC): stock `9.799` meV/atom (`0.041`
+    drift); `uniform` seed `73` passed (`te-007`, `0.696` / `0.043` meV/atom;
+    seed `109` selected `te-007` on training and timed out at the locked `900s`
+    held-out `znte_zb_dp` limit); `bayesian` and `donor` (`ACCEPT_COMPATIBLE_DONORS`
+    from `indium-opium-In`) recorded `0/3`.
+  - `zinc-ld1-Zn` (`ld1`, NC): stock `22.190` meV/atom (`0.274` drift); `0/3`
+    across all three policies within the `0.45` core-hour budget.
+- **Reproducible bundle**: `PseudoForge-final-campaign-evidence.tar.gz`
+  (188 files, SHA-256 `07f4c44aad60219f48c2c3f50e5f8afab89ceb3df09372d22bae7e9d91f188e7`,
+  clean-extract offline replay verified).
 
 ---
 
