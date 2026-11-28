@@ -29,6 +29,70 @@ and relativity into the same procedure. The protocol must match those choices.
 Ordinary generation runs the requested recipe. `optimise` runs an atomic
 radius sweep. Design writes its chosen candidates in its own output project.
 
+## Start from an element
+
+```bash
+pseudoforge design --target Si --plan -o ./si-plan
+pseudoforge design --target Si --budget-core-hours 0.5 -o ./si-design
+```
+
+The first run downloads and verifies a pinned ACWF all-electron dataset. The
+runner caches it, fingerprints it in the archived protocol and writes the
+Quantum ESPRESSO inputs itself. The automatic reference covers scalar PBE
+compression energies of cubic elemental phases. Diamond, FCC and BCC
+are the default training, qualification and audit phases, respectively.
+Use `--phases` to choose three different supported phases or `--reference-cache`
+to point to a verified copy for offline use. Use `--valence` to specify the
+intended partition for elements without a default or when you want to
+include semicore shells. See the [ACWF dataset](https://archive.materialscloud.org/records/yf0rj-w3r97).
+
+The search considers NC, US and PAW by default, subject to installed
+generators and compatibility. It proposes bounded changes and some
+coupled controls, uses its training results to allocate remaining trials, and
+retains a stock comparator. It reads the stock ONCVPSP channel cutoffs and
+USPP inner augmentation radius when preparing the search axes. Override the
+candidate set with `--families`,
+`--engines`, `--fixed-native` or `--vary-native`. Use `--auto-probes`
+to enable these built-in probes on a user-supplied protocol. The normal
+generation wizard can launch the automatic search from a scalar PBE
+selection. In the main terminal menu select **Reference design**, then
+**Preview an automatic ACWF reference search** or **Run an automatic ACWF
+reference search**.
+
+## Screen all compatible native generators
+
+```bash
+pseudoforge design --target Si --native-screen --xc pbe --rel scalar \
+  --plan -o ./si-native-plan
+pseudoforge design --target Si --native-screen --xc pbe --rel scalar \
+  --budget-core-hours 0.5 -o ./si-native
+pseudoforge design --target He --native-screen --xc pz --rel full \
+  --engines adpack --rebuild-variant adpack -o ./he-source-build
+```
+
+Use this path to probe generators without a QE or material reference. It
+starts from each compatible native stock recipe, varies supported controls
+and saves decks, outputs, failures and diagnostics. For example, it reads
+the stock ONCVPSP channel cutoffs, USPP inner augmentation radius, FHI98PP
+matching radii or ADPACK radial grid and proposes values above and below the
+recorded numbers. If an initial radius sweep finds both failed and successful
+generation, it also tests the midpoint at the nearest observed boundary
+when the budget permits. This path can include
+FHI98PP CPI, refitted GTH and ADPACK VPS. Its rankings are confined to
+matched atomic diagnostics within a generator. Choose **Probe compatible
+generators with native atomic checks** in the terminal for the same workflow.
+
+Use `--rebuild-variant ENGINE` to build a source variant under the run
+directory using the normal builder and bundled patches. Build tools and
+dependencies must already be available. Use
+`--binary-variant ENGINE:LABEL=EXECUTABLE` to add a previously compiled
+upstream or experimental version. Each option may be repeated. The report
+includes executable, native input and output fingerprints and compares each
+variant using the stock input. Source improvements are explicit patches
+reviewed and built through the engine's supported build process. Pass
+`--rebuild-variant all` to queue the included engines. The stock trial of
+each arm runs before any rebuild, and the native time budget includes builds.
+
 ## Automatic engine discovery
 
 Use a protocol containing the training and held-out references and a
@@ -124,6 +188,19 @@ charges each to the existing training budget and candidate limit. Records
 in `search.decisions` carry the donor ID and applied scale. Rank the
 recipient using its own measurements. The map currently supports only the
 three NC paths listed above.
+
+`--transfer-native` enables the broader, exact mapping and is the default
+for adaptive and Bayesian `--target` searches. It can carry one or several
+jointly measured changes from a donor. It supports dimensionless matching
+radius scales for NC (`ld1`, ONCVPSP, OPIUM, APE), US (`ld1`, USPP), and
+PAW (`ld1`, AtomPAW). The mapper also handles s, p or d local channels for
+NC (`ld1`, ONCVPSP, APE), and switching NLCC on or off for NC (`ld1`,
+ONCVPSP, APE) and US (`ld1`, USPP). Donor and recipient must pass
+the theory, valence and convergence checks. A recipient can get up to two
+mapped trials and must earn its own ranking. A mapped trial that shows its
+own resolved gain can nominate the controls for another eligible generator
+within the same budget. Exact controls that lack a
+validated shared meaning stay in the native search for their own engine.
 
 ### Recommend an evaluated finalist
 

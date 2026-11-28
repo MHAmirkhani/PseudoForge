@@ -130,7 +130,9 @@ WORKFLOWS
     optimise sweeps radii using atomic checks on supported engines.
     design runs a separate, opt-in search with your training and held-out
     references in Quantum ESPRESSO. It writes candidates to its own project.
-    Use design --auto for compatible engine discovery. See design --help.
+    Use design --auto for compatible engine discovery, design --target Si
+    for an automatic reference, or add --native-screen for atomic checks.
+    See design --help.
 
 BEHAVIOUR
         --resume / --no-resume      skip elements already finished (default: on)

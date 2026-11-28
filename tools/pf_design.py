@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Run a separate local pseudopotential search with an explicit reference protocol.
+"""Run a local pseudopotential search from an element or a reference protocol.
 
 Generation stays in the Bash core. QE measures the same physical observables
-for every candidate. A candidate is selected using training cases only; held
-out cases are evaluated once after that decision and cannot change the choice.
-Supports explicit grid, seeded random, uniform, cost-aware adaptive UCB,
-and conditional Gaussian-process (GP-UCB) strategies with checkpoint/resume,
-file locking, and SHA-256 protocol validation.
-
-training_core_hours is single-logical-CPU active training wall time enforced
-by CPU affinity. It is not a scheduler reservation; cluster-accounting
-adapters are future work.
+for compatible candidates. Training freezes a choice or a shortlist.
+Qualification may rank the shortlist, and a separate audit tests the locked
+recommendation. Native screening runs atomic checks and source comparisons.
 """
 from __future__ import annotations
 
@@ -23,7 +17,7 @@ import json
 import math
 import os
 import platform
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 import random
 import re
@@ -34,6 +28,7 @@ import signal
 import statistics
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,10 +177,64 @@ def convergence_settings(protocol):
             previous = current
 
 
+# Bounded changes supported by the native writers. Differences in the
+# meaning of an engine's controls stay in its own search space.
+NATIVE_PROBES = {
+    "oncvpsp": ("nlcc", ("off", "on")),
+    "uspp": ("nlcc", ("off", "on")),
+    "fhi98pp": ("engine_options", (["scheme=tm"], ["scheme=ham"])),
+    "opium": ("engine_options", (["method=tm"], ["method=kerker"])),
+    "gth": ("engine_options", (["fit.eigenvalue_weight=0.85"], ["fit.eigenvalue_weight=1.15"],
+                               ["fit.charge_weight=0.85"], ["fit.charge_weight=1.15"])),
+    "atompaw": ("engine_options", (["paw.shape=Besselshape"], ["paw.shape=SINC2"])),
+    "ape": ("engine_options", (["scheme=tm"], ["scheme=ham"])),
+    "adpack": ("engine_options", (["grid.num=8000"], ["grid.num=12000"])),
+}
+
+
+def automatic_probes(engine, family, options, scales, *, radius=True):
+    axis = NATIVE_PROBES.get(engine)
+    if engine == "ld1":
+        axis = ("lloc", (0, 1)) if family == "nc" else ("which_augfun", ("BESSEL", "AE"))
+    radii = [{**options, "rcut_scale": s} for s in scales] if radius and "rcut_scale" not in options else []
+    variants = []
+    if axis:
+        key, values = axis
+        if key not in options:
+            variants = [{**options, key: value} for value in values]
+    distinct = [probe for probe in variants if probe != options]
+    # Include a coupled run of each axis with one radius probe.
+    combinations = [{**probe, "rcut_scale": radii[0]["rcut_scale"]}
+                    for probe in distinct] if radii and len(radii) > 1 else []
+    return radii + distinct + combinations
+
+
+def material_numeric_probes(protocol, stock):
+    """Read quantitative native defaults while freezing the QE candidate pool."""
+    if stock["engine"] not in ("oncvpsp", "uspp") or "engine_options" in stock["options"]:
+        return []
+    from pf_native_screen import measured_probes
+
+    with TemporaryDirectory(prefix="pseudoforge-native-stock-") as directory:
+        project = Path(directory) / "stock"
+        command = generation_args(protocol, stock, project)
+        try:
+            process = subprocess.run([*command, "--dry-run"], capture_output=True, timeout=60)
+            if process.returncode:
+                return []
+            return [{**stock["options"], **probe} for probe in
+                    measured_probes(stock["engine"], protocol["element"], project)]
+        except (ValueError, OSError, subprocess.TimeoutExpired):
+            return []
+
+
 def automatic_portfolio(protocol, settings):
     """Build QE candidates from the local generation registry and CLI validator."""
     keys(settings, {"families", "engines", "ecutwfc", "ecutrho", "radius_scales", "overrides",
-                    "training_core_hours", "max_trials", "transfer_radii", "transfer_exact", "strategy"}, "portfolio")
+                    "training_core_hours", "max_trials", "transfer_radii", "transfer_exact", "strategy",
+                    "auto_probes", "transfer_native"}, "portfolio")
+    if type(settings.get("auto_probes", False)) is not bool:
+        raise ValueError("portfolio auto_probes must be a boolean")
     families = settings.get("families")
     if not isinstance(families, list) or not families or any(f not in ("nc", "us", "paw") for f in families):
         raise ValueError("portfolio families must be a list containing nc, us or paw")
@@ -271,6 +320,16 @@ def automatic_portfolio(protocol, settings):
                     varied = {**grid, "engine_options": combined}
                     variant["options"] = {k: v for k, v in stock["options"].items() if k != "engine_options"}
                 candidates.append({**variant, "grid": varied})
+            elif settings.get("auto_probes"):
+                probes = automatic_probes(name, family, stock["options"], scales, radius=radius_mode == "native")
+                probes.extend(material_numeric_probes(protocol, stock))
+                for i, options in enumerate(probes, 1):
+                    probe = {**variant, "id": f"{arm}-probe-{i:02d}", "options": options}
+                    reason = command_refusal(generation_args(protocol, probe, ROOT / "unused-design-preview"))
+                    if reason is None:
+                        candidates.append(probe)
+                    else:
+                        excluded.append({"engine": name, "family": family, "reason": f"{probe['id']}: {reason}"})
             elif scales and radius_mode == "native" and "rcut_scale" not in stock["options"]:
                 candidates.append({**variant, "grid": {"rcut_scale": scales}})
     if not candidates:
@@ -370,6 +429,8 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
             protocol["search"]["transfer_radii"] = settings["transfer_radii"]
         if "transfer_exact" in settings:
             protocol["search"]["transfer_exact"] = settings["transfer_exact"]
+        if "transfer_native" in settings:
+            protocol["search"]["transfer_native"] = settings["transfer_native"]
     candidates = protocol.get("candidates")
     if not isinstance(candidates, list) or not candidates or len(candidates) > 256:
         raise ValueError("provide 1..256 candidate definitions")
@@ -427,7 +488,7 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
             expanded.append(item)
     if "search" in protocol:
         search = protocol["search"]
-        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours", "transfer_radii", "transfer_exact"}, "search")
+        keys(search, {"strategy", "seed", "max_trials", "training_wall_seconds", "training_core_hours", "transfer_radii", "transfer_exact", "transfer_native"}, "search")
         if search.get("strategy") not in ("random", "uniform", "adaptive", "bayesian"):
             raise ValueError("search strategy must be random, uniform, adaptive or bayesian")
         if type(search.get("transfer_radii", False)) is not bool:
@@ -436,6 +497,10 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
             raise ValueError("transfer_exact must be a boolean")
         if search.get("transfer_exact") and not search.get("transfer_radii"):
             raise ValueError("exact radius transfer requires transfer_radii")
+        if type(search.get("transfer_native", False)) is not bool:
+            raise ValueError("transfer_native must be a boolean")
+        if search.get("transfer_native") and not search.get("transfer_exact"):
+            raise ValueError("native control transfer requires transfer_exact")
         if search.get("transfer_radii") and (
             search["strategy"] not in ("adaptive", "bayesian") or "convergence" not in protocol
             or "valence_electrons" not in protocol
@@ -444,7 +509,7 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
         if type(search.get("seed")) is not int or not 0 <= search["seed"] < 2**64:
             raise ValueError("seeded search requires an unsigned 64-bit seed")
         if search.get("transfer_exact"):
-            expanded = attach_radius_maps(expanded)
+            expanded = attach_control_maps(expanded) if search.get("transfer_native") else attach_radius_maps(expanded)
             if discover:
                 search["max_trials"] = min(cap if cap is not None else len(expanded), len(expanded))
         if type(search.get("max_trials")) is not int or not 1 <= search["max_trials"] <= len(expanded):
@@ -1028,15 +1093,74 @@ def attach_radius_maps(candidates):
     return candidates + extra
 
 
-def transfer_proposal(arms, results, fraction, *, exact=False, blocked=()):
-    """Prioritize a preregistered NC radius trial using resolved training evidence."""
-    # These three NC paths expose a multiplicative matching-radius control.
-    # A direction is a search hint, and each recipient keeps its own deck.
+CONTROL_MAPS = {
+    "rcut_scale": {"nc": {"ld1", "oncvpsp", "opium", "ape"},
+                   "us": {"ld1", "uspp"}, "paw": {"ld1", "atompaw"}},
+    "lloc": {"nc": {"ld1", "oncvpsp", "ape"}},
+    "nlcc": {"nc": {"ld1", "oncvpsp", "ape"}, "us": {"ld1", "uspp"}},
+}
+
+
+def portable_control(arm, key, value):
+    if arm[0] not in CONTROL_MAPS.get(key, {}).get(arm[1], set()):
+        return False
+    if key == "rcut_scale":
+        return type(value) in (int, float) and 0.8 <= value <= 1.2 and value != 1
+    if key == "lloc":
+        return type(value) is int and 0 <= value <= 2
+    return value in ("on", "off")
+
+
+def control_probe(candidate, baseline):
+    if any(candidate.get(k) != baseline.get(k) for k in ("profile", "params", "ecutwfc", "ecutrho")):
+        return ()
+    base, current = baseline["options"], candidate["options"]
+    if base.keys() - current.keys():
+        return ()
+    changes = tuple(sorted((k, v) for k, v in current.items() if base.get(k) != v))
+    arm = candidate["engine"], candidate["family"]
+    return changes if changes and all(portable_control(arm, k, v) for k, v in changes) else ()
+
+
+def attach_control_maps(candidates):
+    """Predeclare exact one- or multi-control variants in compatible native decks."""
+    stocks = {(c["engine"], c["family"]): c for c in candidates if c.get("stock")}
+    probes = defaultdict(set)
+    existing = defaultdict(set)
+    for candidate in candidates:
+        arm = candidate["engine"], candidate["family"]
+        if arm in stocks and (signature := control_probe(candidate, stocks[arm])):
+            existing[arm].add(signature)
+            if not candidate.get("transfer_only"):
+                probes[arm].add(signature)
+    names = {c["id"] for c in candidates}
+    extra = []
+    for arm, stock in sorted(stocks.items()):
+        eligible = {
+            signature for donor, signatures in probes.items() if arm[0] != donor[0] and arm[1] == donor[1]
+            for signature in signatures if all(portable_control(arm, key, value) and
+            stock["options"].get(key) != value for key, value in signature)
+        }
+        for i, signature in enumerate(sorted(eligible), 1):
+            if signature in existing[arm]:
+                continue
+            name = f"{arm[0]}-{arm[1]}-control-map-{i:03d}"
+            if name in names:
+                raise ValueError(f"candidate id reserved for native transfer: {name}")
+            extra.append({**stock, "id": name, "stock": False, "transfer_only": True,
+                          "options": {**stock["options"], **dict(signature)}})
+    if len(candidates) + len(extra) > 256:
+        raise ValueError("candidate grid plus native maps exceeds 256; narrow the search")
+    return candidates + extra
+
+
+def transfer_proposal(arms, results, fraction, *, exact=False, native=False, blocked=()):
+    """Prioritize a preregistered recipient trial using resolved training evidence."""
     stock = {}
     for result in results:
         candidate = result["candidate"]
-        if candidate.get("stock") and candidate["family"] == "nc":
-            stock[candidate["engine"]] = result
+        if candidate.get("stock"):
+            stock[candidate["engine"], candidate["family"]] = result
 
     def score(result):
         assessment = result["training"]
@@ -1051,32 +1175,34 @@ def transfer_proposal(arms, results, fraction, *, exact=False, blocked=()):
     choices = []
     for donor in results:
         candidate = donor["candidate"]
-        engine = candidate["engine"]
-        baseline = stock.get(engine)
-        if (candidate["family"] != "nc" or engine not in RADIUS_ENGINES or not resolved(baseline)
-                or not resolved(donor) or candidate.get("transfer_only")):
+        engine, family = candidate["engine"], candidate["family"]
+        baseline = stock.get((engine, family))
+        if not resolved(baseline) or not resolved(donor) or (candidate.get("transfer_only") and not native):
             continue
-        scale = radius_probe(candidate, baseline["candidate"], exact=exact)
-        if scale is None:
+        if not native and (family != "nc" or engine not in RADIUS_ENGINES):
             continue
-        offset = scale - 1
+        probe = (control_probe(candidate, baseline["candidate"]) if native
+                 else radius_probe(candidate, baseline["candidate"], exact=exact))
+        if not probe:
+            continue
         base_error, base_drift = score(baseline)
         donor_error, donor_drift = score(donor)
         excess = base_error - donor_error - base_drift - donor_drift
         if excess <= 0.05:
             continue
         for arm, pending in arms.items():
-            if (arm[0] == engine or arm[0] not in RADIUS_ENGINES or arm[1] != "nc" or arm in blocked
-                    or not resolved(stock.get(arm[0]))):
+            if arm[0] == engine or arm[1] != family or arm in blocked or not resolved(stock.get(arm)):
+                continue
+            if not native and arm[0] not in RADIUS_ENGINES:
                 continue
             for position, (recipient, _) in enumerate(pending):
-                target_scale = radius_probe(recipient, stock[arm[0]]["candidate"], exact=exact)
-                if target_scale is None:
+                target = (control_probe(recipient, stock[arm]["candidate"]) if native
+                          else radius_probe(recipient, stock[arm]["candidate"], exact=exact))
+                if not target:
                     continue
-                shift = target_scale - 1
-                matches = target_scale == scale if exact else offset * shift > 0
+                matches = target == probe if exact else (probe - 1) * (target - 1) > 0
                 if matches:
-                    choices.append((excess, -abs(shift - offset), donor["id"], arm, position))
+                    choices.append((excess, 0 if exact else -abs(target - probe), donor["id"], arm, position))
     return max(choices) if choices else None
 
 
@@ -1095,6 +1221,7 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
         else:
             regular.append((candidate, command))
     exact = search.get("transfer_exact", False)
+    native = search.get("transfer_native", False)
     seeded = order_trials(regular, {**search, "strategy": "random", "max_trials": len(regular)})
     for candidate, command in seeded:
         arm = candidate["engine"], candidate["family"]
@@ -1105,18 +1232,20 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
     for index in range(search["max_trials"]):
         untried = [arm for arm in arms if not rewards[arm]]
         proposal = None
-        transferred = {(entry["engine"], entry["family"]) for entry in decisions if "transfer" in entry}
+        transferred = Counter((entry["engine"], entry["family"]) for entry in decisions if "transfer" in entry)
+        blocked = {arm for arm, count in transferred.items() if count >= (2 if native else 1)}
         available = arms if not exact else {arm: [*arms.get(arm, []), *reserves.get(arm, [])]
                                             for arm in dict.fromkeys((*arms, *reserves))}
         if not untried and search.get("transfer_radii") and (exact or not transferred):
             proposal = transfer_proposal(available, results[:index], convergence_fraction,
-                                         exact=exact, blocked=transferred)
+                                         exact=exact, native=native, blocked=blocked)
         if untried:
             arm = untried[0]
             reason = {"stage": "initial exploration"}
         elif proposal:
             excess, _, donor_id, arm, position = proposal
-            reason = {"stage": "radius transfer trial", "transfer": {"donor_id": donor_id, "resolved_margin": excess}}
+            reason = {"stage": "native control transfer trial" if native else "radius transfer trial",
+                      "transfer": {"donor_id": donor_id, "resolved_margin": excess}}
         elif not arms:
             break
         else:
@@ -1136,7 +1265,11 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
                 reserves[arm].remove((candidate, command))
             else:
                 del arms[arm][position]
-            if exact:
+            if native:
+                stock = next(row[0] for row in regular if row[0].get("stock") and
+                             (row[0]["engine"], row[0]["family"]) == arm)
+                reason["transfer"].update(mode="exact native controls", applied_controls=dict(control_probe(candidate, stock)))
+            elif exact:
                 reason["transfer"].update(mode="exact relative radius scale",
                                           applied_scale=candidate["options"]["rcut_scale"])
         elif search.get("strategy") == "bayesian" and observed[arm]:
@@ -1738,21 +1871,32 @@ def design_run(args, output, check_stop):
                 report["search"]["planned_order"] = [candidate["id"] for candidate, _ in order_trials(trials, search)]
             if args.plan:
                 previews = []
+                refusals = []
                 regular = [trial for trial in trials if not trial[0].get("transfer_only")]
                 reserves = [trial for trial in trials if trial[0].get("transfer_only")]
                 preview_search = {**search, "strategy": "uniform"} if adaptive else search
                 for candidate, command in [*order_trials(regular, preview_search), *reserves]:
                     preview = output / "previews" / candidate["id"]
                     command = command[:-1] + [str(preview), "--dry-run"]
-                    execute(command, ROOT, output / (candidate["id"] + ".preview.log"), env,
-                            protocol["timeout_seconds"], check_stop=check_stop)
+                    try:
+                        execute(command, ROOT, output / (candidate["id"] + ".preview.log"), env,
+                                protocol["timeout_seconds"], check_stop=check_stop)
+                    except ValueError as error:
+                        probe = f"{candidate['engine']}-{candidate['family']}-probe-"
+                        if not (candidate.get("transfer_only") or
+                                ("portfolio_discovery" in protocol and candidate["id"].startswith(probe))):
+                            raise
+                        refusals.append({"id": candidate["id"], "error": str(error)})
+                        continue
                     previews.append({"id": candidate["id"], "project": str(preview)})
                 report["search"]["trial_order"] = [preview["id"] for preview in previews]
                 if adaptive:
                     report["search"]["preview_schedule"] = "uniform preview; actual allocation depends on training results"
                 report["previews"] = previews
+                report["preview_refusals"] = refusals
                 save_report(path, report)
-                print(f"Validated {len(commands)} candidates and {len(protocol['benchmarks'])} cases; planned trials: {len(previews)}; report: {path}")
+                print(f"Checked {len(commands)} candidates and {len(protocol['benchmarks'])} cases; "
+                      f"generated {len(previews)} plan decks, refused {len(refusals)}; report: {path}")
                 return 0
             if adaptive:
                 report["search"]["decisions"] = []
@@ -1809,19 +1953,33 @@ def design_run(args, output, check_stop):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
+        prog="pseudoforge design",
         description=__doc__,
-        epilog="training_core_hours is single-logical-CPU active training wall time enforced by CPU affinity. It is not a scheduler reservation; cluster-accounting adapters are future work."
+        epilog="Material searches count active elapsed training time on a single logical CPU. "
+               "Native screens count elapsed time including requested source builds."
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true", help="validate inputs without running solvers")
     mode.add_argument("--resume", action="store_true", help="continue a checkpoint from its archived inputs")
     mode.add_argument("--status", action="store_true", help="print checkpoint progress as JSON")
     parser.add_argument("protocol", type=Path, nargs="?")
+    parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
+    parser.add_argument("--native-screen", action="store_true", help="run automatic native probing for --target without a material reference")
+    parser.add_argument("--binary-variant", action="append", default=[], metavar="ENGINE:LABEL=EXECUTABLE",
+                        help="compare an alternate compiled engine under matched native inputs in --native-screen")
+    parser.add_argument("--rebuild-variant", action="append", default=[], metavar="ENGINE|all",
+                        help="rebuild an engine under an isolated prefix and compare it in --native-screen")
+    parser.add_argument("--xc", help="exchange-correlation functional for --native-screen")
+    parser.add_argument("--rel", choices=("nonrel", "scalar", "full"), help="relativity for --native-screen")
+    parser.add_argument("--phases", help="comma-separated training, qualification and audit structures for --target")
+    parser.add_argument("--valence", type=float, help="override the intended valence count for --target")
+    parser.add_argument("--reference-cache", type=Path, help="location of the pinned ACWF JSON cache for --target")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--pw", help="QE executable (defaults to PW_BIN or pw.x on new runs)")
     parser.add_argument("--auto", action="store_true", help="discover installed QE-compatible candidates for a reference protocol")
-    parser.add_argument("--families", help="comma-separated formulations for --auto (nc,us,paw)")
-    parser.add_argument("--engines", help="optional comma-separated generator allowlist for --auto")
+    parser.add_argument("--auto-probes", action="store_true", help="propose additional engine-native and coupled parameter changes")
+    parser.add_argument("--families", help="comma-separated formulations to consider (nc,us,paw)")
+    parser.add_argument("--engines", help="optional comma-separated generator allowlist")
     parser.add_argument("--ecutwfc", type=float, help="common initial QE wavefunction cutoff in Ry for --auto")
     parser.add_argument("--ecutrho", type=float, help="common initial QE charge cutoff in Ry for --auto")
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
@@ -1835,12 +1993,31 @@ def main(argv=None):
                         help="vary an engine-specific control for --auto")
     parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
     parser.add_argument("--transfer-exact", action="store_true", help="map resolved NC radius scales onto recipient-native decks for --auto")
+    parser.add_argument("--transfer-native", action="store_true", help="transfer resolved controls between compatible native QE generator/formulation pairs")
     parser.add_argument("--qualify-top", type=int, help="evaluate up to N training finalists plus stock and recommend a qualified result")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     needs_protocol = not (args.resume or args.status)
-    if bool(args.protocol) != needs_protocol:
-        parser.error("provide a protocol for a new run, or use --resume or --status with an output directory")
+    if int(bool(args.protocol)) + int(bool(args.target)) != int(needs_protocol):
+        parser.error("provide a protocol or --target for a new run, or use --resume or --status")
+    if (args.phases or args.reference_cache or args.valence is not None) and not args.target:
+        parser.error("--phases, --valence and --reference-cache require --target")
+    if (args.xc or args.rel or args.binary_variant or args.rebuild_variant) and not args.native_screen:
+        parser.error("native-theory and binary comparison options require --native-screen; ACWF --target uses scalar PBE")
+    if args.native_screen and (not args.target or args.phases or args.reference_cache or args.valence is not None
+                               or args.qualify_top is not None or args.pw or args.ecutwfc is not None
+                               or args.ecutrho is not None or args.transfer_exact or args.transfer_radii or args.transfer_native
+                               or args.fixed_native or args.vary_native or args.radius_scales is not None
+                               or args.search_strategy):
+        parser.error("--native-screen uses --target and native search bounds. Use a material design for QE or transfer options.")
+    if args.target and not args.native_screen:
+        args.auto = True
+        if args.qualify_top is None:
+            args.qualify_top = 3
+        if args.qualify_top == 0:
+            parser.error("--target uses a separate audit and requires --qualify-top of at least one")
+        if not any((args.transfer_radii, args.transfer_exact, args.transfer_native)):
+            args.transfer_native = args.search_strategy in (None, "adaptive", "bayesian")
     auto_settings = {"ecutwfc": args.ecutwfc, "ecutrho": args.ecutrho,
                      "training_core_hours": args.budget_core_hours, "max_trials": args.max_trials,
                      "strategy": args.search_strategy}
@@ -1850,15 +2027,25 @@ def main(argv=None):
         auto_settings["families"] = [family.strip() for family in args.families.split(",")]
     if args.engines is not None:
         auto_settings["engines"] = [engine.strip() for engine in args.engines.split(",")]
-    if args.transfer_radii or args.transfer_exact:
+    if args.transfer_radii or args.transfer_exact or args.transfer_native:
         auto_settings["transfer_radii"] = True
-    if args.transfer_exact:
+    if args.transfer_exact or args.transfer_native:
         auto_settings["transfer_exact"] = True
+    if args.transfer_native:
+        auto_settings["transfer_native"] = True
     auto_settings = {key: value for key, value in auto_settings.items() if value is not None}
+    if args.target and not args.native_screen:
+        auto_settings.setdefault("families", ["nc", "us", "paw"])
+        auto_settings.setdefault("ecutwfc", 90.0)
+        auto_settings.setdefault("ecutrho", 4 * auto_settings["ecutwfc"]
+                                 if auto_settings["families"] == ["nc"] else 10 * auto_settings["ecutwfc"])
+        auto_settings.setdefault("training_core_hours", 0.25)
+    if args.auto_probes or args.target:
+        auto_settings["auto_probes"] = True
     has_overrides = args.fixed_native or args.vary_native
     if (args.auto or auto_settings or has_overrides or args.expect or args.qualify_top is not None) and not needs_protocol:
         parser.error("automatic discovery and reference checks apply only to a new run or plan")
-    if (auto_settings or has_overrides) and not args.auto:
+    if (auto_settings or has_overrides) and not (args.auto or args.native_screen):
         parser.error("automatic discovery options require --auto")
     args.auto_settings = auto_settings if args.auto else None
     output = args.output.resolve()
@@ -1872,6 +2059,20 @@ def main(argv=None):
             raise ValueError("output must be a directory")
         output.mkdir(parents=True, exist_ok=True)
     with lock_run(output), capture_stop() as check_stop:
+        if args.native_screen:
+            from pf_native_screen import run
+            return run(sys.modules[__name__], args, output, auto_settings, check_stop)
+        if args.target:
+            from pf_auto_reference import prepare
+            if any(output.iterdir()):
+                raise ValueError("output must be a new or empty directory; existing runs are never removed")
+            phases = [s.strip().lower() for s in (args.phases or "diamond,fcc,bcc").split(",")]
+            wave = finite(auto_settings["ecutwfc"], "ecutwfc", positive=True)
+            rho = finite(auto_settings["ecutrho"], "ecutrho", positive=True)
+            with TemporaryDirectory(prefix="pseudoforge-reference-") as temporary:
+                args.protocol = prepare(Path(temporary), args.target, phases, args.valence,
+                                        wave=wave, rho=rho, cache=args.reference_cache)
+                return design_run(args, output, check_stop)
         return design_run(args, output, check_stop)
 
 

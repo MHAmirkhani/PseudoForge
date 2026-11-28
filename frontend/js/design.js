@@ -8,10 +8,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (className) node.className = className;
     return node;
   };
-  const intro = make('p', 'Choose candidates, structures, reference values and error limits in the protocol. Training selects the candidate. The held-out calculation checks the locked choice.');
+  const intro = make('p', 'Start from an element using the ACWF all-electron reference, or supply your own protocol.');
   const guide = make('a', 'Protocol format and worked example'); guide.href = '/docs/how-to/reference-design/';
   const custom = make('a', 'Explore engine-specific physics controls'); custom.href = '/customize/';
-  const editor = make('section'); editor.append(make('h2', 'Prepare a local run'));
+  const automatic = make('section');
+  automatic.append(make('h2', 'Start from an element'),
+    make('p', 'Run locally with your installed generators. The ACWF search uses scalar PBE and Quantum ESPRESSO. Native screening uses each generator’s atomic checks.'),
+    make('pre', 'pseudoforge design --target Si --plan -o si-plan\npseudoforge design --target Si -o si-design\npseudoforge design --target Si --native-screen -o si-native'));
+  const editor = make('section'); editor.append(make('h2', 'Use a custom protocol'));
   const uploadLabel = make('label', 'Load a protocol JSON file');
   const upload = make('input'); upload.type = 'file'; upload.accept = '.json,application/json'; upload.id = 'design-protocol-file';
   uploadLabel.append(upload);
@@ -57,12 +61,40 @@ document.addEventListener('DOMContentLoaded', () => {
   editor.append(uploadLabel, label, textarea, notice, save,
     make('pre', 'pseudoforge design protocol.json --plan -o design-plan\npseudoforge design protocol.json --pw /path/to/pw.x -o design-run\npseudoforge design --status -o design-run\npseudoforge design --resume -o design-run'));
   const results = make('section'); results.append(make('h2', 'Inspect a run'));
-  const reportLabel = make('label', 'Load report.json');
+  const reportLabel = make('label', 'Load report.json or native-screen.json');
   const reportFile = make('input'); reportFile.type = 'file'; reportFile.accept = '.json,application/json'; reportFile.id = 'design-report-file';
   reportLabel.append(reportFile);
   const view = make('div'); view.id = 'design-results'; view.setAttribute('aria-live', 'polite');
+  const renderNative = report => {
+    if (report.version !== 1 || !Array.isArray(report.arms)
+        || !report.arms.every(arm => arm && typeof arm.engine === 'string' && typeof arm.family === 'string')) {
+      throw new Error('Choose a PseudoForge native screen report with engine and formulation pairs.');
+    }
+    view.replaceChildren(make('p', report.plan_only ? 'Native generation plan' : 'Native atomic screening'));
+    for (const arm of report.arms) {
+      const details = make('details');
+      const trials = Array.isArray(arm.trials) ? arm.trials.filter(trial => typeof trial?.id === 'string') : [];
+      const generated = trials.filter(trial => trial.status === 'generated').length;
+      details.append(make('summary', `${arm.engine} / ${arm.family} (${arm.format})${report.plan_only ? '' : ` · ${generated}/${trials.length} generated`}`));
+      const comparison = arm.atomic_comparison;
+      if (Number.isFinite(comparison?.screening_reduction_percent)) {
+        details.append(make('p', `Matched atomic error reduction: ${comparison.screening_reduction_percent.toFixed(2)}% · ${comparison.selected}`));
+      }
+      const list = make('ul');
+      for (const trial of trials) {
+        const settings = Object.entries(trial.options || {}).map(([key, value]) => key + '=' + value).join(', ');
+        list.append(make('li', [trial.id, trial.status, settings, trial.error || trial.output].filter(Boolean).join(' · ')));
+      }
+      if (list.childElementCount) details.append(list);
+      view.append(details);
+    }
+    for (const item of Array.isArray(report.excluded) ? report.excluded : []) {
+      if (typeof item?.reason === 'string') view.append(make('p', `${item.engine} / ${item.family} · ${item.reason}`, 'hint'));
+    }
+  };
   const renderReport = text => {
     const report = JSON.parse(text);
+    if (report?.mode === 'native-screen') return renderNative(report);
     if (!report || report.schema_version !== 1 || !Array.isArray(report.results)
         || !report.results.every(row => row && typeof row.id === 'string')) {
       throw new Error('Choose a PseudoForge design report with candidate IDs.');
@@ -106,8 +138,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (Number.isFinite(charged)) details.append(make('p', 'Charged elapsed core-hours: ' + charged.toPrecision(4)));
       if (typeof search.stop_reason === 'string') details.append(make('p', search.stop_reason));
       const order = make('ol');
+      const transfers = new Map((Array.isArray(search.decisions) ? search.decisions : [])
+        .filter(decision => typeof decision?.transfer?.donor_id === 'string')
+        .map(decision => [decision.id, decision.transfer]));
       for (const id of Array.isArray(search.trial_order) ? search.trial_order : []) {
-        if (typeof id === 'string') order.append(make('li', id));
+        if (typeof id !== 'string') continue;
+        const transfer = transfers.get(id);
+        const controls = transfer?.applied_controls || (transfer?.applied_scale ? {rcut_scale: transfer.applied_scale} : {});
+        const settings = Object.entries(controls).map(([key, value]) => key + '=' + value).join(', ');
+        order.append(make('li', transfer ? [id + ' ← ' + transfer.donor_id, settings].filter(Boolean).join(' · ') : id));
       }
       if (order.childElementCount) details.append(order);
       view.append(details);
@@ -190,5 +229,5 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   reportFile.addEventListener('change', () => read(reportFile, renderReport,
     message => view.replaceChildren(make('p', message, 'error'))));
-  results.append(reportLabel, view); host.append(intro, guide, make('p'), custom, editor, results); validate();
+  results.append(reportLabel, view); host.append(intro, guide, make('p'), custom, automatic, editor, results); validate();
 });

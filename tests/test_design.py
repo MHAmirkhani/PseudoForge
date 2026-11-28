@@ -15,6 +15,10 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
+sys.path.insert(0, str(ROOT / "tools"))
+import pf_auto_reference
+from pf_native_screen import measured_probes, refine_radius
+
 spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_design.py")
 design = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(design)
@@ -60,6 +64,52 @@ class PairedEvidenceTests(unittest.TestCase):
         failed = paired.paired_result(default, trial(1.0, 0.1, passes=False))
         self.assertIsNone(failed["improvement_percent"])
         self.assertEqual(paired.paired_result(default, None)["outcome"], "no_feasible_alternative")
+
+
+class AutomaticReferenceTests(unittest.TestCase):
+    def test_catalog_builds_distinct_splits_and_refuses_corrupt_cache(self):
+        with tempfile.TemporaryDirectory() as work:
+            directory = Path(work)
+            cached = directory / "cache.json"
+            fits = {f"Si-X/{phase}": {"min_volume": 20, "bulk_modulus_ev_ang3": .6, "bulk_deriv": 4}
+                    for phase in ("Diamond", "FCC", "BCC")}
+            raw = json.dumps({"BM_fit_data": fits,
+                              "num_atoms_in_sim_cell": dict(zip(fits, (2, 1, 1)))}).encode()
+            cached.write_bytes(raw)
+            with patch.object(pf_auto_reference, "SHA256", design.hashlib.sha256(raw).hexdigest()):
+                path = pf_auto_reference.prepare(
+                    directory, "Si", ["diamond", "fcc", "bcc"], None, wave=90, rho=360, cache=cached)
+                protocol = json.loads(path.read_text())
+                self.assertEqual(protocol["valence_electrons"], 4)
+                self.assertEqual([(c["split"], c["group"]) for c in protocol["benchmarks"][::2]],
+                                 [("train", "diamond"), ("test", "fcc"), ("audit", "bcc")])
+                self.assertGreater(protocol["benchmarks"][1]["reference"]["energy_Ry"], 0)
+                cached.write_bytes(b"{}")
+                with self.assertRaisesRegex(ValueError, "checksum"):
+                    pf_auto_reference.fetch_reference(cached)
+
+    def test_numeric_probes_use_values_from_the_stock_input(self):
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work)
+            inputs = project / "inputs"
+            inputs.mkdir()
+            (inputs / "He.adpack.inp").write_text("grid.num 15000\n")
+            (inputs / "Si.dat").write_text("# l, rc, ep, ncon, nbas, qcut\n0 1.4 -0.1 3 7 5.0\n")
+            self.assertEqual(measured_probes("adpack", "He", project),
+                             [{"engine_options": ["grid.num=12000"]}, {"engine_options": ["grid.num=18000"]}])
+            self.assertEqual(measured_probes("oncvpsp", "Si", project),
+                             [{"engine_options": ["qcut.s=4.5"]}, {"engine_options": ["qcut.s=5.5"]}])
+
+    def test_native_radius_refines_a_measured_boundary(self):
+        def row(name, options, status):
+            return {"id": name, "binary_variant": None, "options": options, "status": status}
+
+        outcomes = [row("stock", {}, "failed"), row("probe-01", {"rcut_scale": .96}, "generated"),
+                    row("probe-02", {"rcut_scale": 1.04}, "failed")]
+        self.assertEqual(refine_radius(outcomes), {"options": {"rcut_scale": .98},
+                                                  "generated_scale": .96, "refused_scale": 1.0})
+        outcomes[0]["status"] = outcomes[2]["status"] = "generated"
+        self.assertIsNone(refine_radius(outcomes))
 
 
 class DesignTests(unittest.TestCase):
@@ -218,6 +268,45 @@ class DesignTests(unittest.TestCase):
         replay = []
         list(design.adaptive_trials(trials, {**search, "transfer_exact": True}, results, replay, 0.2))
         self.assertEqual(replay, decisions)
+
+    def test_transfer_combined_controls_preserves_recipient_family_and_stock(self):
+        def stock(engine, family):
+            return {"id": engine + "-" + family, "engine": engine, "family": family,
+                    "profile": engine, "options": {}, "stock": True}
+
+        donor = stock("ld1", "nc")
+        nc = stock("oncvpsp", "nc")
+        us = stock("uspp", "us")
+        options = {"rcut_scale": .94, "lloc": 1, "nlcc": "off"}
+        tuned = {**donor, "id": "measured", "options": options, "stock": False}
+        no_map = {**donor, "id": "local", "options": {"rcloc": .94}, "stock": False}
+        regular = [donor, tuned, no_map, nc, us]
+        mapped = design.attach_control_maps(regular)
+        self.assertEqual(design.attach_control_maps(mapped), mapped)
+        self.assertEqual(len(mapped), len(regular) + 1)
+        self.assertEqual(mapped[-1]["options"], options)
+        self.assertEqual(mapped[-1]["engine"], "oncvpsp")
+        self.assertEqual(mapped[-1]["profile"], nc["profile"])
+        self.assertTrue(mapped[-1]["transfer_only"])
+        self.assertEqual(nc["options"], {})
+
+    def test_mapped_winner_can_donate_to_another_compatible_engine(self):
+        def result(engine, name, score, *, scale=None, mapped=False):
+            level = {edge: {"worst_normalized_drift": .02} for edge in ("from_base", "from_previous")}
+            return {"id": name, "candidate": {"id": name, "engine": engine, "family": "nc",
+                                             "stock": scale is None, "transfer_only": mapped,
+                                             "options": {} if scale is None else {"rcut_scale": scale}},
+                    "training": {"worst_normalized_error": score, "convergence": {"passes": True, "levels": [level]}}}
+
+        first = result("opium", "opium-base", 1.0)
+        probe = result("opium", "opium-small", .8, scale=.95)
+        second = result("oncvpsp", "oncv-base", 1.2)
+        winner = result("oncvpsp", "oncv-mapped", .6, scale=.95, mapped=True)
+        third = result("ld1", "ld1-base", .9)
+        receiver = result("ld1", "ld1-mapped", 0, scale=.95, mapped=True)["candidate"]
+        proposal = design.transfer_proposal(
+            {("ld1", "nc"): [(receiver, None)]}, [first, probe, second, winner, third], .2, exact=True, native=True)
+        self.assertEqual(proposal[-3:], ("oncv-mapped", ("ld1", "nc"), 0))
 
     def test_shortlist_locks_only_one_candidate_for_independent_audit(self):
         cases = [{"split": "test"}, {"split": "audit"}]

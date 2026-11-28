@@ -1,0 +1,89 @@
+"""Matched native atomic diagnostics shared by the runner and benchmark examples."""
+from bisect import bisect_right
+import math
+import re
+import statistics
+
+NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][-+]?\d+)?"
+
+
+def fhi_scattering(project, element):
+    directory = project / "tests" / f"{element}.fhi"
+    if not (directory / "pslp.out").is_file():
+        return {}
+    diagnostic = (directory / "pslp.out").read_text(errors="replace")
+    radius = re.search(r"logarithmic derivatives: at radius =\s*(" + NUMBER + ")", diagnostic)
+    if not radius:
+        return {}
+    verdict = (project / "tests/transferability.tsv").read_text()
+    if "reported no ghost states" not in verdict:
+        return {}
+    result = {}
+    for file in sorted(directory.glob("fort.7[0-4]")):
+        channel = file.name[-1]
+        reference = [tuple(map(float, row.split())) for row in
+                     (directory / f"fort.6{channel}").read_text().splitlines() if row.strip()]
+        energies = [energy for energy, _ in reference]
+        differences = []
+        for row in file.read_text().splitlines():
+            if not row.strip():
+                continue
+            energy, derivative = map(float, row.split())
+            index = bisect_right(energies, energy)
+            if not -0.5 <= energy <= 0.5 or not 0 < index < len(reference):
+                continue
+            x0, y0 = reference[index - 1]
+            x1, y1 = reference[index]
+            phase0 = math.atan(y0)
+            phase = phase0 + math.remainder(math.atan(y1) - phase0, math.pi) * (energy - x0) / (x1 - x0)
+            differences.append(math.remainder(math.atan(derivative) - phase, math.pi))
+        if differences:
+            result[channel] = {"samples": len(differences),
+                               "rms_radians": math.sqrt(statistics.mean(value * value for value in differences))}
+    return {"phase_comparison": {"energy_window_Ha": [-0.5, 0.5],
+                                 "radius_bohr": float(radius[1]), "channels": result}}
+
+
+
+def atomic_comparison(engine, trials, stock_id="default"):
+    """Compare native atomic diagnostics at the same sampled scope."""
+    baseline = trials[0]
+    metric, matched = None, []
+    if engine == "adpack" and baseline.get("max_integrated_logderivative_error") is not None:
+        metric = "max_integrated_logderivative_error"
+        matched = [(row[metric], row["id"]) for row in trials if row.get(metric) is not None
+                   and row["channel_count"] == baseline["channel_count"]
+                   and row["logderivative_nonconvergence_count"] == 0]
+    if engine == "fhi98pp" and baseline.get("phase_comparison", {}).get("channels"):
+        metric = "worst_channel_rms_phase_error_radians"
+        reference = baseline["phase_comparison"]
+        samples = {name: row["samples"] for name, row in reference["channels"].items()}
+        for row in trials:
+            phase = row.get("phase_comparison", {})
+            channels = phase.get("channels", {})
+            if (phase.get("radius_bohr"), phase.get("energy_window_Ha"),
+                    {name: chan["samples"] for name, chan in channels.items()}) == (
+                        reference["radius_bohr"], reference["energy_window_Ha"], samples):
+                matched.append((max(chan["rms_radians"] for chan in channels.values()), row["id"]))
+    if not matched or not any(name == stock_id for _, name in matched):
+        return None
+    base = next(value for value, name in matched if name == stock_id)
+    best, name = min(matched, key=lambda pair: (pair[0], pair[1] != stock_id, pair[1]))
+    return {"scope": "same-atom native diagnostic", "metric": metric, "baseline": base,
+            "selected": name, "value": best, "screening_reduction_percent": 100 * (base - best) / base if base > 0 else None}
+
+def native_diagnostics(engine, project, element):
+    if engine == "fhi98pp":
+        return fhi_scattering(project, element)
+    if engine == "adpack":
+        file = project / "logs" / f"{element}.log"
+        if not file.is_file():
+            return {}
+        log = file.read_text(errors="replace")
+        values = re.findall(r"I0, dif of log deris for all electrons\s*=\s*(" + NUMBER + ")", log)
+        return {"max_integrated_logderivative_error": max(float(value.replace("D", "E").replace("d", "e"))
+                                                           for value in values) if values else None,
+                "channel_count": len(values),
+                "logderivative_nonconvergence_count": log.count("in LogDeriF.c"),
+                "scope": "same-atom integrated native diagnostic over the input energy grid"}
+    return {}

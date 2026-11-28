@@ -469,7 +469,7 @@ tui_main() {
             24 17 \
             guided   "Generate -- guided, layer by layer" \
             quick    "Generate -- I know what I want" \
-            design   "Reference design -- search a local protocol" \
+            design   "Reference design -- automatically search compatible engines" \
             recipe   "Start from a recipe saved earlier" \
             advanced "Advanced options are $([ "$TUI_ADVANCED" = 1 ] && echo shown || echo hidden)" \
             tools    "Advisory, provenance, coverage, and more" \
@@ -521,27 +521,38 @@ tui_design_from_selection() {
 tui_design() {
     local action protocol dir pw family=${1:-} wave rho budget
     local target=${2:-} functional=${3:-} relativity=${4:-}
-    local engines strategy scales limit fixed varied control
+    local engines strategy scales limit fixed varied control valence
     local -a args=()
     local -a controls=()
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
     if [ -n "$target" ]; then
+        if [ "$functional" = pbe ] && [ "$relativity" = scalar ]; then
+            controls=(catalog-plan "Preview an automatic ACWF reference search"
+                      catalog-run "Run an automatic ACWF reference search")
+        fi
         action=$(ui_menu "Reference design" \
-            "\nSearch compatible generators for $target, $family, $functional, $relativity.\nSupply reference data with the same theory.\n" 18 4 \
+            "\nSearch compatible generators for $target, $family, $functional, $relativity.\n" 20 7 \
+            "${controls[@]}" \
+            native-run "Probe compatible generators with native atomic checks" \
             auto-plan "Preview compatible candidates" \
             auto-run "Start a budgeted multi-engine search" \
             auto-expert-plan "Choose engines and controls, then preview" \
             auto-expert-run "Choose engines and controls, then run") || return 0
-        args+=(--expect "$target" "$functional" "$relativity")
+        if [[ "$action" = auto-* ]]; then
+            args+=(--expect "$target" "$functional" "$relativity")
+        fi
     else
         action=$(ui_menu "Reference design" \
-            "\nSearch candidates against supplied Quantum ESPRESSO references.\nThe protocol defines the training and held-out cases.\n" 22 9 \
+            "\nCompare native recipes or choose an all-electron reference.\n" 23 12 \
             plan "Check a protocol without running solvers" \
             run "Run a protocol in a new project" \
             auto-plan "Discover and preview compatible engines" \
             auto-run "Discover and compare compatible engines" \
             auto-expert-plan "Choose engines and controls, then preview" \
             auto-expert-run "Choose engines and controls, then run" \
+            catalog-plan "Preview an automatic ACWF reference search" \
+            catalog-run "Run an automatic ACWF reference search" \
+            native-run "Probe compatible generators with native atomic checks" \
             status "Read an existing project's status" \
             resume "Resume an existing project" \
             help "Read protocol, manual controls and examples") || return 0
@@ -550,6 +561,33 @@ tui_design() {
     case $action in
         help)
             tui_help design ;;
+        catalog-plan|catalog-run|native-run)
+            if [ -z "$target" ]; then
+                target=$(ui_input "Element" "Enter one chemical symbol." 9 74 Si) || return 0
+            fi
+            [ -n "$target" ] || return 0
+            args+=(--target "$target")
+            if [ -z "$family" ]; then
+                family=$(ui_input "Formulations" "Enter nc, us, paw or a comma-separated list." 9 75 nc,us,paw) || return 0
+            fi
+            [ -z "$family" ] || args+=(--families "$family")
+            if [ "$action" = native-run ]; then
+                if [ -z "$functional" ]; then
+                    functional=$(ui_input "Functional" "Native exchange-correlation identifier." 9 75 pbe) || return 0
+                fi
+                if [ -z "$relativity" ]; then
+                    relativity=$(ui_menu "Relativity" "Choose the atomic treatment." 14 3 \
+                        scalar "Scalar relativistic" full "Fully relativistic" nonrel "Nonrelativistic") || return 0
+                fi
+                args+=(--native-screen --xc "$functional" --rel "$relativity")
+            else
+                valence=$(ui_input "Valence partition" "Enter the number of valence electrons, or leave blank to use the catalog default." 10 76 "") || return 0
+                [ -z "$valence" ] || args+=(--valence "$valence")
+            fi
+            [ "$action" != catalog-plan ] || args+=(--plan)
+            budget=$(ui_input "Training budget" "Hours for the local search. Leave blank for its default." 9 75 "") || return 0
+            [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
+            ;;
         plan|run|auto-*)
             protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0
             if [ ! -f "$protocol" ]; then
@@ -583,8 +621,8 @@ tui_design() {
                     read -r -a controls <<< "$varied"
                     for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
                 fi
-                if ui_yesno "Radius transfer" "Allow evidence-gated transfer of NC radius scales to other compatible engines? Requires convergence checks and fixed valence." 12 76; then
-                    args+=(--transfer-exact)
+                if [[ ${strategy:-} != uniform && ${strategy:-} != random ]] && ui_yesno "Parameter transfer" "Share mapped controls between compatible generators when benchmarks show a resolved gain? Requires convergence checks and fixed valence." 12 76; then
+                    args+=(--transfer-native)
                 fi
             fi
             if [[ "$action" = *plan ]]; then

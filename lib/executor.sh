@@ -455,6 +455,10 @@ exec_fhi98pp() {
                 cp -f "$wd/fort.20" "$wd/fort.22" "$wd/fort.37" "$evidence/" &&
                 sed '1,11d' "$cpi" > "$evidence/fort.31" ||
                 warn "$el: could not archive the native fhi98PP analyzer inputs"
+            if [ -s "$wd/fort.23" ]; then
+                cp -f "$wd/fort.23" "$evidence/fhipp.out" ||
+                    warn "$el: could not archive the fhi98PP generator report"
+            fi
         fi
         EXEC_NOTE="${EXEC_NOTE:+$EXEC_NOTE; }written as .cpi (ABINIT-compatible)"
         printf '%s\n' "$cpi"

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Discover all compatible native engine/formulation pairs, screen bounded
+  changes, and compare isolated source builds or alternate binaries.
+- Start from an element using a SHA-pinned ACWF all-electron catalog and
+  transfer independently tested shared NC, US and PAW controls.
 - Rank a frozen shortlist against qualification cases, return the verified
   recommendation and native settings, and optionally audit the locked choice.
 - Apply a resolved NC donor radius scale to the recipient's own native deck

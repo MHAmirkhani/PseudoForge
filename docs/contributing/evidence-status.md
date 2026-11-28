@@ -8,6 +8,31 @@ to the corresponding evidence archive.
 
 ## Later qualification studies
 
+### Automatic references and native parameter screening
+
+An element-only Si test loaded the pinned ACWF scalar PBE reference, built
+six QE cases from three cubic phases, and ran through qualification. Under
+the 0.32 active single-core-hour training cap, six stock trials completed.
+None of the three finalists qualified on FCC, so the run returned no
+recommendation. The native smoke matrix used supported recipes for all
+nine installed generators. It produced artifacts in 24 of 27 attempts.
+APE rejected its Si stock and 1.04 radius-scale attempts for ghost states.
+The 0.96 probe and its automatically proposed 0.98 midpoint both generated
+UPFs. These generation checks establish feasibility at the tested settings.
+
+For scalar PW Si, FHI98PP derived radius probes from its generator report.
+Increasing the native radii by 4% reduced the worst-channel RMS phase error
+from 0.010068 to 0.009638 rad (4.27%) on matched atomic diagnostics.
+For He, the rebuilt ADPACK and upstream executable produced identical VPS
+bytes with the valid stock input, and both radial-grid probes had a higher
+native error than stock. Eight engines completed isolated rebuilds and
+produced files with inputs matching their installed counterparts. The
+`ld1` screen used an alternate packaged QE release for its same-input
+comparison. These native observations do not measure errors in solids.
+In the separate QE oxide replay, `--transfer-native` selected the
+same OPIUM-to-ONCVPSP 0.84 radius mapping and qualified and audited the
+reconstructed candidate.
+
 ### Exact cross-engine oxygen radius mapping and final recommendation
 
 A retrospective run trained on BeO and qualified candidates on CaO

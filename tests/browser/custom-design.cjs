@@ -133,6 +133,15 @@ const {AxeBuilder} = require('@axe-core/playwright');
     await page.getByText('Declared baseline stock · qualified on the same held-out cases.', {exact: true}).waitFor();
     await page.getByText('Recommended potential stock · qualified on the supplied cases.', {exact: true}).waitFor();
     assert.equal(await page.getByText('stock/pseudos/O.UPF', {exact: true}).isVisible(), true);
+    const native = {mode: 'native-screen', version: 1, arms: [{engine: 'adpack', family: 'nc', format: 'openmx',
+      atomic_comparison: {selected: 'probe-01', screening_reduction_percent: 4.27},
+      trials: [{id: 'probe-01', status: 'generated', options: {engine_options: ['grid.num=12000']},
+        output: 'adpack-nc/probe-01/pseudos/He.vps'}]}]};
+    await uploadedReport.setInputFiles({name: 'native-screen.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(native))});
+    await page.getByText('adpack / nc (openmx) · 1/1 generated', {exact: true}).click();
+    assert.equal(await page.getByText('Matched atomic error reduction: 4.27% · probe-01', {exact: true}).isVisible(), true);
+    assert.match(await page.locator('#design-results').innerText(), /grid.num=12000/);
     const designViolations = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(designViolations.violations.map(v => v.id), [], 'design page accessibility');
     for (const route of ['/customize/', '/design/', '/repair/']) {
@@ -144,6 +153,6 @@ const {AxeBuilder} = require('@axe-core/playwright');
       assert.ok(widths[0] <= widths[1], `horizontal overflow on ${route}: ${widths}`);
     }
     assert.deepEqual(errors, []);
-    console.log('PASS: native controls, command effects, engine changes, protocol export, synthetic report scope, safe report rendering, mobile layout and WCAG checks.');
+    console.log('PASS: native controls, command effects, engine changes, protocol export, report scope, native report rendering, mobile layout and WCAG checks.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

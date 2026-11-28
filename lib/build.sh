@@ -63,8 +63,17 @@ build_missing_tools() {
         have python3 || missing="$missing python3"
     fi
     case "$engine" in
-        ''|all|oncvpsp|fhi98pp)
+        ''|all)
             have unzip || have bsdtar || missing="$missing unzip"
+            ;;
+        oncvpsp)
+            [ -f "${ONCVPSP_SRC_DIR:-}/src/oncvpsp.F90" ] ||
+                have unzip || have bsdtar || missing="$missing unzip"
+            ;;
+        fhi98pp)
+            [ -f "${FHI98PP_SRC_DIR:-}/src/fhipp.f" ] ||
+                [ -f "${FHI98PP_ROOT:-}/src/fhipp.f" ] ||
+                have unzip || have bsdtar || missing="$missing unzip"
             ;;
     esac
     # cpp is only needed by ONCVPSP, but it comes with gcc everywhere
@@ -90,6 +99,10 @@ build_have_lapack() {
 # nobody has to trust it blindly.
 # ---------------------------------------------------------------------------
 build_install_deps() {
+    if [ "${PF_BUILD_ISOLATED:-0}" = 1 ]; then
+        error "isolated source comparison is missing: $(build_missing_tools "${2:-}")"
+        return 1
+    fi
     local assume_yes=${1:-} eng=${2:-} missing cmd pkgs reply
     missing=$(build_missing_tools "$eng")
     if [ -z "$missing" ]; then
@@ -272,6 +285,18 @@ build_verify_archive() {
 #
 # Echoes the directory to build in.
 # ---------------------------------------------------------------------------
+build_source_tree() {
+    local source=$1 build=$2 isolated
+    if [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+        printf '%s\n' "$source"
+        return 0
+    fi
+    isolated=$build/pf-isolated-source
+    mkdir -p "$isolated" || return 1
+    cp -RL -- "$source/." "$isolated/" || return 1
+    printf '%s\n' "$isolated"
+}
+
 build_prepare_src() {
     local eng=$1 marker=${2:-}
     local build var cand d ar src base file url
@@ -282,7 +307,7 @@ build_prepare_src() {
     cand=${!var:-}
     if [ -n "$cand" ] && { [ -z "$marker" ] || [ -e "$cand/$marker" ]; }; then
         debug "$eng: using the configured source tree $cand"
-        printf '%s\n' "$cand"; return 0
+        build_source_tree "$cand" "$build"; return $?
     fi
 
     # 1. search local paths (unpacked source trees)
@@ -292,7 +317,11 @@ build_prepare_src() {
             [ -d "$d" ] || continue
             if src=$(build_find_srcdir "$d" "$marker" 2>/dev/null); then
                 debug "$eng: found an unpacked source tree at $src"
-                printf '%s\n' "$src"; return 0
+                if [ "$d" = "$build" ]; then
+                    printf '%s\n' "$src"
+                    return 0
+                fi
+                build_source_tree "$src" "$build"; return $?
             fi
         done
     elif [ -d "$build" ]; then
@@ -694,7 +723,7 @@ build_find_cmake() {
 }
 
 build_libxc() {
-    local src cm log prefix rc
+    local src cm log prefix rc cm_build=build
     prefix=$(eng_prefix)
     log=$(eng_builddir)/libxc-build.log
     mkdir -p "$(eng_builddir)"
@@ -712,9 +741,10 @@ build_libxc() {
         error "libxc source not found (expected an archive named ${ENG_SRC[libxc]:-libxc-*.tar.gz})"
         return 1
     }
+    [ "${PF_BUILD_ISOLATED:-0}" != 1 ] || cm_build=pf-cmake-build
 
     info "configuring libxc (log: $log)"
-    ( cd "$src" && "$cm" -S . -B build \
+    ( cd "$src" && "$cm" -S . -B "$cm_build" \
         -DCMAKE_INSTALL_PREFIX="$prefix" \
         -DENABLE_FORTRAN=ON -DBUILD_SHARED_LIBS=ON \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF ) > "$log" 2>&1
@@ -722,11 +752,11 @@ build_libxc() {
     [ $rc -eq 0 ] || { error "libxc configure failed -- see $log"; tail -15 "$log" | pf_emit_stream debug; return 1; }
 
     info "compiling libxc"
-    ( cd "$src" && "$cm" --build build --parallel "$(build_jobs)" ) >> "$log" 2>&1
+    ( cd "$src" && "$cm" --build "$cm_build" --parallel "$(build_jobs)" ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "libxc build failed -- see $log"; tail -15 "$log" | pf_emit_stream debug; return 1; }
 
-    ( cd "$src" && "$cm" --install build ) >> "$log" 2>&1 || {
+    ( cd "$src" && "$cm" --install "$cm_build" ) >> "$log" 2>&1 || {
         error "libxc install failed -- see $log"; return 1; }
 
     [ -f "$prefix/include/xc_f03_lib_m.mod" ] || {
@@ -757,7 +787,7 @@ build_have_libxc() {
 # syntax errors without it.
 # ---------------------------------------------------------------------------
 build_atompaw() {
-    local src cm log prefix rc
+    local src cm log prefix rc cm_build=build
     prefix=$(eng_prefix)
     log=$(eng_builddir)/atompaw-build.log
     mkdir -p "$(eng_builddir)"
@@ -769,9 +799,10 @@ build_atompaw() {
     fi
 
     src=$(build_prepare_src atompaw "src/atompaw_prog.F90") || return 1
+    [ "${PF_BUILD_ISOLATED:-0}" != 1 ] || cm_build=pf-cmake-build
 
     info "configuring AtomPAW (log: $log)"
-    ( cd "$src" && "$cm" -S . -B build \
+    ( cd "$src" && "$cm" -S . -B "$cm_build" \
         -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_Fortran_FLAGS="-O2 -ffree-line-length-none -fallow-argument-mismatch" \
       ) > "$log" 2>&1
@@ -779,15 +810,15 @@ build_atompaw() {
     [ $rc -eq 0 ] || { error "AtomPAW configure failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     info "compiling AtomPAW"
-    ( cd "$src" && "$cm" --build build --parallel "$(build_jobs)" ) >> "$log" 2>&1
+    ( cd "$src" && "$cm" --build "$cm_build" --parallel "$(build_jobs)" ) >> "$log" 2>&1
     rc=$?
-    [ $rc -eq 0 ] && [ -x "$src/build/src/atompaw" ] || {
+    [ $rc -eq 0 ] && [ -x "$src/$cm_build/src/atompaw" ] || {
         error "AtomPAW build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     mkdir -p "$(eng_bindir)"
-    cp "$src/build/src/atompaw" "$(eng_bindir)/atompaw" || return 1
-    [ -x "$src/build/src/atompaw_aeonly" ] && \
-        cp "$src/build/src/atompaw_aeonly" "$(eng_bindir)/atompaw_aeonly"
+    cp "$src/$cm_build/src/atompaw" "$(eng_bindir)/atompaw" || return 1
+    [ -x "$src/$cm_build/src/atompaw_aeonly" ] && \
+        cp "$src/$cm_build/src/atompaw_aeonly" "$(eng_bindir)/atompaw_aeonly"
     pf_config_set ATOMPAW_BIN "$(eng_bindir)/atompaw"
     pf_config_set ATOMPAW_ROOT "$src"
     ATOMPAW_BIN=$(eng_bindir)/atompaw
@@ -820,7 +851,7 @@ build_find_ninja() {
 }
 
 build_ape() {
-    local src cm nj log prefix rc
+    local src cm nj log prefix rc cm_build=build
     prefix=$(eng_prefix)
     log=$(eng_builddir)/ape-build.log
     mkdir -p "$(eng_builddir)"
@@ -837,10 +868,11 @@ build_ape() {
 
     src=$(build_prepare_src ape "src/ape.F90" 2>/dev/null) || \
     src=$(build_prepare_src ape "CMakeLists.txt") || return 1
+    [ "${PF_BUILD_ISOLATED:-0}" != 1 ] || cm_build=pf-cmake-build
 
     info "configuring APE (log: $log)"
     ( cd "$src" && PKG_CONFIG_PATH="$prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
-      "$cm" -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM="$nj" \
+      "$cm" -S . -B "$cm_build" -G Ninja -DCMAKE_MAKE_PROGRAM="$nj" \
         -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_PREFIX_PATH="$prefix" -DGSL_ROOT_DIR="$prefix" -DLibxc_ROOT="$prefix" \
         -DCMAKE_C_FLAGS="-O2 -std=gnu17 -fcommon -Wno-implicit-function-declaration -Wno-int-conversion" \
@@ -850,13 +882,13 @@ build_ape() {
     [ $rc -eq 0 ] || { error "APE configure failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     info "compiling APE"
-    ( cd "$src" && "$cm" --build build --parallel "$(build_jobs)" ) >> "$log" 2>&1
+    ( cd "$src" && "$cm" --build "$cm_build" --parallel "$(build_jobs)" ) >> "$log" 2>&1
     rc=$?
-    [ $rc -eq 0 ] && [ -x "$src/build/ape" ] || {
+    [ $rc -eq 0 ] && [ -x "$src/$cm_build/ape" ] || {
         error "APE build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     mkdir -p "$(eng_bindir)"
-    cp "$src/build/ape" "$(eng_bindir)/ape" || return 1
+    cp "$src/$cm_build/ape" "$(eng_bindir)/ape" || return 1
     pf_config_set APE_BIN "$(eng_bindir)/ape"
     pf_config_set APE_ROOT "$src"
     APE_BIN=$(eng_bindir)/ape
