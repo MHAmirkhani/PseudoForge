@@ -356,7 +356,7 @@ ib_build() {
     if [ "$eng" = oncvpsp ]; then
         ib_oncv_overrides "$deck" || return 1
     fi
-    physics_apply "$eng" "$el" "$deck" || return 1
+    [ "$eng" = ld1 ] || physics_apply "$eng" "$el" "$deck" || return 1
     if [ "$eng" = adpack ]; then physics_adpack_check "$deck" || return 1; fi
     while IFS= read -r key; do
         [ "$key" = author ] || [ "$key" = variant ] || [ -z "${SPEC[$key]:-}" ] || overrides="$overrides $key"

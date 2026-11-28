@@ -1,4 +1,8 @@
 # engine	key	type	minimum-or-enum	maximum	unit	description
+ld1	projector.shift.s	number	-20	20	Ry	Shift existing unoccupied s-channel reference energies
+ld1	projector.shift.p	number	-20	20	Ry	Shift existing unoccupied p-channel reference energies
+ld1	projector.shift.d	number	-20	20	Ry	Shift existing unoccupied d-channel reference energies
+ld1	projector.shift.f	number	-20	20	Ry	Shift existing unoccupied f-channel reference energies
 oncvpsp	qcut.s	positive	0	1000	bohr^-1	Residual kinetic energy optimization wavevector (s)
 oncvpsp	ncon.s	integer	3	5	count	Continuity constraints (s)
 oncvpsp	nbas.s	integer	5	10	count	Optimization basis size (s; coupled to ncon and nproj)
@@ -26,6 +30,14 @@ uspp	tol	positive	0	1	native	Atomic SCF tolerance in paired AE and pseudo inputs
 uspp	damp	positive	0	1	fraction	Atomic SCF damping in paired AE and pseudo inputs
 fhi98pp	scheme	enum	tm,ham	-	-	Troullier-Martins or Hamann pseudization
 opium	method	enum	opt,kerker,tm,rrkj	-	-	Native pseudization construction (rrkj is an alias for opt)
+opium	opt.qcut.s	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the s channel
+opium	opt.qcut.p	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the p channel
+opium	opt.qcut.d	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the d channel
+opium	opt.qcut.f	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the f channel
+opium	opt.nbasis.s	integer	3	30	count	Optimization basis size in the s channel
+opium	opt.nbasis.p	integer	3	30	count	Optimization basis size in the p channel
+opium	opt.nbasis.d	integer	3	30	count	Optimization basis size in the d channel
+opium	opt.nbasis.f	integer	3	30	count	Optimization basis size in the f channel
 gth	atom.rcov	positive	0	100	bohr	Atomic covalent reference radius
 gth	atom.rprb	positive	0	200	bohr	Atomic confinement/probe radius
 gth	atom.rmax	positive	0	1000	bohr	Atomic radial domain

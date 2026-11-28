@@ -1,14 +1,18 @@
 """Discover, produce and screen native potentials using installed atomic codes."""
 from collections import deque
+from dataclasses import asdict
 import json
 import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import time
 
 from pf_native_diagnostics import atomic_comparison, native_diagnostics
+from pf_joint_search import catalogue, incumbent, next_trial
+from pf_cutoff_reference import measure
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
 BIN_ENV = {"ld1": "LD1_BIN", "oncvpsp": "ONCVPSP_BIN", "uspp": "USPP_BIN", "fhi98pp": "FHI98PP_BIN",
@@ -45,6 +49,9 @@ def discover(design, target, families, engines, output, check_stop):
             if family not in engine["families"].split():
                 continue
             arm = {"engine": name, "family": family, "format": FORMATS.get(name, "upf")}
+            if target["relativity"] == "full" and name == "gth":
+                refused.append({**arm, "reason": "GTH fitting/export route has no validated spin-orbit output"})
+                continue
             reason = "generator executable unavailable"
             if engine["available"]:
                 for profile in dict.fromkeys((engine["default_profile"], "pseudoforge-auto")):
@@ -75,6 +82,8 @@ def discover(design, target, families, engines, output, check_stop):
                 radius=any(c["key"] == "rcut_scale" and c["mode"] == "native" for c in engine["controls"]))
             if name == "gth":
                 arm["variants"].sort(key=lambda probe: ("engine_options" not in probe, len(probe)))
+            if reason is None:
+                arm["stock_preview"] = str(preview.relative_to(output))
             arms.append(arm)
     return arms, refused
 
@@ -198,10 +207,16 @@ def rebuild(design, engine, output, env, deadline, check_stop):
 def run(design, args, output, settings, check_stop):
     if any(output.iterdir()):
         raise ValueError("output must be a new or empty directory")
-    target = {"element": args.target.capitalize(), "xc": args.xc or "pbe",
+    target = {"element": args.target.capitalize(), "xc": (args.xc or "pbe").lower(),
               "relativity": args.rel or "scalar"}
-    catalogue = {row["symbol"] for row in design.local_catalog("/api/elements")}
-    if target["element"] not in catalogue:
+    if args.joint_search:
+        found = next((row for row in design.local_catalog("/api/xc") if row["id"] == target["xc"]), None)
+        if not found or found["status"] == "proxy":
+            raise ValueError("joint search requires a native XC identifier")
+        if args.valence is not None:
+            target["valence_electrons"] = design.finite(args.valence, "valence count", positive=True)
+    elements = {row["symbol"] for row in design.local_catalog("/api/elements")}
+    if target["element"] not in elements:
         raise ValueError(f"unknown element: {target['element']}")
     families = settings.get("families", ["nc", "us", "paw"])
     if not families or len(set(families)) != len(families) or set(families) - {"nc", "us", "paw"}:
@@ -225,12 +240,28 @@ def run(design, args, output, settings, check_stop):
             f.name: design.digest(f) for f in sorted(patch_root.glob("*"))
             if f.is_file() and f.suffix in {".patch", ".sh", ".py"}
         }
+    joint = args.joint_search
+    spaces = {}
+    if joint:
+        registered = {row["id"]: row for row in design.local_catalog("/api/engines")}
+        for arm in arms:
+            key = arm["engine"], arm["family"]
+            try:
+                axes, held = catalogue(registered[key[0]], key[1], target["element"], output / arm["stock_preview"])
+            except (ValueError, OSError, IndexError) as error:
+                axes, held = {}, {}
+                arm["search_space_error"] = str(error)
+            spaces[key] = axes
+            arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
+            arm["held_controls"] = held
     limit = settings.get("max_trials")
     if limit is not None and limit < len(arms):
         raise ValueError("max-trials must allow one stock run per included engine/formulation")
     report = {"version": 1, "mode": "native-screen", "target": target, "arms": arms,
               "excluded": refused, "scope": "native atomic diagnostics within each engine/formulation",
-              "plan_only": args.plan, "requested_rebuilds": requested}
+              "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint}
+    if joint:
+        report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
     path = output / "native-screen.json"
     if args.plan:
         design.write_json(path, report)
@@ -240,6 +271,15 @@ def run(design, args, output, settings, check_stop):
     deadline = time.monotonic() + budget * 3600
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
+    pw = shutil.which(args.pw or env.get("PW_BIN", "pw.x")) if joint else None
+    if joint and not pw and not args.pw:
+        pw = shutil.which(str(Path.home() / ".pseudoforge" / "bin" / "pw.x"))
+    if joint and not pw and args.pw:
+        raise ValueError(f"QE executable not found: {args.pw}")
+    if joint:
+        report["solver"] = {"path": pw, "sha256": design.digest(pw)} if pw else None
+        if not pw:
+            report["comparison_unavailable"] = "pw.x is unavailable; native calculations have no shared cutoff score"
     report["rebuilds"] = {}
     design.write_json(path, report)
     state = deque()
@@ -248,7 +288,7 @@ def run(design, args, output, settings, check_stop):
         if arm["engine"] in requested:
             labels.append("rebuilt")
         options = deque([({}, None), *(({}, label) for label in labels),
-                         *((probe, None) for probe in arm["variants"])])
+                         *((probe, None) for probe in (arm["variants"] if not joint else []))])
         state.append((arm, options))
         arm["trials"] = []
     design.write_json(path, report)
@@ -256,10 +296,20 @@ def run(design, args, output, settings, check_stop):
     while state and (limit is None or attempts < limit) and time.monotonic() < deadline:
         check_stop()
         arm, options = state.popleft()
-        variant, binary_label = options.popleft()
+        choice = None
+        if options:
+            variant, binary_label = options.popleft()
+        else:
+            choice = next_trial(arm, arms, spaces)
+            if choice is None:
+                continue
+            variant, values, decision = choice
+            binary_label = None
         next_id = len(arm["trials"])
         row_id = "stock" if next_id == 0 else f"binary-{binary_label}" if binary_label else f"probe-{next_id:02d}"
         row = {"id": row_id, "options": variant, "binary_variant": binary_label}
+        if choice:
+            row.update(search_values=values, decision=decision)
         project = output / f"{arm['engine']}-{arm['family']}" / row["id"]
         project.parent.mkdir(exist_ok=True)
         command = native_args(design.ROOT, target, arm, project, design.option_args(variant))
@@ -320,7 +370,19 @@ def run(design, args, output, settings, check_stop):
                 row.update(native_diagnostics(engine, project, target["element"]))
             except (ValueError, OSError, KeyError) as error:
                 row["diagnostic_error"] = str(error)
-            if next_id == 0:
+            if joint and pw and arm["format"] == "upf" and not binary_label and native.get("transferability") != "ghost":
+                try:
+                    row["cutoff_comparison"] = measure(design, pw, target, arm["family"], potential, project,
+                                                       env, deadline, check_stop)
+                except (ValueError, OSError) as error:
+                    row["cutoff_error"] = str(error)
+            if joint and next_id == 0 and engine == "fhi98pp":
+                key = engine, arm["family"]
+                axes, held = catalogue(registered[engine], arm["family"], target["element"], project)
+                spaces[key] = axes
+                arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
+                arm["held_controls"] = held
+            if not joint and next_id == 0:
                 try:
                     measured = measured_probes(engine, target["element"], project)
                 except (ValueError, OSError) as error:
@@ -345,13 +407,70 @@ def run(design, args, output, settings, check_stop):
                       arm["trials"][0], item)) is not None and grade >= GRADES["good"]]
         if comparable:
             arm["native_choice"] = min(comparable, key=lambda pair: (-pair[0], pair[1] != "stock", pair[1]))[1]
-        if "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
+        if not joint and "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
             arm["radius_refinement"] = refinement
             options.appendleft((refinement["options"], None))
-        if options:
+        if options or joint:
             state.append((arm, options))
         attempts += 1
         design.write_json(path, report)
         print(arm["engine"], arm["family"], row["id"], row["status"], flush=True)
+    if joint:
+        for arm in arms:
+            arm["attempted_controls"] = sorted({name for row in arm["trials"] for name in row.get("search_values", {})})
+        report["stop_reason"] = ("trial limit reached" if limit is not None and attempts >= limit
+                                 else "time budget reached" if time.monotonic() >= deadline else "no fresh candidate")
+        recommend(design, output, target, arms, report, pw, env, check_stop)
+        design.write_json(path, report)
     print(f"Native-screen report: {path}")
+    if joint:
+        selected = report["recommendations"]
+        for candidate in selected:
+            print(f"Recommended for measured cutoff convergence: {output / candidate['output']}")
+        for candidate in report["native_finalists"]:
+            print(f"Best measured {candidate['engine']} native diagnostic: {output / candidate['output']}")
+        if not selected and not report["native_finalists"]:
+            print("No candidate passed the available comparison checks.")
+        return 0 if selected or report["native_finalists"] else 2
     return 0 if any(row["status"] == "generated" for arm in arms for row in arm["trials"]) else 2
+
+
+def recommend(design, output, target, arms, report, pw, env, check_stop):
+    cohorts = {}
+    report["recommendations"] = []
+    report["qualification"] = []
+    report["native_finalists"] = []
+    for arm in arms:
+        if arm["format"] != "upf":
+            best = incumbent(arm["trials"], arm["engine"])
+            comparison = arm.get("atomic_comparison")
+            if best and (comparison or (arm["engine"] == "gth" and
+                         best.get("native", {}).get("transferability") in ("excellent", "good"))):
+                report["native_finalists"].append({
+                    "engine": arm["engine"], "family": arm["family"], "output": best["output"],
+                    "options": best["options"], "sha256": best["sha256"],
+                    "scope": comparison["metric"] if comparison else "GTH atomic fit residual",
+                })
+        for trial in arm["trials"]:
+            score = trial.get("cutoff_comparison", {})
+            if score.get("passes") and not trial["binary_variant"]:
+                key = arm["family"], score["valence_electrons"]
+                cohorts.setdefault(key, []).append((trial, arm))
+    for (family, valence), candidates in sorted(cohorts.items()):
+        candidates.sort(key=lambda entry: entry[0]["cutoff_comparison"]["error_Ry_atom"])
+        for trial, arm in candidates[:3]:
+            potential = output / trial["output"]
+            row = {"id": trial["id"], "engine": arm["engine"], "family": family, "valence_electrons": valence,
+                   "output": trial["output"], "sha256": trial["sha256"], "options": trial["options"],
+                   "training": trial["cutoff_comparison"]}
+            try:
+                if design.digest(potential) != trial["sha256"]:
+                    raise ValueError("candidate changed after training")
+                row["audit"] = measure(design, pw, target, family, potential, potential.parent.parent,
+                                       env, None, check_stop, audit=True)
+            except (ValueError, OSError) as error:
+                row["audit"] = {"passes": False, "error": str(error)}
+            report["qualification"].append(row)
+            if row["audit"]["passes"]:
+                report["recommendations"].append(row)
+                break

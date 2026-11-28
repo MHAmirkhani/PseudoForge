@@ -1,0 +1,484 @@
+"""Extract and explore typed generator controls from a frozen stock recipe."""
+from dataclasses import dataclass
+from itertools import combinations
+import math
+import re
+
+from pf_native_diagnostics import atomic_comparison
+
+
+CHANNELS = "spdf"
+NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eEdD][-+]?\d+)?"
+
+
+def numeric(value):
+    return float(str(value).replace("D", "E").replace("d", "e"))
+
+
+@dataclass(frozen=True)
+class Axis:
+    baseline: object
+    lower: float = 0
+    upper: float = 0
+    step: float = 0
+    integer: bool = False
+    choices: tuple = ()
+
+    def neighbours(self, center, scale):
+        if self.choices:
+            return tuple(choice for choice in self.choices if choice != center)
+        values = set()
+        for sign in (-1, 1):
+            value = max(self.lower, min(self.upper, center + sign * self.step * scale))
+            value = round(value) if self.integer else float(f"{value:.8g}")
+            if value != center:
+                values.add(value)
+        return tuple(sorted(values))
+
+
+def section(text, label, end):
+    match = re.search(r"(?ms)^\s*" + re.escape(label) + r"[^\n]*\n(.*?)^\s*" + end, text)
+    return match[1].splitlines() if match else []
+
+
+def stock_values(engine, element, project):
+    files = project / "inputs"
+
+    def read(pattern):
+        path = next(iter(sorted(files.glob(pattern))), None)
+        return path.read_text(errors="replace") if path and path.is_file() else ""
+
+    base = {}
+    text = ""
+    if engine == "oncvpsp":
+        text = read(f"{element}.dat")
+        rows = [line.split() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        if rows:
+            offset = int(rows[0][2]) + int(rows[0][3]) + 1
+            count = int(rows[offset][0]) + 1
+            local = offset + count + 1
+            for angular, channel in enumerate(CHANNELS[:count]):
+                _, radius, _, continuity, basis, cutoff = rows[offset + angular + 1][:6]
+                _, projectors, separation = rows[local + angular + 1][:3]
+                base.update({f"radius:{channel}": numeric(radius), f"native:ncon.{channel}": int(continuity),
+                             f"native:nbas.{channel}": int(basis), f"native:qcut.{channel}": numeric(cutoff),
+                             f"native:nproj.{channel}": int(projectors), f"native:debl.{channel}": numeric(separation)})
+            a, _, r, v = rows[local][:4]
+            base.update(lloc=int(a), rcloc=numeric(r), **{"native:dvloc0": numeric(v)})
+    elif engine == "ld1":
+        text = read("*.in")
+        records = re.findall(r"(?m)^\s*([1-9][SPDFspdf])\s+\d+\s+([0-3])\s+(" + NUMBER + r")\s+(" +
+                             NUMBER + r")\s+(" + NUMBER + r")\s+(" + NUMBER + ")", text)
+        for orbital, angular, occ, energy, radius, aug in records:
+            channel = CHANNELS[int(angular)]
+            base.setdefault(f"radius:{channel}", numeric(radius))
+            base.setdefault(f"augmentation:{channel}", numeric(aug))
+            if numeric(occ) == 0:
+                base.setdefault(f"projector:{orbital.upper()}", numeric(energy))
+                base[f"native:projector.shift.{channel}"] = 0.0
+        first = next((record[0].upper() for record in records if numeric(record[2]) == 0), None)
+        if first:
+            base["projector_orbital"] = first
+    elif engine == "ape":
+        text = read(f"{element}.inp.ape")
+        for line in section(text, "%PPComponents", r"%"):
+            fields = [value.strip() for value in line.split("|")]
+            if len(fields) >= 4 and fields[1] in "0123" and fields[1]:
+                base.setdefault(f"radius:{CHANNELS[int(fields[1])]}", numeric(fields[2]))
+                if len(fields) == 4:
+                    base["native:scheme"] = fields[3]
+    elif engine == "fhi98pp":
+        text = read(f"{element}.ini")
+        fhipp = project / "tests" / f"{element}.fhi" / "fhipp.out"
+        if fhipp.is_file():
+            for angular, radius in re.findall(r"(?m)^x\s*([0-3])\s+\d+\s+\S+\s+\S+\s+([\d.]+)", fhipp.read_text()):
+                base[f"radius:{CHANNELS[int(angular)]}"] = numeric(radius)
+    elif engine == "opium":
+        text = read("*.param")
+        pseudo = section(text, "[Pseudo]", r"\[")
+        atom = section(text, "[Atom]", r"\[")
+        fit = section(text, "[Optinfo]", r"\[")
+        if len(pseudo) > 1 and len(atom) > 2:
+            entries = pseudo[0].split()
+            size = int(entries[0])
+            shells = [r.split()[0] for r in atom[2:] if r.strip()]
+            for index, (shell, radius) in enumerate(zip(shells[-size:], entries[1:])):
+                if len(shell) == 3 and shell[1] in "0123":
+                    channel = CHANNELS[int(shell[1])]
+                    base[f"radius:{channel}"] = numeric(radius)
+                    if index < len(fit) and len(fit[index].split()) >= 2:
+                        cutoff, basis = fit[index].split()[:2]
+                        base[f"native:opt.qcut.{channel}"] = numeric(cutoff)
+                        base[f"native:opt.nbasis.{channel}"] = int(basis)
+            base["native:method"] = pseudo[1].strip().split()[0]
+    elif engine == "uspp":
+        text = read(f"{element}.ps.adat")
+        labels = {"thresh,tol.damp": ("native:thresh", "native:tol", "native:damp"),
+                  "keyps,ifpcor,rinner": (None, None, "native:rinner", "rcore"),
+                  "nbeta,rcloc": (None, "rcloc")}
+        for label, keys in labels.items():
+            line = next((line.split(label)[0] for line in text.splitlines() if label in line), "")
+            for key, value in zip(keys, line.split()):
+                if key:
+                    base[key] = numeric(value)
+        for line in text.splitlines():
+            if re.search(r"\brc\s*\(", line):
+                for channel, value in zip(CHANNELS, line.split("rc", 1)[0].split()):
+                    base[f"radius:{channel}"] = numeric(value)
+    elif engine == "adpack":
+        text = read(f"{element}.adpack.inp")
+        for row in section(text, "<pseudo.NandL", r"pseudo\.NandL>"):
+            fields = row.split()
+            if len(fields) >= 5 and fields[2] in ("0", "1", "2", "3"):
+                base.setdefault(f"radius:{CHANNELS[int(fields[2])]}", numeric(fields[3]))
+    elif engine == "atompaw":
+        text = read(f"{element}.atompaw.input")
+        paw = re.search(r"(?im)^VANDERBILT[ \t]+(\w+)\s*\n[ \t]*(\d+)", text)
+        if paw:
+            base.update({"native:paw.shape": paw[1], "native:paw.local_channel": int(paw[2])})
+        energy = re.search(r"(?im)^\s*y\s*\n\s*(" + NUMBER + ")", text)
+        if energy:
+            base["native:paw.projector_energy"] = numeric(energy[1])
+        elif text:
+            base["no_unbound_projectors"] = True
+        rows = [line.split() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        if paw and len(rows) >= 8:
+            marks = sum(max(0, int(value) - angular) for angular, value in enumerate(rows[2]))
+            first = 3
+            while first < len(rows) and rows[first] != ["0", "0", "0"]:
+                first += 1
+            counts = [sum(row[1] == str(angular) for row in rows[3:first]) for angular in range(5)]
+            first += marks + 1
+            angular_max = int(rows[first][0])
+            slot = first + 2
+            for angular in range(angular_max + 1):
+                while rows[slot][0].lower() == "y":
+                    counts[angular] += 1
+                    slot += 2
+                if rows[slot][0].lower() != "n":
+                    raise ValueError("unexpected AtomPAW projector declaration")
+                slot += 1
+            slot += 2
+            for angular, channel in enumerate(CHANNELS[:angular_max + 1]):
+                if counts[angular]:
+                    base[f"radius:{channel}"] = numeric(rows[slot][0])
+                slot += counts[angular]
+    elif engine == "gth":
+        atom = read("*.gth-inputs/atom/atom.dat").splitlines()
+        if len(atom) >= 5:
+            base.update({"native:atom.rmax": numeric(atom[3].split()[0]),
+                         "native:atom.rcov": numeric(atom[4].split()[0]),
+                         "native:atom.rprb": numeric(atom[4].split()[1])})
+            base.update({"native:fit.eigenvalue_weight": 1.0, "native:fit.charge_weight": 1.0})
+        fit = read("*.gth-inputs/psp_*/FITPAR").splitlines()
+        if len(fit) >= 4:
+            base["native:fit.rloc_free"] = "1" if fit[1].split()[0].lower() == "t" else "0"
+            switches = [row.split()[0].lower() for row in fit[3:4 + int(fit[2].split()[0])]]
+            if len(set(switches)) == 1:
+                base["native:fit.radius_free"] = "1" if switches[0] == "t" else "0"
+        potential = read("*.gth-inputs/psp_*/psp.par").splitlines()
+        if len(potential) >= 7:
+            base["rcloc"] = numeric(potential[4].split()[2])
+            for channel, row in zip(CHANNELS, (line for line in potential[6:] if "so=+0.5" in line)):
+                base[f"radius:{channel}"] = numeric(row.split()[0])
+    return base, text
+
+
+DEFAULTS = {"rcut_scale": 1.0, "rcore": .5, "rho0": .02, "rcloc": 1.5, "rmatch_augfun": 1.0,
+            "beta": .2, "tr2": 1e-12, "dx": .0125, "xmin": -7, "rmax": 100,
+            "native:dvloc0": 0.0, "native:paw.projector_energy": .5, "native:pcc.ratio": 1.0,
+            "native:pcc.ratio.origin": 1.0, "native:Blochl.projector.num": 2}
+ENUM = {"nlcc": ("on", "off"), "nc_form": ("separable", "semilocal"),
+        "which_augfun": ("AE", "PSQ", "BESSEL", "GAUSS", "BG"), "lloc": (0, 1, 2, 3, 4)}
+LOCKED = {"zed", "zval", "config", "core_hole", "author", "variant", "lsd", "gipaw",
+          "native:paw.semicore_s", "native:paw.semicore_p", "native:ghost.check"}
+
+
+def catalogue(engine, family, element, project, fixed=None):
+    name = engine["id"]
+    fixed = fixed or {}
+    stock, text = stock_values(name, element, project)
+    axes, held = {}, {}
+    def add(key, axis):
+        if key not in fixed:
+            axes[key] = axis
+        else:
+            held[key] = "explicitly fixed by the recipe"
+
+    def common_number(key, value):
+        if key == "rcut_scale":
+            return Axis(value, .75, 1.25, .05)
+        lower = -20 if key in ("xmin", "rho0") or key.startswith("projector:") else 1e-10
+        if key == "tr2":
+            lower = 1e-16
+        upper = 1 if key in ("beta", "dx") else 1e3
+        if key == "xmin":
+            upper = -.01
+        step = abs(value) * .12 if value and key in ("tr2", "dx") else max(abs(value) * .10, .03)
+        return Axis(value, lower, upper, step)
+
+    for control in engine["controls"]:
+        key, mode = control["key"], control["mode"]
+        if mode not in ("native", "construction", "metadata") or key == "engine_options":
+            continue
+        if key in LOCKED:
+            held[key] = "part of the requested physics, output or recipe identity"
+        elif key == "channel_radii":
+            for axis, value in stock.items():
+                if axis.startswith("radius:") and value > 0:
+                    add(axis, common_number(axis, value))
+                if axis.startswith("augmentation:") and value > 0 and family != "nc":
+                    add(axis, common_number(axis, value))
+            if not any(axis.startswith("radius:") for axis in axes):
+                held[key] = "no individually editable stock radius found"
+        elif key == "extra_projectors":
+            orbital = stock.get("projector_orbital")
+            if orbital:
+                add("extra_projector", Axis(None, choices=(None, orbital + ":0.25", orbital + ":0.75", orbital + ":1.5")))
+            else:
+                held[key] = "no unoccupied stock channel found"
+        elif key in ("which_augfun", "rmatch_augfun") and family == "nc" or key == "nc_form" and family != "nc":
+            held[key] = "inapplicable to this formulation"
+        elif key in ENUM:
+            if key == "lloc":
+                match = re.search(r"(?im)^\s*lloc\s*=\s*(-?\d+)", text)
+                choices = ENUM[key]
+                if name in ("ape", "opium", "oncvpsp"):
+                    choices = tuple(CHANNELS.index(k[-1]) for k in stock if k.startswith("radius:"))
+                    if name == "oncvpsp":
+                        choices += (4,)
+                if choices:
+                    add(key, Axis(stock.get(key, int(match[1]) if match else None), choices=choices))
+            else:
+                choices = ENUM[key]
+                add(key, Axis(None, choices=choices))
+        elif key in DEFAULTS:
+            match = re.search(r"(?im)^\s*" + re.escape(key) + r"\s*[= \t]\s*(" + NUMBER + ")", text)
+            add(key, common_number(key, stock.get(key, numeric(match[1]) if match else DEFAULTS[key])))
+    for option in engine.get("native_options", []):
+        key = "native:" + option["key"]
+        if key in LOCKED:
+            held[key] = "fixed partition or required validity check"
+            continue
+        split = key.rsplit(".", 1)
+        if name == "oncvpsp" and len(split) == 2 and split[1] in tuple(CHANNELS) and f"radius:{split[1]}" not in stock:
+            held[key] = "channel is absent in the stock recipe"
+            continue
+        if name == "atompaw" and key == "native:paw.projector_energy" and stock.get("no_unbound_projectors"):
+            held[key] = "no unbound projector is defined in this stock recipe"
+            continue
+        field = re.search(r"(?im)^\s*" + re.escape(option["key"]) + r"\s*(?:=\s*|[ \t]+)([^\s!#]+)", text)
+        value = stock.get(key, field[1] if field else DEFAULTS.get(key))
+        if option["type"] == "enum":
+            choices = tuple(dict.fromkeys(option["minimum"].split(",")))
+            if name == "opium" and key == "native:method":
+                choices = tuple(choice for choice in choices if choice != "rrkj")
+                value = "opt" if value == "rrkj" else value
+            add(key, Axis(value, choices=choices))
+        elif value is not None:
+            value = numeric(value)
+            lower, upper = numeric(option["minimum"]), numeric(option["maximum"])
+            integer = option["type"] == "integer"
+            if option["type"] == "positive":
+                lower = max(1e-17, lower)
+            step = max(1, abs(value) * .1) if integer else (abs(value) * .15 if value else .025)
+            add(key, Axis(value, lower, upper, step, integer=integer))
+        else:
+            held[key] = "numeric default is unavailable for this native recipe"
+    return axes, held
+
+
+def encode(values, axes, fixed=None):
+    settings = dict(fixed or {})
+    native = dict(entry.split("=", 1) for entry in settings.pop("engine_options", []))
+    radii = {entry.split(":")[0]: entry.split(":")[1:] for entry in settings.pop("channel_radii", [])}
+    if any(key in values for key in ("xmin", "dx", "rmax")):
+        settings["grid"] = ":".join(str(values.get(key, axes[key].baseline)) for key in ("xmin", "dx", "rmax"))
+    for key, value in values.items():
+        if key.startswith("native:"):
+            native[key.split(":", 1)[1]] = value
+        elif key.startswith("radius:") or key.startswith("augmentation:"):
+            kind, channel = key.split(":")
+            fields = radii.setdefault(channel, [axes[f"radius:{channel}"].baseline])
+            if kind == "radius":
+                fields[0] = value
+            else:
+                fields[1:] = [value]
+        elif key == "extra_projector":
+            if value is not None:
+                settings["extra_projectors"] = [*settings.get("extra_projectors", []), value]
+        elif key not in ("xmin", "dx", "rmax"):
+            settings[key] = value
+    if "dvloc0" in native:
+        if "lloc" in settings and settings["lloc"] != 4:
+            raise ValueError("dvloc0 requires the independent local potential")
+        settings["lloc"] = 4
+    if any(key.startswith("opt.") for key in native):
+        if native.get("method", "opt") not in ("opt", "rrkj"):
+            raise ValueError("OPIUM optimization axes require the optimized construction")
+    for channel in CHANNELS:
+        ncon, nbas, nproj, debl = (f"{p}.{channel}" for p in ("ncon", "nbas", "nproj", "debl"))
+        if not any(key in native for key in (ncon, nbas, nproj, debl)):
+            continue
+        if not all("native:" + key in axes or key in native for key in (ncon, nbas, nproj)):
+            continue
+        def chosen(key):
+            return int(float(native[key])) if key in native else int(axes["native:" + key].baseline)
+        continuity, basis, projectors = map(chosen, (ncon, nbas, nproj))
+        if debl in native and projectors < 2:
+            projectors = native[nproj] = 2
+        minimum = continuity + (3 if projectors == 2 else 2)
+        if not minimum <= basis <= continuity + 5:
+            native[nbas] = max(minimum, min(continuity + 5, basis))
+    if "pcc.ratio" in native or "pcc.ratio.origin" in native:
+        if settings.get("nlcc") == "off":
+            raise ValueError("partial-core ratios require NLCC")
+        settings["nlcc"] = "on"
+    if settings.get("nlcc") == "off":
+        settings.pop("rcore", None)
+        settings.pop("rho0", None)
+    if native:
+        settings["engine_options"] = [f"{key}={value}" for key, value in sorted(native.items())]
+    if radii:
+        settings["channel_radii"] = [":".join(map(str, (key, *items))) for key, items in sorted(radii.items())]
+    return settings
+
+
+def proposals(axes, incumbent, step=1.0, *, single_first=False):
+    """Yield complete settings around the current evaluated incumbent."""
+    changes = [(key, axes[key].neighbours(incumbent.get(key, axes[key].baseline), step))
+               for key in axes]
+    changes = [(key, values) for key, values in changes if values]
+    singles = ({**incumbent, key: value} for key, values in changes for value in values)
+    if single_first:
+        yield from singles
+    for i, (key, values) in enumerate(changes):
+        if len(changes) > 1:
+            second, options = changes[(i + 1) % len(changes)]
+            yield {**incumbent, key: values[0], second: options[-1]}
+            yield {**incumbent, key: values[-1], second: options[0]}
+    if not single_first:
+        yield from singles
+    # Couple non-neighbour axes in later trials without a Cartesian explosion.
+    for (a, av), (b, bv) in combinations(changes, 2):
+        yield {**incumbent, a: av[0], b: bv[-1]}
+
+
+def valid_proposals(axes, candidates):
+    for candidate in candidates:
+        try:
+            yield encode(candidate, axes), candidate
+        except ValueError:
+            continue
+
+
+def transferable(axes, donor_axes, values, engine, donor_engine, family):
+    """Move matching controls and relative channel changes to a recipient."""
+    result = {}
+    for key, value in values.items():
+        if key not in axes or key not in donor_axes:
+            continue
+        if key == "rcut_scale" and {engine, donor_engine} <= {
+                "nc": {"ld1", "oncvpsp", "opium", "ape", "adpack"},
+                "us": {"ld1", "uspp"}, "paw": {"ld1", "atompaw"}}[family]:
+            result[key] = value
+        elif key == "lloc" and family == "nc" and {engine, donor_engine} <= {"ld1", "oncvpsp", "ape", "opium"}:
+            if value in axes[key].choices and value in (0, 1, 2, 3):
+                result[key] = value
+        elif key == "nlcc" and {engine, donor_engine} <= {"ld1", "oncvpsp", "ape", "uspp", "fhi98pp"}:
+            result[key] = value
+        elif key.startswith("radius:") and family == "nc" and {engine, donor_engine} <= {
+                "ld1", "oncvpsp", "opium", "ape", "fhi98pp"}:
+            reference = donor_axes[key].baseline
+            ratio = value / reference
+            if .8 <= ratio <= 1.2 and ratio != 1:
+                result[key] = round(axes[key].baseline * ratio, 7)
+    return result
+
+
+def incumbent(trials, engine=""):
+    attempts = [trial for trial in trials if trial["status"] == "generated" and not trial["binary_variant"]]
+    if not attempts:
+        return None
+    resolved = [row for row in attempts if row.get("cutoff_comparison", {}).get("resolved")]
+    if resolved:
+        return min(resolved, key=lambda row: row["cutoff_comparison"]["error_Ry_atom"])
+    unresolved = [row for row in attempts if "cutoff_comparison" in row]
+    if unresolved:
+        return min(unresolved, key=lambda row: (row["cutoff_comparison"]["drift_Ry_atom"],
+                                                row["cutoff_comparison"]["error_Ry_atom"]))
+    comparison = atomic_comparison(engine, attempts, "stock") if attempts[0]["id"] == "stock" else None
+    if comparison:
+        return next(row for row in attempts if row["id"] == comparison["selected"])
+    if engine == "gth":
+        residuals = [(numeric(row["native"]["max_dE_Ry"]), row) for row in attempts
+                     if row.get("native", {}).get("transferability") in ("excellent", "good", "marginal", "poor")
+                     and row["native"].get("max_dE_Ry")]
+        valid = [pair for pair in residuals if math.isfinite(pair[0])]
+        if valid:
+            return min(valid, key=lambda pair: pair[0])[1]
+    return attempts[0]
+
+
+def record_key(options):
+    return tuple((key, tuple(value) if isinstance(value, list) else value) for key, value in sorted(options.items()))
+
+
+def mapped_proposals(arm, arms, spaces, anchor):
+    from pf_cutoff_reference import DRIFT_LIMIT_RY
+
+    recipient = anchor.get("cutoff_comparison", {}) if anchor else {}
+    if not recipient.get("resolved"):
+        return []
+    result = []
+    target = (arm["engine"], arm["family"])
+    for donor in arms:
+        key = (donor["engine"], donor["family"])
+        if key == target or key[1] != target[1] or not donor["trials"]:
+            continue
+        best = incumbent(donor["trials"])
+        baseline = donor["trials"][0].get("cutoff_comparison", {})
+        score = best.get("cutoff_comparison", {}) if best else {}
+        if not (baseline.get("resolved") and score.get("resolved") and
+                baseline["valence_electrons"] == score["valence_electrons"] == recipient["valence_electrons"]):
+            continue
+        gain = baseline["error_Ry_atom"] - score["error_Ry_atom"]
+        resolution = max(baseline["drift_Ry_atom"], score["drift_Ry_atom"], DRIFT_LIMIT_RY / 20)
+        if gain <= resolution:
+            continue
+        changed = transferable(spaces[target], spaces[key], best.get("search_values", {}),
+                               target[0], key[0], target[1])
+        if changed:
+            result.append((gain, {"engine": key[0], "candidate": best["id"], "controls": changed}))
+    return [row for _, row in sorted(result, key=lambda entry: -entry[0])]
+
+
+def next_trial(arm, arms, spaces):
+    key = (arm["engine"], arm["family"])
+    axes = spaces[key]
+    old = [trial for trial in arm["trials"] if not trial["binary_variant"]]
+    observed = {record_key(trial["options"]) for trial in old}
+    anchor = incumbent(old, arm["engine"])
+    center = anchor.get("search_values", {}) if anchor else {}
+    seen = {name for row in old for name in row.get("search_values", {})}
+    if len(old) >= 2 and len(old) % 2 == 0:
+        for donor in mapped_proposals(arm, arms, spaces, anchor):
+            for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}]):
+                if record_key(options) not in observed:
+                    return options, changes, {"kind": "transfer", "donor": donor, "parent": anchor["id"]}
+    steps = (.5, 1, .25, 1.5, 2) if set(axes) <= seen else (1, .5, 1.5, .25, 2)
+    for step in steps:
+        best = None
+        candidates = proposals(axes, center, step, single_first=anchor is None)
+        for options, changes in valid_proposals(axes, candidates):
+            if record_key(options) in observed:
+                continue
+            fresh = len(changes.keys() - seen)
+            if best is None or fresh > best[0]:
+                best = (fresh, options, changes)
+            if fresh >= 2:
+                break
+        if best:
+            _, options, changes = best
+            return options, changes, {"kind": "adaptive", "parent": anchor["id"] if anchor else None, "step": step}
+    return None

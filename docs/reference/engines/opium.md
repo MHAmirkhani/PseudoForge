@@ -138,6 +138,9 @@ See the [HTTP API reference](../http-api.md). On the public server
 ## Manual physics controls
 
 Mapped per-channel radii and construction-method controls supplement the complete native input.
+With OPIUM's optimized construction, `opt.qcut.s` and `opt.nbasis.s` tune
+the s-channel cutoff wavevector and basis size. Equivalent keys exist for
+the p, d and f channels present in the input.
 
 Use `pseudoforge physics opium` for the current catalogue and units.
 [Prepare, edit and import native inputs](../../how-to/manual-generation.md)

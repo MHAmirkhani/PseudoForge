@@ -93,6 +93,37 @@ reviewed and built through the engine's supported build process. Pass
 `--rebuild-variant all` to queue the included engines. The stock trial of
 each arm runs before any rebuild, and the native time budget includes builds.
 
+## Tune coupled parameters for a requested theory
+
+```bash
+pseudoforge design --target Si --xc pbe --rel full --families nc \
+  --budget-core-hours 0.25 --max-trials 24 -o ./si-full
+```
+
+The guided terminal equivalent is **Tune coupled parameters across compatible
+engines**. This search inventories the native controls available in each
+generated stock recipe. It checks coupled proposals, retains failed attempts,
+refines values around measured candidates and revisits recipients after
+successful donors become available. Shared channel radii travel as relative
+changes from each engine's own stock. Native optimizer controls such as
+ONCVPSP projector separation and OPIUM optimization basis size are evaluated
+in the engine that defines them.
+
+Each report records the search space, attempted axes, fixed controls and
+exclusion reasons. The requested element, theory and formulation stay fixed.
+Use `--valence` to select one valence count. Otherwise the evaluator chooses
+within groups with the same formulation and valence count. The trial limit
+and time budget determine how many directions can be measured.
+
+If a matching all-electron material catalog is unavailable, the fully
+relativistic example uses the same QE cutoff ladder at two volumes for each
+compatible UPF. It compares the convergence of the deformation energy and
+checks finalists on a second structure. This establishes numerical
+convergence for that probe. A material-accuracy claim requires a reference
+protocol with matching physics. FHI98PP CPI, GTH and OpenMX VPS currently
+retain their engine-local diagnostics in this mode. Use `--pw` if `pw.x`
+is outside the local search path.
+
 ## Automatic engine discovery
 
 Use a protocol containing the training and held-out references and a

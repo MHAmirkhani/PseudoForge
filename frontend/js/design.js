@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const custom = make('a', 'Explore engine-specific physics controls'); custom.href = '/customize/';
   const automatic = make('section');
   automatic.append(make('h2', 'Start from an element'),
-    make('p', 'Run locally with your installed generators. The ACWF search uses scalar PBE and Quantum ESPRESSO. Native screening uses each generator’s atomic checks.'),
-    make('pre', 'pseudoforge design --target Si --plan -o si-plan\npseudoforge design --target Si -o si-design\npseudoforge design --target Si --native-screen -o si-native'));
+    make('p', 'Run locally with your installed generators. The fully relativistic example tunes coupled controls and compares cutoff convergence in Quantum ESPRESSO.'),
+    make('pre', 'pseudoforge design --target Si -o si-design\npseudoforge design --target Si --xc pbe --rel full --families nc -o si-full\npseudoforge design --target Si --native-screen -o si-native'));
   const editor = make('section'); editor.append(make('h2', 'Use a custom protocol'));
   const uploadLabel = make('label', 'Load a protocol JSON file');
   const upload = make('input'); upload.type = 'file'; upload.accept = '.json,application/json'; upload.id = 'design-protocol-file';
@@ -70,7 +70,16 @@ document.addEventListener('DOMContentLoaded', () => {
         || !report.arms.every(arm => arm && typeof arm.engine === 'string' && typeof arm.family === 'string')) {
       throw new Error('Choose a PseudoForge native screen report with engine and formulation pairs.');
     }
-    view.replaceChildren(make('p', report.plan_only ? 'Native generation plan' : 'Native atomic screening'));
+    view.replaceChildren(make('p', report.plan_only ? 'Native generation plan'
+      : report.joint_search ? 'Joint parameter search' : 'Native atomic screening'));
+    if (report.joint_search && !report.plan_only) {
+      for (const candidate of Array.isArray(report.recommendations) ? report.recommendations : []) {
+        if (typeof candidate?.output !== 'string') continue;
+        view.append(make('p', [candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
+      }
+      view.append(make('p', report.comparison_unavailable
+        || 'Recommendations apply to the measured QE cutoff convergence.', 'hint'));
+    }
     for (const arm of report.arms) {
       const details = make('details');
       const trials = Array.isArray(arm.trials) ? arm.trials.filter(trial => typeof trial?.id === 'string') : [];
@@ -80,10 +89,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (Number.isFinite(comparison?.screening_reduction_percent)) {
         details.append(make('p', `Matched atomic error reduction: ${comparison.screening_reduction_percent.toFixed(2)}% · ${comparison.selected}`));
       }
+      if (report.joint_search && arm.search_space && typeof arm.search_space === 'object') {
+        const attempted = Array.isArray(arm.attempted_controls) ? arm.attempted_controls.length : 0;
+        const axes = Object.keys(arm.search_space).length;
+        details.append(make('p', report.plan_only ? `${axes} available controls` : `${attempted}/${axes} controls attempted`));
+      }
       const list = make('ul');
       for (const trial of trials) {
         const settings = Object.entries(trial.options || {}).map(([key, value]) => key + '=' + value).join(', ');
-        list.append(make('li', [trial.id, trial.status, settings, trial.error || trial.output].filter(Boolean).join(' · ')));
+        const donor = trial.decision?.donor?.engine;
+        list.append(make('li', [trial.id, trial.status, donor && `from ${donor}`, settings,
+          trial.error || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);
       view.append(details);

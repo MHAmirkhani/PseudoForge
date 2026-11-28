@@ -426,6 +426,10 @@ recipe_apply() {
         nml_set_cards "$deck" "$cards"
         rm -f "$cards"
     fi
+    if [ -n "${SPEC[engine_options]:-}" ] && ! physics_apply ld1 "$el" "$deck"; then
+        RB_ERROR="ld1 native projector controls were rejected"
+        return 1
+    fi
     return 0
 }
 

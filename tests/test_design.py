@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
 sys.path.insert(0, str(ROOT / "tools"))
 import pf_auto_reference
 from pf_native_screen import measured_probes, refine_radius
+from pf_joint_search import Axis, encode, next_trial, stock_values
+from pf_cutoff_reference import upf_identity
 
 spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_design.py")
 design = importlib.util.module_from_spec(spec)
@@ -110,6 +112,56 @@ class AutomaticReferenceTests(unittest.TestCase):
                                                   "generated_scale": .96, "refused_scale": 1.0})
         outcomes[0]["status"] = outcomes[2]["status"] = "generated"
         self.assertIsNone(refine_radius(outcomes))
+
+
+class JointSearchTests(unittest.TestCase):
+    def test_reuses_resolved_coupled_values_and_rechecks_transfers(self):
+        base = {"status": "generated", "id": "stock", "binary_variant": None, "options": {}}
+
+        def score(error, valence=4):
+            return {"resolved": True, "error_Ry_atom": error, "drift_Ry_atom": 1e-5,
+                    "valence_electrons": valence}
+
+        oncv = {"engine": "oncvpsp", "family": "nc", "trials": [
+            {**base, "cutoff_comparison": score(.004)},
+            {**base, "id": "improved", "cutoff_comparison": score(.001),
+             "search_values": {"radius:s": 2.2, "rcut_scale": .95},
+             "options": {"channel_radii": ["s:2.2"], "rcut_scale": .95}}]}
+        opium = {"engine": "opium", "family": "nc", "trials": [
+            {**base, "cutoff_comparison": score(.002)},
+            {**base, "id": "local", "cutoff_comparison": score(.0015),
+             "options": {"lloc": 0}, "search_values": {"lloc": 0}}]}
+        spaces = {("oncvpsp", "nc"): {"radius:s": Axis(2), "rcut_scale": Axis(1)},
+                  ("opium", "nc"): {"radius:s": Axis(1, .7, 1.3, .1), "rcut_scale": Axis(1, .8, 1.2, .05),
+                                    "lloc": Axis(None, choices=(0, 1))}}
+        options, values, decision = next_trial(opium, [oncv, opium], spaces)
+        self.assertEqual(options, {"channel_radii": ["s:1.1"], "rcut_scale": .95, "lloc": 0})
+        self.assertEqual(decision["donor"]["candidate"], "improved")
+        opium["trials"][1]["cutoff_comparison"] = score(.0015, valence=6)
+        self.assertEqual(next_trial(opium, [oncv, opium], spaces)[2]["kind"], "adaptive")
+        self.assertEqual(values["rcut_scale"], .95)
+
+    def test_coupled_oncv_basis_constraints_and_upf_theory_gate(self):
+        axes = {"native:ncon.s": Axis(4), "native:nbas.s": Axis(7), "native:nproj.s": Axis(2)}
+        options = encode({"native:ncon.s": 5, "native:debl.s": .4}, axes)
+        self.assertIn("nbas.s=8", options["engine_options"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "test.UPF"
+            path.write_text('<UPF><PP_HEADER element="Si" pseudo_type="NC" z_valence="4" has_so="T"/></UPF>')
+            self.assertEqual(upf_identity(path, {"element": "Si", "relativity": "full"}, "nc"), 4)
+            with self.assertRaisesRegex(ValueError, "spin-orbit"):
+                upf_identity(path, {"element": "Si", "relativity": "scalar"}, "nc")
+
+    def test_positional_oncv_stock_without_canonical_comment_spacing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / "inputs").mkdir()
+            (project / "inputs/Si.dat").write_text(
+                "Si 14.0 1 1 4 upf\n1 0 2\n3 0 2\n0\n0 1.60 -0.4 5 8 4.2\n4 5 1.1 0\n0 2 0.8\n")
+            values, _ = stock_values("oncvpsp", "Si", project)
+            self.assertEqual(values["native:qcut.s"], 4.2)
+            self.assertEqual(values["native:debl.s"], .8)
+            self.assertEqual(values["radius:s"], 1.6)
 
 
 class DesignTests(unittest.TestCase):

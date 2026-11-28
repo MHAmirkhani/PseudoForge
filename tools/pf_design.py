@@ -39,6 +39,7 @@ FLAGS = {
     "rcloc": "--rcloc", "rcut_scale": "--rcut-scale", "nc_form": "--nc-form",
     "beta": "--beta", "tr2": "--tr2", "lsd": "--lsd", "gipaw": "--gipaw",
     "extra_projectors": "--projector", "channel_radii": "--channel-rc", "engine_options": "--engine-option",
+    "grid": "--grid",
 }
 METRICS = {"force_max_Ry_bohr", "stress_max_kbar", "relative_energy_Ry_atom"}
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][-+]?\d+)?"
@@ -209,11 +210,11 @@ def automatic_probes(engine, family, options, scales, *, radius=True):
     return radii + distinct + combinations
 
 
-def material_numeric_probes(protocol, stock):
-    """Read quantitative native defaults while freezing the QE candidate pool."""
-    if stock["engine"] not in ("oncvpsp", "uspp") or "engine_options" in stock["options"]:
+def material_numeric_probes(protocol, stock, engine, *, radii):
+    """Freeze coupled probes from the real generator's native parameter catalogue."""
+    if stock["options"] or "params" in stock:
         return []
-    from pf_native_screen import measured_probes
+    from pf_joint_search import catalogue, proposals, valid_proposals
 
     with TemporaryDirectory(prefix="pseudoforge-native-stock-") as directory:
         project = Path(directory) / "stock"
@@ -222,9 +223,16 @@ def material_numeric_probes(protocol, stock):
             process = subprocess.run([*command, "--dry-run"], capture_output=True, timeout=60)
             if process.returncode:
                 return []
-            return [{**stock["options"], **probe} for probe in
-                    measured_probes(stock["engine"], protocol["element"], project)]
-        except (ValueError, OSError, subprocess.TimeoutExpired):
+            axes, _ = catalogue(engine, stock["family"], protocol["element"], project)
+            if not radii:
+                axes = {key: axis for key, axis in axes.items()
+                        if key != "rcut_scale" and not key.startswith(("radius:", "augmentation:"))}
+            if len(axes) > 1:
+                choices = itertools.islice(proposals(axes, {}), 0, len(axes) * 2, 2)
+            else:
+                choices = proposals(axes, {})
+            return [options for options, _ in valid_proposals(axes, choices)]
+        except (ValueError, OSError, IndexError, subprocess.TimeoutExpired):
             return []
 
 
@@ -322,7 +330,8 @@ def automatic_portfolio(protocol, settings):
                 candidates.append({**variant, "grid": varied})
             elif settings.get("auto_probes"):
                 probes = automatic_probes(name, family, stock["options"], scales, radius=radius_mode == "native")
-                probes.extend(material_numeric_probes(protocol, stock))
+                probes.extend(probe for probe in material_numeric_probes(protocol, stock, engine, radii=bool(scales))
+                              if probe not in probes)
                 for i, options in enumerate(probes, 1):
                     probe = {**variant, "id": f"{arm}-probe-{i:02d}", "options": options}
                     reason = command_refusal(generation_args(protocol, probe, ROOT / "unused-design-preview"))
@@ -1965,12 +1974,13 @@ def main(argv=None):
     parser.add_argument("protocol", type=Path, nargs="?")
     parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
     parser.add_argument("--native-screen", action="store_true", help="run automatic native probing for --target without a material reference")
+    parser.add_argument("--joint-search", action="store_true", help="adaptively explore coupled native controls and compare QE cutoff convergence")
     parser.add_argument("--binary-variant", action="append", default=[], metavar="ENGINE:LABEL=EXECUTABLE",
                         help="compare an alternate compiled engine under matched native inputs in --native-screen")
     parser.add_argument("--rebuild-variant", action="append", default=[], metavar="ENGINE|all",
                         help="rebuild an engine under an isolated prefix and compare it in --native-screen")
-    parser.add_argument("--xc", help="exchange-correlation functional for --native-screen")
-    parser.add_argument("--rel", choices=("nonrel", "scalar", "full"), help="relativity for --native-screen")
+    parser.add_argument("--xc", help="exchange-correlation functional for --target")
+    parser.add_argument("--rel", choices=("nonrel", "scalar", "full"), help="relativity for --target")
     parser.add_argument("--phases", help="comma-separated training, qualification and audit structures for --target")
     parser.add_argument("--valence", type=float, help="override the intended valence count for --target")
     parser.add_argument("--reference-cache", type=Path, help="location of the pinned ACWF JSON cache for --target")
@@ -2002,10 +2012,17 @@ def main(argv=None):
         parser.error("provide a protocol or --target for a new run, or use --resume or --status")
     if (args.phases or args.reference_cache or args.valence is not None) and not args.target:
         parser.error("--phases, --valence and --reference-cache require --target")
-    if (args.xc or args.rel or args.binary_variant or args.rebuild_variant) and not args.native_screen:
-        parser.error("native-theory and binary comparison options require --native-screen; ACWF --target uses scalar PBE")
-    if args.native_screen and (not args.target or args.phases or args.reference_cache or args.valence is not None
-                               or args.qualify_top is not None or args.pw or args.ecutwfc is not None
+    if args.target and not args.native_screen and ((args.xc or "pbe").lower() != "pbe" or args.rel in ("nonrel", "full")):
+        args.joint_search = True
+    if args.joint_search:
+        args.native_screen = True
+    if (args.xc or args.rel) and not args.target:
+        parser.error("--xc and --rel require --target")
+    if (args.binary_variant or args.rebuild_variant) and not args.native_screen:
+        parser.error("binary comparison options require --native-screen")
+    if args.native_screen and (not args.target or args.phases or args.reference_cache or
+                               (args.valence is not None and not args.joint_search)
+                               or args.qualify_top is not None or (args.pw and not args.joint_search) or args.ecutwfc is not None
                                or args.ecutrho is not None or args.transfer_exact or args.transfer_radii or args.transfer_native
                                or args.fixed_native or args.vary_native or args.radius_scales is not None
                                or args.search_strategy):

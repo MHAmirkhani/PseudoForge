@@ -136,7 +136,10 @@ physics_gth_snapshot() {
 physics_apply() {
     local eng=$1 el=$2 deck=$3 tmp=$3.physics.$$ rc
     [ -n "${SPEC[engine_options]:-}${SPEC[channel_radii]:-}${SPEC[nlcc]:-}${SPEC[rcore]:-}${SPEC[rcloc]:-}${SPEC[lloc]:-}${SPEC[beta]:-}${SPEC[tr2]:-}${SPEC[rcut_scale]:-}" ] || return 0
-    case $eng in ld1) return 0 ;; gth) physics_gth_apply "$el" "$deck"; return $? ;; esac
+    case $eng in
+        ld1) [ -n "${SPEC[engine_options]:-}" ] || return 0 ;;
+        gth) physics_gth_apply "$el" "$deck"; return $? ;;
+    esac
     awk -v eng="$eng" -v opts="${SPEC[engine_options]:-}" -v radii="${SPEC[channel_radii]:-}" \
         -v nlcc="${SPEC[nlcc]:-}" -v rcore="${SPEC[rcore]:-}" -v rcloc="${SPEC[rcloc]:-}" \
         -v lloc="${SPEC[lloc]:-}" -v beta="${SPEC[beta]:-}" -v tr2="${SPEC[tr2]:-}" \

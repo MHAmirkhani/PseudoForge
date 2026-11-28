@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Search coupled native controls adaptively, re-evaluate portable proposals
+  in each recipient, and qualify compatible outputs on a shared QE cutoff
+  benchmark when the requested theory has no automatic material reference.
 - Discover all compatible native engine/formulation pairs, screen bounded
   changes, and compare isolated source builds or alternate binaries.
 - Start from an element using a SHA-pinned ACWF all-electron catalog and

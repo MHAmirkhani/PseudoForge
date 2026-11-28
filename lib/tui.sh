@@ -533,6 +533,7 @@ tui_design() {
         action=$(ui_menu "Reference design" \
             "\nSearch compatible generators for $target, $family, $functional, $relativity.\n" 20 7 \
             "${controls[@]}" \
+            joint-run "Tune coupled parameters across compatible engines" \
             native-run "Probe compatible generators with native atomic checks" \
             auto-plan "Preview compatible candidates" \
             auto-run "Start a budgeted multi-engine search" \
@@ -543,7 +544,7 @@ tui_design() {
         fi
     else
         action=$(ui_menu "Reference design" \
-            "\nCompare native recipes or choose an all-electron reference.\n" 23 12 \
+            "\nCompare native recipes or choose an all-electron reference.\n" 24 13 \
             plan "Check a protocol without running solvers" \
             run "Run a protocol in a new project" \
             auto-plan "Discover and preview compatible engines" \
@@ -552,6 +553,7 @@ tui_design() {
             auto-expert-run "Choose engines and controls, then run" \
             catalog-plan "Preview an automatic ACWF reference search" \
             catalog-run "Run an automatic ACWF reference search" \
+            joint-run "Tune coupled parameters across compatible engines" \
             native-run "Probe compatible generators with native atomic checks" \
             status "Read an existing project's status" \
             resume "Resume an existing project" \
@@ -561,7 +563,7 @@ tui_design() {
     case $action in
         help)
             tui_help design ;;
-        catalog-plan|catalog-run|native-run)
+        catalog-plan|catalog-run|native-run|joint-run)
             if [ -z "$target" ]; then
                 target=$(ui_input "Element" "Enter one chemical symbol." 9 74 Si) || return 0
             fi
@@ -571,7 +573,7 @@ tui_design() {
                 family=$(ui_input "Formulations" "Enter nc, us, paw or a comma-separated list." 9 75 nc,us,paw) || return 0
             fi
             [ -z "$family" ] || args+=(--families "$family")
-            if [ "$action" = native-run ]; then
+            if [[ "$action" = native-run || "$action" = joint-run ]]; then
                 if [ -z "$functional" ]; then
                     functional=$(ui_input "Functional" "Native exchange-correlation identifier." 9 75 pbe) || return 0
                 fi
@@ -579,7 +581,15 @@ tui_design() {
                     relativity=$(ui_menu "Relativity" "Choose the atomic treatment." 14 3 \
                         scalar "Scalar relativistic" full "Fully relativistic" nonrel "Nonrelativistic") || return 0
                 fi
-                args+=(--native-screen --xc "$functional" --rel "$relativity")
+                args+=(--xc "$functional" --rel "$relativity")
+                if [ "$action" = joint-run ]; then
+                    args+=(--joint-search)
+                    if [ -n "${PW_BIN:-}" ] && command -v "$PW_BIN" >/dev/null 2>&1; then
+                        args+=(--pw "$PW_BIN")
+                    fi
+                else
+                    args+=(--native-screen)
+                fi
             else
                 valence=$(ui_input "Valence partition" "Enter the number of valence electrons, or leave blank to use the catalog default." 10 76 "") || return 0
                 [ -z "$valence" ] || args+=(--valence "$valence")

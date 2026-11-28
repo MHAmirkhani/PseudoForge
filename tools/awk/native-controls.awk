@@ -28,7 +28,20 @@ BEGIN {
 { X[++N]=$0; if($0 !~ /^[ \t]*(#|!|$)/)P[++NRD]=N }
 END {
     if(bad)exit 61
-    if(eng=="oncvpsp" || eng=="oncv-scale") {
+    if(eng=="ld1") {
+        table=0
+        for(r=1;r<=NRD;r++){
+            record=tolower(field(r,1))
+            if(record=="&inputp")in_inputp=1
+            if(in_inputp && record=="/" && field(r+1,1) ~ /^[0-9]+$/){table=r+1;break}
+        }
+        if(!table || table+num(field(table,1))>NRD)die("missing ld1 generation projector table")
+        for(r=table+1;r<=table+num(field(table,1));r++){
+            if(field(r,3) !~ /^[0-3]$/ || field(r,4) !~ /^[-+0-9.eEdD]+$/ || num(field(r,4))!=0)continue
+            key="projector.shift." lname(num(field(r,3)))
+            if(key in O)set(r,5,sprintf("%.10g",num(field(r,5))+num(opt(key))))
+        }
+    } else if(eng=="oncvpsp" || eng=="oncv-scale") {
         nc=num(field(1,3))+num(field(1,4)); lm=field(nc+2,1)+0
         lr=nc+lm+4; pr=lr+1
         if(nc<1 || lm<0 || lm>3 || NRD<lr+lm+5)die("incomplete ONCVPSP positional input")
@@ -110,24 +123,32 @@ END {
         }
         for(l in R)if(!(l in seen)){if(l>lm)die("channel exceeds lmax");X[++N]=l " " R[l] " 0.0 " (scheme!=""?scheme:field(last,2));seen[l]=1}
     } else if(eng=="opium") {
-        atom=0;pseudo=0;kb=0
+        atom=0;pseudo=0;kb=0;optinfo=0
         for(r=1;r<=NRD;r++) {
             section=tolower(field(r,1))
             if(section=="[atom]")atom=r
             if(section=="[pseudo]")pseudo=r
             if(section=="[kbdesign]")kb=r
+            if(section=="[optinfo]")optinfo=r
         }
         if(!pseudo || !atom)die("missing Atom/Pseudo section")
         n=num(field(pseudo+1,1)); total=num(field(atom+2,1))
+        # OPIUM dispatches on the first character of its construction token.
+        if("method" in O){method=opt("method");set(pseudo+2,1,(method=="rrkj"?"opt":method))}
         for(i=1;i<=n;i++) {
             shell=field(atom+2+total-n+i,1)
             if(shell!~/^[1-9][0-4][0-2]$/)die("unsupported OPIUM orbital label; edit native radii directly")
             l=substr(shell,2,1)+0
             occupied_channel[l]=1
             if(l in R){set(pseudo+1,i+1,R[l]);seen[l]=1}
+            s=lname(l); q="opt.qcut." s; nb="opt.nbasis." s
+            if(q in O || nb in O){
+                if(tolower(field(pseudo+2,1)) !~ /^o/)die("Optinfo tuning requires OPIUM's optimized construction")
+                if(!optinfo || num(field(optinfo+i,1))<=0 || num(field(optinfo+i,2))<1)die("missing active OPIUM Optinfo record")
+                if(q in O)set(optinfo+i,1,opt(q))
+                if(nb in O)set(optinfo+i,2,opt(nb))
+            }
         }
-        # OPIUM dispatches on the first character of its method token.
-        if("method" in O){method=opt("method");set(pseudo+2,1,(method=="rrkj"?"opt":method))}
         if(lloc!="") {
             if(!(lloc in occupied_channel))die("local channel must be present in the OPIUM valence table")
             if(kb) {

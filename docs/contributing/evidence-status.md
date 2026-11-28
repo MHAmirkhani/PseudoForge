@@ -8,6 +8,23 @@ to the corresponding evidence archive.
 
 ## Later qualification studies
 
+### Fully relativistic coupled search without a user reference file
+
+The Si run requested PBE, full relativity, and NC.
+APE, ld1, ONCVPSP, and OPIUM reached generation. Twenty-two attempts were
+allocated across the four engines. Two measured ONCVPSP proposals were
+mapped into OPIUM and regenerated. Both had a larger FCC cutoff-convergence
+error than OPIUM stock and neither was selected.
+
+The lowest-ranked passing FCC candidate was the jointly tuned ONCVPSP
+variant using NLCC, a local radius, a matching-radius scale, an s-channel
+radius, and s-channel optimization settings. Its absolute 30–75 Ry FCC
+deformation-energy difference was 0.00004283 Ry/atom, compared with
+0.01084812 Ry/atom for ONCVPSP stock. The candidate passed the separate
+BCC probe. This test measures cutoff convergence with identical QE
+settings and a fixed valence count. It leaves solid-state physical accuracy
+against an independent full-relativistic reference undetermined.
+
 ### Automatic references and native parameter screening
 
 An element-only Si test loaded the pinned ACWF scalar PBE reference, built
