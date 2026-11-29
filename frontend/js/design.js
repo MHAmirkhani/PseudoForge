@@ -80,6 +80,10 @@ document.addEventListener('DOMContentLoaded', () => {
       view.append(make('p', report.comparison_unavailable
         || 'Recommendations apply to the measured QE cutoff convergence.', 'hint'));
     }
+    if (report.joint_search && report.transfer_enabled === false) {
+      view.append(make('p', 'Transfers disabled for this search.', 'hint'));
+    }
+    const transferPaths = Array.isArray(report.transfer_paths) ? report.transfer_paths : [];
     for (const arm of report.arms) {
       const details = make('details');
       const trials = Array.isArray(arm.trials) ? arm.trials.filter(trial => typeof trial?.id === 'string') : [];
@@ -94,11 +98,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const axes = Object.keys(arm.search_space).length;
         details.append(make('p', report.plan_only ? `${axes} available controls` : `${attempted}/${axes} controls attempted`));
       }
+      const paths = transferPaths.filter(path => path?.to === `${arm.engine}/${arm.family}`
+        && typeof path.from === 'string' && Array.isArray(path.controls));
+      if (paths.length) {
+        const routes = make('details');
+        routes.append(make('summary', 'Eligible transfer paths'));
+        for (const path of paths) routes.append(make('p', [path.from, path.controls.join(', ')].join(' · ')));
+        details.append(routes);
+      }
       const list = make('ul');
       for (const trial of trials) {
         const settings = Object.entries(trial.options || {}).map(([key, value]) => key + '=' + value).join(', ');
         const donor = trial.decision?.donor?.engine;
-        list.append(make('li', [trial.id, trial.status, donor && `from ${donor}`, settings,
+        const result = trial.decision?.recipient_result;
+        const change = Number.isFinite(result?.reduction_percent) ? `${result.reduction_percent.toFixed(2)}% error reduction` : '';
+        list.append(make('li', [trial.id, trial.status, trial.binary_variant, donor && `from ${donor}`,
+          result?.status, change, settings,
           trial.error || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);

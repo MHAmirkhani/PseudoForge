@@ -20,8 +20,11 @@ pseudoforge engines build oncvpsp
 pseudoforge engines show oncvpsp     # version, build id, libxc or not
 ```
 
-PseudoForge builds libxc first when it is not already present, and links
-against it.
+When Libxc is present in the engine prefix, PseudoForge uses ONCVPSP's
+CMake build and links its Fortran Libxc interface. For a fresh installation
+that needs this functional coverage, run `pseudoforge engines build libxc`
+before building ONCVPSP. The build without Libxc uses the built-in
+functionals.
 
 ## Use it for
 

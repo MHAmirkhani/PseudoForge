@@ -109,6 +109,12 @@ See the [HTTP API reference](../http-api.md). On the public server
 
 ## Manual physics controls
 
+The `fhi` profile uses the vendor's PW92 deck. With `pseudoforge-auto` and
+PBE, PseudoForge takes the vendor's layout as a starting point and runs
+the engine with its native PBE code, `iexc=6`. The report names this derived
+deck and preserves the exact input. Explicit `--params` inputs preserve
+their XC identifier and must match the requested functional.
+
 Set explicit channel radii, pseudocore/NLCC or TM/Hamann construction; global scaling of implicit defaults is refused.
 
 Use `pseudoforge physics fhi98pp` for the current catalogue and units.

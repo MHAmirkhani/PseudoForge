@@ -2,6 +2,7 @@
 from collections import deque
 from dataclasses import asdict
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -11,8 +12,9 @@ import subprocess
 import time
 
 from pf_native_diagnostics import atomic_comparison, native_diagnostics
-from pf_joint_search import catalogue, incumbent, next_trial, plateau
-from pf_cutoff_reference import measure
+from pf_control_transfer import map_roles
+from pf_joint_search import NUMBER, catalogue, incumbent, next_trial, numeric, plateau, plateau_score, trial_valence
+from pf_cutoff_reference import measure, upf_identity
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
 BIN_ENV = {"ld1": "LD1_BIN", "oncvpsp": "ONCVPSP_BIN", "uspp": "USPP_BIN", "fhi98pp": "FHI98PP_BIN",
@@ -34,11 +36,14 @@ def native_args(root, target, candidate, output, options):
     return [*command, *options, "-o", str(output)]
 
 
-def discover(design, target, families, engines, output, check_stop):
+def discover(design, target, families, engines, output, check_stop, overrides=None):
     registry = design.local_catalog("/api/engines")
-    unknown = set(engines or ()) - {engine["id"] for engine in registry}
+    overrides = overrides or {}
+    unknown = (set(engines or ()) | overrides.keys()) - {engine["id"] for engine in registry}
     if unknown:
         raise ValueError("unknown engines: " + ", ".join(sorted(unknown)))
+    if engines and overrides.keys() - set(engines):
+        raise ValueError("fixed controls refer to engines outside --engines")
     arms, refused = [], []
     for engine in registry:
         name = engine["id"]
@@ -49,6 +54,9 @@ def discover(design, target, families, engines, output, check_stop):
             if family not in engine["families"].split():
                 continue
             arm = {"engine": name, "family": family, "format": FORMATS.get(name, "upf")}
+            fixed = overrides.get(name, {}).get("options", {})
+            if fixed:
+                arm["fixed_options"] = fixed
             if target["relativity"] == "full" and name == "gth":
                 refused.append({**arm, "reason": "GTH fitting/export route has no validated spin-orbit output"})
                 continue
@@ -56,7 +64,7 @@ def discover(design, target, families, engines, output, check_stop):
             if engine["available"]:
                 for profile in dict.fromkeys((engine["default_profile"], "pseudoforge-auto")):
                     arm["profile"] = profile
-                    command = native_args(design.ROOT, target, arm, output / "unused", [])
+                    command = native_args(design.ROOT, target, arm, output / "unused", design.option_args(fixed))
                     reason = design.command_refusal(command)
                     if reason is None:
                         preview = output / "preflight" / f"{name}-{family}-{profile}"
@@ -73,6 +81,13 @@ def discover(design, target, families, engines, output, check_stop):
                                 if detail:
                                     reason = f"{detail.removeprefix('ERROR').strip()} ({reason})"
                         else:
+                            if name == "adpack":
+                                deck = preview / "inputs" / f"{target['element']}.adpack.inp"
+                                native = re.search(r"(?im)^\s*eq\.type\s+(\S+)", deck.read_text()) if deck.is_file() else None
+                                requested = {"full": "dirac", "scalar": "sdirac", "nonrel": "sch"}[target["relativity"]]
+                                if not native or native[1].lower() != requested:
+                                    reason = "ADPACK input solver does not match the requested relativity"
+                                    continue
                             break
             if reason:
                 refused.append({**arm, "reason": reason})
@@ -164,6 +179,20 @@ def binary_identity(design, engine, binary):
     return identity
 
 
+def native_valence(arm, target, potential):
+    """Read a comparable charge from the generated native representation."""
+    fmt = arm["format"]
+    if fmt == "upf":
+        return upf_identity(potential, target, arm["family"])
+    text = potential.read_text(errors="replace")
+    if fmt == "cpi":
+        return numeric(text.split()[0])
+    if fmt == "gth":
+        return sum(map(int, text.splitlines()[1].split()))
+    value = re.search(r"(?im)^\s*valence\.electron\s+(" + NUMBER + ")", text)
+    return numeric(value[1]) if value else None
+
+
 def binary_variants(design, expressions, arms, relativity):
     eligible = {arm["engine"] for arm in arms}
     variants = {engine: {} for engine in eligible}
@@ -221,7 +250,10 @@ def run(design, args, output, settings, check_stop):
     families = settings.get("families", ["nc", "us", "paw"])
     if not families or len(set(families)) != len(families) or set(families) - {"nc", "us", "paw"}:
         raise ValueError("choose distinct families from nc,us,paw")
-    arms, refused = discover(design, target, families, settings.get("engines"), output, check_stop)
+    overrides = {}
+    design.portfolio_controls(overrides, args.fixed_native, ())
+    arms, refused = discover(design, target, families, settings.get("engines"), output, check_stop,
+                             overrides["overrides"])
     if not arms:
         raise ValueError("no compatible native generator: " + "; ".join(
             f"{row['engine']}: {row['reason']}" for row in refused))
@@ -247,7 +279,7 @@ def run(design, args, output, settings, check_stop):
         for arm in arms:
             key = arm["engine"], arm["family"]
             try:
-                axes, held = catalogue(registered[key[0]], key[1], target["element"], output / arm["stock_preview"])
+                axes, held = arm_catalogue(arm, registered[key[0]], target, output / arm["stock_preview"])
             except (ValueError, OSError, IndexError) as error:
                 axes, held = {}, {}
                 arm["search_space_error"] = str(error)
@@ -262,6 +294,8 @@ def run(design, args, output, settings, check_stop):
               "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint}
     if joint:
         report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
+        report["transfer_paths"] = transfer_paths(spaces)
+        report["transfer_enabled"] = not args.no_native_transfer
     path = output / "native-screen.json"
     patience = args.plateau_patience or 4
     if args.plateau_tolerance is not None:
@@ -306,13 +340,16 @@ def run(design, args, output, settings, check_stop):
         if options:
             variant, binary_label = options.popleft()
         else:
-            choice = next_trial(arm, arms, spaces)
+            choice = next_trial(arm, arms, spaces, transfer=not args.no_native_transfer)
             if choice is None:
                 continue
             variant, values, decision = choice
-            binary_label = None
+            binary_label = decision["binary_variant"]
         next_id = len(arm["trials"])
-        row_id = "stock" if next_id == 0 else f"binary-{binary_label}" if binary_label else f"probe-{next_id:02d}"
+        row_id = ("stock" if next_id == 0 else f"binary-{binary_label}" if binary_label and not choice
+                  else f"probe-{next_id:02d}")
+        if not choice:
+            variant = {**arm.get("fixed_options", {}), **variant}
         row = {"id": row_id, "options": variant, "binary_variant": binary_label}
         if choice:
             row.update(search_values=values, decision=decision)
@@ -361,8 +398,15 @@ def run(design, args, output, settings, check_stop):
                 raise ValueError("generation did not produce a usable native file")
             row.update(status="generated", native=native, output=str(potential.relative_to(output)),
                        sha256=design.digest(potential))
-            if (project / "inputs.sha256").is_file():
-                row["input_manifest_sha256"] = design.digest(project / "inputs.sha256")
+            try:
+                valence = native_valence(arm, target, potential)
+                if valence is not None and math.isfinite(valence) and valence > 0:
+                    row["valence_electrons"] = valence
+            except (ValueError, OSError, IndexError) as error:
+                row["valence_error"] = str(error)
+            if "valence_electrons" in target:
+                row["valence_compatible"] = ("valence_electrons" in row and
+                                             math.isclose(row["valence_electrons"], target["valence_electrons"], abs_tol=1e-6))
             tests = project / "tests/transferability.tsv"
             if tests.is_file():
                 row["native_tests"] = tests.read_text().splitlines()
@@ -376,7 +420,8 @@ def run(design, args, output, settings, check_stop):
                 row.update(native_diagnostics(engine, project, target["element"]))
             except (ValueError, OSError, KeyError) as error:
                 row["diagnostic_error"] = str(error)
-            if joint and pw and arm["format"] == "upf" and not binary_label and native.get("transferability") != "ghost":
+            if (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
+                    and row.get("valence_compatible", True)):
                 try:
                     row["cutoff_comparison"] = measure(design, pw, target, arm["family"], potential, project,
                                                        env, deadline, check_stop)
@@ -384,7 +429,7 @@ def run(design, args, output, settings, check_stop):
                     row["cutoff_error"] = str(error)
             if joint and next_id == 0 and engine == "fhi98pp":
                 key = engine, arm["family"]
-                axes, held = catalogue(registered[engine], arm["family"], target["element"], project)
+                axes, held = arm_catalogue(arm, registered[engine], target, project)
                 spaces[key] = axes
                 arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
                 arm["held_controls"] = held
@@ -400,12 +445,18 @@ def run(design, args, output, settings, check_stop):
                                      *((probe, None) for probe in measured), *alternatives])
         except (ValueError, OSError, KeyError, IndexError, subprocess.SubprocessError) as error:
             row.update(status="failed", error=str(error))
+        manifest = project / "inputs.sha256"
+        if manifest.is_file():
+            row["input_manifest_sha256"] = design.digest(manifest)
         row["wall_seconds"] = time.monotonic() - started
         arm["trials"].append(row)
         stock = arm["trials"][0]
-        if binary_label and row.get("input_manifest_sha256") and stock.get("input_manifest_sha256"):
+        if binary_label and not choice and row.get("input_manifest_sha256") and stock.get("input_manifest_sha256"):
             row["same_native_inputs"] = row["input_manifest_sha256"] == stock["input_manifest_sha256"]
-            row["same_output_bytes"] = row["sha256"] == stock["sha256"]
+            row["same_output_bytes"] = bool(row.get("sha256") and row["sha256"] == stock.get("sha256"))
+        if choice and decision["kind"] == "transfer":
+            parent = next(prior for prior in arm["trials"] if prior["id"] == decision["parent"])
+            decision["recipient_result"] = recipient_result(arm["engine"], stock, parent, row)
         param_trials = [item for item in arm["trials"] if not item["binary_variant"]]
         if comparison := atomic_comparison(arm["engine"], param_trials, "stock"):
             arm["atomic_comparison"] = comparison
@@ -427,6 +478,7 @@ def run(design, args, output, settings, check_stop):
         if report.get("plateau_observed"):
             break
     if joint:
+        report["transfer_paths"] = transfer_paths(spaces)
         for arm in arms:
             arm["attempted_controls"] = sorted({name for row in arm["trials"] for name in row.get("search_values", {})})
         report["stop_reason"] = ("measured improvement plateau" if report.get("plateau_observed")
@@ -448,6 +500,46 @@ def run(design, args, output, settings, check_stop):
     return 0 if any(row["status"] == "generated" for arm in arms for row in arm["trials"]) else 2
 
 
+def arm_catalogue(arm, engine, target, project):
+    fixed = {"native:" + entry.partition("=")[0] for entry in arm.get("fixed_options", {}).get("engine_options", ())}
+    return catalogue(engine, arm["family"], target["element"], project, fixed)
+
+
+def transfer_paths(spaces):
+    return [{"from": "/".join(donor), "to": "/".join(recipient), "controls": controls}
+            for recipient, axes in spaces.items() for donor, donor_axes in spaces.items()
+            if (controls := map_roles(recipient, donor, axes, donor_axes))]
+
+
+def recipient_result(engine, stock, parent, row):
+    a, b = (plateau_score(engine, stock, trial) for trial in (parent, row))
+    valence = trial_valence(row)
+    if row["status"] != "generated":
+        return {"status": "generation failed"}
+    if not a or not b or a[0] != b[0] or valence is None or trial_valence(parent) != valence:
+        return {"status": "unresolved"}
+    difference = a[1] - b[1]
+    allowance = a[1] * .01
+    if b[0] == "QE cutoff error":
+        allowance = max(allowance, sum(trial["cutoff_comparison"]["drift_Ry_atom"] for trial in (parent, row)))
+    status = "improved" if difference > allowance else "regressed" if difference < -allowance else "unresolved"
+    return {"status": status, "metric": b[0], "before": a[1], "after": b[1], "allowance": allowance,
+            "reduction_percent": 100 * difference / a[1] if a[1] else None}
+
+
+def recommendation_order(trial, arm):
+    stock = arm["trials"][0]
+    measured = trial["cutoff_comparison"]
+    baseline = stock.get("cutoff_comparison", {})
+    error = measured["error_Ry_atom"]
+    if (trial is not stock and baseline.get("passes")
+            and baseline["valence_electrons"] == measured["valence_electrons"]
+            and error < baseline["error_Ry_atom"]
+            and recipient_result(arm["engine"], stock, stock, trial)["status"] != "improved"):
+        return baseline["error_Ry_atom"], 1
+    return error, 0
+
+
 def recommend(design, output, target, arms, report, pw, env, check_stop):
     cohorts = {}
     report["recommendations"] = []
@@ -466,15 +558,18 @@ def recommend(design, output, target, arms, report, pw, env, check_stop):
                 })
         for trial in arm["trials"]:
             score = trial.get("cutoff_comparison", {})
-            if score.get("passes") and not trial["binary_variant"]:
+            if score.get("passes") and (not trial["binary_variant"] or trial.get("search_values") or
+                                      trial.get("same_native_inputs")):
                 key = arm["family"], score["valence_electrons"]
                 cohorts.setdefault(key, []).append((trial, arm))
     for (family, valence), candidates in sorted(cohorts.items()):
-        candidates.sort(key=lambda entry: entry[0]["cutoff_comparison"]["error_Ry_atom"])
+        candidates.sort(key=lambda entry: recommendation_order(*entry))
         for trial, arm in candidates[:3]:
             potential = output / trial["output"]
             row = {"id": trial["id"], "engine": arm["engine"], "family": family, "valence_electrons": valence,
                    "output": trial["output"], "sha256": trial["sha256"], "options": trial["options"],
+                   "binary_variant": trial["binary_variant"], "binary": trial["binary"],
+                   "comparison_to_stock": recipient_result(arm["engine"], arm["trials"][0], arm["trials"][0], trial),
                    "training": trial["cutoff_comparison"]}
             try:
                 if design.digest(potential) != trial["sha256"]:

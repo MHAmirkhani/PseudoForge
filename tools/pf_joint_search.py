@@ -5,6 +5,7 @@ import math
 import re
 
 from pf_native_diagnostics import atomic_comparison, matched_atomic_score
+from pf_control_transfer import map_value, routes
 
 
 CHANNELS = "spdf"
@@ -311,6 +312,8 @@ def catalogue(engine, family, element, project, fixed=None):
         elif key in DEFAULTS:
             match = re.search(r"(?im)^\s*" + re.escape(key) + r"\s*[= \t]\s*(" + NUMBER + ")", text)
             add(key, common_number(key, numeric(match[1]) if match else stock.get(key, DEFAULTS[key])))
+        else:
+            held[key] = "requires editing the native deck or a declared construction family"
     for option in engine.get("native_options", []):
         key = "native:" + option["key"]
         if key in LOCKED:
@@ -355,6 +358,7 @@ def catalogue(engine, family, element, project, fixed=None):
 def encode(values, axes, fixed=None):
     settings = dict(fixed or {})
     native = dict(entry.split("=", 1) for entry in settings.pop("engine_options", []))
+    fixed_native = set(native)
     radii = {entry.split(":")[0]: entry.split(":")[1:] for entry in settings.pop("channel_radii", [])}
     if any(key in values for key in ("xmin", "dx", "rmax")):
         settings["grid"] = ":".join(str(values.get(key, axes[key].baseline)) for key in ("xmin", "dx", "rmax"))
@@ -390,9 +394,13 @@ def encode(values, axes, fixed=None):
             return int(float(native[key])) if key in native else int(axes["native:" + key].baseline)
         continuity, basis, projectors = map(chosen, (ncon, nbas, nproj))
         if debl in native and projectors < 2:
+            if nproj in fixed_native:
+                raise ValueError("projector separation requires a second projector")
             projectors = native[nproj] = 2
         minimum = continuity + (3 if projectors == 2 else 2)
         if not minimum <= basis <= continuity + 5:
+            if nbas in fixed_native:
+                raise ValueError("the fixed basis is incompatible with the proposed projector or continuity count")
             native[nbas] = max(minimum, min(continuity + 5, basis))
     if "pcc.ratio" in native or "pcc.ratio.origin" in native:
         if settings.get("nlcc") == "off":
@@ -436,40 +444,30 @@ def proposals(axes, incumbent, step=1.0, *, single_first=False):
         yield {**incumbent, a: av[0], b: bv[-1]}
 
 
-def valid_proposals(axes, candidates):
+def valid_proposals(axes, candidates, fixed=None):
     for candidate in candidates:
         try:
-            yield encode(candidate, axes), candidate
+            yield encode(candidate, axes, fixed), candidate
         except ValueError:
             continue
 
 
-def transferable(axes, donor_axes, values, engine, donor_engine, family):
-    """Move matching controls and relative channel changes to a recipient."""
+def transferable(axes, donor_axes, values, engine, donor_engine, family, donor_family=None):
+    """Express a donor's measured changes relative to the recipient's stock."""
+    arm, donor = (engine, family), (donor_engine, donor_family or family)
     result = {}
-    for key, value in values.items():
-        if key not in axes or key not in donor_axes:
-            continue
-        if key == "rcut_scale" and {engine, donor_engine} <= {
-                "nc": {"ld1", "oncvpsp", "opium", "ape", "adpack"},
-                "us": {"ld1", "uspp"}, "paw": {"ld1", "atompaw"}}[family]:
-            result[key] = value
-        elif key == "lloc" and family == "nc" and {engine, donor_engine} <= {"ld1", "oncvpsp", "ape", "opium"}:
-            if value in axes[key].choices and value in (0, 1, 2, 3):
+    for key, source in routes(arm, donor, axes, donor_axes):
+        if source in values:
+            value = map_value(key, values[source], axes[key], donor_axes[source], arm)
+            if value is not None:
                 result[key] = value
-        elif key == "nlcc" and {engine, donor_engine} <= {"ld1", "oncvpsp", "ape", "uspp", "fhi98pp"}:
-            result[key] = value
-        elif key.startswith("radius:") and family == "nc" and {engine, donor_engine} <= {
-                "ld1", "oncvpsp", "opium", "ape", "fhi98pp"}:
-            reference = donor_axes[key].baseline
-            ratio = value / reference
-            if .8 <= ratio <= 1.2 and ratio != 1:
-                result[key] = round(axes[key].baseline * ratio, 7)
     return result
 
 
 def incumbent(trials, engine=""):
-    attempts = [trial for trial in trials if trial["status"] == "generated" and not trial["binary_variant"]]
+    attempts = [trial for trial in trials if trial["status"] == "generated" and
+                trial.get("valence_compatible", True) and
+                (not trial["binary_variant"] or trial.get("search_values") or trial.get("same_native_inputs"))]
     if not attempts:
         return None
     resolved = [row for row in attempts if row.get("cutoff_comparison", {}).get("resolved")]
@@ -499,37 +497,54 @@ def record_key(options):
 def mapped_proposals(arm, arms, spaces, anchor):
     from pf_cutoff_reference import DRIFT_LIMIT_RY
 
-    recipient = anchor.get("cutoff_comparison", {}) if anchor else {}
-    if not recipient.get("resolved"):
+    if not anchor:
+        return []
+    recipient = arm["trials"][0]
+    received = plateau_score(arm["engine"], recipient, anchor)
+    charge = trial_valence(anchor)
+    if received is None or charge is None or trial_valence(recipient) != charge:
         return []
     result = []
     target = (arm["engine"], arm["family"])
     for donor in arms:
         key = (donor["engine"], donor["family"])
-        if key == target or key[1] != target[1] or not donor["trials"]:
+        if key[0] == target[0] or not donor["trials"]:
             continue
-        best = incumbent(donor["trials"])
-        baseline = donor["trials"][0].get("cutoff_comparison", {})
-        score = best.get("cutoff_comparison", {}) if best else {}
-        if not (baseline.get("resolved") and score.get("resolved") and
-                baseline["valence_electrons"] == score["valence_electrons"] == recipient["valence_electrons"]):
+        best = incumbent(donor["trials"], key[0])
+        stock = donor["trials"][0]
+        if not best or trial_valence(best) != charge or trial_valence(stock) != charge:
             continue
-        gain = baseline["error_Ry_atom"] - score["error_Ry_atom"]
-        resolution = max(baseline["drift_Ry_atom"], score["drift_Ry_atom"], DRIFT_LIMIT_RY / 20)
-        if gain <= resolution:
+        baseline, score = (plateau_score(key[0], stock, trial) for trial in (stock, best))
+        if not baseline or not score or baseline[0] != score[0]:
+            continue
+        metric, base, _ = baseline
+        gain = base - score[1]
+        resolution = base * .01
+        if metric == "QE cutoff error":
+            resolution = max(resolution, DRIFT_LIMIT_RY / 20, *(
+                trial["cutoff_comparison"]["drift_Ry_atom"] for trial in (stock, best)))
+        if not math.isfinite(gain) or gain <= resolution or gain <= 0:
             continue
         changed = transferable(spaces[target], spaces[key], best.get("search_values", {}),
-                               target[0], key[0], target[1])
+                               target[0], key[0], target[1], key[1])
         if changed:
-            result.append((gain, {"engine": key[0], "candidate": best["id"], "controls": changed}))
-    return [row for _, row in sorted(result, key=lambda entry: -entry[0])]
+            result.append((metric == received[0], gain / base, {
+                "engine": key[0], "family": key[1], "candidate": best["id"], "controls": changed,
+                "donor_metric": metric, "recipient_metric": received[0], "donor_reduction_fraction": gain / base,
+                "same_formulation": key[1] == target[1],
+            }))
+    return [row for _, _, row in sorted(result, key=lambda entry: (-entry[0], -entry[1]))]
+
+
+def trial_valence(trial):
+    return trial.get("valence_electrons", trial.get("cutoff_comparison", {}).get("valence_electrons"))
 
 
 def plateau_score(engine, baseline, row):
     measured = row.get("cutoff_comparison", {})
     charge = baseline.get("cutoff_comparison", {}).get("valence_electrons")
     if measured.get("resolved") and measured.get("valence_electrons") == charge:
-        return "QE cutoff error", measured["error_Ry_atom"], measured["passes"]
+        return "QE cutoff error", measured["error_Ry_atom"], measured.get("passes", False)
     if engine == "gth":
         native = row.get("native", {})
         if native.get("transferability") in ("good", "excellent", "marginal", "poor") and native.get("max_dE_Ry"):
@@ -549,7 +564,10 @@ def plateau(arms, spaces, tolerance, patience):
         baseline = arm["trials"][0]
         valid = []
         for trial in arm["trials"]:
-            if not trial["binary_variant"] and (value := plateau_score(arm["engine"], baseline, trial)):
+            if (trial["binary_variant"] and not trial.get("search_values")
+                    and not trial.get("same_native_inputs")):
+                continue
+            if value := plateau_score(arm["engine"], baseline, trial):
                 if math.isfinite(value[1]) and value[1] >= 0:
                     valid.append((trial, *value))
         if len(valid) <= patience:
@@ -568,24 +586,27 @@ def plateau(arms, spaces, tolerance, patience):
     return results
 
 
-def next_trial(arm, arms, spaces):
+def next_trial(arm, arms, spaces, *, transfer=True):
     key = (arm["engine"], arm["family"])
     axes = spaces[key]
-    old = [trial for trial in arm["trials"] if not trial["binary_variant"]]
-    observed = {record_key(trial["options"]) for trial in old}
+    old = arm["trials"]
     anchor = incumbent(old, arm["engine"])
+    binary = anchor["binary_variant"] if anchor else None
+    fixed = arm.get("fixed_options")
+    observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
     center = anchor.get("search_values", {}) if anchor else {}
     seen = {name for row in old for name in row.get("search_values", {})}
-    if len(old) >= 2 and len(old) % 2 == 0:
+    if transfer and len(old) >= 2 and len(old) % 2 == 0:
         for donor in mapped_proposals(arm, arms, spaces, anchor):
-            for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}]):
+            for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}], fixed):
                 if record_key(options) not in observed:
-                    return options, changes, {"kind": "transfer", "donor": donor, "parent": anchor["id"]}
+                    return options, changes, {"kind": "transfer", "donor": donor, "parent": anchor["id"],
+                                              "binary_variant": binary}
     steps = (.5, 1, .25, 1.5, 2) if set(axes) <= seen else (1, .5, 1.5, .25, 2)
     for step in steps:
         best = None
         candidates = proposals(axes, center, step, single_first=anchor is None)
-        for options, changes in valid_proposals(axes, candidates):
+        for options, changes in valid_proposals(axes, candidates, fixed):
             if record_key(options) in observed:
                 continue
             fresh = len(changes.keys() - seen)
@@ -595,5 +616,6 @@ def next_trial(arm, arms, spaces):
                 break
         if best:
             _, options, changes = best
-            return options, changes, {"kind": "adaptive", "parent": anchor["id"] if anchor else None, "step": step}
+            return options, changes, {"kind": "adaptive", "parent": anchor["id"] if anchor else None,
+                                      "step": step, "binary_variant": binary}
     return None

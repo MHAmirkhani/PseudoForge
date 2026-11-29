@@ -95,10 +95,18 @@ EXTENDED_VARIANTS = {
 SCALE_ENGINES = {"ld1", "oncvpsp", "uspp", "opium", "atompaw"}
 
 
-def run_arm(output, engine, timeout, env, extended, adpack_element):
+def run_arm(output, engine, timeout, env, extended, adpack_element, *, source_pair=False):
     element, xc, rel, family, profile, fmt, common, variants = ARMS[engine]
     if engine == "adpack":
         element = adpack_element
+    if source_pair:
+        # Si APE with its vendor local channel reports a ghost. Use the same
+        # predefined ghost-free local channel in both compiler arms.
+        if engine == "ape":
+            common += ("--lloc", "0")
+        if engine == "gth":
+            common = ("--refit", "--refit-cycles", "8")
+        variants = ()
     if extended:
         variants += EXTENDED_VARIANTS.get(engine, ())
         if engine in SCALE_ENGINES:
@@ -124,6 +132,9 @@ def run_arm(output, engine, timeout, env, extended, adpack_element):
                 raise ValueError("generation did not deliver a valid artifact")
             item.update(status=delivered["status"], output=str(file.relative_to(output)),
                         sha256=design.digest(file), native_summary=delivered)
+            manifest = project / "inputs.sha256"
+            if manifest.is_file():
+                item["input_sha256"] = design.digest(manifest)
             diagnostics = project / "tests/transferability.tsv"
             if diagnostics.is_file():
                 item["native_transferability_tsv"] = diagnostics.read_text().splitlines()

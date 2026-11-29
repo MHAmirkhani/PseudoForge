@@ -22,6 +22,31 @@ binary and output digests, generation status and engine-specific diagnostics.
 A generation error remains visible even when another trial in the arm works.
 Elapsed generation times from parallel arms are descriptive.
 
+## Compare compiled source variants
+
+Use the same pinned source tree, dependencies and patches in each build.
+Set `PF_BUILD_ISOLATED=1` and `PF_BUILD_OPT_LEVEL=2` or `3` and give
+each build a separate `PF_RC` with its own `ENGINE_DIR`. The compiler
+setting is rejected for ordinary installations. ONCVPSP disables fast
+math for both comparison levels. Other build arguments and floating-point
+settings must match within each pair. Save the build logs and dependency
+versions with the benchmark.
+
+```sh
+python3 examples/engine-pairs/source_panel.py -o "$work/source-pairs" \
+  --pair oncvpsp /path/to/o2/oncvpsp.x /path/to/o3/oncvpsp.x \
+  --pair opium /path/to/o2/opium /path/to/o3/opium \
+  --pw /absolute/path/to/pw.x
+```
+
+Repeat `--pair` for any of the nine generators. This example uses one fixed
+recipe per generator. It supplies the same ghost-free local channel to
+both APE binaries and the same eight fit cycles to both GTH binaries. It
+keeps executable and companion fingerprints, both native input manifests
+and both generated potentials. Optional QE calculations assess the
+30–75 Ry deformation-energy cutoff error. Byte differences alone do not
+identify a physical change. A single elapsed time per pair is descriptive.
+
 ## Evaluate compatible silicon UPFs
 
 Prepare the Si EOS input as described in the sibling `design-si-eos` example.

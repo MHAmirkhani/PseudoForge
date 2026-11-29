@@ -181,6 +181,36 @@ class JointSearchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "spin-orbit"):
                 upf_identity(path, {"element": "Si", "relativity": "scalar"}, "nc")
 
+    def test_transfer_uses_native_scheme_spelling_and_keeps_fixed_values(self):
+        from pf_joint_search import transferable
+
+        donor = {"native:method": Axis("opt", choices=("opt", "tm")),
+                 "radius:s": Axis(2.0, 1.0, 3.0, .1)}
+        recipient = {"native:vps.type": Axis("BHS", choices=("BHS", "TM", "MBK")),
+                     "radius:s": Axis(1.5, 1.0, 2.0, .1)}
+        values = {"native:method": "tm", "radius:s": 1.8}
+        self.assertEqual(transferable(recipient, donor, values, "adpack", "opium", "nc"),
+                         {"native:vps.type": "TM", "radius:s": 1.35})
+        self.assertEqual(transferable({"radius:s": recipient["radius:s"]}, donor, values,
+                                      "atompaw", "opium", "paw", "nc"), {"radius:s": 1.35})
+        axes = {"native:ncon.s": Axis(4), "native:nbas.s": Axis(7)}
+        with self.assertRaisesRegex(ValueError, "second projector"):
+            encode({"native:debl.s": .3}, axes, {"engine_options": ["nproj.s=1"]})
+
+    def test_cutoff_ranking_keeps_stock_when_the_gain_is_within_paired_drift(self):
+        from pf_native_screen import recommendation_order
+
+        def trial(error):
+            return {"status": "generated", "cutoff_comparison": {
+                "valence_electrons": 4, "error_Ry_atom": error, "drift_Ry_atom": 1e-5,
+                "resolved": True, "passes": True,
+            }}
+
+        stock, close, improved = (trial(error) for error in (6e-5, 5e-5, 3e-5))
+        arm = {"engine": "opium", "trials": [stock, close, improved]}
+        self.assertLess(recommendation_order(stock, arm), recommendation_order(close, arm))
+        self.assertLess(recommendation_order(improved, arm), recommendation_order(stock, arm))
+
     def test_positional_oncv_stock_without_canonical_comment_spacing(self):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder)

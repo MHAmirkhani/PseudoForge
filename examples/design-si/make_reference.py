@@ -5,15 +5,14 @@ This is a cutoff-checked pseudopotential comparison on a small k mesh, not
 an all-electron benchmark or evidence of improved physical accuracy.
 """
 import argparse
-import importlib.util
 import os
 from pathlib import Path
 import shutil
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("design", ROOT / "tools/pf_design.py")
-design = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(design)
+sys.path.insert(0, str(ROOT / "tools"))
+import pf_design as design
 
 
 def main():

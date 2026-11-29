@@ -105,15 +105,36 @@ engines**. This search inventories the native controls available in each
 generated stock recipe. It checks coupled proposals, retains failed attempts,
 refines values around measured candidates and revisits recipients after
 successful donors become available. Shared channel radii travel as relative
-changes from each engine's own stock. Native optimizer controls such as
+changes from each engine's own stock. GTH Gaussian widths can receive a
+relative-radius hypothesis and are refitted in their native representation.
+The same rule can propose a radius change between formulations when both
+are requested and their measured recipes have the same valence count. A
+transfer is a new experiment in the recipient, with its own before-and-after
+metric, numerical allowance and outcome. Native optimizer controls such as
 ONCVPSP projector separation and OPIUM optimization basis size are evaluated
 in the engine that defines them.
 
 Each report records the search space, attempted axes, fixed controls and
-exclusion reasons. The requested element, theory and formulation stay fixed.
+exclusion reasons, including the possible transfer paths for the actual
+decks. The requested element and theory stay fixed. Each generator writes
+its requested formulation.
 Use `--valence` to select one valence count. Otherwise the evaluator chooses
 within groups with the same formulation and valence count. The trial limit
 and time budget determine how many directions can be measured.
+
+```bash
+pseudoforge design --target Si --xc pbe --rel scalar --joint-search \
+  --fixed-native oncvpsp:qcut.s=5.12 --plan -o ./si-joint-plan
+
+pseudoforge design --target Si --xc pbe --rel scalar --joint-search \
+  --no-native-transfer --max-trials 24 -o ./si-joint-control
+```
+
+Use the second option to compare search policies with the same decks,
+candidate limit, wall budget and input settings. In joint search, selected
+binary variants receive the same cutoff assessment as the installed
+executable. When a same-input variant wins, later trials can explore deck
+changes with that executable and retain its identity in the report.
 
 The wall-clock budget is optional when a trial limit is supplied. To run
 without a wall-clock limit and stop early on a measured plateau:

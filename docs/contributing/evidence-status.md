@@ -6,6 +6,10 @@
 **Evidence locations**: Paths in the historical subsystem table are relative
 to the corresponding evidence archive.
 
+See the [nine-engine calibration](nine-engine-calibration.md) for the later
+same-input source builds, measured consumer comparisons and matched Na/K
+search pilot.
+
 ## Later qualification studies
 
 ### Fully relativistic coupled search without a user reference file

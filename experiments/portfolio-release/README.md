@@ -42,3 +42,23 @@ This comparison measures material acceptance for those settings.
 
 Use `replay.py` on the archived run directory for offline verification of
 QE measurements, potential checksums, frozen inputs, and trial schedules.
+
+## Matched sodium and potassium pilot
+
+`alkali_policy.py` freezes separate scalar-PBE, nine-valence-electron
+Na and K tasks. BCC supplies the training energy differences, FCC
+qualifies the shortlist and simple cubic supplies the final audit. It
+uses three seeds and four policies at the same 0.075 active hours per
+logical CPU and a maximum of ten training attempts per run.
+
+```sh
+python3 experiments/portfolio-release/alkali_policy.py alkali --pw /path/to/pw.x --prepare
+sha256sum alkali/lock.json
+python3 experiments/portfolio-release/alkali_policy.py alkali --pw /path/to/pw.x --jobs 2
+```
+
+A rerun verifies the lock and resumes incomplete checkpoints. The report
+records failures from incompatible starting recipes and candidates that
+failed the numerical or material gates. The primary outcome is passing
+the final audit. Interpret the results for the specified profiles and
+materials.

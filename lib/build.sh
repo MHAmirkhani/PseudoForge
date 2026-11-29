@@ -19,7 +19,7 @@
 # ---------------------------------------------------------------------------
 
 # Legacy-Fortran flags shared by all three engines.
-BUILD_LEGACY_FFLAGS="-O2 -std=legacy -fallow-argument-mismatch -fno-range-check"
+BUILD_LEGACY_FFLAGS="-std=legacy -fallow-argument-mismatch -fno-range-check"
 
 # ---------------------------------------------------------------------------
 # Platform detection and dependency packages
@@ -291,8 +291,8 @@ build_source_tree() {
         printf '%s\n' "$source"
         return 0
     fi
-    isolated=$build/pf-isolated-source
-    mkdir -p "$isolated" || return 1
+    mkdir -p "$build" || return 1
+    isolated=$(mktemp -d "$build/pf-source.XXXXXX") || return 1
     cp -RL -- "$source/." "$isolated/" || return 1
     printf '%s\n' "$isolated"
 }
@@ -384,7 +384,8 @@ build_prepare_src() {
 # also runs ./set_path and the full regression suite.
 # ---------------------------------------------------------------------------
 build_oncvpsp() {
-    local build src log rc n
+    local build src log rc n cm math_flags="-ffast-math -funroll-loops"
+    [ -z "${build_opt_flag:-}" ] || math_flags="-fno-fast-math"
     build=$(eng_builddir)/oncvpsp
     log=$(eng_builddir)/oncvpsp-build.log
     mkdir -p "$build" "$(eng_builddir)"
@@ -395,16 +396,29 @@ build_oncvpsp() {
     # with the stub, ONCVPSP has four functionals; with libxc it has every LDA
     # and GGA that libxc knows.  It is still not meta-GGA -- see build_libxc.
     if build_have_libxc; then
-        OBJS_LIBXC_VAL="exc_libxc.o"
-        LIBXC_FLAGS="-I$(eng_prefix)/include"
-        LIBXC_LINK="-L$(eng_prefix)/lib -lxcf03 -lxc -Wl,-rpath,$(eng_prefix)/lib"
-        info "ONCVPSP: linking libxc from $(eng_prefix)"
-    else
-        OBJS_LIBXC_VAL="exc_libxc_stub.o"
-        LIBXC_FLAGS=""; LIBXC_LINK=""
-        warn "ONCVPSP: building without libxc -- only PZ and PBE will be available."
-        warn "  Run 'pseudoforge engines build libxc' first for PBEsol, BLYP, revPBE, WC, PW91 and AM05."
+        # The legacy Makefile does not model the Libxc Fortran module graph.
+        # Use the upstream CMake targets and disable the optional TOML download.
+        cm=$(build_find_cmake) || { error "ONCVPSP with Libxc needs cmake"; return 1; }
+        local prefix cm_build="$src/pf-oncv-build"
+        prefix=$(eng_prefix)
+        info "ONCVPSP: linking libxc from $prefix (log: $log)"
+        if ! PKG_CONFIG_PATH="$prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}" "$cm" -S "$src" -B "$cm_build" \
+            -DONCVPSP_WITH_Libxc=ON -DONCVPSP_WITH_TOML=OFF -DBUILD_TESTING=OFF \
+            "-DCMAKE_PREFIX_PATH=$prefix" -DCMAKE_BUILD_TYPE=PF \
+            "-DCMAKE_C_FLAGS=${build_opt_flag:--O2}" \
+            "-DCMAKE_Fortran_FLAGS=${build_opt_flag:--O2} -fPIC -fallow-argument-mismatch $math_flags" \
+            > "$log" 2>&1 ||
+            ! "$cm" --build "$cm_build" --parallel "$(build_jobs)" >> "$log" 2>&1; then
+            error "ONCVPSP Libxc build failed -- see $log"
+            tail -20 "$log" | pf_emit_stream debug
+            return 1
+        fi
+        build_install_binaries "$cm_build/bin" oncvpsp.x oncvpspnr.x oncvpspr.x >/dev/null || return 1
+        build_oncvpsp_record "$src"
+        return $?
     fi
+    warn "ONCVPSP: building without libxc -- only PZ and PBE will be available."
+    warn "  Run 'pseudoforge engines build libxc' first for PBEsol, BLYP, revPBE, WC, PW91 and AM05."
 
     info "writing make.inc for this system"
     cat > "$src/make.inc" <<MKEOF
@@ -416,13 +430,15 @@ CC         = gcc
 FCCPP      = cpp
 FLINKER    = \$(F90)
 FCCPPFLAGS = -ansi
-FFLAGS     = -O2 -fallow-argument-mismatch -std=legacy -ffast-math -funroll-loops
-CFLAGS     = -O2
-LIBS       = ${BUILD_LAPACK_LIBS:--llapack -lblas} $LIBXC_LINK
-FFLAGS    += $LIBXC_FLAGS
-OBJS_LIBXC = $OBJS_LIBXC_VAL
+FFLAGS     = ${build_opt_flag:--O2} -fallow-argument-mismatch -std=legacy $math_flags
+CFLAGS     = ${build_opt_flag:--O2}
+LIBS       = ${BUILD_LAPACK_LIBS:--llapack -lblas}
+OBJS_LIBXC = exc_libxc_stub.o
 MKEOF
 
+    if [ "${PF_BUILD_ISOLATED:-0}" = 1 ]; then
+        ( cd "$src/src" && make clean && cd xmlf90-wxml && make clean ) > "$log" 2>&1 || return 1
+    fi
     n=$(build_jobs)
     info "compiling ONCVPSP (log: $log)"
 
@@ -452,6 +468,11 @@ MKEOF
     [ $rc -eq 0 ] || { error "ONCVPSP build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     build_install_binaries "$src/src" oncvpsp.x oncvpspnr.x oncvpspr.x >/dev/null || return 1
+    build_oncvpsp_record "$src"
+}
+
+build_oncvpsp_record() {
+    local src=$1
     ok "ONCVPSP built -> $(eng_bindir)"
     pf_config_set ONCVPSP_BIN "$(eng_bindir)/oncvpsp.x"
     ONCVPSP_BIN=$(eng_bindir)/oncvpsp.x
@@ -468,7 +489,7 @@ MKEOF
 # at something that will still compile 1990s Fortran.  No external libraries.
 # ---------------------------------------------------------------------------
 build_uspp() {
-    local build src log rc n ar
+    local build src log rc n flags="${build_opt_flag:--O2} $BUILD_LEGACY_FFLAGS"
     build=$(eng_builddir)/uspp
     log=$(eng_builddir)/uspp-build.log
     mkdir -p "$build" "$(eng_builddir)"
@@ -484,17 +505,12 @@ build_uspp() {
     build_uspp_compat_shim > "$src/Source/pf_compat.f"
 
     info "compiling USPP (log: $log)"
-    ( cd "$src/Source" && make -j"$n" FC=gfortran FFLAGS="$BUILD_LEGACY_FFLAGS" ) > "$log" 2>&1
+    ( cd "$src/Source" && make -B -j"$n" FC=gfortran FFLAGS="$flags" \
+        -f Makefile -f - runatom.x ) > "$log" 2>&1 <<'MAKE'
+OBJS += pf_compat.o
+runatom.x: pf_compat.o
+MAKE
     rc=$?
-    if [ ! -x "$src/Source/runatom.x" ]; then
-        # The Makefile's link line has nowhere to add an extra object, so if the
-        # link is what failed, do it here with the shim included.
-        info "linking with the g77 compatibility shim"
-        ( cd "$src/Source" \
-          && gfortran $BUILD_LEGACY_FFLAGS -c pf_compat.f -o pf_compat.o \
-          && gfortran ./*.o -o runatom.x ) >> "$log" 2>&1
-        rc=$?
-    fi
     if [ $rc -ne 0 ] || [ ! -x "$src/Source/runatom.x" ]; then
         error "USPP build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1
     fi
@@ -555,16 +571,16 @@ build_fhi98pp() {
     # fhi98PP keeps its debug statements as "D" in column 1, the old DEC/g77
     # conditional-compilation convention.  Modern gfortran reads that as a
     # broken statement label unless told to treat those lines as comments.
-    local fhi_fflags="$BUILD_LEGACY_FFLAGS -fd-lines-as-comments"
+    local fhi_fflags="${build_opt_flag:--O2} $BUILD_LEGACY_FFLAGS -fd-lines-as-comments"
 
     info "building the bundled LAPACK excerpt (libFREE)"
-    ( cd "$src/lib" && make -f make.libFREE FC=gfortran \
+    ( cd "$src/lib" && make -B -f make.libFREE FC=gfortran \
         FFLAGS="-c $fhi_fflags" ) > "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "libFREE build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
     info "compiling fhi98PP (log: $log)"
-    ( cd "$src/src" && make FC=gfortran \
+    ( cd "$src/src" && make -B FC=gfortran \
         FFLAGS="$fhi_fflags" LDFLAGS="-O2" ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "fhi98PP build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
@@ -628,7 +644,8 @@ build_opium() {
     fi
 
     info "configuring OPIUM (log: $log)"
-    ( cd "$src" && ./configure ) > "$log" 2>&1
+    ( cd "$src" && CFLAGS="${build_opt_flag:-${CFLAGS:--g -O2}}" \
+        FFLAGS="${build_opt_flag:-${FFLAGS:--g -O2}}" ./configure ) > "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "OPIUM configure failed -- see $log"; tail -15 "$log" | pf_emit_stream debug; return 1; }
 
@@ -641,7 +658,7 @@ build_opium() {
 
     info "compiling OPIUM"
     # deliberately serial: see the note above
-    ( cd "$src" && make ) >> "$log" 2>&1
+    ( cd "$src" && make -B ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] && [ -x "$src/opium" ] || {
         error "OPIUM build failed -- see $log"; tail -15 "$log" | pf_emit_stream debug; return 1; }
@@ -685,7 +702,7 @@ build_gth() {
 
     info "compiling the GTH all-electron atom code (log: $log)"
     ( cd "$src/potentials/Goedecker/atom" &&
-      gfortran -O2 -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon \
+      gfortran "${build_opt_flag:--O2}" -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon \
                hcth.f90 xc_b97.f90 atom.f -o atom.x ) > "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] && [ -x "$src/potentials/Goedecker/atom/atom.x" ] || {
@@ -698,7 +715,7 @@ build_gth() {
     info "compiling the GTH fitting code"
     # Cached source trees may still contain objects from another toolchain.
     ( cd "$pdir" && make -B FC=gfortran \
-        "FFLAGS=-O2 -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon -cpp" ) >> "$log" 2>&1
+        "FFLAGS=${build_opt_flag:--O2} -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon -cpp" ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] && [ -x "$pdir/pseudo.x" ] || {
         error "GTH pseudo.x build failed -- see $log"; tail -15 "$log" | pf_emit_stream debug; return 1; }
@@ -819,6 +836,7 @@ build_atompaw() {
     info "configuring AtomPAW (log: $log)"
     ( cd "$src" && "$cm" -S . -B "$cm_build" \
         -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
+        "-DCMAKE_Fortran_FLAGS_RELEASE=${build_opt_flag:--O3} -DNDEBUG" \
         -DCMAKE_Fortran_FLAGS="-O2 -ffree-line-length-none -fallow-argument-mismatch" \
       ) > "$log" 2>&1
     rc=$?
@@ -890,6 +908,8 @@ build_ape() {
       "$cm" -S . -B "$cm_build" -G Ninja -DCMAKE_MAKE_PROGRAM="$nj" \
         -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_PREFIX_PATH="$prefix" -DGSL_ROOT_DIR="$prefix" -DLibxc_ROOT="$prefix" \
+        "-DCMAKE_C_FLAGS_RELEASE=${build_opt_flag:--O3} -DNDEBUG" \
+        "-DCMAKE_Fortran_FLAGS_RELEASE=${build_opt_flag:--O3} -DNDEBUG" \
         -DCMAKE_C_FLAGS="-O2 -std=gnu17 -fcommon -Wno-implicit-function-declaration -Wno-int-conversion" \
         -DCMAKE_Fortran_FLAGS="-O2 -ffree-line-length-none -fallow-argument-mismatch" \
       ) > "$log" 2>&1
@@ -988,7 +1008,7 @@ build_adpack() {
     mkdir -p "$(eng_builddir)"
 
     if [ -n "${PF_ADPACK_SRC_OVERRIDE:-}" ]; then
-        src=$PF_ADPACK_SRC_OVERRIDE
+        src=$(build_source_tree "$PF_ADPACK_SRC_OVERRIDE" "$(eng_builddir)/adpack") || return 1
     else
         src=$(build_prepare_src adpack "source/makefile" 2>/dev/null) || \
         src=$(build_prepare_src adpack 2>/dev/null) || return 1
@@ -1009,6 +1029,9 @@ build_adpack() {
         "$mk"
     if ! grep -q '^CC.*-fcommon' "$mk"; then
         sed -i '/^CC.*=.*gcc.*-Dnoomp/s/$/ -fcommon/' "$mk"
+    fi
+    if [ -n "${build_opt_flag:-}" ]; then
+        sed -i -E "/^CC[[:space:]]*=/s/[[:space:]]-O[0-3s]([[:space:]]|$)/ $build_opt_flag\1/" "$mk"
     fi
 
     # Verify the patch landed
@@ -1085,7 +1108,7 @@ build_ld1() {
     ENG_SRC[ld1]=$file
 
     # Find or fetch QE source
-    src=$(build_prepare_src ld1 2>/dev/null || true)
+    src=$(build_prepare_src ld1 configure 2>/dev/null || true)
     if [ -z "$src" ] || { [ ! -e "$src/configure" ] && ! find "$src" -maxdepth 2 -name configure | grep -q .; }; then
         dest="$(eng_src_dir)/$file"
         mkdir -p "$(dirname "$dest")"
@@ -1113,7 +1136,7 @@ build_ld1() {
                 fi
             fi
         fi
-        src=$(build_prepare_src ld1 2>/dev/null || true)
+        src=$(build_prepare_src ld1 configure 2>/dev/null || true)
         if [ -z "$src" ] && [ -f "$dest" ]; then
             mkdir -p "$(eng_builddir)/ld1"
             build_extract "$dest" "$(eng_builddir)/ld1" || return 1
@@ -1129,7 +1152,12 @@ build_ld1() {
 
     info "configuring Quantum ESPRESSO (serial, ld1 only)"
     info "  this takes 2-5 minutes; the build takes another 15-30"
-    ( cd "$src" && ./configure --disable-parallel ) > "$log" 2>&1
+    local -a configure=()
+    if [ -n "${build_opt_flag:-}" ]; then
+        configure+=("FFLAGS=$build_opt_flag -g -fallow-argument-mismatch" "CFLAGS=$build_opt_flag -g"
+                   "FFLAGS_NOOPT=-O0 -g -fallow-argument-mismatch")
+    fi
+    ( cd "$src" && env "${configure[@]}" ./configure --disable-parallel ) > "$log" 2>&1
     local rc=$?
     [ $rc -eq 0 ] || {
         error "QE configure failed -- see $log"
@@ -1165,8 +1193,19 @@ build_ld1() {
 # verify the binary actually runs, and record the path in ~/.pseudoforgerc.
 # ---------------------------------------------------------------------------
 build_engine() {
-    local eng=$1 assume_yes=${2:-}
+    local eng=$1 assume_yes=${2:-} build_opt_flag=""
     pf_engines_load
+    case ${PF_BUILD_OPT_LEVEL:-} in
+        "") ;;
+        2|3)
+            if [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+                error "PF_BUILD_OPT_LEVEL requires an isolated source comparison"
+                return 1
+            fi
+            build_opt_flag=-O$PF_BUILD_OPT_LEVEL
+            info "isolated compiler optimization: $build_opt_flag" ;;
+        *) error "PF_BUILD_OPT_LEVEL must be 2 or 3"; return 1 ;;
+    esac
     # libxc is a dependency rather than a generator, so it is not in the engine
     # registry -- but it is built the same way and people will reach for the
     # same command, so let that work instead of reporting it as unknown.

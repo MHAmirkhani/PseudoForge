@@ -950,7 +950,7 @@ ib_build_uspp() {
 # ---------------------------------------------------------------------------
 ib_build_fhi98pp() {
     local el=$1 outdir=$2
-    local root scheme ini z
+    local root scheme ini z code
 
     z=$(printf '%02d' "${EL_Z[$el]}")
     root=${FHI98PP_ROOT:-${FHI98PP_SRC_DIR:-$(eng_builddir)/fhi98pp}}
@@ -975,6 +975,18 @@ ib_build_fhi98pp() {
     fi
 
     physics_copy "$ini" "$outdir/$el.ini" || return 1
+    IB_PROVENANCE=vendor
+    IB_SOURCE="fhi98PP $ini"
+    # The automatic profile may reuse a vendor layout as a seed for a PBE
+    # calculation. Explicit inputs and the published PW profile keep their XC.
+    read -r _ _ _ code _ < "$outdir/$el.ini"
+    if [[ "${SPEC[profile]}:${PARAMS_DIR:-}:$(xc_generator "${SPEC[xc]}"):$code" == pseudoforge-auto::pbe:8 ]]; then
+        local retargeted="$outdir/$el.ini.pbe"
+        awk 'NR==1 {$4=6} {print}' "$outdir/$el.ini" > "$retargeted" &&
+            mv -f "$retargeted" "$outdir/$el.ini" || return 1
+        IB_PROVENANCE=pseudoforge
+        IB_SOURCE="fhi98PP $ini, native iexc 6 (PBE)"
+    fi
 
     # fhipp.x takes its switches from fort.20 rather than the command line.
     #   TDOPSP  .t. = build a pseudopotential (rather than only the atom)
@@ -994,8 +1006,6 @@ ib_build_fhi98pp() {
     if [ "${SPEC[lsd]:-}" = 1 ]; then sed -i '2c\.t. : TSPIN' "$outdir/$el.fort20"; fi
     physics_fhi_check "$el" "$outdir/$el.ini" "$outdir/$el.fort20" || return 1
 
-    IB_PROVENANCE=vendor
-    IB_SOURCE="fhi98PP $ini"
     printf '%s\x1f%s\x1f%s\x1f%s\n' "$outdir/$el.ini" "$el" "$IB_PROVENANCE" "$IB_SOURCE"
 }
 

@@ -31,6 +31,8 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from pf_control_transfer import portable_control
+
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = {
     "config": "--config", "core_hole": "--core-hole", "zed": "--zed",
@@ -1102,24 +1104,6 @@ def attach_radius_maps(candidates):
     return candidates + extra
 
 
-CONTROL_MAPS = {
-    "rcut_scale": {"nc": {"ld1", "oncvpsp", "opium", "ape"},
-                   "us": {"ld1", "uspp"}, "paw": {"ld1", "atompaw"}},
-    "lloc": {"nc": {"ld1", "oncvpsp", "ape"}},
-    "nlcc": {"nc": {"ld1", "oncvpsp", "ape"}, "us": {"ld1", "uspp"}},
-}
-
-
-def portable_control(arm, key, value):
-    if arm[0] not in CONTROL_MAPS.get(key, {}).get(arm[1], set()):
-        return False
-    if key == "rcut_scale":
-        return type(value) in (int, float) and 0.8 <= value <= 1.2 and value != 1
-    if key == "lloc":
-        return type(value) is int and 0 <= value <= 2
-    return value in ("on", "off")
-
-
 def control_probe(candidate, baseline):
     if any(candidate.get(k) != baseline.get(k) for k in ("profile", "params", "ecutwfc", "ecutrho")):
         return ()
@@ -1975,6 +1959,7 @@ def main(argv=None):
     parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
     parser.add_argument("--native-screen", action="store_true", help="run automatic native probing for --target without a material reference")
     parser.add_argument("--joint-search", action="store_true", help="adaptively explore coupled native controls and compare QE cutoff convergence")
+    parser.add_argument("--no-native-transfer", action="store_true", help="disable parameter transfer during joint search")
     parser.add_argument("--binary-variant", action="append", default=[], metavar="ENGINE:LABEL=EXECUTABLE",
                         help="compare an alternate compiled engine under matched native inputs in --native-screen")
     parser.add_argument("--rebuild-variant", action="append", default=[], metavar="ENGINE|all",
@@ -2001,7 +1986,7 @@ def main(argv=None):
                         help="trial allocation for --auto")
     parser.add_argument("--radius-scales", help="comma-separated radius scales for --auto (empty means baselines only)")
     parser.add_argument("--fixed-native", action="append", default=[], metavar="ENGINE:KEY=VALUE",
-                        help="fix an engine-specific control for --auto")
+                        help="keep an engine-specific control fixed during --auto or --joint-search")
     parser.add_argument("--vary-native", action="append", default=[], metavar="ENGINE:KEY=VALUE,VALUE",
                         help="vary an engine-specific control for --auto")
     parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
@@ -2019,8 +2004,9 @@ def main(argv=None):
         args.joint_search = True
     if args.joint_search:
         args.native_screen = True
-    if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None) and not args.joint_search:
-        parser.error("plateau and clock options require a joint search")
+    if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None
+            or args.no_native_transfer) and not args.joint_search:
+        parser.error("plateau, clock and native transfer options require a joint search")
     if args.no_time_limit and (args.budget_core_hours is not None or not args.max_trials or args.max_trials < 1):
         parser.error("--no-time-limit requires a positive --max-trials and no explicit wall budget")
     if args.plateau_tolerance is not None and not 0 < args.plateau_tolerance < 1:
@@ -2035,7 +2021,8 @@ def main(argv=None):
                                (args.valence is not None and not args.joint_search)
                                or args.qualify_top is not None or (args.pw and not args.joint_search) or args.ecutwfc is not None
                                or args.ecutrho is not None or args.transfer_exact or args.transfer_radii or args.transfer_native
-                               or args.fixed_native or args.vary_native or args.radius_scales is not None
+                               or (args.fixed_native and not args.joint_search)
+                               or args.vary_native or args.radius_scales is not None
                                or args.search_strategy):
         parser.error("--native-screen uses --target and native search bounds. Use a material design for QE or transfer options.")
     if args.target and not args.native_screen:

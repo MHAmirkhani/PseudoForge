@@ -107,6 +107,18 @@ Preparation writes the complete engine deck and an import command. The
 production report records the effective method, input and output
 fingerprints, executable identity, and native diagnostic information.
 
+Source comparisons pair two executables with the same archival input
+deck. The implementation checks the generator input digest, records
+companion executables and retains both output files. Deck parameters
+can subsequently be varied with a selected executable. A change in
+generated file bytes calls for a consumer calculation before interpreting
+an effect on an observable. For the native joint search, a relative
+radius change or a compatible construction choice becomes a proposal
+in the recipient's own input format. The recipient regenerates the
+potential and evaluates the proposal against its measured starting point.
+Engine-specific diagnostic errors and cutoff convergence are reported
+with their own scope and units.
+
 In the common reference-design runner, automatic discovery intersects
 installed generators, declared theory and formulation, and the ability to
 produce a QE-readable UPF \cite{qe}. Other formats use separate native
@@ -163,6 +175,26 @@ the baseline, the selection or neither qualified. A failed held-out
 evaluation leaves the training decision fixed.
 
 \section{Computational studies}
+
+\subsection{Paired generator builds and silicon calibration}
+
+Each of the nine generators produced an artifact in a paired comparison
+of separately compiled executables using identical native input
+fingerprints. The \texttt{-O2}/\texttt{-O3} comparison gave five
+byte-identical pairs. Consumer checks of the other pairs found no
+resolved improvement from the compiler change.
+In a separate native-deck screen, 79 of 83 generation attempts produced
+usable artifacts. The evidence bundle includes differences within numerical
+uncertainty, regressions and improvements.
+
+On the Si diamond evaluation volumes the ONCVPSP p-channel residual
+cutoff change reduced the largest error against the all-electron EOS
+from 1.886 to 0.224~meV/atom. The paired drift was 0.086~meV/atom.
+In a scalar-PBE ABINIT calculation the fhi98PP Hamann recipe
+reduced the corresponding error from 1.730 to 0.486~meV/atom, with
+0.049~meV/atom paired drift. The tested USPP radius change and the
+\texttt{ld1} augmentation change both increased the errors of their
+respective baselines. The split uses volumes of the same structure.
 
 \subsection{Oxygen-oxide development panel}
 
@@ -231,6 +263,23 @@ Processes were pinned to single logical CPUs. The concurrent unary
 jobs could share physical cores, so elapsed times describe the
 recorded execution environment. The comparison concerns final
 qualification and carries no speedup claim.
+
+\subsection{Na and K portfolio pilot}
+
+A separate pilot used scalar-PBE nine-electron NC recipes, the ACWF
+BCC and FCC equations of state for training and qualification, and the
+simple-cubic equation of state for audit. Four policies were run at
+three seeds per element under a nominal cap of 270 active seconds.
+All Na runs abstained. On K, three transfer-enabled runs passed with
+the same ONCVPSP stock deck, and the other policies abstained. The
+24 runs recorded zero transfers. Valence checks excluded several
+starting recipes, and shared-machine load affected how far individual
+runs advanced before the cap. In a follow-up, the six matched adaptive
+and transfer-enabled K runs started simultaneously on separate physical
+cores. Both policies passed at all three seeds using the same stock
+deck, with an audit error of 0.296~meV/atom and zero transfers. The
+pilot motivates a check of effective valence before allocating the
+main search budget.
 
 \subsection{Exact inter-engine radius mapping and recommendation}
 

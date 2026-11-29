@@ -605,6 +605,9 @@ tui_design() {
                 fi
                 tolerance=$(ui_input "Early stopping" "Minimum relative gain, e.g. 0.01 for 1%. Leave blank to disable." 9 75 "") || return 0
                 [ -z "$tolerance" ] || args+=(--plateau-tolerance "$tolerance")
+                fixed=$(ui_input "Fixed native controls" "Optional assignments, e.g. oncvpsp:qcut.s=5.12. Blank lets the search vary supported controls." 11 76 "") || return 0
+                read -r -a controls <<< "$fixed"
+                for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
             else
                 budget=$(ui_input "Training budget" "Hours for the local search. Leave blank for its default." 9 75 "") || return 0
                 [ -z "$budget" ] || args+=(--budget-core-hours "$budget")

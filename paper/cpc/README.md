@@ -31,6 +31,9 @@ and the generator license and attribution records in the release.
 
 ## Editorial verification before deposit
 
+Use the [submission and evidence checklist](submission-checklist.md) to link
+each claim in the manuscript to a frozen protocol and a reproducible result.
+
 The corresponding author should confirm authorship, affiliations,
 contributions, funding and competing-interest declarations in the current
 submission form. Link the version-specific program and data records to
