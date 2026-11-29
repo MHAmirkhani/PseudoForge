@@ -97,17 +97,34 @@ and are also returned by `GET /api/engines`. A requested channel must exist.
 Native-energy/tolerance conventions are explicitly labelled; those numbers are
 not treated as a common cross-engine accuracy measure.
 
+The same command lists the native record inventory for the engine, including
+solver settings, pseudization records, validation-only inputs and build
+constants. The inventory is maintained in `data/native-engine-inventory.tsv`
+and exposed as `native_inventory` by the engine API. The `native_options`
+array lists fields that accept typed `--engine-option` overrides. Complete
+native inputs remain the edit route for coupled records such as occupations,
+projector tables, and method-specific blocks.
+
+The inventory follows the parser or input documentation for each supported
+implementation. Quantum ESPRESSO uses `ld1_readin.f90`.
+[Quantum ESPRESSO ld1.x input documentation](https://www.quantum-espresso.org/Doc/INPUT_LD1.html).
+The other entry points are ONCVPSP's
+`input_text_m.f90`, USPP's `rwsubs.f`, fhi98PP's `fhipp.f`, OPIUM's
+`parameter.c`, GTH's `atom.f` and `pseudo.f`, AtomPAW's
+`input_dataset_mod.F90`, APE's `doc/input.md`, and ADPACK's
+`readfile.c`. An option can require a particular layout or solver version.
+
 | Engine | Mapped controls beyond the complete native input |
 | --- | --- |
-| ld1 | Existing reference/charge/core-hole, radii, NLCC, augmentation, grid, SCF and projector controls |
-| ONCVPSP | Matching radii, local radius/channel, NLCC; per-channel `qcut`, `ncon`, `nbas`, `nproj`, `debl`, and `dvloc0` |
-| USPP | Matching/local/partial-core radii, NLCC, global radius scaling; `rinner`, `thresh`, `tol`, `damp` (SCF settings apply to both stages) |
-| fhi98PP | Explicit channel radii, pseudocore/NLCC, spin flag with native up/down occupations, and `scheme=tm|ham` |
-| OPIUM | Global/per-channel radii and `method`; reference configuration in the synthesized-input path |
-| GTH | With `--refit`: Gaussian radii, atomic radii/domain, fitting weights and free/fixed radius masks |
-| AtomPAW | Reference configuration, generated-deck s/p semicore selection, coupled radius scaling, matching radii by channel, compensation shape/local channel and energies of existing additional projectors |
-| APE | Reference configuration, component radii/scaling, local channel, NLCC/core radius, component method and construction/eigensolver/ODE tolerances |
-| ADPACK | Matching/local radii, NLCC, SCF mixing/threshold; grid, iterations/mixing method, native construction/local/projector/core settings and ghost search |
+| ld1 | Reference configuration, radii, partial-core method, augmentation, grid, SCF and projector controls |
+| ONCVPSP | Matching and local radii, NLCC, channel reference energy, optimizer basis and projectors, local shift and output mesh |
+| USPP | Matching, local, partial-core and augmentation radii, NLCC, damping, SCF tolerances and iteration limit in both stages |
+| fhi98PP | Explicit channel radii and unoccupied-channel energies, partial core, explicit spin occupations and TM/Hamann method |
+| OPIUM | Global and per-channel radii, construction method, optimization wavevector and basis size, SCF tolerances |
+| GTH | Gaussian radii, atomic grid and radii, fitting weights and free/fixed radius masks during refitting |
+| AtomPAW | Configuration, semicore promotion, independent PAW/shape/local/core radii, channel matching radii, local and additional projector energies |
+| APE | Configuration, component radii and method, local channel, core correction, mesh, SCF mixing and tolerances |
+| ADPACK | Matching and local radii, partial core, SCF mixing, solve and output grids, construction, projectors and ghost search |
 
 `--rcut-scale` cannot scale fhi98PP's implicit, internally computed default
 radii. Set explicit `--channel-rc` values instead. GTH Gaussian widths are not
@@ -131,6 +148,22 @@ from an explicit nonrelativistic atomic input. A coefficient block alone does
 not identify the atomic solver that produced it. Typed native overrides add
 a `-phys` checksum tag to generated names; imported files retain supplied-input
 provenance and their archived checksums.
+
+### Build-only settings
+
+Some controls are compiled into the solver. For example the OPIUM 4.1.0
+iteration limit is shared by C and Fortran code. To test a different limit
+against the installed binary using the same input, rebuild an isolated variant:
+
+```bash
+PF_OPIUM_MAXIT=4500 pseudoforge design --target Si --native-screen \
+  --families nc --engines opium --rebuild-variant opium --max-trials 2 \
+  --budget-core-hours 0.2 -o ./opium-iterations
+```
+
+The comparison keeps the source copy and build log in the run directory.
+Compiled array capacities and physical definitions are recorded separately
+from search parameters.
 
 ## What a successful run establishes
 

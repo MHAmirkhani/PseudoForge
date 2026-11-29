@@ -20,6 +20,14 @@ function kw(k,v,equals, i,a,left,n,found) {
     }
     if(!found)X[++N]=k (equals?" = ":" ") v
 }
+function uspp_scf( th,to,da) {
+    th=num(substr(X[P[3]],1,10)); to=num(substr(X[P[3]],11,10)); da=num(substr(X[P[3]],21,10))
+    if("thresh" in O)th=num(opt("thresh"))
+    if("tol" in O)to=num(opt("tol"))
+    if("damp" in O)da=num(opt("damp"))
+    if("damp" in O && da<0.00001)die("SCF damping is below USPP fixed-field precision")
+    X[P[3]]=sprintf("%10.3E%10.3E%10.5f",th,to,da) ("maxit" in O?sprintf("%5d",opt("maxit")) substr(X[P[3]],36):substr(X[P[3]],31))
+}
 BEGIN {
     n=split(opts,a," ");for(i=1;i<=n;i++){j=index(a[i],"=");O[substr(a[i],1,j-1)]=substr(a[i],j+1)}
     n=split(radii,a," ");for(i=1;i<=n;i++){split(a[i],b,":");R[lnum(b[1])]=num(b[2])}
@@ -29,6 +37,9 @@ BEGIN {
 END {
     if(bad)exit 61
     if(eng=="ld1") {
+        # The caller applies these two namelist controls to the working copy.
+        if("nlcc.new_core" in O)opt("nlcc.new_core")
+        if("augmentation.at_rcut" in O)opt("augmentation.at_rcut")
         table=0
         for(r=1;r<=NRD;r++){
             record=tolower(field(r,1))
@@ -59,6 +70,7 @@ END {
         }
         for(l=0;l<=lm;l++) {
             r=nc+3+l; s=lname(l)
+            if("ref.energy." s in O)set(r,3,opt("ref.energy." s))
             if("qcut." s in O)set(r,6,opt("qcut." s))
             if("ncon." s in O)set(r,4,opt("ncon." s))
             if("nbas." s in O)set(r,5,opt("nbas." s))
@@ -68,10 +80,17 @@ END {
             if("debl." s in O){if(field(pr+l,2)<2)die("projector energy separation needs two projectors");set(pr+l,3,opt("debl." s))}
         }
         if("dvloc0" in O){if(field(lr,1)!=4)die("dvloc0 requires lloc=4");set(lr,4,opt("dvloc0"))}
+        if("grid.rlmax" in O || "grid.drl" in O){
+            gridrow=lr+lm+4
+            if("grid.rlmax" in O)set(gridrow,1,opt("grid.rlmax"))
+            if("grid.drl" in O)set(gridrow,2,opt("grid.drl"))
+            top=num(field(gridrow,1));delta=num(field(gridrow,2))
+            if(delta<=0 || top/delta>20000 || top/delta<10)die("output grid needs 10..20000 intervals")
+            if(num(field(lr,3))>=top)die("local radius reaches output grid extent")
+            for(l=0;l<=lm;l++)if(num(field(nc+3+l,2))>=top)die("matching radius reaches output grid extent")
+        }
     } else if(eng=="uspp-ae") {
-        th=num(substr(X[P[3]],1,10)); to=num(substr(X[P[3]],11,10)); da=num(substr(X[P[3]],21,10))
-        if("thresh" in O)th=num(opt("thresh"));if("tol" in O)to=num(opt("tol"));if("damp" in O)da=num(opt("damp"))
-        X[P[3]]=sprintf("%10.3E%10.3E%10.5f",th,to,da) substr(X[P[3]],31)
+        uspp_scf()
         for(key in O)used[key]=1
     } else if(eng=="uspp") {
         # rwsubs.f: (2i5,2f10.5), optional (5f10.5), (i5,f10.5), (3f10.5).
@@ -105,10 +124,7 @@ END {
             line="";for(i=0;i<3 && j*3+i<nang;i++){l=j*3+i;v=(l in R?R[l]:num(substr(X[P[rcrow+j]],i*10+1,10))*sf);if(v<0.00001 || v>=10000)die("radius exceeds fixed-field precision");line=line sprintf("%10.5f",v);seen[l]=1}
             X[P[rcrow+j]]=line substr(X[P[rcrow+j]],i*10+1)
         }
-        th=num(substr(X[P[3]],1,10)); to=num(substr(X[P[3]],11,10)); da=num(substr(X[P[3]],21,10))
-        if("thresh" in O)th=num(opt("thresh"));if("tol" in O)to=num(opt("tol"));if("damp" in O)da=num(opt("damp"))
-        if("damp" in O && da<0.00001)die("SCF damping is below USPP fixed-field precision")
-        X[P[3]]=sprintf("%10.3E%10.3E%10.5f",th,to,da) substr(X[P[3]],31)
+        uspp_scf()
     } else if(eng=="fhi98pp") {
         last=field(1,2)+field(1,3)+2; lm=field(last,1)+0
         if(lm<0 || lm>4 || NRD<last)die("incomplete fhi98PP atom and channel table")
@@ -116,22 +132,44 @@ END {
         if(nlcc=="off")set(1,5,0)
         if(nlcc=="on" && num(field(1,5))<=0)die("NLCC needs an explicit positive --rcore")
         scheme="";if("scheme" in O){scheme=(opt("scheme")=="tm"?"t":"h");set(last,2,scheme)}
+        for(r=num(field(1,2))+2;r<last;r++)if(num(field(r,3))>0 || num(field(r,4))>0)occupied[num(field(r,2))]=1
         for(r=last+1;r<=NRD;r++) {
             l=field(r,1)+0
+            energy="ref.energy." lname(l)
             if(l in R){set(r,2,R[l]);seen[l]=1}
             if(scheme!="")set(r,4,scheme)
+            if(energy in O){
+                if(l in occupied)die("fhi98PP scattering energy requires an unoccupied valence channel")
+                set(r,3,opt(energy));eref[l]=1
+            }
         }
-        for(l in R)if(!(l in seen)){if(l>lm)die("channel exceeds lmax");X[++N]=l " " R[l] " 0.0 " (scheme!=""?scheme:field(last,2));seen[l]=1}
+        for(l=0;l<=lm && l<4;l++){
+            energy="ref.energy." lname(l)
+            if(l in seen || l in eref || (!(l in R) && !(energy in O)))continue
+            if(energy in O && l in occupied)die("fhi98PP scattering energy requires an unoccupied valence channel")
+            X[++N]=l " " (l in R?R[l]:0) " " (energy in O?opt(energy):0) " " (scheme!=""?scheme:field(last,2))
+            if(l in R)seen[l]=1
+        }
     } else if(eng=="opium") {
-        atom=0;pseudo=0;kb=0;optinfo=0
+        atom=0;pseudo=0;kb=0;optinfo=0;tolrow=0
         for(r=1;r<=NRD;r++) {
             section=tolower(field(r,1))
             if(section=="[atom]")atom=r
             if(section=="[pseudo]")pseudo=r
             if(section=="[kbdesign]")kb=r
             if(section=="[optinfo]")optinfo=r
+            if(section=="[tol]")tolrow=r
         }
         if(!pseudo || !atom)die("missing Atom/Pseudo section")
+        if("tol.energy" in O || "tol.potential" in O){
+            te=(tolrow?field(tolrow+1,1):1e-8)
+            tv=(tolrow?field(tolrow+1,2):1e-6)
+            if(tolrow && (num(te)<=0 || num(tv)<=0))die("incomplete OPIUM Tol section")
+            if("tol.energy" in O)te=opt("tol.energy")
+            if("tol.potential" in O)tv=opt("tol.potential")
+            if(tolrow){set(tolrow+1,1,te);set(tolrow+1,2,tv)}
+            else {X[++N]="";X[++N]="[Tol]";X[++N]=te " " tv}
+        }
         n=num(field(pseudo+1,1)); total=num(field(atom+2,1))
         # OPIUM dispatches on the first character of its construction token.
         if("method" in O){method=opt("method");set(pseudo+2,1,(method=="rrkj"?"opt":method))}
@@ -197,6 +235,16 @@ END {
         if(beta!="")kw("scf.Init.Mixing.Weight",beta,0)
         if(tr2!="")kw("scf.criterion",tr2,0)
         for(key in O)kw(key,opt(key),0)
+        if("local.part.vps" in O || "local.origin.ratio" in O){
+            local_mode="simple";nvps=0
+            for(i=1;i<=N;i++){
+                split(X[i],a)
+                if(tolower(a[1])=="local.type")local_mode=tolower(a[2])
+                if(tolower(a[1])=="number.vps")nvps=num(a[2])
+            }
+            if("local.part.vps" in O && (local_mode!="simple" || num(O["local.part.vps"])>=nvps))die("local.part.vps needs a valid zero-based channel in simple mode")
+            if("local.origin.ratio" in O && local_mode!="polynomial")die("local.origin.ratio requires polynomial local potential")
+        }
     } else if(eng=="atompaw") {
         if("paw.semicore_s" in O)opt("paw.semicore_s")
         if("paw.semicore_p" in O)opt("paw.semicore_p")
@@ -204,7 +252,18 @@ END {
         r=4;while(r<=NRD && !(field(r,1)==0 && field(r,2)==0 && field(r,3)==0)){vcount[field(r,2)+0]++;r++}
         r+=mark+1;lm=field(r,1)+0;paw=r+1
         if(lm<0 || lm>4 || field(paw,1)+0<=0)die("unsupported AtomPAW orbital/marker layout; edit native input directly")
-        split(X[P[paw]],a);line="";for(i=1;i<=length(a);i++)line=line (i==1?"":" ") num(a[i])*sf
+        split(X[P[paw]],a);line="";nradii=(num(a[2])>0?4:1)
+        if("paw.rc" in O || "paw.rc_shape" in O || "paw.rc_vloc" in O || "paw.rc_core" in O){
+            radius=(("paw.rc" in O)?num(opt("paw.rc")):num(a[1])*sf)
+            shape=("paw.rc_shape" in O?opt("paw.rc_shape"):(nradii==4?num(a[2])*sf:radius))
+            localrad=("paw.rc_vloc" in O?opt("paw.rc_vloc"):(nradii==4?num(a[3])*sf:radius))
+            corerad=("paw.rc_core" in O?opt("paw.rc_core"):(nradii==4?num(a[4])*sf:radius))
+            line=radius " " shape " " localrad " " corerad
+            if(nradii==4 && a[5]!="" && a[5]!~/^[!#]/)line=line " " a[5]
+        } else {
+            for(i=1;i<=nradii;i++)line=line (i==1?"":" ") num(a[i])*sf
+            if(nradii==4 && a[5]!="" && a[5]!~/^[!#]/)line=line " " a[5]
+        }
         X[P[paw]]=line;radius=num(field(paw,1));r=paw+1
         for(l=0;l<=lm;l++) {
             count[l]=vcount[l];while(tolower(field(r,1))=="y") {count[l]++;r++;if("paw.projector_energy" in O)set(r,1,opt("paw.projector_energy"));r++}
@@ -213,6 +272,10 @@ END {
         if(toupper(field(r,1))!="VANDERBILT")die("typed radii currently require AtomPAW VANDERBILT layout; edit the native input for other methods")
         if("paw.shape" in O)set(r,2,opt("paw.shape"))
         if("paw.local_channel" in O)set(r+1,1,opt("paw.local_channel"))
+        if("paw.local_energy" in O){
+            if(field(r+1,1)!~/^[0-9]+$/)die("typed local energy needs an angular-momentum/energy local record")
+            set(r+1,2,opt("paw.local_energy"))
+        }
         r+=2
         for(l=0;l<=lm;l++)for(i=0;i<count[l];i++) {
             v=(l in R?R[l]:num(field(r,1))*sf)
@@ -222,6 +285,8 @@ END {
     } else if(eng=="gth") {
         if(kind=="atom.dat") {
             if("atom.rmax" in O)set(4,1,opt("atom.rmax"))
+            if("atom.aa" in O)set(4,2,opt("atom.aa"))
+            if("atom.bb" in O)set(4,3,opt("atom.bb"))
             if("atom.rcov" in O)set(5,1,opt("atom.rcov"))
             if("atom.rprb" in O)set(5,2,opt("atom.rprb"))
         } else if(kind=="psp.par") {
@@ -241,6 +306,10 @@ END {
                 seen[l]=1
             }
         } else if(kind=="weights.par") {
+            if("fit.penalty_weight" in O){
+                if(field(3,1)!~/^[-+0-9.eEdD]+$/)die("missing native GTH penalty weight")
+                set(3,1,num(field(3,1))*num(opt("fit.penalty_weight")))
+            }
             for(r=1;r<=NRD;r++)if(field(r,1)~/^[0-9]+$/ && field(r,2)~/^[0-9]+$/) {
                 if("fit.eigenvalue_weight" in O)set(r,4,num(field(r,4))*num(opt("fit.eigenvalue_weight")))
                 if("fit.charge_weight" in O)set(r,5,num(field(r,5))*num(opt("fit.charge_weight")))

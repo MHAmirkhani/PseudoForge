@@ -3,6 +3,8 @@ ld1	projector.shift.s	number	-20	20	Ry	Shift existing unoccupied s-channel refer
 ld1	projector.shift.p	number	-20	20	Ry	Shift existing unoccupied p-channel reference energies
 ld1	projector.shift.d	number	-20	20	Ry	Shift existing unoccupied d-channel reference energies
 ld1	projector.shift.f	number	-20	20	Ry	Shift existing unoccupied f-channel reference energies
+ld1	nlcc.new_core	enum	on,off	-	-	Smooth the core charge with the newer partial-core construction
+ld1	augmentation.at_rcut	enum	on,off	-	-	Use channel matching radii for PSQ augmentation
 oncvpsp	qcut.s	positive	0	1000	bohr^-1	Residual kinetic energy optimization wavevector (s)
 oncvpsp	ncon.s	integer	3	5	count	Continuity constraints (s)
 oncvpsp	nbas.s	integer	5	10	count	Optimization basis size (s; coupled to ncon and nproj)
@@ -24,11 +26,22 @@ oncvpsp	nbas.f	integer	5	10	count	Optimization basis size (f; coupled to ncon an
 oncvpsp	nproj.f	integer	1	2	count	Vanderbilt projectors (f)
 oncvpsp	debl.f	positive	0	100	Ha	Projector energy separation (f)
 oncvpsp	dvloc0	number	-100	100	Ha	Independent local potential shift (lloc=4)
+oncvpsp	ref.energy.s	number	-200	200	Ha	Reference energy of the s pseudization channel
+oncvpsp	ref.energy.p	number	-200	200	Ha	Reference energy of the p pseudization channel
+oncvpsp	ref.energy.d	number	-200	200	Ha	Reference energy of the d pseudization channel
+oncvpsp	ref.energy.f	number	-200	200	Ha	Reference energy of the f pseudization channel
+oncvpsp	grid.rlmax	positive	0.1	100	bohr	Output mesh extent
+oncvpsp	grid.drl	positive	0.0001	0.1	bohr	Output mesh point spacing
 uspp	rinner	positive	0	100	bohr	Inner augmentation-charge pseudization radius
 uspp	thresh	positive	0	1	native	Atomic SCF threshold in paired AE and pseudo inputs
 uspp	tol	positive	0	1	native	Atomic SCF tolerance in paired AE and pseudo inputs
 uspp	damp	positive	0	1	fraction	Atomic SCF damping in paired AE and pseudo inputs
+uspp	maxit	integer	1	9999	iterations	SCF iteration limit in the paired AE and pseudo inputs
 fhi98pp	scheme	enum	tm,ham	-	-	Troullier-Martins or Hamann pseudization
+fhi98pp	ref.energy.s	positive	0	100	eV	Set the scattering energy of an unoccupied s channel
+fhi98pp	ref.energy.p	positive	0	100	eV	Set the scattering energy of an unoccupied p channel
+fhi98pp	ref.energy.d	positive	0	100	eV	Set the scattering energy of an unoccupied d channel
+fhi98pp	ref.energy.f	positive	0	100	eV	Set the scattering energy of an unoccupied f channel
 opium	method	enum	opt,kerker,tm,rrkj	-	-	Native pseudization construction (rrkj is an alias for opt)
 opium	opt.qcut.s	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the s channel
 opium	opt.qcut.p	positive	0	1000	bohr^-1	Optimization cutoff wavevector in the p channel
@@ -38,6 +51,8 @@ opium	opt.nbasis.s	integer	3	30	count	Optimization basis size in the s channel
 opium	opt.nbasis.p	integer	3	30	count	Optimization basis size in the p channel
 opium	opt.nbasis.d	integer	3	30	count	Optimization basis size in the d channel
 opium	opt.nbasis.f	integer	3	30	count	Optimization basis size in the f channel
+opium	tol.energy	positive	0	1	native	Atomic SCF energy tolerance
+opium	tol.potential	positive	0	1	native	Atomic SCF potential tolerance
 gth	atom.rcov	positive	0	100	bohr	Atomic covalent reference radius
 gth	atom.rprb	positive	0	200	bohr	Atomic confinement/probe radius
 gth	atom.rmax	positive	0	1000	bohr	Atomic radial domain
@@ -45,15 +60,29 @@ gth	fit.eigenvalue_weight	positive	0	1000000	factor	Multiply reference eigenvalu
 gth	fit.charge_weight	positive	0	1000000	factor	Multiply reference integrated-charge weights
 gth	fit.rloc_free	enum	0,1	-	boolean	Allow local Gaussian radius to change during fitting
 gth	fit.radius_free	enum	0,1	-	boolean	Allow projector radii to change during fitting
+gth	atom.aa	positive	0	1000	native	Atomic radial grid stretch parameter
+gth	atom.bb	positive	0	1000	native	Atomic radial grid span parameter
+gth	fit.penalty_weight	positive	0	1000000	factor	Multiply the reference fitting penalty weight
 atompaw	paw.shape	enum	Besselshape,SINC2	-	-	Compensation-charge shape
 atompaw	paw.semicore_s	enum	on,off	-	-	Promote the outermost occupied core s shell to valence in a generated deck
 atompaw	paw.semicore_p	enum	on,off	-	-	Promote the outermost occupied core p shell to valence in a generated deck
 atompaw	paw.local_channel	integer	0	4	l	Local-potential construction channel
 atompaw	paw.projector_energy	number	-100	100	native-energy	Energy of existing unbound projector states
+atompaw	paw.rc	positive	0	30	bohr	PAW sphere radius
+atompaw	paw.rc_shape	positive	0	30	bohr	Compensation shape radius
+atompaw	paw.rc_vloc	positive	0	30	bohr	Local potential radius
+atompaw	paw.rc_core	positive	0	30	bohr	Smooth core radius
+atompaw	paw.local_energy	number	-100	100	native-energy	Local-potential construction reference energy
 ape	PPCalculationTolerance	positive	0	1	native	Pseudopotential construction tolerance
 ape	EigenSolverTolerance	positive	0	1	native	Atomic eigensolver tolerance
 ape	ODEIntTolerance	positive	0	1	native	Radial ODE integration tolerance
 ape	scheme	enum	tm,ham	-	-	Pseudization method for each existing component
+ape	MeshNumberOfPoints	integer	100	50000	points	Atomic radial mesh point count
+ape	MeshStartingPoint	positive	0	1	bohr	Inner radial mesh point
+ape	MeshOutmostPoint	positive	1	1000	bohr	Outer radial mesh point
+ape	MaximumIter	integer	1	10000	iterations	Maximum atomic SCF iterations
+ape	ConvRelDens	positive	0	1	fraction	Relative SCF density convergence threshold
+ape	Mixing	positive	0	1	fraction	Atomic SCF mixing fraction
 adpack	grid.num	integer	100	20000	points	Logarithmic radial grid points (ADPACK 2.2 array limit)
 adpack	grid.xmin	number	-30	0	log(bohr)	Logarithmic lower radial boundary
 adpack	grid.xmax	number	0	10	log(bohr)	Logarithmic upper radial boundary
@@ -65,3 +94,8 @@ adpack	local.type	enum	simple,polynomial	-	-	Local-potential construction
 adpack	ghost.check	enum	on,off	-	-	Native ghost-state search
 adpack	pcc.ratio	positive	0	1000	ratio	Core to valence density matching ratio
 adpack	pcc.ratio.origin	positive	0	1000	ratio	Partial-core density origin ratio
+adpack	grid.num.output	integer	2	20000	points	Number of points written to VPS radial outputs
+adpack	scf.Mixing.History	integer	1	20	iterations	Density mixing history length (ADPACK 2.2 storage limit)
+adpack	scf.Mixing.StartPulay	integer	1	2000	iterations	Start iteration for Pulay density mixing
+adpack	local.origin.ratio	positive	0	1000	factor	Local polynomial potential value at the origin
+adpack	local.part.vps	integer	0	14	index	Selected pseudopotential channel for the simple local potential

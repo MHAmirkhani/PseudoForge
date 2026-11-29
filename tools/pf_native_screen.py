@@ -11,7 +11,7 @@ import subprocess
 import time
 
 from pf_native_diagnostics import atomic_comparison, native_diagnostics
-from pf_joint_search import catalogue, incumbent, next_trial
+from pf_joint_search import catalogue, incumbent, next_trial, plateau
 from pf_cutoff_reference import measure
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
@@ -263,12 +263,18 @@ def run(design, args, output, settings, check_stop):
     if joint:
         report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
     path = output / "native-screen.json"
+    patience = args.plateau_patience or 4
+    if args.plateau_tolerance is not None:
+        report["plateau_policy"] = {"tolerance_fraction": args.plateau_tolerance,
+                                    "patience_scored_trials_per_arm": patience}
+    report["limits"] = {"max_trials": limit, "training_wall_hours": None if args.no_time_limit
+                        else settings.get("training_core_hours", 0.12)}
     if args.plan:
         design.write_json(path, report)
         print(f"Planned {len(arms)} native engine/formulation pairs: {path}")
         return 0
-    budget = design.finite(settings.get("training_core_hours", 0.12), "native wall budget", positive=True)
-    deadline = time.monotonic() + budget * 3600
+    budget = report["limits"]["training_wall_hours"]
+    deadline = None if budget is None else time.monotonic() + design.finite(budget, "native wall budget", positive=True) * 3600
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
     pw = shutil.which(args.pw or env.get("PW_BIN", "pw.x")) if joint else None
@@ -293,7 +299,7 @@ def run(design, args, output, settings, check_stop):
         arm["trials"] = []
     design.write_json(path, report)
     attempts = 0
-    while state and (limit is None or attempts < limit) and time.monotonic() < deadline:
+    while state and (limit is None or attempts < limit) and (deadline is None or time.monotonic() < deadline):
         check_stop()
         arm, options = state.popleft()
         choice = None
@@ -413,13 +419,20 @@ def run(design, args, output, settings, check_stop):
         if options or joint:
             state.append((arm, options))
         attempts += 1
+        if args.plateau_tolerance is not None:
+            if stable := plateau(arms, spaces, args.plateau_tolerance, patience):
+                report["plateau_observed"] = stable
         design.write_json(path, report)
         print(arm["engine"], arm["family"], row["id"], row["status"], flush=True)
+        if report.get("plateau_observed"):
+            break
     if joint:
         for arm in arms:
             arm["attempted_controls"] = sorted({name for row in arm["trials"] for name in row.get("search_values", {})})
-        report["stop_reason"] = ("trial limit reached" if limit is not None and attempts >= limit
-                                 else "time budget reached" if time.monotonic() >= deadline else "no fresh candidate")
+        report["stop_reason"] = ("measured improvement plateau" if report.get("plateau_observed")
+                                 else "trial limit reached" if limit is not None and attempts >= limit
+                                 else "time budget reached" if deadline is not None and time.monotonic() >= deadline
+                                 else "no fresh candidate")
         recommend(design, output, target, arms, report, pw, env, check_stop)
         design.write_json(path, report)
     print(f"Native-screen report: {path}")

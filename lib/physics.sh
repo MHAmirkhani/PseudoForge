@@ -20,6 +20,10 @@ physics_schema() {
     awk -F'\t' -v e="$1" '$1==e {sub(/^[^\t]*\t/, ""); print}' "$PF_DATA/physics-controls.tsv"
 }
 
+physics_inventory() {
+    awk -F'\t' -v e="$1" '$1==e {sub(/^[^\t]*\t/, ""); print}' "$PF_DATA/native-engine-inventory.tsv"
+}
+
 physics_options_check() {
     local eng=$1 entry key value row type min max unit label seen=' '
     for entry in ${SPEC[engine_options]:-}; do
@@ -113,7 +117,12 @@ physics_fhi_check() {
 physics_adpack_check() {
     # Also protect standalone upstream binaries without the readfile.c fix.
     awk '
-        BEGIN {minimum["grid.num"]=2;minimum["scf.maxiter"]=1;limit["grid.num"]=20000;limit["scf.maxiter"]=2000}
+        BEGIN {
+            minimum["grid.num"]=2; minimum["grid.num.output"]=2
+            minimum["scf.maxiter"]=1; minimum["scf.mixing.history"]=1
+            limit["grid.num"]=20000; limit["grid.num.output"]=20000
+            limit["scf.maxiter"]=2000; limit["scf.mixing.history"]=20
+        }
         tolower($1) in limit {
             key=tolower($1)
             if(seen[key]++ || $2 !~ /^[0-9]+$/ || $2<minimum[key] || $2>limit[key]) {
@@ -148,7 +157,27 @@ physics_apply() {
     if [ "$rc" != 0 ]; then
         rm -f "$tmp"; error "$eng: native control mapping failed ($rc); input was preserved"; return 1
     fi
-    if [ "$eng" = uspp ] && [[ " ${SPEC[engine_options]:-} " =~ (thresh|tol|damp)= ]]; then
+    if [ "$eng" = ld1 ]; then
+        local entry value augmentation
+        for entry in ${SPEC[engine_options]:-}; do
+            value=.false.
+            [ "${entry#*=}" != on ] || value=.true.
+            case ${entry%%=*} in
+                nlcc.new_core)
+                    if [[ "$(nml_get "$tmp" inputp nlcc)" != .[tT][rR][uU][eE]. ]]; then
+                        rm -f "$tmp"; error "ld1 nlcc.new_core requires enabled NLCC"; return 1
+                    fi
+                    nml_set "$tmp" inputp new_core_ps "$value" || { rm -f "$tmp"; return 1; } ;;
+                augmentation.at_rcut)
+                    augmentation=$(nml_get "$tmp" inputp which_augfun)
+                    if [ "${SPEC[family]}" = nc ] || [[ "${augmentation^^}" != *PSQ* ]]; then
+                        rm -f "$tmp"; error "ld1 augmentation.at_rcut requires PSQ augmentation in US or PAW"; return 1
+                    fi
+                    nml_set "$tmp" inputp rmatch_augfun_nc "$value" || { rm -f "$tmp"; return 1; } ;;
+            esac
+        done
+    fi
+    if [ "$eng" = uspp ] && [[ " ${SPEC[engine_options]:-} " =~ (thresh|tol|damp|maxit)= ]]; then
         local ae=${deck%.ps.adat}.ae.adat ae_tmp=${deck%.ps.adat}.ae.adat.physics.$$
         if ! awk -v eng=uspp-ae -v opts="${SPEC[engine_options]:-}" -f "$PF_ROOT/tools/awk/native-controls.awk" "$ae" > "$ae_tmp"; then
             rm -f "$tmp" "$ae_tmp"; error "USPP all-electron SCF controls could not be applied"; return 1
@@ -178,7 +207,7 @@ physics_gth_apply() {
 }
 
 cmd_physics() {
-    case ${1:-} in -h|--help) printf 'usage: pseudoforge physics [ENGINE]\n\nShow mapped physics controls, units and native-input support.\n'; return 0 ;; esac
+    case ${1:-} in -h|--help) printf 'usage: pseudoforge physics [ENGINE]\n\nShow mapped controls, units and the native input inventory.\n'; return 0 ;; esac
     local engine key mode
     for engine in ${1:-${ENG_ORDER[*]}}; do
         eng_exists "$engine" || { error "unknown engine: $engine"; return 1; }
@@ -189,6 +218,8 @@ cmd_physics() {
         done < <(ib_option_keys)
         printf '\n  Native KEY=VALUE controls (--engine-option):\n'
         physics_schema "$engine" | awk -F'\t' '{printf "  %-26s %-14s %-12s %s\n",$1,$2,$5,$6}'
+        printf '\n  Native records and solver settings:\n'
+        physics_inventory "$engine" | awk -F'\t' '{printf "  [%s] %s\n    %s\n",$1,$2,$3}'
     done
 }
 

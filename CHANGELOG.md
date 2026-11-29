@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Publish the input and build-setting inventory for all nine generators.
+  Extend typed generation controls and support coverage-aware early stopping
+  with optional wall time in joint searches.
 - Search coupled native controls adaptively, re-evaluate portable proposals
   in each recipient, and qualify compatible outputs on a shared QE cutoff
   benchmark when the requested theory has no automatic material reference.

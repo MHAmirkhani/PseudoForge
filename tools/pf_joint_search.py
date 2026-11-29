@@ -4,7 +4,7 @@ from itertools import combinations
 import math
 import re
 
-from pf_native_diagnostics import atomic_comparison
+from pf_native_diagnostics import atomic_comparison, matched_atomic_score
 
 
 CHANNELS = "spdf"
@@ -37,7 +37,7 @@ class Axis:
 
 
 def section(text, label, end):
-    match = re.search(r"(?ms)^\s*" + re.escape(label) + r"[^\n]*\n(.*?)^\s*" + end, text)
+    match = re.search(r"(?ms)^\s*" + re.escape(label) + r"[^\n]*\n(.*?)(?:^\s*" + end + r"|\Z)", text)
     return match[1].splitlines() if match else []
 
 
@@ -58,15 +58,25 @@ def stock_values(engine, element, project):
             count = int(rows[offset][0]) + 1
             local = offset + count + 1
             for angular, channel in enumerate(CHANNELS[:count]):
-                _, radius, _, continuity, basis, cutoff = rows[offset + angular + 1][:6]
+                _, radius, energy, continuity, basis, cutoff = rows[offset + angular + 1][:6]
                 _, projectors, separation = rows[local + angular + 1][:3]
                 base.update({f"radius:{channel}": numeric(radius), f"native:ncon.{channel}": int(continuity),
                              f"native:nbas.{channel}": int(basis), f"native:qcut.{channel}": numeric(cutoff),
-                             f"native:nproj.{channel}": int(projectors), f"native:debl.{channel}": numeric(separation)})
+                             f"native:nproj.{channel}": int(projectors), f"native:debl.{channel}": numeric(separation),
+                             f"native:ref.energy.{channel}": numeric(energy)})
             a, _, r, v = rows[local][:4]
             base.update(lloc=int(a), rcloc=numeric(r), **{"native:dvloc0": numeric(v)})
+            if len(rows) > local + count + 3:
+                extent, spacing = rows[local + count + 3][:2]
+                base.update({"native:grid.rlmax": numeric(extent), "native:grid.drl": numeric(spacing)})
     elif engine == "ld1":
         text = read("*.in")
+        for key, native in (("nlcc", "nlcc"), ("native:nlcc.new_core", "new_core_ps"),
+                            ("native:augmentation.at_rcut", "rmatch_augfun_nc")):
+            value = re.search(r"(?im)(?:^|,)\s*" + native + r"\s*=\s*\.(true|false)\.", text)
+            base[key] = "on" if value and value[1].lower() == "true" else "off"
+        base["tr2"] = 1e-14
+        base["rmatch_augfun"] = .5
         records = re.findall(r"(?m)^\s*([1-9][SPDFspdf])\s+\d+\s+([0-3])\s+(" + NUMBER + r")\s+(" +
                              NUMBER + r")\s+(" + NUMBER + r")\s+(" + NUMBER + ")", text)
         for orbital, angular, occ, energy, radius, aug in records:
@@ -81,6 +91,15 @@ def stock_values(engine, element, project):
             base["projector_orbital"] = first
     elif engine == "ape":
         text = read(f"{element}.inp.ape")
+        charge = re.search(r"(?im)^\s*NuclearCharge\s*=\s*(" + NUMBER + ")", text)
+        if charge and numeric(charge[1]) > 0:
+            z = math.sqrt(numeric(charge[1]))
+            base.update({"native:MeshNumberOfPoints": int(z * 200),
+                         "native:MeshStartingPoint": z * 1e-5, "native:MeshOutmostPoint": z * 30})
+            for key in tuple(base):
+                field = re.search(r"(?im)^\s*" + key.split(":", 1)[1] + r"\s*=\s*(" + NUMBER + ")", text)
+                if field:
+                    base[key] = numeric(field[1])
         for line in section(text, "%PPComponents", r"%"):
             fields = [value.strip() for value in line.split("|")]
             if len(fields) >= 4 and fields[1] in "0123" and fields[1]:
@@ -89,6 +108,16 @@ def stock_values(engine, element, project):
                     base["native:scheme"] = fields[3]
     elif engine == "fhi98pp":
         text = read(f"{element}.ini")
+        rows = [line.split() for line in text.splitlines() if line.strip() and not line.lstrip().startswith(("#", "!"))]
+        if rows:
+            core, valence = map(int, rows[0][1:3])
+            channels = rows[core + valence + 1:]
+            occupied = {int(row[1]) for row in rows[core + 1:core + valence + 1] if numeric(row[2]) > 0}
+            lmax = int(channels[0][0])
+            energies = {int(row[0]): numeric(row[2]) for row in channels[1:] if len(row) >= 4}
+            for l, channel in enumerate(CHANNELS[:lmax + 1]):
+                if l not in occupied:
+                    base[f"native:ref.energy.{channel}"] = energies.get(l, 0.0)
         fhipp = project / "tests" / f"{element}.fhi" / "fhipp.out"
         if fhipp.is_file():
             for angular, radius in re.findall(r"(?m)^x\s*([0-3])\s+\d+\s+\S+\s+\S+\s+([\d.]+)", fhipp.read_text()):
@@ -98,6 +127,10 @@ def stock_values(engine, element, project):
         pseudo = section(text, "[Pseudo]", r"\[")
         atom = section(text, "[Atom]", r"\[")
         fit = section(text, "[Optinfo]", r"\[")
+        tolerance = section(text, "[Tol]", r"\[")
+        if tolerance and len(tolerance[0].split()) >= 2:
+            etol, vtol = map(numeric, tolerance[0].split()[:2])
+            base.update({"native:tol.energy": etol, "native:tol.potential": vtol})
         if len(pseudo) > 1 and len(atom) > 2:
             entries = pseudo[0].split()
             size = int(entries[0])
@@ -113,6 +146,11 @@ def stock_values(engine, element, project):
             base["native:method"] = pseudo[1].strip().split()[0]
     elif engine == "uspp":
         text = read(f"{element}.ps.adat")
+        records = text.splitlines()
+        if len(records) > 2:
+            iteration_field = records[2][30:35].strip()
+            if iteration_field.isdigit() and int(iteration_field):
+                base["native:maxit"] = int(iteration_field)
         labels = {"thresh,tol.damp": ("native:thresh", "native:tol", "native:damp"),
                   "keyps,ifpcor,rinner": (None, None, "native:rinner", "rcore"),
                   "nbeta,rcloc": (None, "rcloc")}
@@ -127,6 +165,11 @@ def stock_values(engine, element, project):
                     base[f"radius:{channel}"] = numeric(value)
     elif engine == "adpack":
         text = read(f"{element}.adpack.inp")
+        for key, native, default in (("rcloc", "local.cutoff", None), ("beta", "scf.Init.Mixing.Weight", .3),
+                                     ("tr2", "scf.criterion", 1e-9)):
+            value = re.search(r"(?im)^\s*" + re.escape(native) + r"[ \t]+(" + NUMBER + ")", text)
+            if value or default is not None:
+                base[key] = numeric(value[1]) if value else default
         for row in section(text, "<pseudo.NandL", r"pseudo\.NandL>"):
             fields = row.split()
             if len(fields) >= 5 and fields[2] in ("0", "1", "2", "3"):
@@ -150,6 +193,10 @@ def stock_values(engine, element, project):
             counts = [sum(row[1] == str(angular) for row in rows[3:first]) for angular in range(5)]
             first += marks + 1
             angular_max = int(rows[first][0])
+            main = numeric(rows[first + 1][0])
+            radii = rows[first + 1][:4]
+            for i, name in enumerate(("rc", "rc_shape", "rc_vloc", "rc_core")):
+                base[f"native:paw.{name}"] = numeric(radii[i]) if i < len(radii) and re.fullmatch(NUMBER, radii[i]) else main
             slot = first + 2
             for angular in range(angular_max + 1):
                 while rows[slot][0].lower() == "y":
@@ -158,6 +205,8 @@ def stock_values(engine, element, project):
                 if rows[slot][0].lower() != "n":
                     raise ValueError("unexpected AtomPAW projector declaration")
                 slot += 1
+            if len(rows[slot + 1]) >= 2 and re.fullmatch(NUMBER, rows[slot + 1][1]):
+                base["native:paw.local_energy"] = numeric(rows[slot + 1][1])
             slot += 2
             for angular, channel in enumerate(CHANNELS[:angular_max + 1]):
                 if counts[angular]:
@@ -167,9 +216,12 @@ def stock_values(engine, element, project):
         atom = read("*.gth-inputs/atom/atom.dat").splitlines()
         if len(atom) >= 5:
             base.update({"native:atom.rmax": numeric(atom[3].split()[0]),
+                         "native:atom.aa": numeric(atom[3].split()[1]),
+                         "native:atom.bb": numeric(atom[3].split()[2]),
                          "native:atom.rcov": numeric(atom[4].split()[0]),
                          "native:atom.rprb": numeric(atom[4].split()[1])})
-            base.update({"native:fit.eigenvalue_weight": 1.0, "native:fit.charge_weight": 1.0})
+            base.update({"native:fit.eigenvalue_weight": 1.0, "native:fit.charge_weight": 1.0,
+                         "native:fit.penalty_weight": 1.0})
         fit = read("*.gth-inputs/psp_*/FITPAR").splitlines()
         if len(fit) >= 4:
             base["native:fit.rloc_free"] = "1" if fit[1].split()[0].lower() == "t" else "0"
@@ -187,7 +239,11 @@ def stock_values(engine, element, project):
 DEFAULTS = {"rcut_scale": 1.0, "rcore": .5, "rho0": .02, "rcloc": 1.5, "rmatch_augfun": 1.0,
             "beta": .2, "tr2": 1e-12, "dx": .0125, "xmin": -7, "rmax": 100,
             "native:dvloc0": 0.0, "native:paw.projector_energy": .5, "native:pcc.ratio": 1.0,
-            "native:pcc.ratio.origin": 1.0, "native:Blochl.projector.num": 2}
+            "native:pcc.ratio.origin": 6.0, "native:Blochl.projector.num": 2,
+            "native:maxit": 250, "native:tol.energy": 1e-8, "native:tol.potential": 1e-6,
+            "native:MaximumIter": 300, "native:ConvRelDens": 1e-8, "native:Mixing": .3,
+            "native:grid.num.output": 2000, "native:scf.Mixing.History": 5, "native:scf.Mixing.StartPulay": 6,
+            "native:local.origin.ratio": 3.0, "native:local.part.vps": 0}
 ENUM = {"nlcc": ("on", "off"), "nc_form": ("separable", "semilocal"),
         "which_augfun": ("AE", "PSQ", "BESSEL", "GAUSS", "BG"), "lloc": (0, 1, 2, 3, 4)}
 LOCKED = {"zed", "zval", "config", "core_hole", "author", "variant", "lsd", "gipaw",
@@ -251,15 +307,23 @@ def catalogue(engine, family, element, project, fixed=None):
                     add(key, Axis(stock.get(key, int(match[1]) if match else None), choices=choices))
             else:
                 choices = ENUM[key]
-                add(key, Axis(None, choices=choices))
+                add(key, Axis(stock.get(key), choices=choices))
         elif key in DEFAULTS:
             match = re.search(r"(?im)^\s*" + re.escape(key) + r"\s*[= \t]\s*(" + NUMBER + ")", text)
-            add(key, common_number(key, stock.get(key, numeric(match[1]) if match else DEFAULTS[key])))
+            add(key, common_number(key, numeric(match[1]) if match else stock.get(key, DEFAULTS[key])))
     for option in engine.get("native_options", []):
         key = "native:" + option["key"]
         if key in LOCKED:
             held[key] = "fixed partition or required validity check"
             continue
+        if key == "native:augmentation.at_rcut" and family == "nc":
+            held[key] = "requires PSQ augmentation in US or PAW"
+            continue
+        if name == "adpack" and key in ("native:local.origin.ratio", "native:local.part.vps"):
+            mode = re.search(r"(?im)^local\.type[ \t]+(\w+)", text)
+            if (mode[1].lower() if mode else "simple") != ("simple" if key.endswith(".vps") else "polynomial"):
+                held[key] = "requires the matching local-potential construction"
+                continue
         split = key.rsplit(".", 1)
         if name == "oncvpsp" and len(split) == 2 and split[1] in tuple(CHANNELS) and f"radius:{split[1]}" not in stock:
             held[key] = "channel is absent in the stock recipe"
@@ -334,6 +398,14 @@ def encode(values, axes, fixed=None):
         if settings.get("nlcc") == "off":
             raise ValueError("partial-core ratios require NLCC")
         settings["nlcc"] = "on"
+    if "nlcc.new_core" in native:
+        if settings.get("nlcc") == "off":
+            raise ValueError("ld1 partial-core construction requires NLCC")
+        settings["nlcc"] = "on"
+    if "augmentation.at_rcut" in native:
+        if settings.get("which_augfun", "PSQ") != "PSQ":
+            raise ValueError("channel-dependent augmentation requires PSQ")
+        settings["which_augfun"] = "PSQ"
     if settings.get("nlcc") == "off":
         settings.pop("rcore", None)
         settings.pop("rho0", None)
@@ -451,6 +523,49 @@ def mapped_proposals(arm, arms, spaces, anchor):
         if changed:
             result.append((gain, {"engine": key[0], "candidate": best["id"], "controls": changed}))
     return [row for _, row in sorted(result, key=lambda entry: -entry[0])]
+
+
+def plateau_score(engine, baseline, row):
+    measured = row.get("cutoff_comparison", {})
+    charge = baseline.get("cutoff_comparison", {}).get("valence_electrons")
+    if measured.get("resolved") and measured.get("valence_electrons") == charge:
+        return "QE cutoff error", measured["error_Ry_atom"], measured["passes"]
+    if engine == "gth":
+        native = row.get("native", {})
+        if native.get("transferability") in ("good", "excellent", "marginal", "poor") and native.get("max_dE_Ry"):
+            return "GTH occupied-state fit residual", numeric(native["max_dE_Ry"]), native["transferability"] in ("good", "excellent")
+    if score := matched_atomic_score(engine, baseline, row):
+        return (*score, True)
+    return None
+
+
+def plateau(arms, spaces, tolerance, patience):
+    """Check coverage and recent improvement within each arm's metric."""
+    results = {}
+    for arm in arms:
+        key = arm["engine"], arm["family"]
+        if not arm["trials"]:
+            return None
+        baseline = arm["trials"][0]
+        valid = []
+        for trial in arm["trials"]:
+            if not trial["binary_variant"] and (value := plateau_score(arm["engine"], baseline, trial)):
+                if math.isfinite(value[1]) and value[1] >= 0:
+                    valid.append((trial, *value))
+        if len(valid) <= patience:
+            return None
+        before = valid[:-patience]
+        limited = {name for row, _, _, _ in before for name in row.get("search_values", {})}
+        if not spaces[key] or not spaces[key].keys() <= limited:
+            return None
+        start = min(row[2] for row in before)
+        finish = min(row[2] for row in valid)
+        improvement = (start - finish) / start if start > 0 else 0.0
+        if improvement >= tolerance or not any(row[3] for row in valid):
+            return None
+        results["/".join(key)] = {"measurement": valid[0][1], "covered_axes": len(spaces[key]),
+                                  "relative_improvement": improvement}
+    return results
 
 
 def next_trial(arm, arms, spaces):

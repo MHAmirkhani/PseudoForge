@@ -275,6 +275,12 @@ http_engine_json() {
         $1==engine {if(n++)printf ",";printf "{\"key\":%s,\"type\":%s,\"minimum\":%s,\"maximum\":%s,\"unit\":%s,\"description\":%s}",esc($2),esc($3),esc($4),esc($5),esc($6),esc($7)}
         END{printf "]"}
     ' "$PF_DATA/physics-controls.tsv"
+    local scope record fields
+    printf ',"native_inventory":'
+    while IFS=$'\t' read -r scope record fields; do
+        printf '{"scope":%s,"record":%s,"fields":%s}\n' \
+            "$(http_json_str "$scope")" "$(http_json_str "$record")" "$(http_json_str "$fields")"
+    done < <(physics_inventory "$e") | http_json_array
     printf '}\n'
 }
 

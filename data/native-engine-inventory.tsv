@@ -1,0 +1,70 @@
+# engine	scope	record	fields
+ld1	identity	&INPUT	atom or zed; config; rel; rel_dist; dft; lsd; isic; latt; relpert
+ld1	solver	&INPUT	xmin; dx; rmax; beta; tr2; rpwe; noscf; file_charge
+ld1	generation	&INPUTP	pseudotype; tm; zval; lloc; rcloc; nlcc; new_core_ps; rho0; rcore
+ld1	generation	&INPUTP PAW	lpaw; lnc2paw; which_augfun; rmatch_augfun; rmatch_augfun_nc
+ld1	generation	generation cards	nwfs; nls; nns; lls; ocs; ener; rcut; rcutus; jjs
+ld1	validation	&TEST and test cards	nconf; configts; frozen_core; lsdts; ecutmin; ecutmax; decut; rm; rcutv; nwfts; elts; nnts; llts; octs; enerts; rcutts; rcutusts; iswts; jjts
+ld1	validation	&INPUT scattering	nld; rlderiv; eminld; emaxld; deld; vdw
+ld1	output	&INPUT and &INPUTP	title; verbosity; prefix; author; lsmall; max_out_wfc; write_coulomb; use_xsd; lsave_wfc; lgipaw_reconstruction; use_paw_as_gipaw; file_*
+ld1	build	atomic constants and array sizes	rytoev_fact; cau_fact; compiled QE representation and allocation limits
+oncvpsp	identity	header and occupations	atsym; zz; nc; nv; iexc; psfile; na; la; fa
+oncvpsp	generation	channel and local records	lmax; lt; rc; ep; ncon; nbas; qcut; lloc; lpopt; local rc; dvloc0; nproj; debl
+oncvpsp	generation	model core record	icmod; fcfact; rcfact; model-4 fcfact_min/max/step and rcfact_min/max/step when supported by the build
+oncvpsp	validation	scattering and test occupations	epsh1; epsh2; depsh; rxpsh where supported; ncnf; nvcnf; nacnf; lacnf; facnf
+oncvpsp	output	output mesh	rlmax; drl
+oncvpsp	build	binary and solver choice	nonrelativistic, scalar or fully relativistic executable; Libxc backend; compile-time bounds
+uspp	identity	AE source	z; xion; exfact; ncspvs; irel; nnlz; wwnl; ee
+uspp	solver	paired controls	thresh; tol; damp; maxit; AE rmax; aasf; bbsf
+uspp	generation	PS pseudization	ncores; nvales; nang; keyps; ifpcor; rinner1 or rinner table; rpcor
+uspp	generation	PS local and beta records	nbeta; rcloc; rc; ll; keyee; eeread; ipread; npf; ptryc; lloc; eloc; iploctype
+uspp	generation	PS augmentation optimization	ifqopt; nqf; qtryc; nfix; ibfix; rfix; qfix
+uspp	validation	AE and PS scattering records	rlogd; emin; emax; nnt; besrmax; besemin; besemax; besde
+uspp	output	AE/PS operation and output	ifae; ifpsp; ifprt; ifplw; ilogd; title; native format and UPF conversion
+uspp	build	fixed-width and allocation limits	Fortran record widths; radial and projector storage
+fhi98pp	identity	fort.20 and header	tdopsp; tnrl; tspin; z; nc; nv; iexc
+fhi98pp	identity	orbital rows	n; l; f; second occupation for explicit spin
+fhi98pp	generation	pseudization records	rnlc; ltmx; spptype; optional lt; rct; et; channel spptype
+fhi98pp	validation	PSLP configuration and outputs	native pslp ghost-state checks; reference scattering radius and grid in its analyzer
+fhi98pp	build	internal defaults	radial discretization; default cutoff tables; tsic self-interaction switch; optional external AE potential/core files on fort.36 and fort.18
+opium	identity	[Atom], [Relativity], [XC]	symbol; norb; nlm; wnl; reference energy/state token; reltype; relxc; xcparam; exccut
+opium	solver	[Tol], [Grid], [Relgrid]	etol; vtol; ngrid; a; b; ngrid2; a2; b2
+opium	generation	[Pseudo] and [Optinfo]	nval; channel radii; psmeth; qc; nb; optmeth
+opium	generation	[Pcc] and [KBdesign]	rpcc; pccmeth; local channel; nboxes; box unit, start, end and height
+opium	generation	[HFsmooth], [Conmax], [Average]	qpopt; qptol; rlocalr; switch1/2/3; encsm; nstep; tolcon; avgtype
+opium	validation	[Configs] and [Loginfo]	unfitted occupations and state tokens; ilogder and scattering grid
+opium	output	[QSOMesh]	ngridl; lspc; native writers selected at invocation
+opium	build	internal SCF limits	SCF maximum iterations are assigned in parameter.c and the pseudo solver uses a coupled limit
+gth	identity	atom.dat	symbol; XC; relativity; ncore; nval; ni; li; spin occupations zd,zu
+gth	solver	atom.dat and psp.par	rmax; aa; bb; rcov; rprb; nng; rij; atomic fit reference
+gth	generation	psp.par	znuc; zion; rloc; gpot(1..4); lpx; r_l; hsep(1..6) per channel and spin block if supported
+gth	generation	FITPAR	local and per-channel free/fixed masks; lmax and channel layout
+gth	generation	weights.par	whgtp0; nw,lw,sw with eight fit weights per reference orbital
+gth	solver	pseudo.x wrapper	fit cycles; random seed when the bundled patch is installed
+gth	output	analytic table	GTH coefficient representation; compatible native code format and charge label
+gth	build	optimizer internals	simplex constants; Gaussian-basis construction; numeric and array limits in v2.2
+atompaw	identity	element and setup records	symbol; nuclear charge; XC; relativity; optional XC and grid modifiers; np(1..5)
+atompaw	identity	orbitals, occupations and partitions	n,l[,k],occupation; c/v markers; optional additional orbital states; highest l
+atompaw	solver	grid and tail tokens	grid form and points; grid range and match; state and core tolerances; fixed-zero and splitting options if read by this build
+atompaw	generation	radius and shape record	rc; rc_shap; rc_vloc; rc_core; coreshapemod
+atompaw	generation	projector and local records	additional basis energies by channel; pseudization method and compensation shape; local construction type, l and energy; per-projector radii
+atompaw	validation	atomic scattering options	logarithmic derivative minimum, maximum and samples; core leakage and overlap diagnostics
+atompaw	output	ABINITOUT, XMLOUT and PWSCFOUT	UPF grid dx/xmin/zmesh/range; XML/ABINIT mesh knobs; radius smoothing and format metadata
+atompaw	build	internal algorithms	SCF solver and pseudization constants; Fortran build limits
+ape	identity	calculation and Hamiltonian	CalculationMode; NuclearCharge; WaveEquation; SpinMode; XCFunctionals; XCCorrections; KEDFunctional; TheoryLevel; Xalpha; TB_c; Orbitals
+ape	generation	pseudization	PPComponents with state, l, radius, method and extra columns for extended forms; PPCalculationTolerance; CoreCorrection; CoreCorrectionCutoff; LLocal
+ape	solver	mesh	MeshType; MeshStartingPoint; MeshOutmostPoint; MeshNumberOfPoints; MeshDerivMethod; MeshFiniteDiffOrder
+ape	solver	SCF	MaximumIter; ConvAbsDens; ConvRelDens; ConvAbsEnergy; ConvRelEnergy; SmearingFunction; MixingScheme; Mixing; MixingSteps
+ape	solver	radial integration	EigenSolverTolerance; ODEIntTolerance; ODESteppingFunction; ODEMaxSteps
+ape	validation	PP test inputs	PPTests; PPTestSCF; PPTestOrbitals; PPTestAEDir; LogDerivativeRadius; LogDerivativeEnergyMin/Max/Step
+ape	output	parser and runtime	Title; Units; UnitsInput; UnitsOutput; Verbose; PPOutputFileFormat
+ape	build	solver and dependency version	Libxc functional support; radial integration method implementation and numerical constants
+adpack	identity	calculation and occupations	eq.type; calc.type; xc.type; AtomSpecies; max.occupied.N; total.electron; valence.electron; occupied.electrons; fcore.occupied.electrons
+adpack	identity	charged and relaxed states	number.relaxed.states; relaxed.NandL; charge.states.num; charge.states
+adpack	solver	radial mesh and SCF	grid.xmin; grid.xmax; grid.num; scf.maxIter; scf.Mixing.Type; scf.Init/Min/Max.Mixing.Weight; scf.Mixing.History; scf.Mixing.StartPulay; scf.criterion
+adpack	generation	pseudization and channels	vps.type; gvps.maxL; gvps.projector.num; gvps.cutoffR; number.vps; pseudo.NandL with index,n,l,rc and reference energy; MR.excited.states.num
+adpack	generation	nonlocal, local, core and SOC	Blochl.projector.num; local.type; local.part.vps; local.cutoff; local.origin.ratio; charge.pcc.calc; pcc.ratio; pcc.ratio.origin; SO.factor
+adpack	generation	PAO and energy search	maxL.pao; num.pao; radial.cutoff.pao; height.of.wall; rising.edge; search.LowerE; search.UpperE; num.of.partition; matching.point.ratio
+adpack	validation	scattering and ghost checks	log.deri.RadF.calc; log.deri.MinE; log.deri.MaxE; log.deri.num; log.deri.R; ghost.check
+adpack	output	files and resampling	System.CurrentDirectory; System.Name; System.UseRestartfile; System.Restartfile; Log.print; grid.num.output
+adpack	build	compile-time storage and guardrails	ASIZE1=20000 radial points; ASIZE4=15 potentials; ASIZE9=20 density histories; ASIZE10=2000 SCF iterations; angular, energy-grid and basis bounds in adpack.h

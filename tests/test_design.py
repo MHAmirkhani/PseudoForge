@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
 sys.path.insert(0, str(ROOT / "tools"))
 import pf_auto_reference
 from pf_native_screen import measured_probes, refine_radius
-from pf_joint_search import Axis, encode, next_trial, stock_values
+from pf_joint_search import Axis, encode, next_trial, plateau, stock_values
 from pf_cutoff_reference import upf_identity
 
 spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_design.py")
@@ -115,6 +115,35 @@ class AutomaticReferenceTests(unittest.TestCase):
 
 
 class JointSearchTests(unittest.TestCase):
+    def test_plateau_requires_measured_axes_and_recent_comparable_scores_in_every_arm(self):
+        def trial(loss, values=None, *, valence=4):
+            return {"binary_variant": None, "search_values": values or {},
+                    "cutoff_comparison": {"resolved": True, "passes": True,
+                                          "valence_electrons": valence, "error_Ry_atom": loss}}
+
+        axes = {"radius:s": Axis(2), "native:qcut.s": Axis(4)}
+        arms = [{"engine": "oncvpsp", "family": "nc", "trials": [
+            trial(.02), trial(.01, {"radius:s": 1.9}),
+            trial(.0099, {"native:qcut.s": 4.1}), trial(.00989), trial(.00988)]}]
+        spaces = {("oncvpsp", "nc"): axes}
+        self.assertTrue(plateau(arms, spaces, .01, 2))
+        self.assertIsNone(plateau(arms, spaces, .001, 2))
+        self.assertIsNone(plateau(arms, spaces, .01, 3))
+        arms[0]["trials"][2] = trial(.0099, {"native:qcut.s": 4.1}, valence=6)
+        self.assertIsNone(plateau(arms, spaces, .01, 2))
+
+    def test_native_plateau_requires_the_same_diagnostic_scope(self):
+        def trial(error, channels=2, values=None):
+            return {"binary_variant": None, "search_values": values or {}, "channel_count": channels,
+                    "max_integrated_logderivative_error": error, "logderivative_nonconvergence_count": 0}
+
+        arm = {"engine": "adpack", "family": "nc", "trials": [
+            trial(.01), trial(.009, values={"native:grid.num": 9000}), trial(.00899)]}
+        spaces = {("adpack", "nc"): {"native:grid.num": Axis(10000)}}
+        self.assertTrue(plateau([arm], spaces, .01, 1))
+        arm["trials"][-1]["channel_count"] = 3
+        self.assertIsNone(plateau([arm], spaces, .01, 1))
+
     def test_reuses_resolved_coupled_values_and_rechecks_transfers(self):
         base = {"status": "generated", "id": "stock", "binary_variant": None, "options": {}}
 

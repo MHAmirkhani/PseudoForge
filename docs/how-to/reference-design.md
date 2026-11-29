@@ -115,6 +115,24 @@ Use `--valence` to select one valence count. Otherwise the evaluator chooses
 within groups with the same formulation and valence count. The trial limit
 and time budget determine how many directions can be measured.
 
+The wall-clock budget is optional when a trial limit is supplied. To run
+without a wall-clock limit and stop early on a measured plateau:
+
+```bash
+pseudoforge design --target Si --xc pbe --rel full --families nc \
+  --no-time-limit --max-trials 96 --plateau-tolerance 0.01 \
+  --plateau-patience 4 -o ./si-full-plateau
+```
+
+The plateau rule uses comparable, resolved QE scores or a matched diagnostic
+for ADPACK, fhi98PP or GTH. Each participating
+engine/formulation must have produced measurements covering its applicable
+search axes before its recent window counts. With the settings above, the
+search stops early when every arm improves by less than 1% across its last
+four resolved comparisons. When an arm cannot produce comparable evidence,
+the run can still stop at the trial limit or configured wall budget. A plateau
+describes observed progress within this search space.
+
 If a matching all-electron material catalog is unavailable, the fully
 relativistic example uses the same QE cutoff ladder at two volumes for each
 compatible UPF. It compares the convergence of the deformation energy and

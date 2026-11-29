@@ -56,6 +56,12 @@ ae=$(sed -n '3p' "$tmp/first/uspp/Si.ae.adat" | cut -c1-30)
 if [ "$ps" = "$ae" ] && awk -v s="$ps" 'BEGIN {exit !(substr(s,1,10)+0==2e-11 && substr(s,11,10)+0==3e-9 && substr(s,21,10)+0==0.4)}'; then
     ok 'USPP uses the same requested SCF settings in both fixed-width stages'
 else bad 'USPP paired SCF controls'; fi
+SPEC[engine_options]='maxit=180'
+if physics_apply uspp Si "$tmp/first/uspp/Si.ps.adat" &&
+    awk 'FNR==3 {if (substr($0,31,5)+0!=180) exit 1; checked++} END{if(checked!=2)exit 1}' \
+        "$tmp/first/uspp/Si.ps.adat" "$tmp/first/uspp/Si.ae.adat"; then
+    ok 'USPP iteration limit reaches both fixed-width inputs'
+else bad 'USPP paired iteration limit'; fi
 SPEC[engine_options]='rinner=1e-20'
 before=$(sha256sum "$tmp/first/uspp/Si.ps.adat")
 if physics_apply uspp Si "$tmp/first/uspp/Si.ps.adat" >/dev/null 2>&1; then bad 'USPP radius rounded to its record-layout sentinel'; else ok 'USPP refuses radii smaller than fixed-field precision'; fi
@@ -75,6 +81,12 @@ SPEC[engine_options]='ncon.s=3 nbas.s=5 nproj.s=2'
 if physics_apply oncvpsp Si "$tmp/first/oncvpsp/Si.dat" >/dev/null 2>&1; then bad 'ONCV accepted too few basis functions for two projectors'; else ok 'ONCV checks basis size against continuity and projector count'; fi
 SPEC[engine_options]='ncon.s=3 nbas.s=5 nproj.s=1'
 if physics_apply oncvpsp Si "$tmp/first/oncvpsp/Si.dat" >/dev/null 2>&1; then ok 'ONCV accepts the native one-projector basis bound'; else bad 'ONCV one-projector basis bound'; fi
+SPEC[engine_options]='grid.rlmax=0.5'
+before=$(sha256sum "$tmp/first/oncvpsp/Si.dat")
+if ! physics_apply oncvpsp Si "$tmp/first/oncvpsp/Si.dat" >/dev/null 2>&1 &&
+    [ "$(sha256sum "$tmp/first/oncvpsp/Si.dat")" = "$before" ]; then
+    ok 'ONCV rejects a radial output grid inside matching radii without modifying the deck'
+else bad 'ONCV radial grid consistency'; fi
 
 spec_init; SPEC[engine]=opium; SPEC[engine_options]='method=rrkj'; SPEC[lloc]=0
 opium_deck=$tmp/first/opium/si.param
@@ -94,7 +106,7 @@ else
 fi
 
 spec_init; SPEC[engine]=adpack
-for entry in grid.num=20001 scf.maxIter=2001; do
+for entry in grid.num=20001 scf.maxIter=2001 scf.Mixing.History=21; do
     SPEC[engine_options]=$entry
     if physics_options_check adpack >/dev/null 2>&1; then bad "ADPACK accepted an array overflow: $entry"; else ok "ADPACK refuses array overflow: $entry"; fi
 done
@@ -104,6 +116,8 @@ printf 'GRID.NUM 20001\n' > "$tmp/adpack-overflow.inp"
 if physics_adpack_check "$tmp/adpack-overflow.inp" >/dev/null 2>&1; then bad 'uppercase ADPACK grid bypassed its limit'; else ok 'ADPACK array guard follows native case-insensitive keyword parsing'; fi
 printf 'grid.num 1\n' > "$tmp/adpack-overflow.inp"
 if physics_adpack_check "$tmp/adpack-overflow.inp" >/dev/null 2>&1; then bad 'ADPACK accepted a one-point radial grid'; else ok 'ADPACK radial spacing requires at least two grid points'; fi
+printf 'scf.Mixing.History 21\n' > "$tmp/adpack-overflow.inp"
+if physics_adpack_check "$tmp/adpack-overflow.inp" >/dev/null 2>&1; then bad 'ADPACK accepted more than 20 density histories'; else ok 'ADPACK guards density history capacity in imported inputs'; fi
 printf 'grid.num 20000\nscf.maxIter 2000\n' > "$tmp/adpack-limits.inp"
 physics_adpack_check "$tmp/adpack-limits.inp" && ok 'ADPACK accepts documented array boundaries' || bad 'ADPACK array boundaries'
 

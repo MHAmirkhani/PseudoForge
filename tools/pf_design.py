@@ -1994,6 +1994,9 @@ def main(argv=None):
     parser.add_argument("--ecutrho", type=float, help="common initial QE charge cutoff in Ry for --auto")
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
     parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
+    parser.add_argument("--no-time-limit", action="store_true", help="use a trial limit without a wall budget in joint search")
+    parser.add_argument("--plateau-tolerance", type=float, help="minimum relative score improvement over the joint-search plateau window")
+    parser.add_argument("--plateau-patience", type=int, help="comparable scored trials per arm in the plateau window (default 4)")
     parser.add_argument("--search-strategy", choices=("random", "uniform", "adaptive", "bayesian"),
                         help="trial allocation for --auto")
     parser.add_argument("--radius-scales", help="comma-separated radius scales for --auto (empty means baselines only)")
@@ -2016,6 +2019,14 @@ def main(argv=None):
         args.joint_search = True
     if args.joint_search:
         args.native_screen = True
+    if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None) and not args.joint_search:
+        parser.error("plateau and clock options require a joint search")
+    if args.no_time_limit and (args.budget_core_hours is not None or not args.max_trials or args.max_trials < 1):
+        parser.error("--no-time-limit requires a positive --max-trials and no explicit wall budget")
+    if args.plateau_tolerance is not None and not 0 < args.plateau_tolerance < 1:
+        parser.error("--plateau-tolerance must be a fraction between zero and one")
+    if args.plateau_patience is not None and (args.plateau_tolerance is None or args.plateau_patience < 1):
+        parser.error("--plateau-patience requires --plateau-tolerance and a positive trial count")
     if (args.xc or args.rel) and not args.target:
         parser.error("--xc and --rel require --target")
     if (args.binary_variant or args.rebuild_variant) and not args.native_screen:

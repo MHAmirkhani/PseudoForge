@@ -599,6 +599,17 @@ build_fhi98pp() {
 # ---------------------------------------------------------------------------
 build_opium() {
     local build src log rc
+    local iteration_limit=${PF_OPIUM_MAXIT:-}
+    if [ -n "$iteration_limit" ]; then
+        if [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+            error "PF_OPIUM_MAXIT requires an isolated source comparison"
+            return 1
+        fi
+        if ! [[ "$iteration_limit" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$iteration_limit" -gt 20000 ]; then
+            error "PF_OPIUM_MAXIT must be an integer in 1..20000"
+            return 1
+        fi
+    fi
     build=$(eng_builddir)/opium
     log=$(eng_builddir)/opium-build.log
     mkdir -p "$build" "$(eng_builddir)"
@@ -610,6 +621,10 @@ build_opium() {
     local patcher="${PF_ROOT:-$ROOT}/lib/patches/opium/apply.sh"
     if [ -x "$patcher" ]; then
         "$patcher" "$src" || { error "OPIUM source patch failed"; return 1; }
+    fi
+    if [ -n "$iteration_limit" ]; then
+        "$PF_ROOT/lib/patches/opium/set-maxit.sh" "$src" "$iteration_limit" || return 1
+        info "OPIUM isolated build uses an iteration limit of $iteration_limit"
     fi
 
     info "configuring OPIUM (log: $log)"

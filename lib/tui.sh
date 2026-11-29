@@ -521,7 +521,7 @@ tui_design_from_selection() {
 tui_design() {
     local action protocol dir pw family=${1:-} wave rho budget
     local target=${2:-} functional=${3:-} relativity=${4:-}
-    local engines strategy scales limit fixed varied control valence
+    local engines strategy scales limit fixed varied control valence tolerance
     local -a args=()
     local -a controls=()
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
@@ -595,8 +595,20 @@ tui_design() {
                 [ -z "$valence" ] || args+=(--valence "$valence")
             fi
             [ "$action" != catalog-plan ] || args+=(--plan)
-            budget=$(ui_input "Training budget" "Hours for the local search. Leave blank for its default." 9 75 "") || return 0
-            [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
+            if [ "$action" = joint-run ]; then
+                budget=$(ui_input "Training budget" "Enter hours, off for a trial limit, or leave blank for the default." 9 75 "") || return 0
+                if [ "$budget" = off ]; then
+                    limit=$(ui_input "Trial limit" "Maximum number of attempted candidates." 9 75 "50") || return 0
+                    args+=(--no-time-limit --max-trials "$limit")
+                elif [ -n "$budget" ]; then
+                    args+=(--budget-core-hours "$budget")
+                fi
+                tolerance=$(ui_input "Early stopping" "Minimum relative gain, e.g. 0.01 for 1%. Leave blank to disable." 9 75 "") || return 0
+                [ -z "$tolerance" ] || args+=(--plateau-tolerance "$tolerance")
+            else
+                budget=$(ui_input "Training budget" "Hours for the local search. Leave blank for its default." 9 75 "") || return 0
+                [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
+            fi
             ;;
         plan|run|auto-*)
             protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0

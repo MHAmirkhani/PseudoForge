@@ -43,32 +43,34 @@ def fhi_scattering(project, element):
     return {"phase_comparison": {"energy_window_Ha": [-0.5, 0.5],
                                  "radius_bohr": float(radius[1]), "channels": result}}
 
+def matched_atomic_score(engine, baseline, row):
+    """Return a native error only when the sampling scope matches the stock."""
+    if engine == "adpack":
+        key = "max_integrated_logderivative_error"
+        if (baseline.get(key) is not None and row.get(key) is not None
+                and row["channel_count"] == baseline["channel_count"]
+                and not row["logderivative_nonconvergence_count"]):
+            return key, row[key]
+    if engine == "fhi98pp" and baseline.get("phase_comparison", {}).get("channels"):
+        reference = baseline["phase_comparison"]
+        samples = {name: row["samples"] for name, row in reference["channels"].items()}
+        phase = row.get("phase_comparison", {})
+        channels = phase.get("channels", {})
+        if (phase.get("radius_bohr"), phase.get("energy_window_Ha"),
+                {name: chan["samples"] for name, chan in channels.items()}) == (
+                    reference["radius_bohr"], reference["energy_window_Ha"], samples):
+            return "worst_channel_rms_phase_error_radians", max(chan["rms_radians"] for chan in channels.values())
+    return None
 
 
 def atomic_comparison(engine, trials, stock_id="default"):
     """Compare native atomic diagnostics at the same sampled scope."""
-    baseline = trials[0]
-    metric, matched = None, []
-    if engine == "adpack" and baseline.get("max_integrated_logderivative_error") is not None:
-        metric = "max_integrated_logderivative_error"
-        matched = [(row[metric], row["id"]) for row in trials if row.get(metric) is not None
-                   and row["channel_count"] == baseline["channel_count"]
-                   and row["logderivative_nonconvergence_count"] == 0]
-    if engine == "fhi98pp" and baseline.get("phase_comparison", {}).get("channels"):
-        metric = "worst_channel_rms_phase_error_radians"
-        reference = baseline["phase_comparison"]
-        samples = {name: row["samples"] for name, row in reference["channels"].items()}
-        for row in trials:
-            phase = row.get("phase_comparison", {})
-            channels = phase.get("channels", {})
-            if (phase.get("radius_bohr"), phase.get("energy_window_Ha"),
-                    {name: chan["samples"] for name, chan in channels.items()}) == (
-                        reference["radius_bohr"], reference["energy_window_Ha"], samples):
-                matched.append((max(chan["rms_radians"] for chan in channels.values()), row["id"]))
-    if not matched or not any(name == stock_id for _, name in matched):
+    matched = [(score[1], row["id"], score[0]) for row in trials
+               if (score := matched_atomic_score(engine, trials[0], row))]
+    if not matched or not any(name == stock_id for _, name, _ in matched):
         return None
-    base = next(value for value, name in matched if name == stock_id)
-    best, name = min(matched, key=lambda pair: (pair[0], pair[1] != stock_id, pair[1]))
+    base = next(value for value, name, _ in matched if name == stock_id)
+    best, name, metric = min(matched, key=lambda pair: (pair[0], pair[1] != stock_id, pair[1]))
     return {"scope": "same-atom native diagnostic", "metric": metric, "baseline": base,
             "selected": name, "value": best, "screening_reduction_percent": 100 * (base - best) / base if base > 0 else None}
 
