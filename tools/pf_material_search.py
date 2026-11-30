@@ -1,20 +1,23 @@
-"""Score native search candidates against a frozen QE material benchmark."""
+"""Score native search candidates against a frozen material benchmark across UPF and non-UPF consumers."""
 import math
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from pf_auto_reference import prepare
+import pf_consumer as consumer_adapter
 
 
 def prepare_reference(design, args, output, target, arms, settings):
-    arm = next((arm for arm in arms if arm["format"] == "upf"), None)
-    if arm is None:
-        raise ValueError("none of the compatible generators exports a QE-ready UPF")
+    arm = next((arm for arm in arms if arm["format"] == "upf"), arms[0])
     wave = settings.get("ecutwfc", 90.0)
     rho = settings.get("ecutrho", wave * (4 if all(a["family"] == "nc" for a in arms) else 10))
-    candidate = {"id": "reference-settings", "engine": arm["engine"], "family": arm["family"],
-                 "profile": arm["profile"], "ecutwfc": wave, "ecutrho": rho, "stock": True}
+    if arm["format"] == "upf":
+        candidate = {"id": "reference-settings", "engine": arm["engine"], "family": arm["family"],
+                     "profile": arm["profile"], "ecutwfc": wave, "ecutrho": rho, "stock": True}
+    else:
+        candidate = {"id": "reference-settings", "engine": "ld1", "family": arm["family"],
+                     "profile": "psl-high", "ecutwfc": wave, "ecutrho": rho, "stock": True}
     with TemporaryDirectory(prefix="pseudoforge-material-") as temporary:
         source = args.material_reference
         if source is None:
@@ -54,9 +57,79 @@ def eligible(protocol, trial):
                              rel_tol=0, abs_tol=1e-6))
 
 
-def assess(design, protocol, trial, output, pw, env, check_stop, split, *, deadline=None, work_dir=None):
+def assess(design, protocol, trial, output, pw, env, check_stop, split, *,
+           deadline=None, work_dir=None, arm=None, consumers=None, target=None):
+    if trial.get("status") != "generated" or not trial.get("output"):
+        return {
+            "resolved": False,
+            "passes": False,
+            "consumer": (consumers or {}).get((arm or {}).get("format", "upf"), {}).get("consumer", "qe"),
+            "format": (arm or {}).get("format", "upf"),
+            "failure_stage": "generator_failed",
+            "failure_reason": trial.get("error", "candidate generation did not produce an artifact"),
+        }
     potential = output / trial["output"]
     project = potential.parent.parent
+    fmt = (arm or {}).get("format", "upf")
+    if fmt != "upf":
+        c_meta = (consumers or {}).get(fmt, {})
+        if not c_meta.get("available"):
+            return {
+                "resolved": False, "passes": False,
+                "consumer": c_meta.get("consumer", consumer_adapter.consumer_for_format(fmt)),
+                "format": fmt,
+                "failure_stage": "consumer_failed",
+                "failure_reason": c_meta.get("reason", f"no consumer configured for format {fmt}"),
+            }
+        try:
+            if design.digest(potential) != trial["sha256"]:
+                raise ValueError("candidate changed before non-UPF consumer evaluation")
+        except (ValueError, OSError) as error:
+            return {
+                "resolved": False, "passes": False, "consumer": c_meta.get("consumer"),
+                "format": fmt, "failure_stage": "conversion_failed", "failure_reason": str(error),
+            }
+        target_dir = Path(work_dir) if work_dir is not None else (project / f"material-{split}")
+        # Ensure benchmark relative input paths resolve against frozen material-inputs/
+        scoped_proto = {
+            **protocol,
+            "_inputs_root": str(output / "material-inputs"),
+            "ecutwfc": protocol.get("candidates", [{}])[0].get("ecutwfc", 90.0),
+            "ecutrho": protocol.get("candidates", [{}])[0].get("ecutrho", 360.0),
+        }
+        el = (target or protocol).get("element", protocol["element"])
+        xc = (target or protocol).get("xc", protocol["xc"])
+        rel = (target or protocol).get("relativity", protocol["relativity"])
+        res = consumer_adapter.assess_native_artifact(
+            fmt=fmt,
+            artifact_path=potential,
+            protocol=scoped_proto,
+            output_dir=target_dir,
+            element=el,
+            xc=xc,
+            rel=rel,
+            consumer=c_meta.get("consumer"),
+            solver=c_meta.get("path"),
+            env=env,
+            project_dir=project,
+            pao_dir=c_meta.get("pao_dir"),
+            basis_file=c_meta.get("basis"),
+            split=split,
+            check_stop=check_stop,
+        )
+        return {
+            "resolved": res["resolved"],
+            "passes": res["passes"],
+            "error": res["error"],
+            "drift": res["drift"] if res["drift"] is not None else 0.0,
+            "cost_seconds": res["cost_seconds"],
+            "consumer": res["consumer"],
+            "format": res["format"],
+            "failure_stage": res["failure_stage"],
+            "failure_reason": res["failure_reason"],
+            "assessment": res,
+        }
+
     try:
         if design.digest(potential) != trial["sha256"]:
             raise ValueError("candidate changed before QE evaluation")
@@ -72,13 +145,17 @@ def assess(design, protocol, trial, output, pw, env, check_stop, split, *, deadl
                                  deadline=deadline, check_stop=check_stop, work_dir=target_dir,
                                  evidence_root=output)
     except (ValueError, OSError) as error:
-        return {"resolved": False, "passes": False, "error_message": str(error)}
+        return {"resolved": False, "passes": False, "consumer": "qe", "format": "upf",
+                "failure_stage": "consumer_failed", "failure_reason": str(error), "error_message": str(error)}
     record = result["convergence"]
     margins = [entry[comparison]["worst_normalized_drift"] for entry in record["levels"]
                for comparison in ("from_previous", "from_base") if comparison in entry]
+    projected = consumer_adapter.from_qe_assessment(result, fmt="upf")
     return {"resolved": record["passes"], "passes": result["passes"], "error": result["worst_normalized_error"],
             "drift": max(margins, default=0) * protocol["convergence"]["tolerance_fraction"],
-            "assessment": result}
+            "cost_seconds": result.get("cost_seconds"),
+            "consumer": "qe", "format": "upf", "failure_stage": projected["failure_stage"],
+            "failure_reason": projected["failure_reason"], "assessment": result}
 
 
 def audit_difference(stock, candidate, tolerance):
@@ -116,7 +193,13 @@ def _run_qualify_step(design, protocol, arm, trial, output, pw, env, check_stop,
     cpu0 = design.child_cpu_seconds()
     interrupted = None
     try:
-        kwargs = {"work_dir": work_dir} if prior else {}
+        kwargs = {}
+        if prior:
+            kwargs["work_dir"] = work_dir
+        if report.get("consumers") is not None:
+            kwargs["arm"] = arm
+            kwargs["consumers"] = report.get("consumers")
+            kwargs["target"] = report.get("target")
         result = assess(design, protocol, trial, output, pw, env, check_stop, split, **kwargs)
     except design.DesignInterrupted as err:
         interrupted = err

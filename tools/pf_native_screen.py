@@ -19,6 +19,7 @@ from pf_joint_search import (
     plateau_score, trial_valence,
 )
 from pf_cutoff_reference import measure, upf_identity
+import pf_consumer as consumer_adapter
 import pf_material_search as material
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
@@ -312,7 +313,75 @@ def _restore_scheduler(arms, sched):
     return state, parked, int(sched.get("attempts", 0))
 
 
-def _native_execution_identity(design, target, arms, pw, env):
+def _parse_consumer_overrides(spec):
+    if not spec:
+        return {}
+    mapping = {}
+    for token in str(spec).split(","):
+        tok = token.strip().lower()
+        if not tok:
+            continue
+        if "=" in tok:
+            key, val = tok.split("=", 1)
+            mapping[key.strip()] = val.strip()
+        else:
+            mapping["*"] = tok
+    return mapping
+
+
+def _resolve_consumer_for_fmt(design, fmt, chosen, pw, pao_dir=None, cp2k_basis=None):
+    if fmt == "upf":
+        return {"consumer": "qe", "available": bool(pw), "path": pw,
+                "sha256": design.digest(pw) if pw and Path(pw).is_file() else None}
+    if chosen == "abinit":
+        try:
+            exe = consumer_adapter.resolve_binary(
+                None, "ABINIT_BIN",
+                [Path.home() / ".cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit", "abinit"],
+            )
+            return {"consumer": "abinit", "available": True, "path": str(exe), "sha256": design.digest(exe)}
+        except consumer_adapter.ConsumerFailure as err:
+            return {"consumer": "abinit", "available": False, "path": None, "sha256": None, "reason": err.reason}
+    if chosen == "cp2k":
+        try:
+            exe = consumer_adapter.resolve_binary(None, "CP2K_BIN", ["cp2k.ssmp", "cp2k.psmp", "cp2k"])
+            basis = consumer_adapter.detect_cp2k_basis(cp2k_basis)
+            return {"consumer": "cp2k", "available": True, "path": str(exe), "sha256": design.digest(exe),
+                    "basis": str(basis)}
+        except consumer_adapter.ConsumerFailure as err:
+            return {"consumer": "cp2k", "available": False, "path": None, "sha256": None, "reason": err.reason}
+    if chosen == "openmx":
+        try:
+            exe = consumer_adapter.resolve_binary(
+                None, "OPENMX_BIN",
+                [Path.home() / ".cache/pseudoforge/final-nine.aP9HDs/openmx-launch", "openmx"],
+            )
+            pdir = consumer_adapter.resolve_pao_dir(pao_dir)
+            return {"consumer": "openmx", "available": True, "path": str(exe), "sha256": design.digest(exe),
+                    "pao_dir": str(pdir)}
+        except consumer_adapter.ConsumerFailure as err:
+            return {"consumer": "openmx", "available": False, "path": None, "sha256": None, "reason": err.reason}
+    return {"consumer": chosen, "available": False, "path": None, "sha256": None,
+            "reason": f"unsupported consumer {chosen!r} for format {fmt!r}"}
+
+
+def _resolve_consumers(design, arms, args, pw):
+    overrides = _parse_consumer_overrides(getattr(args, "consumer", None))
+    pao_dir = getattr(args, "pao_dir", None)
+    cp2k_basis = getattr(args, "cp2k_basis", None)
+    formats = {arm["format"] for arm in arms}
+    consumers = {}
+    for fmt in sorted(formats):
+        chosen = overrides.get(fmt) or overrides.get("*") or consumer_adapter.consumer_for_format(fmt)
+        consumers[fmt] = _resolve_consumer_for_fmt(design, fmt, chosen, pw, pao_dir=pao_dir, cp2k_basis=cp2k_basis)
+    return consumers
+
+
+def _arm_consumer_ready(arm, consumers):
+    return bool((consumers or {}).get(arm.get("format", "upf"), {}).get("available"))
+
+
+def _native_execution_identity(design, target, arms, pw, env, consumers=None):
     base = design.execution_identity_for_engines([arm["engine"] for arm in arms], pw, env)
     if any(arm["engine"] == "oncvpsp" for arm in arms) and target["relativity"] in ("nonrel", "full"):
         alt_name = {"nonrel": "oncvpspnr.x", "full": "oncvpspr.x"}[target["relativity"]]
@@ -330,6 +399,17 @@ def _native_execution_identity(design, target, arms, pw, env):
                 "path": meta["path"], "sha256": meta["sha256"],
             }
     base["binary_variants"] = variant_hashes
+    if consumers:
+        cbins = {}
+        for fmt, meta in sorted(consumers.items()):
+            if fmt == "upf":
+                continue
+            re_meta = _resolve_consumer_for_fmt(
+                design, fmt, meta.get("consumer", "auto"), pw,
+                pao_dir=meta.get("pao_dir"), cp2k_basis=meta.get("basis"),
+            )
+            cbins[fmt] = {"consumer": re_meta.get("consumer"), "path": re_meta.get("path"), "sha256": re_meta.get("sha256")}
+        base["consumer_binaries"] = cbins
     return base
 
 
@@ -352,7 +432,7 @@ def _verify_resume_state(design, output, report, pw, env):
         for label, meta in (arm.get("binary_variants") or {}).items():
             if not Path(meta["path"]).is_file() or design.digest(meta["path"]) != meta["sha256"]:
                 raise ValueError(f"{arm['engine']}:{label}: binary variant changed since checkpoint")
-    identity = _native_execution_identity(design, report["target"], report["arms"], pw, env)
+    identity = _native_execution_identity(design, report["target"], report["arms"], pw, env, report.get("consumers"))
     if identity != checkpoint.get("execution"):
         raise ValueError("solver, generator, configuration or source changed since the checkpoint")
     if checkpoint.get("active"):
@@ -403,6 +483,7 @@ def run(design, args, output, settings, check_stop):
         if joint and solver_info and (not pw or not Path(pw).is_file()):
             raise ValueError(f"recorded QE executable is unavailable on resume: {pw}")
         variants = {arm["engine"]: dict(arm.get("binary_variants") or {}) for arm in arms}
+        consumers = report.get("consumers") or {}
         _verify_resume_state(design, output, report, pw, env)
         protocol = None
         if mat_ref := report.get("material_reference"):
@@ -504,13 +585,16 @@ def run(design, args, output, settings, check_stop):
             pw = shutil.which(str(Path.home() / ".pseudoforge" / "bin" / "pw.x"))
         if joint and not pw and args.pw:
             raise ValueError(f"QE executable not found: {args.pw}")
+        consumers = _resolve_consumers(design, arms, args, pw) if joint else {}
         if joint:
+            report["consumers"] = consumers
             report["solver"] = {"path": pw, "sha256": design.digest(pw)} if pw else None
-            if not pw:
+            if not pw and not any(meta.get("available") for meta in consumers.values()):
                 report["comparison_unavailable"] = "pw.x is unavailable; native calculations have no shared cutoff score"
         protocol = None
         if args.optimize:
-            if pw or args.plan:
+            any_consumer = bool(pw) or any(meta.get("available") for meta in consumers.values())
+            if any_consumer or args.plan:
                 try:
                     protocol, report["material_reference"] = material.prepare_reference(
                         design, args, output, target, arms, settings)
@@ -519,12 +603,17 @@ def run(design, args, output, settings, check_stop):
                         raise
                     report["material_reference_unavailable"] = str(error)
             elif args.material_reference:
-                raise ValueError("--material-reference requires a QE executable")
+                raise ValueError("--material-reference requires an available DFT consumer executable (QE, ABINIT, CP2K, or OpenMX)")
             else:
-                report["material_reference_unavailable"] = "pw.x is unavailable"
+                report["material_reference_unavailable"] = "no DFT consumer executable is available"
             if protocol:
-                report["scope"] = ("shared all-electron material benchmarks for matching UPFs, "
-                                   "QE cutoff or matched native diagnostics for other candidates")
+                non_upf = [fmt for fmt, meta in consumers.items() if fmt != "upf" and meta.get("available")]
+                report["scope"] = (
+                    "shared all-electron material benchmarks across QE and native consumers ("
+                    + ", ".join(non_upf) + ")"
+                    if non_upf
+                    else "shared all-electron material benchmarks for matching UPFs, QE cutoff or matched native diagnostics for other candidates"
+                )
         if args.plan:
             _save_report(design, path, report)
             print(f"Planned {len(arms)} native engine/formulation pairs: {path}")
@@ -558,7 +647,7 @@ def run(design, args, output, settings, check_stop):
             "active": None,
             "resume_count": 0,
             "interruptions": [],
-            "execution": _native_execution_identity(design, target, arms, pw, env),
+            "execution": _native_execution_identity(design, target, arms, pw, env, consumers),
             "scheduler": _serialize_scheduler(state, parked, attempts),
         }
         _save_report(design, path, report)
@@ -630,8 +719,14 @@ def run(design, args, output, settings, check_stop):
             state = saved_state_cur
 
             row = {"id": row_id, "options": variant_to_run, "binary_variant": binary_label, "project": str(rel_dir)}
-            if protocol and arm["format"] == "upf":
-                row["material_training"] = {"resolved": False, "passes": False}
+            if protocol and _arm_consumer_ready(arm, consumers):
+                row["material_training"] = {
+                    "resolved": False,
+                    "passes": False,
+                    "consumer": consumers[arm["format"]]["consumer"],
+                    "format": arm["format"],
+                    "failure_stage": "generator_failed",
+                }
             if choice:
                 row.update(search_values=values, decision=decision)
             command = native_args(design.ROOT, target, arm, project, design.option_args(variant_to_run))
@@ -657,7 +752,7 @@ def run(design, args, output, settings, check_stop):
                                 if a["engine"] == engine:
                                     a["binary_variants"]["rebuilt"] = variants[engine]["rebuilt"]
                             report["rebuilds"][engine] = {"status": "built", **variants[engine]["rebuilt"]}
-                            checkpoint["execution"] = _native_execution_identity(design, target, arms, pw, env)
+                            checkpoint["execution"] = _native_execution_identity(design, target, arms, pw, env, consumers)
                         except (ValueError, OSError, subprocess.SubprocessError) as error:
                             report["rebuilds"][engine] = {"status": "failed", "error": str(error)}
                     if binary_label not in variants[engine]:
@@ -708,9 +803,10 @@ def run(design, args, output, settings, check_stop):
                     row.update(native_diagnostics(engine, project, target["element"]))
                 except (ValueError, OSError, KeyError) as error:
                     row["diagnostic_error"] = str(error)
-                if protocol and arm["format"] == "upf" and material.eligible(protocol, row):
+                if protocol and _arm_consumer_ready(arm, consumers) and material.eligible(protocol, row):
                     row["material_training"] = material.assess(
-                        design, protocol, row, output, pw, env, check_stop, "train", deadline=deadline)
+                        design, protocol, row, output, pw, env, check_stop, "train",
+                        deadline=deadline, arm=arm, consumers=consumers, target=target)
                 elif (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
                         and row.get("valence_compatible", True)):
                     row.pop("material_training", None)

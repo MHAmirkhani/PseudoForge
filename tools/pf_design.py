@@ -2088,6 +2088,9 @@ def main(argv=None):
     parser.add_argument("--transfer-exact", action="store_true", help="map resolved NC radius scales onto recipient-native decks for --auto")
     parser.add_argument("--transfer-native", action="store_true", help="transfer resolved controls between compatible native QE generator/formulation pairs")
     parser.add_argument("--qualify-top", type=int, help="evaluate up to N training finalists plus stock and recommend a qualified result")
+    parser.add_argument("--consumer", help="consumer override for non-UPF native search (e.g. abinit, cp2k, openmx, or gth=cp2k)")
+    parser.add_argument("--pao-dir", type=Path, help="OpenMX PAO basis directory for --consumer openmx")
+    parser.add_argument("--cp2k-basis", type=Path, help="CP2K basis file for --consumer cp2k")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     needs_protocol = not (args.resume or args.status)
@@ -2114,6 +2117,8 @@ def main(argv=None):
     fine_mesh = 8 if args.reference_fine_k_mesh is None else args.reference_fine_k_mesh
     if base_mesh < 1 or fine_mesh <= base_mesh:
         parser.error("reference k meshes must satisfy 1 <= base < fine")
+    if (args.consumer or args.pao_dir or args.cp2k_basis) and not (args.optimize or not needs_protocol):
+        parser.error("--consumer, --pao-dir and --cp2k-basis require --optimize (or --material-reference)")
     if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None
             or args.no_native_transfer or args.native_input) and not args.joint_search:
         parser.error("plateau, clock, native transfer and native input options require a joint search")
