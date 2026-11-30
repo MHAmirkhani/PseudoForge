@@ -41,10 +41,35 @@ def emit_table(path, caption, label, header, rows):
     path.write_text("\n".join(lines))
 
 
+def emit_semicore_table(study, output):
+    lock = json.loads((study / "lock.json").read_text())
+    groups = {}
+    for job in lock["jobs"]:
+        report = report_at(study / "runs" / job["id"] / "report.json")
+        groups.setdefault((job["element"], job["policy"]), []).append(report)
+    rows = []
+    for (element, policy), reports in sorted(groups.items(), key=lambda group: (
+            group[0][0], POLICIES.index(group[0][1]))):
+        attempts = sum(len(report["results"]) for report in reports)
+        feasible = sum(item.get("training", {}).get("passes", False)
+                       for report in reports for item in report["results"])
+        audits = sum(((report.get("qualification") or {}).get("audit") or {}).get("qualified", False)
+                     for report in reports)
+        transfers = sum("transfer" in step for report in reports
+                        for step in report["search"].get("decisions", []))
+        rows.append((element, policy.title(), str(attempts), str(feasible),
+                     f"{audits}/{len(reports)}", str(transfers)))
+    emit_table(output / "semicore-results.tex",
+               "Matched ultrasoft semicore policies. Each run used five training attempts.",
+               "tab:semicore", ("Element", "Policy", "Attempts", "Training passes", "Audit passes", "Transfers"),
+               rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--oxide", type=Path, required=True, help="extracted oxide evidence")
     parser.add_argument("--unary", type=Path, required=True, help="P/S run directory")
+    parser.add_argument("--semicore", type=Path, help="completed matched ultrasoft study")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -60,6 +85,8 @@ def main():
     emit_table(args.output / "unary-results.tex",
                "Frozen unary-polymorph study under a cap of 0.09 active single-core hours.",
                "tab:unary", ("Element", *columns), unary)
+    if args.semicore:
+        emit_semicore_table(args.semicore, args.output)
 
 
 if __name__ == "__main__":

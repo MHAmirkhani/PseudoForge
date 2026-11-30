@@ -149,7 +149,9 @@ the original ladder with maximum drift of 0.289 meV/atom.
 A further Sr BCC development pair kept Fermi–Dirac smearing at 0.0045 Ry
 and the cutoff at 55/440 Ry. The compression energy was 7.789 meV/atom on
 10×10×10 and 7.551 meV/atom on 12×12×12, a difference of 0.238 meV/atom.
-This pair isolates mesh sensitivity on the `ld1` training structure.
+At 14×14×14 it was 7.990 meV/atom. The GBRV USPP starting deck gave
+8.268 and 8.028 meV/atom on 10×10×10 and 12×12×12. Both pairs
+on the BCC training structure stayed within the 1 meV/atom drift limit.
 
 ## Reproduction and publication
 
