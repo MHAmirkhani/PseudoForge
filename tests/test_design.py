@@ -214,7 +214,7 @@ class JointSearchTests(unittest.TestCase):
             return {"resolved": True, "error_Ry_atom": error, "drift_Ry_atom": 1e-5,
                     "valence_electrons": valence}
 
-        oncv = {"engine": "oncvpsp", "family": "nc", "trials": [
+        oncv = {"engine": "oncvpsp", "family": "nc", "optimization": {"center": "stock"}, "trials": [
             {**base, "cutoff_comparison": score(.004)},
             {**base, "id": "improved", "cutoff_comparison": score(.001),
              "search_values": {"radius:s": 2.2, "rcut_scale": .95},

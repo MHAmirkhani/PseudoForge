@@ -95,8 +95,8 @@ const {AxeBuilder} = require('@axe-core/playwright');
     await page.locator('#design-results').getByText('Choose a PseudoForge design report with candidate IDs.').waitFor();
     assert.equal(await page.getByRole('button', {name: 'Download protocol'}).isEnabled(), true);
     await uploadedReport.setInputFiles({name: 'oversized-report.json', mimeType: 'application/json',
-      buffer: Buffer.alloc(2 * 1024 * 1024 + 1, ' ')});
-    await page.locator('#design-results').getByText('Choose a JSON file no larger than 2 MiB.').waitFor();
+      buffer: Buffer.alloc(32 * 1024 * 1024 + 1, ' ')});
+    await page.locator('#design-results').getByText('Choose a JSON file no larger than 32 MiB.').waitFor();
     const report = {schema_version: 1, selected: 'fixture', meets_reference_constraints: false,
       checkpoint: {version: 1, phase: 'heldout', paused: true},
       search: {strategy: 'adaptive', training_core_hours: 0.05, trial_order: ['fixture']},
@@ -142,6 +142,19 @@ const {AxeBuilder} = require('@axe-core/playwright');
     await page.getByText('adpack / nc (openmx) · 1/1 generated', {exact: true}).click();
     assert.equal(await page.getByText('Matched atomic error reduction: 4.27% · probe-01', {exact: true}).isVisible(), true);
     assert.match(await page.locator('#design-results').innerText(), /grid.num=12000/);
+    const trial = {id: 'probe-01', status: 'generated', output: 'oncvpsp-nc/probe-01/pseudos/Si.UPF'};
+    const measured = {...trial, engine: 'oncvpsp', family: 'nc', audit: {passes: true},
+      comparison_to_stock: {status: 'improved', reduction_percent: 10}};
+    const tuned = {mode: 'native-screen', version: 1, joint_search: true, stop_reason: 'trial limit reached',
+      material_reference: {description: 'fixture'}, material_recommendations: [measured],
+      arms: [{engine: 'oncvpsp', family: 'nc', format: 'upf', trials: [trial],
+        optimization: {state: 'budget limited', best_measured: trial.id}, material_selection: measured}]};
+    await uploadedReport.setInputFiles({name: 'tuned.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(tuned))});
+    await page.getByText('oncvpsp / nc (upf) · 1/1 generated', {exact: true}).click();
+    assert.equal(await page.getByText('trial limit reached', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('budget limited · probe-01', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText(/10\.00% lower error than stock/).isVisible(), true);
     const designViolations = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(designViolations.violations.map(v => v.id), [], 'design page accessibility');
     for (const route of ['/customize/', '/design/', '/repair/']) {

@@ -498,7 +498,7 @@ def record_key(options):
     return tuple((key, tuple(value) if isinstance(value, list) else value) for key, value in sorted(options.items()))
 
 
-def mapped_proposals(arm, arms, spaces, anchor):
+def mapped_proposals(arm, arms, spaces, anchor, tolerance):
     if not anchor:
         return []
     recipient = arm["trials"][0]
@@ -512,9 +512,7 @@ def mapped_proposals(arm, arms, spaces, anchor):
         key = (donor["engine"], donor["family"])
         if key[0] == target[0] or not donor["trials"]:
             continue
-        center = donor.get("optimization", {}).get("center")
-        best = next((row for row in donor["trials"] if row["id"] == center), None)
-        best = best or incumbent(donor["trials"], key[0])
+        best = best_measured(donor, tolerance)
         stock = donor["trials"][0]
         if not best or trial_valence(best) != charge or trial_valence(stock) != charge:
             continue
@@ -523,7 +521,7 @@ def mapped_proposals(arm, arms, spaces, anchor):
             continue
         metric, base, _ = baseline
         gain = base - score[1]
-        resolution = comparison_allowance(metric, stock, best, base, .01)
+        resolution = comparison_allowance(metric, stock, best, base, tolerance)
         if not math.isfinite(gain) or gain <= resolution or gain <= 0:
             continue
         changed = transferable(spaces[target], spaces[key], best.get("search_values", {}),
@@ -682,7 +680,7 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1):
     status = arm.get("optimization", {})
     finished = status.get("state") in ("locally converged", "inconclusive")
     if transfer and len(old) >= 2 and (finished or len(old) % 2 == 0):
-        for donor in mapped_proposals(arm, arms, spaces, anchor):
+        for donor in mapped_proposals(arm, arms, spaces, anchor, tolerance):
             for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}], fixed):
                 if record_key(options) not in observed:
                     if finished:
