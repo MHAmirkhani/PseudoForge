@@ -208,8 +208,15 @@ produced no usable UPF on these four decks. The 0.45 build recovered the
 K Troullier--Martins deck, yielding a nine-valence-electron UPF and
 passing the native ghost check. An independent rebuild reproduced the
 UPF data from its header onward. All three builds produced identical
-UPF data for the scalar-PBE Si control. This development panel measures
-generation and native diagnostics for the stated decks.
+UPF data for the scalar-PBE Si control. At the same three QE numerical
+settings, the worst BCC K compression-energy error was
+12.632~eV/atom for the OPIUM output and 0.789~meV/atom for nine-electron
+SG15. SG15 passed the separately assigned simple-cubic audit with a
+0.296~meV/atom error. The OPIUM header declared nine valence electrons, but its
+asymptotic local potential gave \(-rV_{\rm loc}/2=8\) with the
+potential in Ry and radius in bohr. PseudoForge now checks this
+invariant for OPIUM exports at large radial distances. The example
+shows why the generation, atomic, and material criteria all matter.
 
 \subsection{Oxygen-oxide development panel}
 

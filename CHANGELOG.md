@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Recognize ultrasoft UPFs written with the `USPP` type in the automatic QE
+  cutoff comparison. Add a matched two-generator semicore experiment.
+- Configure the base and fine k-point meshes of automatic all-electron
+  reference protocols.
+- Report fatal OPIUM SCF messages and check that its UPF Coulomb tail agrees
+  with the declared valence. Add an isolated OPIUM mixing control for source
+  comparisons.
 - Publish the input and build-setting inventory for all nine generators.
   Extend typed generation controls and support coverage-aware early stopping
   with optional wall time in joint searches.
