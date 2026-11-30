@@ -24,6 +24,23 @@ python3 source/experiments/portfolio-release/replay.py evidence/unary/runs
 python3 evidence/oxide/verify-pilot.py --source "$PWD/source"
 ~~~
 
+The six-block campaign has separate report-level and native QE archives.
+The report replay retabulates 54 main-policy runs and their decision gate.
+From the extracted native archive, the following command reparses the
+input/output records and checks the potentials.
+
+~~~bash
+python3 source/experiments/final-campaign/native_audit.py evidence > replayed.json
+cmp native-audit.json replayed.json
+~~~
+
+The OPIUM source-intervention archive includes `verify-qe.py` for its
+matched potassium comparison. The matched Ca/Sr study has its own lock,
+native starting decks, reference cases and results. The replay entry point
+is `experiments/portfolio-release/semicore_policy.py STUDY --verify`.
+Pass `--semicore STUDY` to `make_tables.py` to regenerate its policy table
+along with the two earlier tables.
+
 For a small real run, use the silicon example and its cutoff-checked
 pseudopotential reference. The oxide and P/S studies use all-electron
 reference data. Read the [ACWF dataset record](https://archive.materialscloud.org/records/yf0rj-w3r97)

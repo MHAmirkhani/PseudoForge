@@ -10,7 +10,9 @@ compatible QE-readable representations under a local training budget and
 retains independently evaluated results for the locked choice and a
 declared baseline. The manuscript demonstrates the workflow on oxide and
 unary-polymorph cases and identifies where numerical drift or material
-error prevents qualification. The accompanying review package supplies
+error prevents qualification. The source comparison also identifies an
+OPIUM export whose ionic charge conflicts with its header. The program
+now detects that mismatch before material simulation. The review package supplies
 source, exact input and output checksums, QE logs, and offline replay.
 
 Thank you for considering the manuscript.

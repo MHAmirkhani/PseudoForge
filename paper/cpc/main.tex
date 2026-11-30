@@ -286,6 +286,29 @@ jobs could share physical cores, so elapsed times describe the
 recorded execution environment. The comparison concerns final
 qualification and carries no speedup claim.
 
+\subsection{Locked solid-state force and energy campaign}
+
+A development-informed campaign froze six generator/material blocks,
+each with one training prototype and two held-out prototypes. Uniform
+allocation, conditional Bayesian search and an optional donor policy
+were run at three seeds, for 54 runs. The gate combined a maximum
+energy error of 5~meV/atom, numerical drift below 1~meV/atom, and an
+optical-mode force improvement beyond the combined reference and
+numerical uncertainty. Three of six blocks met the full gate at two
+or more seeds under at least one policy. The two beryllium blocks share
+the BeS and BeSe prototypes.
+
+In the OPIUM oxygen block, a selected radius variant reduced the
+worst held-out energy error from 6.867 to 0.586~meV/atom. Its numerical
+drift was 0.194~meV/atom. The \texttt{ld1} beryllium block passed its
+force gate while the energy error increased from 0.946 to
+2.977~meV/atom. AtomPAW beryllium reached 0.611~meV/atom from a stock
+error of 3.637~meV/atom. The indium, tellurium and zinc blocks did
+not meet the across-seed gate. Passing donor-policy runs in the
+oxygen and AtomPAW blocks used their within-engine fallback search.
+The panel measures recipe and force tradeoffs within the tested
+blocks.
+
 \subsection{Na and K portfolio pilot}
 
 A separate pilot used scalar-PBE nine-electron NC recipes, the ACWF
