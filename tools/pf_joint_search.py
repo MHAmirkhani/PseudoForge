@@ -424,7 +424,7 @@ def encode(values, axes, fixed=None):
     return settings
 
 
-def proposals(axes, incumbent, step=1.0, *, single_first=False):
+def proposals(axes, incumbent, step=1.0, *, single_first=False, coupling="all"):
     """Yield complete settings around the current evaluated incumbent."""
     changes = [(key, axes[key].neighbours(incumbent.get(key, axes[key].baseline), step))
                for key in axes]
@@ -432,6 +432,8 @@ def proposals(axes, incumbent, step=1.0, *, single_first=False):
     singles = ({**incumbent, key: value} for key, values in changes for value in values)
     if single_first:
         yield from singles
+        if coupling == "none":
+            return
     for i, (key, values) in enumerate(changes):
         if len(changes) > 1:
             second, options = changes[(i + 1) % len(changes)]
@@ -439,6 +441,8 @@ def proposals(axes, incumbent, step=1.0, *, single_first=False):
             yield {**incumbent, key: values[-1], second: options[0]}
     if not single_first:
         yield from singles
+    if coupling != "all":
+        return
     # Couple non-neighbour axes in later trials without a Cartesian explosion.
     for (a, av), (b, bv) in combinations(changes, 2):
         yield {**incumbent, a: av[0], b: bv[-1]}
@@ -495,8 +499,6 @@ def record_key(options):
 
 
 def mapped_proposals(arm, arms, spaces, anchor):
-    from pf_cutoff_reference import DRIFT_LIMIT_RY
-
     if not anchor:
         return []
     recipient = arm["trials"][0]
@@ -510,7 +512,9 @@ def mapped_proposals(arm, arms, spaces, anchor):
         key = (donor["engine"], donor["family"])
         if key[0] == target[0] or not donor["trials"]:
             continue
-        best = incumbent(donor["trials"], key[0])
+        center = donor.get("optimization", {}).get("center")
+        best = next((row for row in donor["trials"] if row["id"] == center), None)
+        best = best or incumbent(donor["trials"], key[0])
         stock = donor["trials"][0]
         if not best or trial_valence(best) != charge or trial_valence(stock) != charge:
             continue
@@ -519,10 +523,7 @@ def mapped_proposals(arm, arms, spaces, anchor):
             continue
         metric, base, _ = baseline
         gain = base - score[1]
-        resolution = base * .01
-        if metric == "QE cutoff error":
-            resolution = max(resolution, DRIFT_LIMIT_RY / 20, *(
-                trial["cutoff_comparison"]["drift_Ry_atom"] for trial in (stock, best)))
+        resolution = comparison_allowance(metric, stock, best, base, .01)
         if not math.isfinite(gain) or gain <= resolution or gain <= 0:
             continue
         changed = transferable(spaces[target], spaces[key], best.get("search_values", {}),
@@ -541,9 +542,20 @@ def trial_valence(trial):
 
 
 def plateau_score(engine, baseline, row):
+    if (row.get("status", "generated") != "generated" or not row.get("valence_compatible", True)
+            or row.get("native", {}).get("transferability") == "ghost"):
+        return None
+    stock_charge, charge = trial_valence(baseline), trial_valence(row)
+    if stock_charge is not None and charge != stock_charge:
+        return None
+    if "material_training" in baseline:
+        material = row.get("material_training", {})
+        if material.get("resolved"):
+            return "material reference error", material["error"], material["passes"]
+        return None
     measured = row.get("cutoff_comparison", {})
     charge = baseline.get("cutoff_comparison", {}).get("valence_electrons")
-    if measured.get("resolved") and measured.get("valence_electrons") == charge:
+    if measured.get("resolved") and (charge is None or measured.get("valence_electrons") == charge):
         return "QE cutoff error", measured["error_Ry_atom"], measured.get("passes", False)
     if engine == "gth":
         native = row.get("native", {})
@@ -554,68 +566,129 @@ def plateau_score(engine, baseline, row):
     return None
 
 
-def plateau(arms, spaces, tolerance, patience):
-    """Check coverage and recent improvement within each arm's metric."""
-    results = {}
-    for arm in arms:
-        key = arm["engine"], arm["family"]
-        if not arm["trials"]:
-            return None
-        baseline = arm["trials"][0]
-        valid = []
-        for trial in arm["trials"]:
-            if (trial["binary_variant"] and not trial.get("search_values")
-                    and not trial.get("same_native_inputs")):
+def comparison_allowance(metric, before, after, error, tolerance):
+    if metric == "material reference error":
+        drift = sum(row["material_training"]["drift"] for row in (before, after))
+    elif metric == "QE cutoff error":
+        drift = sum(row["cutoff_comparison"].get("drift_Ry_atom", 0) for row in (before, after))
+    else:
+        drift = 0
+    return max(error * tolerance, drift)
+
+
+def resolved_score(engine, baseline, row):
+    score = plateau_score(engine, baseline, row)
+    return score if score and math.isfinite(score[1]) and score[1] >= 0 else None
+
+
+def refine_neighborhood(arm, axes, anchor, trials, tolerance, patience):
+    """Evaluate both directions around a frozen center before moving or refining."""
+    steps = (1.0, .5, .25, .125)
+    status = arm.setdefault("optimization", {"state": "searching", "sweeps": [], "level": 0})
+    fixed = arm.get("fixed_options")
+    baseline = trials[0]
+    engine = arm["engine"]
+    if not axes:
+        status["state"] = "catalogue unavailable" if arm.get("search_space_error") else "no tunable controls"
+        return None
+    by_id = {row["id"]: row for row in trials}
+    if status.get("center") in by_id:
+        anchor = by_id[status["center"]]
+    anchor = anchor or baseline
+    while status["level"] < len(steps):
+        level = status["level"]
+        step = steps[level]
+        status.update(center=anchor["id"], step=step)
+        binary = anchor["binary_variant"]
+        values = {name: value for name, value in anchor.get("search_values", {}).items()
+                  if name in axes and value != axes[name].baseline}
+        history = {record_key(row["options"]): row for row in trials if row["binary_variant"] == binary}
+        neighbors = {}
+        options = proposals(axes, values, step, single_first=True, coupling="adjacent" if level == 0 else "none")
+        normalized = ({name: value for name, value in changes.items() if value != axes[name].baseline}
+                      for changes in options)
+        for encoded, changes in valid_proposals(axes, normalized, fixed):
+            key = record_key(encoded)
+            if key not in history:
+                return encoded, changes, {"kind": "adaptive", "parent": anchor["id"],
+                                          "step": step, "binary_variant": binary}
+            if history[key] is not anchor:
+                neighbors[key] = history[key]
+        for row in trials:
+            decision = row.get("decision", {})
+            if (decision.get("kind") == "transfer" and decision.get("parent") == anchor["id"]
+                    and row["binary_variant"] == binary):
+                neighbors[record_key(row["options"])] = row
+        center_score = resolved_score(engine, baseline, anchor)
+        center_charge = trial_valence(anchor)
+        measured = [(score, row) for row in neighbors.values()
+                    if (score := resolved_score(engine, baseline, row)) and
+                    (center_score is None or (score[0] == center_score[0] and trial_valence(row) == center_charge))]
+        better = []
+        for score, row in measured:
+            if center_score is None or (score[2] and not center_score[2]) or (
+                    score[2] == center_score[2] and center_score[1] - score[1] >
+                    comparison_allowance(score[0], anchor, row, center_score[1], tolerance)):
+                better.append((score, row))
+        status["sweeps"].append({"center": anchor["id"], "step": step, "neighbors": len(neighbors),
+                                 "comparable": len(measured),
+                                 "metric": center_score[0] if center_score else None})
+        if better:
+            anchor = min(better, key=lambda item: (not item[0][2], item[0][1]))[1]
+            continue
+        status["level"] += 1
+    evidence = {row["id"] for row in trials if row.get("decision", {}).get("kind") in ("adaptive", "transfer")
+                and (score := resolved_score(engine, baseline, row)) and center_score and score[0] == center_score[0]}
+    # Discrete coordinates can have no new representable move at the final scale.
+    last = next((sweep for sweep in reversed(status["sweeps"]) if sweep["neighbors"]), status["sweeps"][-1])
+    status["state"] = ("locally converged" if center_score and center_score[2] and len(evidence) >= patience
+                       and last["neighbors"] == last["comparable"] else "inconclusive")
+    return None
+
+
+def best_measured(arm, tolerance):
+    baseline = arm["trials"][0]
+    engine = arm["engine"]
+    stock_score = resolved_score(engine, baseline, baseline)
+    contenders = []
+    for row in arm["trials"]:
+        if row["binary_variant"] and not (row.get("same_native_inputs") or row.get("search_values")):
+            continue
+        score = resolved_score(engine, baseline, row)
+        if not score or (stock_score and score[0] != stock_score[0]):
+            continue
+        if stock_score and row is not baseline and (not score[2] or stock_score[2]):
+            gain = stock_score[1] - score[1]
+            if gain <= comparison_allowance(score[0], baseline, row, stock_score[1], tolerance):
                 continue
-            if value := plateau_score(arm["engine"], baseline, trial):
-                if math.isfinite(value[1]) and value[1] >= 0:
-                    valid.append((trial, *value))
-        if len(valid) <= patience:
-            return None
-        before = valid[:-patience]
-        limited = {name for row, _, _, _ in before for name in row.get("search_values", {})}
-        if not spaces[key] or not spaces[key].keys() <= limited:
-            return None
-        start = min(row[2] for row in before)
-        finish = min(row[2] for row in valid)
-        improvement = (start - finish) / start if start > 0 else 0.0
-        if improvement >= tolerance or not any(row[3] for row in valid):
-            return None
-        results["/".join(key)] = {"measurement": valid[0][1], "covered_axes": len(spaces[key]),
-                                  "relative_improvement": improvement}
-    return results
+        contenders.append((score, row))
+    if not contenders:
+        return None
+    return min(contenders, key=lambda item: (not item[0][2], item[0][1]))[1]
 
 
-def next_trial(arm, arms, spaces, *, transfer=True):
+def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1):
     key = (arm["engine"], arm["family"])
     axes = spaces[key]
     old = arm["trials"]
-    anchor = incumbent(old, arm["engine"])
+    center_id = arm.get("optimization", {}).get("center")
+    anchor = next((row for row in old if row["id"] == center_id), None)
+    if not anchor:
+        anchor = best_measured(arm, tolerance) or old[0]
     binary = anchor["binary_variant"] if anchor else None
     fixed = arm.get("fixed_options")
     observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
     center = anchor.get("search_values", {}) if anchor else {}
-    seen = {name for row in old for name in row.get("search_values", {})}
-    if transfer and len(old) >= 2 and len(old) % 2 == 0:
+    status = arm.get("optimization", {})
+    finished = status.get("state") in ("locally converged", "inconclusive")
+    if transfer and len(old) >= 2 and (finished or len(old) % 2 == 0):
         for donor in mapped_proposals(arm, arms, spaces, anchor):
             for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}], fixed):
                 if record_key(options) not in observed:
+                    if finished:
+                        status.update(state="searching", level=0)
                     return options, changes, {"kind": "transfer", "donor": donor, "parent": anchor["id"],
                                               "binary_variant": binary}
-    steps = (.5, 1, .25, 1.5, 2) if set(axes) <= seen else (1, .5, 1.5, .25, 2)
-    for step in steps:
-        best = None
-        candidates = proposals(axes, center, step, single_first=anchor is None)
-        for options, changes in valid_proposals(axes, candidates, fixed):
-            if record_key(options) in observed:
-                continue
-            fresh = len(changes.keys() - seen)
-            if best is None or fresh > best[0]:
-                best = (fresh, options, changes)
-            if fresh >= 2:
-                break
-        if best:
-            _, options, changes = best
-            return options, changes, {"kind": "adaptive", "parent": anchor["id"] if anchor else None,
-                                      "step": step, "binary_variant": binary}
-    return None
+    if finished:
+        return None
+    return refine_neighborhood(arm, axes, anchor, old, tolerance, patience)

@@ -17,9 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/engine-pairs"))
 sys.path.insert(0, str(ROOT / "tools"))
 import pf_auto_reference
-from pf_native_screen import measured_probes, refine_radius
-from pf_joint_search import Axis, encode, next_trial, plateau, stock_values
+from pf_native_screen import archive_native_inputs, measured_probes, refine_radius
+from pf_joint_search import Axis, encode, next_trial, resolved_score, stock_values
 from pf_cutoff_reference import upf_identity
+from pf_material_search import audit_difference, qualify
 
 spec = importlib.util.spec_from_file_location("pf_design", ROOT / "tools/pf_design.py")
 design = importlib.util.module_from_spec(spec)
@@ -124,34 +125,87 @@ class AutomaticReferenceTests(unittest.TestCase):
 
 
 class JointSearchTests(unittest.TestCase):
-    def test_plateau_requires_measured_axes_and_recent_comparable_scores_in_every_arm(self):
-        def trial(loss, values=None, *, valence=4):
-            return {"binary_variant": None, "search_values": values or {},
-                    "cutoff_comparison": {"resolved": True, "passes": True,
-                                          "valence_electrons": valence, "error_Ry_atom": loss}}
+    def test_supplied_native_decks_are_snapshotted_and_hash_checked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "input with spaces"
+            source.mkdir()
+            deck = source / "Si.adpack.inp"
+            deck.write_text("eq.type sdirac\n")
+            output = root / "project"
+            result = archive_native_inputs(design, [f"adpack={source}"], output)["adpack"]
+            snapshot = output / result["directory"]
+            deck.write_text("eq.type dirac\n")
+            self.assertEqual((snapshot / deck.name).read_text(), "eq.type sdirac\n")
+            design.verify_inputs(snapshot, result["hashes"])
+            (snapshot / deck.name).write_text("eq.type dirac\n")
+            with self.assertRaises(ValueError):
+                design.verify_inputs(snapshot, result["hashes"])
 
-        axes = {"radius:s": Axis(2), "native:qcut.s": Axis(4)}
-        arms = [{"engine": "oncvpsp", "family": "nc", "trials": [
-            trial(.02), trial(.01, {"radius:s": 1.9}),
-            trial(.0099, {"native:qcut.s": 4.1}), trial(.00989), trial(.00988)]}]
-        spaces = {("oncvpsp", "nc"): axes}
-        self.assertTrue(plateau(arms, spaces, .01, 2))
-        self.assertIsNone(plateau(arms, spaces, .001, 2))
-        self.assertIsNone(plateau(arms, spaces, .01, 3))
-        arms[0]["trials"][2] = trial(.0099, {"native:qcut.s": 4.1}, valence=6)
-        self.assertIsNone(plateau(arms, spaces, .01, 2))
+    def test_refines_both_directions_around_new_center_and_tracks_each_engine(self):
+        def trial(name, options, values, decision, *, drift=0, resolved=True):
+            radius = values.get("rcut_scale", 1.)
+            return {"id": name, "status": "generated", "options": options, "binary_variant": None,
+                    "search_values": values, "decision": decision, "valence_electrons": 4,
+                    "material_training": {"resolved": resolved, "passes": True, "drift": drift,
+                                          "error": .01 + (radius - 1.125)**2}}
 
-    def test_native_plateau_requires_the_same_diagnostic_scope(self):
-        def trial(error, channels=2, values=None):
-            return {"binary_variant": None, "search_values": values or {}, "channel_count": channels,
-                    "max_integrated_logderivative_error": error, "logderivative_nonconvergence_count": 0}
+        spaces = {(engine, "nc"): {"rcut_scale": Axis(1., .75, 1.25, .1)} for engine in ("oncvpsp", "opium")}
+        arms = [{"engine": engine, "family": "nc", "trials": [trial("stock", {}, {}, {})]}
+                for engine in ("oncvpsp", "opium")]
+        self.assertEqual(next_trial(arms[0], arms, spaces, transfer=False)[0], {"rcut_scale": .9})
+        self.assertEqual(next_trial(arms[1], arms, spaces, transfer=False)[0], {"rcut_scale": .9})
+        for arm in arms:
+            for index in range(60):
+                choice = next_trial(arm, arms, spaces, transfer=False)
+                if choice is None:
+                    break
+                options, values, decision = choice
+                arm["trials"].append(trial(f"p{index}", options, values, decision,
+                                           resolved=arm["engine"] == "oncvpsp"))
+            else:
+                self.fail("the fixture did not finish its neighborhood search")
+        self.assertEqual([row["options"]["rcut_scale"] for row in arms[0]["trials"][1:3]], [.9, 1.1])
+        status = arms[0]["optimization"]
+        self.assertEqual(status["state"], "locally converged")
+        center = next(row for row in arms[0]["trials"] if row["id"] == status["center"])
+        self.assertEqual(center["options"], {"rcut_scale": 1.125})
+        self.assertEqual(arms[1]["optimization"]["state"], "inconclusive")
 
-        arm = {"engine": "adpack", "family": "nc", "trials": [
-            trial(.01), trial(.009, values={"native:grid.num": 9000}), trial(.00899)]}
-        spaces = {("adpack", "nc"): {"native:grid.num": Axis(10000)}}
-        self.assertTrue(plateau([arm], spaces, .01, 1))
-        arm["trials"][-1]["channel_count"] = 3
-        self.assertIsNone(plateau([arm], spaces, .01, 1))
+    def test_drift_and_incompatible_scope_cannot_justify_improvement(self):
+        stock = {"valence_electrons": 4, "channel_count": 2, "max_integrated_logderivative_error": .01,
+                 "logderivative_nonconvergence_count": 0}
+        self.assertIsNotNone(resolved_score("adpack", stock, stock))
+        self.assertIsNone(resolved_score("adpack", stock, {**stock, "channel_count": 3}))
+        self.assertIsNone(resolved_score("adpack", stock, {**stock, "valence_electrons": 6}))
+        baseline = {"resolved": True, "error": .2, "drift": .01}
+        self.assertEqual(audit_difference(baseline, {**baseline, "error": .19}, .01)["status"], "unresolved")
+        self.assertEqual(audit_difference(baseline, {**baseline, "error": .15}, .01)["status"], "improved")
+
+    def test_material_selection_keeps_a_failed_independent_audit(self):
+        def assessment(error, passes=True):
+            return {"resolved": True, "passes": passes, "error": error, "drift": .01}
+
+        def trial(name, score):
+            return {"id": name, "binary_variant": None, "status": "generated", "output": name + ".UPF",
+                    "sha256": name, "options": {}, "binary": {}, "valence_electrons": 4,
+                    "material_training": assessment(score)}
+
+        arm = {"engine": "oncvpsp", "family": "nc",
+               "trials": [trial("stock", .8), trial("best-training", .2), trial("runner-up", .4)]}
+        calls = []
+
+        def inspect(module, protocol, row, output, pw, env, check_stop, split):
+            calls.append((row["id"], split))
+            return assessment(1.2, False) if row["id"] == "best-training" and split == "audit" else assessment(.6)
+
+        report = {}
+        with tempfile.TemporaryDirectory() as folder, patch("pf_material_search.assess", side_effect=inspect):
+            qualify(design, {"valence_electrons": 4}, Path(folder), [arm], report, "pw", {}, None, .01)
+        self.assertEqual(calls, [("best-training", "test"), ("best-training", "audit"), ("stock", "audit")])
+        self.assertEqual(arm["material_selection"]["id"], "best-training")
+        self.assertFalse(arm["material_selection"]["audit"]["passes"])
+        self.assertFalse(report["material_recommendations"])
 
     def test_reuses_resolved_coupled_values_and_rechecks_transfers(self):
         base = {"status": "generated", "id": "stock", "binary_variant": None, "options": {}}
@@ -175,7 +229,7 @@ class JointSearchTests(unittest.TestCase):
         options, values, decision = next_trial(opium, [oncv, opium], spaces)
         self.assertEqual(options, {"channel_radii": ["s:1.1"], "rcut_scale": .95, "lloc": 0})
         self.assertEqual(decision["donor"]["candidate"], "improved")
-        opium["trials"][1]["cutoff_comparison"] = score(.0015, valence=6)
+        oncv["trials"][1]["cutoff_comparison"] = score(.001, valence=6)
         self.assertEqual(next_trial(opium, [oncv, opium], spaces)[2]["kind"], "adaptive")
         self.assertEqual(values["rcut_scale"], .95)
 

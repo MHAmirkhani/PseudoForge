@@ -13,8 +13,12 @@ import time
 
 from pf_native_diagnostics import atomic_comparison, native_diagnostics
 from pf_control_transfer import map_roles
-from pf_joint_search import NUMBER, catalogue, incumbent, next_trial, numeric, plateau, plateau_score, trial_valence
+from pf_joint_search import (
+    NUMBER, best_measured, catalogue, comparison_allowance, incumbent, next_trial, numeric, plateau_score,
+    trial_valence,
+)
 from pf_cutoff_reference import measure, upf_identity
+import pf_material_search as material
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
 BIN_ENV = {"ld1": "LD1_BIN", "oncvpsp": "ONCVPSP_BIN", "uspp": "USPP_BIN", "fhi98pp": "FHI98PP_BIN",
@@ -33,17 +37,21 @@ def native_args(root, target, candidate, output, options):
                "--no-autofix", "-j", "1"]
     if engine == "gth":
         command += ["--refit", "--refit-cycles", "40"]
+    if "params" in candidate:
+        command += ["--params", candidate["params"]]
     return [*command, *options, "-o", str(output)]
 
 
-def discover(design, target, families, engines, output, check_stop, overrides=None):
+def discover(design, target, families, engines, output, check_stop, overrides=None, native_inputs=None):
     registry = design.local_catalog("/api/engines")
     overrides = overrides or {}
-    unknown = (set(engines or ()) | overrides.keys()) - {engine["id"] for engine in registry}
+    native_inputs = native_inputs or {}
+    requested = overrides.keys() | native_inputs.keys()
+    unknown = (set(engines or ()) | requested) - {engine["id"] for engine in registry}
     if unknown:
         raise ValueError("unknown engines: " + ", ".join(sorted(unknown)))
-    if engines and overrides.keys() - set(engines):
-        raise ValueError("fixed controls refer to engines outside --engines")
+    if engines and requested - set(engines):
+        raise ValueError("fixed controls or native inputs refer to engines outside --engines")
     arms, refused = [], []
     for engine in registry:
         name = engine["id"]
@@ -54,6 +62,8 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
             if family not in engine["families"].split():
                 continue
             arm = {"engine": name, "family": family, "format": FORMATS.get(name, "upf")}
+            if name in native_inputs:
+                arm["params"] = str(output / native_inputs[name]["directory"])
             fixed = overrides.get(name, {}).get("options", {})
             if fixed:
                 arm["fixed_options"] = fixed
@@ -77,9 +87,9 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
                             reason = str(error)
                             if log.is_file():
                                 detail = next((line for line in reversed(log.read_text(errors="replace").splitlines())
-                                               if line.startswith("ERROR")), None)
+                                               if line.startswith(("ERROR ", "WARN "))), None)
                                 if detail:
-                                    reason = f"{detail.removeprefix('ERROR').strip()} ({reason})"
+                                    reason = f"{detail.split(maxsplit=1)[1]} ({reason})"
                         else:
                             if name == "adpack":
                                 deck = preview / "inputs" / f"{target['element']}.adpack.inp"
@@ -233,6 +243,33 @@ def rebuild(design, engine, output, env, deadline, check_stop):
     return binary
 
 
+def archive_native_inputs(design, specifications, output):
+    inputs = {}
+    for specification in specifications:
+        name, separator, path = specification.partition("=")
+        if not separator or not re.fullmatch(r"[a-z][a-z0-9]*", name) or not path or name in inputs:
+            raise ValueError("--native-input requires a distinct ENGINE=DIR for each engine")
+        source = Path(path).resolve(strict=True)
+        target = output / "native-inputs" / name
+        if target.is_relative_to(source):
+            raise ValueError("use a search output outside supplied native input directories")
+        files = design.native_files(source)
+        if not files:
+            raise ValueError(f"{name}: native input directory has no files")
+        hashes = {}
+        for path in files:
+            relative = path.relative_to(source)
+            checksum = design.digest(path)
+            destination = target / relative
+            destination.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(path, destination)
+            if design.digest(destination) != checksum:
+                raise ValueError(f"{name}: {relative} changed during snapshot")
+            hashes[str(relative)] = checksum
+        inputs[name] = {"directory": str(target.relative_to(output)), "hashes": hashes}
+    return inputs
+
+
 def run(design, args, output, settings, check_stop):
     if any(output.iterdir()):
         raise ValueError("output must be a new or empty directory")
@@ -252,8 +289,9 @@ def run(design, args, output, settings, check_stop):
         raise ValueError("choose distinct families from nc,us,paw")
     overrides = {}
     design.portfolio_controls(overrides, args.fixed_native, ())
+    native_inputs = archive_native_inputs(design, args.native_input, output)
     arms, refused = discover(design, target, families, settings.get("engines"), output, check_stop,
-                             overrides["overrides"])
+                             overrides["overrides"], native_inputs)
     if not arms:
         raise ValueError("no compatible native generator: " + "; ".join(
             f"{row['engine']}: {row['reason']}" for row in refused))
@@ -286,7 +324,7 @@ def run(design, args, output, settings, check_stop):
             spaces[key] = axes
             arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
             arm["held_controls"] = held
-    limit = settings.get("max_trials")
+    limit = settings.get("max_trials", 600 if args.optimize else None)
     if limit is not None and limit < len(arms):
         raise ValueError("max-trials must allow one stock run per included engine/formulation")
     report = {"version": 1, "mode": "native-screen", "target": target, "arms": arms,
@@ -296,19 +334,16 @@ def run(design, args, output, settings, check_stop):
         report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
         report["transfer_paths"] = transfer_paths(spaces)
         report["transfer_enabled"] = not args.no_native_transfer
+        report["native_inputs"] = native_inputs
     path = output / "native-screen.json"
-    patience = args.plateau_patience or 4
-    if args.plateau_tolerance is not None:
-        report["plateau_policy"] = {"tolerance_fraction": args.plateau_tolerance,
-                                    "patience_scored_trials_per_arm": patience}
-    report["limits"] = {"max_trials": limit, "training_wall_hours": None if args.no_time_limit
-                        else settings.get("training_core_hours", 0.12)}
-    if args.plan:
-        design.write_json(path, report)
-        print(f"Planned {len(arms)} native engine/formulation pairs: {path}")
-        return 0
-    budget = report["limits"]["training_wall_hours"]
-    deadline = None if budget is None else time.monotonic() + design.finite(budget, "native wall budget", positive=True) * 3600
+    patience = args.plateau_patience or 1
+    tolerance = args.plateau_tolerance if args.plateau_tolerance is not None else .01
+    if joint:
+        report["plateau_policy"] = {"tolerance_fraction": tolerance, "minimum_comparable_trials_per_arm": patience}
+    budget = None if args.no_time_limit else settings.get("training_core_hours", None if args.optimize else 0.12)
+    if budget is not None:
+        budget = design.finite(budget, "native wall budget", positive=True)
+    report["limits"] = {"max_trials": limit, "training_wall_hours": budget}
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
     pw = shutil.which(args.pw or env.get("PW_BIN", "pw.x")) if joint else None
@@ -320,6 +355,28 @@ def run(design, args, output, settings, check_stop):
         report["solver"] = {"path": pw, "sha256": design.digest(pw)} if pw else None
         if not pw:
             report["comparison_unavailable"] = "pw.x is unavailable; native calculations have no shared cutoff score"
+    protocol = None
+    if args.optimize:
+        if pw or args.plan:
+            try:
+                protocol, report["material_reference"] = material.prepare_reference(
+                    design, args, output, target, arms, settings)
+            except (ValueError, OSError) as error:
+                if args.material_reference:
+                    raise
+                report["material_reference_unavailable"] = str(error)
+        elif args.material_reference:
+            raise ValueError("--material-reference requires a QE executable")
+        else:
+            report["material_reference_unavailable"] = "pw.x is unavailable"
+        if protocol:
+            report["scope"] = ("shared all-electron material benchmarks for matching UPFs, "
+                               "QE cutoff or matched native diagnostics for other candidates")
+    if args.plan:
+        design.write_json(path, report)
+        print(f"Planned {len(arms)} native engine/formulation pairs: {path}")
+        return 0
+    deadline = None if budget is None else time.monotonic() + budget * 3600
     report["rebuilds"] = {}
     design.write_json(path, report)
     state = deque()
@@ -333,6 +390,7 @@ def run(design, args, output, settings, check_stop):
         arm["trials"] = []
     design.write_json(path, report)
     attempts = 0
+    parked = []
     while state and (limit is None or attempts < limit) and (deadline is None or time.monotonic() < deadline):
         check_stop()
         arm, options = state.popleft()
@@ -340,8 +398,11 @@ def run(design, args, output, settings, check_stop):
         if options:
             variant, binary_label = options.popleft()
         else:
-            choice = next_trial(arm, arms, spaces, transfer=not args.no_native_transfer)
+            choice = next_trial(arm, arms, spaces, transfer=not args.no_native_transfer,
+                                tolerance=tolerance, patience=patience)
             if choice is None:
+                if not args.no_native_transfer:
+                    parked.append((arm, options))
                 continue
             variant, values, decision = choice
             binary_label = decision["binary_variant"]
@@ -351,6 +412,8 @@ def run(design, args, output, settings, check_stop):
         if not choice:
             variant = {**arm.get("fixed_options", {}), **variant}
         row = {"id": row_id, "options": variant, "binary_variant": binary_label}
+        if protocol and arm["format"] == "upf":
+            row["material_training"] = {"resolved": False, "passes": False}
         if choice:
             row.update(search_values=values, decision=decision)
         project = output / f"{arm['engine']}-{arm['family']}" / row["id"]
@@ -362,6 +425,8 @@ def run(design, args, output, settings, check_stop):
             if refusal:
                 raise ValueError(refusal)
             engine = arm["engine"]
+            if engine in native_inputs:
+                design.verify_inputs(Path(arm["params"]), native_inputs[engine]["hashes"])
             if binary_label:
                 if binary_label == "rebuilt" and engine in requested and engine not in report["rebuilds"]:
                     try:
@@ -420,8 +485,12 @@ def run(design, args, output, settings, check_stop):
                 row.update(native_diagnostics(engine, project, target["element"]))
             except (ValueError, OSError, KeyError) as error:
                 row["diagnostic_error"] = str(error)
-            if (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
+            if protocol and arm["format"] == "upf" and material.eligible(protocol, row):
+                row["material_training"] = material.assess(
+                    design, protocol, row, output, pw, env, check_stop, "train", deadline=deadline)
+            elif (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
                     and row.get("valence_compatible", True)):
+                row.pop("material_training", None)
                 try:
                     row["cutoff_comparison"] = measure(design, pw, target, arm["family"], potential, project,
                                                        env, deadline, check_stop)
@@ -444,7 +513,16 @@ def run(design, args, output, settings, check_stop):
                     options = deque([*((probe, label) for probe, label in options if label),
                                      *((probe, None) for probe in measured), *alternatives])
         except (ValueError, OSError, KeyError, IndexError, subprocess.SubprocessError) as error:
-            row.update(status="failed", error=str(error))
+            detail = str(error)
+            summary = project / "reports/summary.json"
+            if summary.is_file():
+                try:
+                    message = json.loads(summary.read_text())["elements"][0].get("message")
+                except (ValueError, OSError, KeyError, IndexError):
+                    message = None
+                if message:
+                    detail = f"{message} ({detail})"
+            row.update(status="failed", error=detail)
         manifest = project / "inputs.sha256"
         if manifest.is_file():
             row["input_manifest_sha256"] = design.digest(manifest)
@@ -456,7 +534,7 @@ def run(design, args, output, settings, check_stop):
             row["same_output_bytes"] = bool(row.get("sha256") and row["sha256"] == stock.get("sha256"))
         if choice and decision["kind"] == "transfer":
             parent = next(prior for prior in arm["trials"] if prior["id"] == decision["parent"])
-            decision["recipient_result"] = recipient_result(arm["engine"], stock, parent, row)
+            decision["recipient_result"] = recipient_result(arm["engine"], stock, parent, row, tolerance)
         param_trials = [item for item in arm["trials"] if not item["binary_variant"]]
         if comparison := atomic_comparison(arm["engine"], param_trials, "stock"):
             arm["atomic_comparison"] = comparison
@@ -469,31 +547,50 @@ def run(design, args, output, settings, check_stop):
             options.appendleft((refinement["options"], None))
         if options or joint:
             state.append((arm, options))
+        if parked:
+            # A later donor improvement can reopen a completed recipient.
+            state.extend(parked)
+            parked.clear()
         attempts += 1
-        if args.plateau_tolerance is not None:
-            if stable := plateau(arms, spaces, args.plateau_tolerance, patience):
-                report["plateau_observed"] = stable
         design.write_json(path, report)
         print(arm["engine"], arm["family"], row["id"], row["status"], flush=True)
-        if report.get("plateau_observed"):
-            break
     if joint:
         report["transfer_paths"] = transfer_paths(spaces)
+        report["stop_reason"] = ("trial limit reached" if limit is not None and attempts >= limit
+                                 else "time budget reached" if deadline is not None and time.monotonic() >= deadline
+                                 else "all available neighborhoods screened")
         for arm in arms:
             arm["attempted_controls"] = sorted({name for row in arm["trials"] for name in row.get("search_values", {})})
-        report["stop_reason"] = ("measured improvement plateau" if report.get("plateau_observed")
-                                 else "trial limit reached" if limit is not None and attempts >= limit
-                                 else "time budget reached" if deadline is not None and time.monotonic() >= deadline
-                                 else "no fresh candidate")
+            status = arm.setdefault("optimization", {"state": "waiting for stock", "sweeps": []})
+            if status["state"] in ("waiting for stock", "searching"):
+                status["stopped_by"] = report["stop_reason"]
+                status["state"] = "budget limited"
+            if arm["trials"]:
+                stock = arm["trials"][0]
+                best = best_measured(arm, tolerance)
+                if best:
+                    status.update(best_measured=best["id"], output=best["output"], options=best["options"],
+                                  comparison_to_stock=recipient_result(arm["engine"], stock, stock, best, tolerance))
         recommend(design, output, target, arms, report, pw, env, check_stop)
+        if protocol:
+            material.qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance)
         design.write_json(path, report)
     print(f"Native-screen report: {path}")
     if joint:
+        if report.get("material_reference_unavailable"):
+            print(f"Material reference unavailable: {report['material_reference_unavailable']}")
+        if protocol:
+            for candidate in report["material_recommendations"]:
+                print(f"Recommended after independent material audit: {output / candidate['output']}")
+            if not report["material_recommendations"]:
+                print("No locked candidate passed an independent material audit.")
         selected = report["recommendations"]
         for candidate in selected:
             print(f"Recommended for measured cutoff convergence: {output / candidate['output']}")
         for candidate in report["native_finalists"]:
             print(f"Best measured {candidate['engine']} native diagnostic: {output / candidate['output']}")
+        if protocol:
+            return 0 if report["material_recommendations"] else 2
         if not selected and not report["native_finalists"]:
             print("No candidate passed the available comparison checks.")
         return 0 if selected or report["native_finalists"] else 2
@@ -511,7 +608,7 @@ def transfer_paths(spaces):
             if (controls := map_roles(recipient, donor, axes, donor_axes))]
 
 
-def recipient_result(engine, stock, parent, row):
+def recipient_result(engine, stock, parent, row, tolerance=.01):
     a, b = (plateau_score(engine, stock, trial) for trial in (parent, row))
     valence = trial_valence(row)
     if row["status"] != "generated":
@@ -519,9 +616,7 @@ def recipient_result(engine, stock, parent, row):
     if not a or not b or a[0] != b[0] or valence is None or trial_valence(parent) != valence:
         return {"status": "unresolved"}
     difference = a[1] - b[1]
-    allowance = a[1] * .01
-    if b[0] == "QE cutoff error":
-        allowance = max(allowance, sum(trial["cutoff_comparison"]["drift_Ry_atom"] for trial in (parent, row)))
+    allowance = comparison_allowance(b[0], parent, row, a[1], tolerance)
     status = "improved" if difference > allowance else "regressed" if difference < -allowance else "unresolved"
     return {"status": status, "metric": b[0], "before": a[1], "after": b[1], "allowance": allowance,
             "reduction_percent": 100 * difference / a[1] if a[1] else None}

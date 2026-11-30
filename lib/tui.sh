@@ -353,9 +353,11 @@ tui_save_recipe() {
     f=$(rcp_save "$name" "saved from the wizard")
     local rc=$?
     pf_sink_use cli
-    [ "$rc" = 0 ] \
-        && ui_msg "Saved" "$f\n\nReload it with:\n  pseudoforge generate --recipe $name" 11 70 \
-        || ui_msg "Save failed" "Could not write the recipe." 8 60
+    if [ "$rc" = 0 ]; then
+        ui_msg "Saved" "$f\n\nReload it with:\n  pseudoforge generate --recipe $name" 11 70
+    else
+        ui_msg "Save failed" "Could not write the recipe." 8 60
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -533,7 +535,7 @@ tui_design() {
         action=$(ui_menu "Reference design" \
             "\nSearch compatible generators for $target, $family, $functional, $relativity.\n" 20 7 \
             "${controls[@]}" \
-            joint-run "Tune coupled parameters across compatible engines" \
+            joint-run "Automatically tune every compatible engine" \
             native-run "Probe compatible generators with native atomic checks" \
             auto-plan "Preview compatible candidates" \
             auto-run "Start a budgeted multi-engine search" \
@@ -553,7 +555,7 @@ tui_design() {
             auto-expert-run "Choose engines and controls, then run" \
             catalog-plan "Preview an automatic ACWF reference search" \
             catalog-run "Run an automatic ACWF reference search" \
-            joint-run "Tune coupled parameters across compatible engines" \
+            joint-run "Automatically tune every compatible engine" \
             native-run "Probe compatible generators with native atomic checks" \
             status "Read an existing project's status" \
             resume "Resume an existing project" \
@@ -583,7 +585,7 @@ tui_design() {
                 fi
                 args+=(--xc "$functional" --rel "$relativity")
                 if [ "$action" = joint-run ]; then
-                    args+=(--joint-search)
+                    args+=(--optimize)
                     if [ -n "${PW_BIN:-}" ] && command -v "$PW_BIN" >/dev/null 2>&1; then
                         args+=(--pw "$PW_BIN")
                     fi
@@ -596,14 +598,15 @@ tui_design() {
             fi
             [ "$action" != catalog-plan ] || args+=(--plan)
             if [ "$action" = joint-run ]; then
-                budget=$(ui_input "Training budget" "Enter hours, off for a trial limit, or leave blank for the default." 9 75 "") || return 0
-                if [ "$budget" = off ]; then
-                    limit=$(ui_input "Trial limit" "Maximum number of attempted candidates." 9 75 "50") || return 0
-                    args+=(--no-time-limit --max-trials "$limit")
-                elif [ -n "$budget" ]; then
-                    args+=(--budget-core-hours "$budget")
-                fi
-                tolerance=$(ui_input "Early stopping" "Minimum relative gain, e.g. 0.01 for 1%. Leave blank to disable." 9 75 "") || return 0
+                protocol=$(ui_input "Material reference" "Optional path to an all-electron protocol. Blank uses the automatic reference if available." 10 76 "") || return 0
+                [ -z "$protocol" ] || args+=(--material-reference "$protocol")
+                valence=$(ui_input "Valence partition" "Optional number of valence electrons. Leave blank to use the reference partition or compare matching native partitions." 10 76 "") || return 0
+                [ -z "$valence" ] || args+=(--valence "$valence")
+                budget=$(ui_input "Training budget" "Enter wall hours, or leave blank for a trial limit with no wall clock." 9 75 "") || return 0
+                limit=$(ui_input "Trial limit" "Maximum attempted candidates across engines. Blank uses 600." 9 75 "") || return 0
+                [ -z "$limit" ] || args+=(--max-trials "$limit")
+                [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
+                tolerance=$(ui_input "Convergence" "Minimum relative score gain for a move. Leave blank for 1%." 9 75 "") || return 0
                 [ -z "$tolerance" ] || args+=(--plateau-tolerance "$tolerance")
                 fixed=$(ui_input "Fixed native controls" "Optional assignments, e.g. oncvpsp:qcut.s=5.12. Blank lets the search vary supported controls." 11 76 "") || return 0
                 read -r -a controls <<< "$fixed"
@@ -778,9 +781,11 @@ tui_advise() {
                 local rf
                 rf=$(rcp_save "$rname" "Recommended for $el ($calc)")
                 local rc=$?
-                [ "$rc" -eq 0 ] \
-                    && ui_msg "Saved" "$rf\n\nReload it with:\n  pseudoforge generate --recipe $rname" 11 70 \
-                    || ui_msg "Save failed" "Could not write the recipe." 8 60
+                if [ "$rc" -eq 0 ]; then
+                    ui_msg "Saved" "$rf\n\nReload it with:\n  pseudoforge generate --recipe $rname" 11 70
+                else
+                    ui_msg "Save failed" "Could not write the recipe." 8 60
+                fi
                 ;;
             copy)
                 ui_msg "Recommended Command" "$top_cmd\n\nSelect it with the mouse, or copy from above." 12 76

@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const custom = make('a', 'Explore engine-specific physics controls'); custom.href = '/customize/';
   const automatic = make('section');
   automatic.append(make('h2', 'Start from an element'),
-    make('p', 'Run locally with your installed generators. The fully relativistic example tunes coupled controls and compares cutoff convergence in Quantum ESPRESSO.'),
-    make('pre', 'pseudoforge design --target Si -o si-design\npseudoforge design --target Si --xc pbe --rel full --families nc -o si-full\npseudoforge design --target Si --native-screen -o si-native'));
+    make('p', 'Run locally to tune every compatible generator. Scalar PBE can use the pinned ACWF all-electron reference. Supply a matched protocol to extend material validation to other targets.'),
+    make('pre', 'pseudoforge design --target Si --optimize -o si-design\npseudoforge design --target Si --rel full --families nc --optimize -o si-full\npseudoforge design --target Si --material-reference reference.json -o si-custom'));
   const editor = make('section'); editor.append(make('h2', 'Use a custom protocol'));
   const uploadLabel = make('label', 'Load a protocol JSON file');
   const upload = make('input'); upload.type = 'file'; upload.accept = '.json,application/json'; upload.id = 'design-protocol-file';
@@ -36,11 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
       save.disabled = false;
     } catch (error) { notice.textContent = textarea.value.trim() ? error.message : 'Your data stays in this browser.'; }
   };
-  const read = async (input, handler, showError) => {
+  const read = async (input, handler, showError, maxMiB = 2) => {
     const file = input.files[0];
     if (!file) return;
     try {
-      if (file.size > 2 * 1024 * 1024) throw new Error('Choose a JSON file no larger than 2 MiB.');
+      if (file.size > maxMiB * 1024 * 1024) throw new Error(`Choose a JSON file no larger than ${maxMiB} MiB.`);
       const text = await file.text();
       if (input.files[0] === file) handler(text);
     } catch (error) {
@@ -73,12 +73,22 @@ document.addEventListener('DOMContentLoaded', () => {
     view.replaceChildren(make('p', report.plan_only ? 'Native generation plan'
       : report.joint_search ? 'Joint parameter search' : 'Native atomic screening'));
     if (report.joint_search && !report.plan_only) {
+      if (report.stop_reason) view.append(make('p', report.stop_reason));
+      for (const candidate of Array.isArray(report.material_recommendations) ? report.material_recommendations : []) {
+        if (typeof candidate?.output !== 'string') continue;
+        view.append(make('p', ['Material audit passed', candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
+      }
       for (const candidate of Array.isArray(report.recommendations) ? report.recommendations : []) {
         if (typeof candidate?.output !== 'string') continue;
-        view.append(make('p', [candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
+        view.append(make('p', ['QE cutoff audit passed', candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
       }
-      view.append(make('p', report.comparison_unavailable
-        || 'Recommendations apply to the measured QE cutoff convergence.', 'hint'));
+      if (report.material_reference_unavailable) {
+        view.append(make('p', `Material reference unavailable · ${report.material_reference_unavailable}`, 'hint'));
+      }
+      if (report.material_reference && !report.material_recommendations?.length) {
+        view.append(make('p', 'No locked candidate passed the independent material audit.', 'hint'));
+      }
+      if (report.comparison_unavailable) view.append(make('p', report.comparison_unavailable, 'hint'));
     }
     if (report.joint_search && report.transfer_enabled === false) {
       view.append(make('p', 'Transfers disabled for this search.', 'hint'));
@@ -90,6 +100,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const generated = trials.filter(trial => trial.status === 'generated').length;
       details.append(make('summary', `${arm.engine} / ${arm.family} (${arm.format})${report.plan_only ? '' : ` · ${generated}/${trials.length} generated`}`));
       const comparison = arm.atomic_comparison;
+      const optimization = arm.optimization;
+      if (optimization) {
+        const best = optimization.comparison_to_stock;
+        const gain = best?.status === 'improved' && Number.isFinite(best.reduction_percent)
+          ? `${best.reduction_percent.toFixed(2)}% lower ${best.metric}` : '';
+        details.append(make('p', [optimization.state, optimization.stopped_by, optimization.best_measured, gain]
+          .filter(Boolean).join(' · ')));
+      }
+      const audited = arm.material_selection;
+      if (audited?.audit) {
+        const estimated = audited.comparison_to_stock;
+        const change = estimated?.status === 'improved' && Number.isFinite(estimated.reduction_percent)
+          ? `${estimated.reduction_percent.toFixed(2)}% lower error than stock` : estimated?.status;
+        details.append(make('p', [audited.id, audited.audit.passes ? 'Material audit passed' : 'Material audit failed', change]
+          .filter(Boolean).join(' · ')));
+      } else if (audited?.state) details.append(make('p', audited.state));
       if (Number.isFinite(comparison?.screening_reduction_percent)) {
         details.append(make('p', `Matched atomic error reduction: ${comparison.screening_reduction_percent.toFixed(2)}% · ${comparison.selected}`));
       }
@@ -114,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const change = Number.isFinite(result?.reduction_percent) ? `${result.reduction_percent.toFixed(2)}% error reduction` : '';
         list.append(make('li', [trial.id, trial.status, trial.binary_variant, donor && `from ${donor}`,
           result?.status, change, settings,
-          trial.error || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
+          trial.error || trial.material_training?.error_message || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);
       view.append(details);
@@ -259,6 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
   reportFile.addEventListener('change', () => read(reportFile, renderReport,
-    message => view.replaceChildren(make('p', message, 'error'))));
+    message => view.replaceChildren(make('p', message, 'error')), 32));
   results.append(reportLabel, view); host.append(intro, guide, make('p'), custom, automatic, editor, results); validate();
 });

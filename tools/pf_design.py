@@ -382,9 +382,14 @@ def portfolio_controls(settings, fixed, varied):
             target["engine_options"] = native_options if varying else native_options[0]
 
 
-def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None):
+def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None, *, reference_candidate=None):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
     keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery", "qualify_top"}, "protocol")
+    if reference_candidate is not None:
+        for key in ("portfolio", "portfolio_discovery", "search"):
+            protocol.pop(key, None)
+        protocol["candidates"] = [reference_candidate]
+        qualify_top = 1
     if qualify_top is not None:
         protocol["qualify_top"] = qualify_top
     limit = protocol.get("qualify_top", 0)
@@ -1986,7 +1991,12 @@ def main(argv=None):
     parser.add_argument("protocol", type=Path, nargs="?")
     parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
     parser.add_argument("--native-screen", action="store_true", help="run automatic native probing for --target without a material reference")
-    parser.add_argument("--joint-search", action="store_true", help="adaptively explore coupled native controls and compare QE cutoff convergence")
+    parser.add_argument("--joint-search", action="store_true", help="tune compatible generators using cutoff convergence or matched native diagnostics")
+    parser.add_argument("--optimize", action="store_true", help="tune every compatible generator and use an all-electron material reference when available")
+    parser.add_argument("--material-reference", type=Path, metavar="PROTOCOL",
+                        help="use matching all-electron material benchmarks in --optimize")
+    parser.add_argument("--native-input", action="append", default=[], metavar="ENGINE=DIR",
+                        help="supply a directory of native starting decks for one engine in joint search")
     parser.add_argument("--no-native-transfer", action="store_true", help="disable parameter transfer during joint search")
     parser.add_argument("--binary-variant", action="append", default=[], metavar="ENGINE:LABEL=EXECUTABLE",
                         help="compare an alternate compiled engine under matched native inputs in --native-screen")
@@ -2012,8 +2022,8 @@ def main(argv=None):
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
     parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
     parser.add_argument("--no-time-limit", action="store_true", help="use a trial limit without a wall budget in joint search")
-    parser.add_argument("--plateau-tolerance", type=float, help="minimum relative score improvement over the joint-search plateau window")
-    parser.add_argument("--plateau-patience", type=int, help="comparable scored trials per arm in the plateau window (default 4)")
+    parser.add_argument("--plateau-tolerance", type=float, help="minimum relative gain for a joint-search move (default 0.01)")
+    parser.add_argument("--plateau-patience", type=int, help="minimum comparable probes per arm for local convergence (default 1)")
     parser.add_argument("--search-strategy", choices=("random", "uniform", "adaptive", "bayesian"),
                         help="trial allocation for --auto")
     parser.add_argument("--radius-scales", help="comma-separated radius scales for --auto (empty means baselines only)")
@@ -2032,30 +2042,44 @@ def main(argv=None):
         parser.error("provide a protocol or --target for a new run, or use --resume or --status")
     if (args.phases or args.reference_cache or args.valence is not None) and not args.target:
         parser.error("--phases, --valence and --reference-cache require --target")
+    if (args.optimize or args.material_reference) and not args.target:
+        parser.error("--optimize and --material-reference require --target")
+    if args.material_reference:
+        args.optimize = True
+        if args.phases or args.reference_cache or args.reference_k_mesh is not None or args.reference_fine_k_mesh is not None:
+            parser.error("a supplied material reference defines its own structures and k meshes")
+    if args.optimize:
+        args.joint_search = True
     if args.target and not args.native_screen and ((args.xc or "pbe").lower() != "pbe" or args.rel in ("nonrel", "full")):
         args.joint_search = True
     if args.joint_search:
         args.native_screen = True
     if (args.reference_k_mesh is not None or args.reference_fine_k_mesh is not None) and (
-            not args.target or args.native_screen):
+            not args.target or (args.native_screen and not args.optimize)):
         parser.error("reference k meshes require --target with a material reference")
+    base_mesh = 6 if args.reference_k_mesh is None else args.reference_k_mesh
+    fine_mesh = 8 if args.reference_fine_k_mesh is None else args.reference_fine_k_mesh
+    if base_mesh < 1 or fine_mesh <= base_mesh:
+        parser.error("reference k meshes must satisfy 1 <= base < fine")
     if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None
-            or args.no_native_transfer) and not args.joint_search:
-        parser.error("plateau, clock and native transfer options require a joint search")
+            or args.no_native_transfer or args.native_input) and not args.joint_search:
+        parser.error("plateau, clock, native transfer and native input options require a joint search")
     if args.no_time_limit and (args.budget_core_hours is not None or not args.max_trials or args.max_trials < 1):
         parser.error("--no-time-limit requires a positive --max-trials and no explicit wall budget")
     if args.plateau_tolerance is not None and not 0 < args.plateau_tolerance < 1:
         parser.error("--plateau-tolerance must be a fraction between zero and one")
-    if args.plateau_patience is not None and (args.plateau_tolerance is None or args.plateau_patience < 1):
-        parser.error("--plateau-patience requires --plateau-tolerance and a positive trial count")
+    if args.plateau_patience is not None and args.plateau_patience < 1:
+        parser.error("--plateau-patience requires a positive trial count")
     if (args.xc or args.rel) and not args.target:
         parser.error("--xc and --rel require --target")
     if (args.binary_variant or args.rebuild_variant) and not args.native_screen:
         parser.error("binary comparison options require --native-screen")
-    if args.native_screen and (not args.target or args.phases or args.reference_cache or
+    if args.native_screen and (not args.target or
+                               (not args.optimize and (args.phases or args.reference_cache or
+                                                       args.ecutwfc is not None or args.ecutrho is not None)) or
                                (args.valence is not None and not args.joint_search)
-                               or args.qualify_top is not None or (args.pw and not args.joint_search) or args.ecutwfc is not None
-                               or args.ecutrho is not None or args.transfer_exact or args.transfer_radii or args.transfer_native
+                               or args.qualify_top is not None or (args.pw and not args.joint_search)
+                               or args.transfer_exact or args.transfer_radii or args.transfer_native
                                or (args.fixed_native and not args.joint_search)
                                or args.vary_native or args.radius_scales is not None
                                or args.search_strategy):

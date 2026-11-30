@@ -111,15 +111,24 @@ each arm runs before any rebuild, and the native time budget includes builds.
 ## Tune coupled parameters for a requested theory
 
 ```bash
-pseudoforge design --target Si --xc pbe --rel full --families nc \
-  --budget-core-hours 0.25 --max-trials 24 -o ./si-full
+pseudoforge design --target Si --optimize -o ./si-optimized
+pseudoforge design --target Si --rel full --families nc --optimize \
+  --max-trials 96 --plateau-tolerance 0.01 -o ./si-full
 ```
 
-The guided terminal equivalent is **Tune coupled parameters across compatible
-engines**. This search inventories the native controls available in each
-generated stock recipe. It checks coupled proposals, retains failed attempts,
-refines values around measured candidates and revisits recipients after
-successful donors become available. Shared channel radii travel as relative
+Choose **Automatically tune every compatible engine** under **Reference
+design** in the TUI. In each run, PseudoForge discovers compatible
+engine/formulation pairs and takes turns running each pair. It starts with
+the stock recipe and measures increases and decreases in each applicable
+control, along with coarse coupled changes. When a complete sweep finds a
+resolved improvement, it moves the center and sweeps again. Otherwise it
+reduces the step size. Categorical choices and discrete values are tested
+when the native input can represent them. Failed attempts are retained.
+Direct `generate` uses the selected recipe and manual settings for one
+generation.
+
+Successful donors can reopen a finished recipient search. Shared channel
+radii travel as relative
 changes from each engine's own stock. GTH Gaussian widths can receive a
 relative-radius hypothesis and are refitted in their native representation.
 The same rule can propose a radius change between formulations when both
@@ -132,51 +141,63 @@ in the engine that defines them.
 Each report records the search space, attempted axes, fixed controls and
 exclusion reasons, including the possible transfer paths for the actual
 decks. The requested element and theory stay fixed. Each generator writes
-its requested formulation.
-Use `--valence` to select one valence count. Otherwise the evaluator chooses
-within groups with the same formulation and valence count. The trial limit
-and time budget determine how many directions can be measured.
+its requested formulation. Use `--valence` to enforce one core/valence
+partition. Comparative scores require a matching partition.
+When an engine needs a recipe beyond the bundled stock coverage, use
+`--native-input ENGINE=DIR` with a compatible native deck. The run snapshots
+the directory and checks its hashes before each trial for that engine.
 
 ```bash
-pseudoforge design --target Si --xc pbe --rel scalar --joint-search \
+pseudoforge design --target Si --optimize \
   --fixed-native oncvpsp:qcut.s=5.12 --plan -o ./si-joint-plan
 
-pseudoforge design --target Si --xc pbe --rel scalar --joint-search \
+pseudoforge design --target Si --optimize \
   --no-native-transfer --max-trials 24 -o ./si-joint-control
 ```
 
-Use the second option to compare search policies with the same decks,
+Use `--no-native-transfer` to compare search policies with the same decks,
 candidate limit, wall budget and input settings. In joint search, selected
-binary variants receive the same cutoff assessment as the installed
-executable. When a same-input variant wins, later trials can explore deck
+binary variants receive the same assessment as the installed executable.
+When a same-input variant wins, later trials can explore deck
 changes with that executable and retain its identity in the report.
 
-The wall-clock budget is optional when a trial limit is supplied. To run
-without a wall-clock limit and stop early on a measured plateau:
+`--optimize` defaults to at most 600 attempted candidates and no wall-clock
+limit for training. Set `--max-trials`, `--budget-core-hours`, or both to
+control the search. A short run may stop partway through a sweep. The default
+minimum relative gain for a move is 1%, and QE comparisons also require
+the gain to exceed the measured numerical drift. The report records the best
+measured inputs and the search state for each pair. Local convergence requires
+comparable observations in the final measured neighborhood and at least one
+valid probe. Use `--plateau-patience` to raise that minimum. Local convergence
+describes the tested neighborhoods and step sizes within this bounded
+search.
+
+### Evaluate candidates against an all-electron reference
+
+Scalar PBE uses the pinned ACWF unary reference when one is available. To
+target other functionals, relativistic treatments or compounds, supply a QE
+protocol for the same element, XC, relativity and valence partition. It must
+include convergence settings and separate all-electron `train`, `test` and
+`audit` splits. A compound protocol freezes the other elements' UPFs while
+the selected element is tuned. The optimizer uses native stock recipes and a
+shared numerical schedule, with starting cutoffs set by `--ecutwfc` and
+`--ecutrho` in Ry. The protocol supplies the material references and tighter
+convergence levels.
 
 ```bash
-pseudoforge design --target Si --xc pbe --rel full --families nc \
-  --no-time-limit --max-trials 96 --plateau-tolerance 0.01 \
-  --plateau-patience 4 -o ./si-full-plateau
+pseudoforge design --target Si --material-reference references.json \
+  --ecutwfc 90 --ecutrho 360 --families nc -o ./si-material
 ```
 
-The plateau rule uses comparable, resolved QE scores or a matched diagnostic
-for ADPACK, fhi98PP or GTH. Each participating
-engine/formulation must have produced measurements covering its applicable
-search axes before its recent window counts. With the settings above, the
-search stops early when every arm improves by less than 1% across its last
-four resolved comparisons. When an arm cannot produce comparable evidence,
-the run can still stop at the trial limit or configured wall budget. A plateau
-describes observed progress within this search space.
-
-If a matching all-electron material catalog is unavailable, the fully
-relativistic example uses the same QE cutoff ladder at two volumes for each
-compatible UPF. It compares the convergence of the deformation energy and
-checks finalists on a second structure. This establishes numerical
-convergence for that probe. A material-accuracy claim requires a reference
-protocol with matching physics. FHI98PP CPI, GTH and OpenMX VPS currently
-retain their engine-local diagnostics in this mode. Use `--pw` if `pw.x`
-is outside the local search path.
+Material finalists are selected using training and qualification results
+before the independent audit. Its report includes stock audit results
+when measurable. Qualification and audit run after the training budget.
+If the automatic material reference is unavailable, compatible UPFs use the
+QE cutoff ladder and a second structure for cutoff qualification. This
+measures numerical convergence of the deformation energy. FHI98PP CPI, GTH
+and ADPACK OpenMX VPS use matched engine-local diagnostics. The report
+identifies the evidence used by each engine and loads on the website's
+**Reference Design** page. Use `--pw` to select a QE executable.
 
 ## Automatic engine discovery
 

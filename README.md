@@ -76,6 +76,7 @@ and the [molecular force benchmark](examples/design-forces/README.md).
 | Generate one recipe with selected controls | `pseudoforge generate` or **Generate** in the TUI | The native atomic recipe, output checks, and any enabled atomic test or cutoff scan |
 | Edit the complete native input | `pseudoforge prepare` or **Prepare / edit complete native inputs** | Preparation writes a deck. The printed follow-up command runs your edited input with failure recovery disabled. |
 | Compare radius scales | `pseudoforge optimise` | An atomic radius sweep on a supported engine |
+| Tune a new potential across compatible engines | `pseudoforge design --target Si --optimize` or **Automatically tune every compatible engine** under **Reference design** | Per-engine parameter refinement and all-electron evaluation where a matched material reference is available |
 | Search for a potential on supplied material benchmarks | `pseudoforge design` or **Reference design** in the TUI | Native candidate generation and local QE training and held-out checks |
 
 Automatic Design discovers compatible local generators for the reference

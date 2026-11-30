@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Tune compatible engine/formulation pairs independently with bilateral
+  native probes and step refinement. Report each pair's convergence and
+  best measured inputs. Use pinned or supplied all-electron material
+  benchmarks in the new `design --optimize` workflow.
 - Recognize ultrasoft UPFs written with the `USPP` type in the automatic QE
   cutoff comparison. Add a matched two-generator semicore experiment.
 - Configure the base and fine k-point meshes of automatic all-electron
