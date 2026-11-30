@@ -121,8 +121,9 @@ scheduling conditions.
 QE `ld1` with PSlibrary and Vanderbilt USPP with GBRV generated
 scalar-PBE ultrasoft UPFs for Na and K with nine valence electrons, and
 for Ca, Sr and Ba with ten. Ca and Sr were regenerated from frozen copies
-of both libraries' native inputs. A direct 0.96 radius multiplier also
-generated a new UPF for both engines and both elements. The generators
+of both libraries' native inputs. The UPF data from the header onward
+matched byte for byte in all four round trips. A direct 0.96 radius
+multiplier also generated a new UPF for both engines and both elements. The generators
 can choose different atomic reference occupations with the same valence
 electron count.
 
@@ -133,6 +134,17 @@ The phase-split comparison uses the runner in
 multi-engine policies share the same candidates and all policies receive
 five training attempts. Acceptance is the locked finalist passing a
 separate simple-cubic test against ACWF.
+
+On the BCC training split, the `ld1` strontium stock changed the
+compression energy by 0.0076 meV/atom when the cutoff increased from
+55/440 to 68.75/550 Ry. At the higher cutoff, the change from a
+6×6×6 to an 8×8×8 unshifted mesh moved the result by 2.402 meV/atom,
+above the 1 meV/atom drift limit. A separate development check used
+the same deck and high cutoffs with cold smearing at 0.015 Ry. Its
+compression energies were 6.259 and 8.844 meV/atom at the two meshes,
+giving 2.585 meV/atom of drift. The BCC `ld1` calcium stock passed
+the original ladder with maximum drift of 0.289 meV/atom.
+[QE smearing and k-mesh input reference](https://www.quantum-espresso.org/Doc/INPUT_PW.html)
 
 ## Reproduction and publication
 

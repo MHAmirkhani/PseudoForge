@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Freeze a matched ultrasoft search using physically verified semicore inputs."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -29,10 +30,12 @@ def generated_upf(project, target, expected):
     valence = upf_identity(potential, target, "us")
     if valence != expected:
         raise ValueError(f"{potential}: observed {valence:g} valence electrons, expected {expected:g}")
-    header = re.search(r"<PP_HEADER\b[^>]*>", potential.read_text())
-    if not header or not re.search(r"""\bfunctional\s*=\s*(['"])PBE\1""", header[0]):
+    contents = potential.read_bytes()
+    header = re.search(rb"<PP_HEADER\b[^>]*>", contents)
+    if not header or not re.search(rb"""\bfunctional\s*=\s*(['"])PBE\1""", header[0]):
         raise ValueError(f"{potential}: expected PBE in the UPF header")
-    return {"valence_electrons": valence, "artifact_sha256": design.digest(potential)}
+    return {"valence_electrons": valence, "artifact_sha256": hashlib.sha256(contents).hexdigest(),
+            "operator_sha256": hashlib.sha256(contents[header.start():]).hexdigest()}
 
 
 def native_decks(project, engine):
@@ -65,6 +68,8 @@ def verify_stock(root, folder, target, engine, profile, valence, env):
     second = generated_upf(repeat, target, valence)
     if native_decks(base, engine) != native_decks(repeat, engine):
         raise ValueError(f"{species}/{engine}: frozen native input did not reproduce the starting deck")
+    if first["operator_sha256"] != second["operator_sha256"]:
+        raise ValueError(f"{species}/{engine}: the frozen deck produced different UPF data")
     return candidate, {"library": first, "frozen": second}
 
 
