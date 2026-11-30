@@ -86,6 +86,15 @@ class AutomaticReferenceTests(unittest.TestCase):
                 self.assertEqual([(c["split"], c["group"]) for c in protocol["benchmarks"][::2]],
                                  [("train", "diamond"), ("test", "fcc"), ("audit", "bcc")])
                 self.assertGreater(protocol["benchmarks"][1]["reference"]["energy_Ry"], 0)
+                tuned = pf_auto_reference.prepare(
+                    directory, "Si", ["diamond", "fcc", "bcc"], None, wave=90, rho=360, cache=cached,
+                    base_mesh=10, fine_mesh=12)
+                levels = json.loads(tuned.read_text())["convergence"]
+                self.assertEqual(levels["base_k_mesh"], [10, 10, 10])
+                self.assertEqual([row["k_mesh"] for row in levels["levels"]], [[10, 10, 10], [12, 12, 12]])
+                with self.assertRaisesRegex(ValueError, "base < fine"):
+                    pf_auto_reference.prepare(directory, "Si", ["diamond", "fcc", "bcc"], None, wave=90, rho=360,
+                                              cache=cached, base_mesh=12, fine_mesh=10)
                 cached.write_bytes(b"{}")
                 with self.assertRaisesRegex(ValueError, "checksum"):
                     pf_auto_reference.fetch_reference(cached)

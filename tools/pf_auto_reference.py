@@ -78,7 +78,9 @@ K_POINTS automatic
 """
 
 
-def prepare(directory, element, phases, valence, *, wave, rho, cache=None):
+def prepare(directory, element, phases, valence, *, wave, rho, cache=None, base_mesh=6, fine_mesh=8):
+    if base_mesh < 1 or fine_mesh <= base_mesh:
+        raise ValueError("reference k meshes require 1 <= base < fine")
     masses = {row[1]: row[7] for line in (ROOT / "data/elements/table.tsv").read_text().splitlines()
               if line and not line.startswith("#") for row in [line.split("\t")]}
     element = element.capitalize()
@@ -117,9 +119,9 @@ def prepare(directory, element, phases, valence, *, wave, rho, cache=None):
                 "xc": "pbe", "relativity": "scalar", "selection": "accuracy", "repeats": 1,
                 "reference_description": "ACWF PBE-v1 unary Birch–Murnaghan compression energies",
                 "benchmarks": cases,
-                "convergence": {"base_k_mesh": [6, 6, 6], "tolerance_fraction": 0.2,
-                                "levels": [{"ecutwfc": high_wave, "ecutrho": high_rho, "k_mesh": [6, 6, 6]},
-                                           {"ecutwfc": high_wave, "ecutrho": high_rho, "k_mesh": [8, 8, 8]}]}}
+                "convergence": {"base_k_mesh": [base_mesh] * 3, "tolerance_fraction": 0.2,
+                                "levels": [{"ecutwfc": high_wave, "ecutrho": high_rho, "k_mesh": [base_mesh] * 3},
+                                           {"ecutwfc": high_wave, "ecutrho": high_rho, "k_mesh": [fine_mesh] * 3}]}}
     path = directory / "protocol.json"
     path.write_text(json.dumps(protocol, indent=2) + "\n")
     return path

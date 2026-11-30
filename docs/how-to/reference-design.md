@@ -46,6 +46,21 @@ to point to a verified copy for offline use. Use `--valence` to specify the
 intended partition for elements without a default or when you want to
 include semicore shells. See the [ACWF dataset](https://archive.materialscloud.org/records/yf0rj-w3r97).
 
+Set `--reference-k-mesh` and `--reference-fine-k-mesh` to use a
+measured numerical ladder. Each supplies the dimension of a cubic
+k-point mesh, with a finer second value. For example, this previews a
+denser run for the ten-electron ultrasoft Sr task.
+
+```bash
+pseudoforge design --target Sr --valence 10 --families us \
+  --phases bcc,fcc,sc --ecutwfc 55 --ecutrho 440 \
+  --reference-k-mesh 10 --reference-fine-k-mesh 12 --plan -o ./sr-plan
+```
+
+The [calibration record](../contributing/nine-engine-calibration.md) gives
+the BCC measurement for the `ld1` starting deck. Each candidate still
+undergoes the numerical checks in its own phase splits.
+
 The search considers NC, US and PAW by default, subject to installed
 generators and compatibility. It proposes bounded changes and some
 coupled controls, uses its training results to allocate remaining trials, and

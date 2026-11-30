@@ -1969,6 +1969,10 @@ def main(argv=None):
     parser.add_argument("--phases", help="comma-separated training, qualification and audit structures for --target")
     parser.add_argument("--valence", type=float, help="override the intended valence count for --target")
     parser.add_argument("--reference-cache", type=Path, help="location of the pinned ACWF JSON cache for --target")
+    parser.add_argument("--reference-k-mesh", type=int, metavar="N",
+                        help="base N x N x N mesh for an automatic material reference (default 6)")
+    parser.add_argument("--reference-fine-k-mesh", type=int, metavar="N",
+                        help="refined N x N x N mesh for an automatic material reference (default 8)")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--pw", help="QE executable (defaults to PW_BIN or pw.x on new runs)")
     parser.add_argument("--auto", action="store_true", help="discover installed QE-compatible candidates for a reference protocol")
@@ -2004,6 +2008,9 @@ def main(argv=None):
         args.joint_search = True
     if args.joint_search:
         args.native_screen = True
+    if (args.reference_k_mesh is not None or args.reference_fine_k_mesh is not None) and (
+            not args.target or args.native_screen):
+        parser.error("reference k meshes require --target with a material reference")
     if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None
             or args.no_native_transfer) and not args.joint_search:
         parser.error("plateau, clock and native transfer options require a joint search")
@@ -2086,7 +2093,9 @@ def main(argv=None):
             rho = finite(auto_settings["ecutrho"], "ecutrho", positive=True)
             with TemporaryDirectory(prefix="pseudoforge-reference-") as temporary:
                 args.protocol = prepare(Path(temporary), args.target, phases, args.valence,
-                                        wave=wave, rho=rho, cache=args.reference_cache)
+                                        wave=wave, rho=rho, cache=args.reference_cache,
+                                        base_mesh=6 if args.reference_k_mesh is None else args.reference_k_mesh,
+                                        fine_mesh=8 if args.reference_fine_k_mesh is None else args.reference_fine_k_mesh)
                 return design_run(args, output, check_stop)
         return design_run(args, output, check_stop)
 
