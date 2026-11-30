@@ -135,6 +135,12 @@ multi-engine policies share the same candidates and all policies receive
 five training attempts. Acceptance is the locked finalist passing a
 separate simple-cubic test against ACWF.
 
+Across Ca and Sr the four policies completed 16 runs and 80 training
+attempts. No policy activated a donor proposal or returned an audited
+recommendation with the original meshes. Each Ca portfolio policy
+locked GBRV stock. Its simple-cubic drift was 1.784 meV/atom against
+a 1 meV/atom limit. The initial Sr search abstained in training.
+
 On the BCC training split, the `ld1` strontium stock changed the
 compression energy by 0.0076 meV/atom when the cutoff increased from
 55/440 to 68.75/550 Ry. At the higher cutoff, the change from a
@@ -153,6 +159,14 @@ At 14×14×14 it was 7.990 meV/atom. The GBRV USPP starting deck gave
 8.268 and 8.028 meV/atom on 10×10×10 and 12×12×12. Both pairs
 on the BCC training structure stayed within the 1 meV/atom drift limit.
 
+The two stock decks were then evaluated with base and fine meshes of
+10×10×10 and 12×12×12. The cutoff ladder used 55/440 and 68.75/550 Ry.
+Both passed BCC training, FCC qualification and the independent
+simple-cubic audit. The final errors were 0.632 meV/atom for `ld1`
+and 0.770 meV/atom for USPP, with respective maximum drifts of
+0.842 and 0.815 meV/atom. The numerical refinement used each original
+stock operator.
+
 ## Reproduction and publication
 
 The local evidence bundle contains native decks, pseudopotentials, build
@@ -163,9 +177,10 @@ and the physical pairs with the evaluator for each consumer. The
 measurements relate to generation and selection. The example directory's
 README gives the evaluator commands and required external binaries.
 
-This calibration closes the paired build comparison. A prospective
-multi-seed portfolio experiment still needs to isolate the gain from
-transfer under equal budgets on independent material groups. The
+The matched Ca/Sr experiment estimates the policy outcome on two
+specified semicore tasks. Establishing a positive transfer effect across
+material families requires measurable donor changes and independent
+audits at matched search budgets. The
 [CPC execution plan](cpc-execution-plan.md) defines that scientific
 closure criterion. The submission files and editorial checklist live
 under `paper/cpc/`.

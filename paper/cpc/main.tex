@@ -174,7 +174,9 @@ recommendation empty.
 
 The runtime records separate setup, training and held-out costs. New
 attempts keep isolated working directories. Checkpointing preserves completed
-trials, input hashes and the locked selection. The report exposes whether
+trials, input hashes and the locked selection. The runner synchronizes input
+snapshots, generated potentials and completed raw QE measurements before
+committing their checkpoint. The report exposes whether
 the baseline, the selection or neither qualified. A failed held-out
 evaluation leaves the training decision fixed.
 
@@ -342,6 +344,45 @@ cores. Both policies passed at all three seeds using the same stock
 deck, with an audit error of 0.296~meV/atom and zero transfers. The
 pilot motivates a check of effective valence before allocating the
 main search budget.
+
+\subsection{Matched ultrasoft semicore policies}
+
+For Ca and Sr we verified scalar-PBE ten-electron UPFs from
+\texttt{ld1}/PSlibrary and Vanderbilt USPP/GBRV. Regeneration from
+frozen native decks reproduced the UPF data. Each multi-engine policy
+searched the same ten candidates, comprising the two native stocks
+and four relative radius scales per engine. The fixed policy searched
+only \texttt{ld1}. Four policies ran at seeds 37 and 73 for each element,
+with five training attempts per run. The BCC, FCC and simple-cubic
+compression energies provided training, qualification and audit,
+respectively. The numerical ladder used 55/440 and 68.75/550~Ry
+and unshifted \(6^3\) and \(8^3\) meshes.
+
+\input{semicore-results.tex}
+
+All 80 training attempts were recorded across the 16 runs in
+Table~\ref{tab:semicore}. No run activated a donor proposal or returned
+an audited recommendation. Each Ca portfolio policy reached the audit
+with the GBRV stock, whose worst error was 3.488~meV/atom and whose
+numerical drift was 1.784~meV/atom. The fixed Ca policy reached
+the audit with the \texttt{ld1} stock. Its drift was
+1.829~meV/atom. The drift limit was 1~meV/atom. No Sr candidate
+passed training on the original meshes.
+
+Six active runs resumed after a WSL kernel restart. One completed
+SCF log had a zero-filled tail after the interruption. Repeating its
+archived input with the locked executable reproduced the recorded
+measurement exactly. The original log and the repeated output remain
+in the replay bundle.
+
+A separate Sr diagnostic at 55/440~Ry gave BCC mesh differences of
+0.238 and 0.240~meV/atom for \texttt{ld1} and USPP at \(10^3\) and
+\(12^3\). The \texttt{ld1} comparison from \(12^3\) to \(14^3\) changed
+the compression energy by 0.439~meV/atom. We regenerated and evaluated
+both Sr stock decks using the two cutoff levels and \(10^3/12^3\)
+meshes. These runs qualified both stocks. Their simple-cubic
+audit errors were 0.632 and 0.770~meV/atom and their paired-setting
+drifts were 0.842 and 0.815~meV/atom, respectively.
 
 \subsection{Exact inter-engine radius mapping and recommendation}
 
