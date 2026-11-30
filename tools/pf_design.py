@@ -711,6 +711,30 @@ def measure_errors(case, result, all_results, by_id):
     return errors
 
 
+def sync_directory(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def sync_evidence(paths, root):
+    """Persist report dependencies before publishing their checkpoint."""
+    directories = {root}
+    for path in paths:
+        if root not in path.parents:
+            raise ValueError(f"evidence path is outside its checkpoint: {path}")
+        with path.open("rb") as stream:
+            os.fsync(stream.fileno())
+        for parent in path.parents:
+            directories.add(parent)
+            if parent == root:
+                break
+    for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+        sync_directory(directory)
+
+
 def write_json(path, value):
     # A checkpoint must survive a crash both before and after the rename.
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -720,11 +744,7 @@ def write_json(path, value):
         stream.flush()
         os.fsync(stream.fileno())
     temporary.replace(path)
-    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+    sync_directory(path.parent)
 
 
 def child_cpu_seconds():
@@ -814,7 +834,7 @@ def execute(command, directory, logfile, env, timeout, stdin=None, *, deadline=N
 
 
 def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index=0, deadline=None,
-              check_stop=None, work_dir=None):
+              check_stop=None, work_dir=None, evidence_root=None):
     # Every repeat has a distinct scratch directory. No candidate benefits
     # from another candidate's wavefunctions or a previous test's restart.
     by_id = {case["id"]: case for case in cases}
@@ -857,7 +877,8 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
                 rendered = rendered.replace("{{" + key + "}}", value)
             if re.search(r"{{[^}]+}}", rendered):
                 raise ValueError("unresolved input template token")
-            (folder / "input.in").write_text(rendered)
+            input_path = folder / "input.in"
+            input_path.write_text(rendered)
             logfile = folder / "output.out"
             try:
                 duration = execute([pw], folder, logfile, env, protocol["timeout_seconds"],
@@ -867,7 +888,9 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
                     raise ValueError(f"QE overlap matrix is not positive definite; see {logfile}") from error
                 raise
             durations.append(duration)
-            measurements.append(parse_qe(logfile.read_text(errors="replace"), len(case["composition"])))
+            measurement = parse_qe(logfile.read_text(errors="replace"), len(case["composition"]))
+            sync_evidence((input_path, logfile), evidence_root or (work_dir or project).parent)
+            measurements.append(measurement)
         # Single-point calculations must be reproducible within their own
         # stated tolerances; use the worst error over repeats, never the best.
         all_measurements[case["id"]] = measurements
@@ -911,8 +934,10 @@ def numerical_drift(cases, earlier, later, fraction):
     return {"changes": errors, "worst_normalized_drift": worst, "passes": worst <= 1}
 
 
-def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, check_stop=None, work_dir=None):
-    run_options = {"deadline": deadline, "check_stop": check_stop, "work_dir": work_dir}
+def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, check_stop=None, work_dir=None,
+             evidence_root=None):
+    run_options = {"deadline": deadline, "check_stop": check_stop, "work_dir": work_dir,
+                   "evidence_root": evidence_root}
     result = run_cases(protocol, candidate, project, cases, pw, env, **run_options)
     if "convergence" not in protocol:
         return result
@@ -1403,7 +1428,9 @@ def archive_protocol(protocol, original, archive):
                 sources[source] = str(target.relative_to(archive))
             candidate["params"] = sources[source]
     write_json(archive / "protocol.json", portable)
-    return {str(file.relative_to(archive)): digest(file) for file in sorted(archive.rglob("*")) if file.is_file()}
+    files = sorted(file for file in archive.rglob("*") if file.is_file())
+    sync_evidence(files, archive)
+    return {str(file.relative_to(archive)): digest(file) for file in files}
 
 
 def verify_inputs(archive, hashes):
@@ -1604,8 +1631,9 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
             for symbol, file in protocol["fixed_pseudos"].items():
                 shutil.copyfile(file, project / "pseudos" / (symbol + ".fixed.UPF"))
             item["pseudo_sha256"] = project_hashes(project)
+            sync_evidence((project / "pseudos" / name for name in item["pseudo_sha256"]), output)
             item["training"] = evaluate(protocol, candidate, project, train, pw, env,
-                                        deadline=deadline, check_stop=check_stop)
+                                        deadline=deadline, check_stop=check_stop, evidence_root=output)
             item["status"] = "evaluated"
         except DesignInterrupted as error:
             interrupted = error
@@ -1689,7 +1717,7 @@ def holdout_attempt(protocol, output, report, pw, env, check_stop, *, role, cand
     interrupted = None
     try:
         assessment = evaluate(protocol, item["candidate"], project, heldout, pw, env,
-                              check_stop=check_stop, work_dir=work_dir)
+                              check_stop=check_stop, work_dir=work_dir, evidence_root=output)
     except DesignInterrupted as error:
         interrupted = error
     except (ValueError, OSError) as error:

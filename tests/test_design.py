@@ -945,6 +945,23 @@ print('JOB DONE.')
         self.assertEqual(len(report["search"]["decisions"]), 2)
         self.assertTrue(report["test"]["passes"])
 
+    def test_sync_evidence_flushes_files_before_nested_directory_entries(self):
+        folder = self.root / "attempt" / "benchmark"
+        folder.mkdir(parents=True)
+        files = [folder / "input.in", folder / "output.out"]
+        for path in files:
+            path.write_text("sample")
+
+        synced = []
+
+        def record(fd):
+            synced.append(Path(os.readlink(f"/proc/self/fd/{fd}")))
+
+        with patch.object(design.os, "fsync", side_effect=record):
+            design.sync_evidence(files, self.root)
+
+        self.assertEqual(synced, [*files, folder, folder.parent, self.root])
+
     def test_upf_v1_z_valence_is_checked(self):
         self.load()
         v1_upf = self.root / "Si.v1.UPF"

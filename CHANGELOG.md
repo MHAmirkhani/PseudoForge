@@ -6,6 +6,8 @@
   cutoff comparison. Add a matched two-generator semicore experiment.
 - Configure the base and fine k-point meshes of automatic all-electron
   reference protocols.
+- Persist native snapshots, pseudopotentials, and completed QE inputs and
+  outputs before saving the checkpoint that references them.
 - Report fatal OPIUM SCF messages and check that its UPF Coulomb tail agrees
   with the declared valence. Add an isolated OPIUM mixing control for source
   comparisons.
