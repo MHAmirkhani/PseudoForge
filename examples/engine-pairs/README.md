@@ -78,6 +78,15 @@ run on the archived operator found a 12.632 eV/atom compression-energy
 error for BCC potassium. The scalar-PBE silicon control produced the
 same UPF data with both builds.
 
+The `opium-k-ionic/opt` and `opium-k-ionic/tm` directories provide
+two alternative native inputs. Each uses an ionized atomic reference
+with the \(4s\) occupation set to zero while retaining the same frozen
+core and nine-electron output. Pass the chosen directory to `--params`
+in the generation command above. Each deck reproduces its UPF data
+under both stock and 0.45 mixing. Both passed the scalar-PBE QE BCC,
+FCC and simple-cubic compression protocol, with final audit errors of
+0.382 and 1.218 meV/atom for OPT and TM.
+
 ## Evaluate compatible silicon UPFs
 
 Prepare the Si EOS input as described in the sibling `design-si-eos` example.
