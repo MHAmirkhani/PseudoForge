@@ -47,6 +47,35 @@ and both generated potentials. Optional QE calculations assess the
 30–75 Ry deformation-energy cutoff error. Byte differences alone do not
 identify a physical change. A single elapsed time per pair is descriptive.
 
+## Reproduce the OPIUM potassium convergence case
+
+The supplied scalar-PBE deck puts nine electrons in the valence region.
+Build OPIUM twice at `-O2` and generate from the same deck with both
+executables. The second build changes the potential-mixing coefficient
+inside the pseudoatom SCF solver.
+
+```bash
+run_dir=$(mktemp -d)
+for variant in stock damped; do
+    printf 'ENGINE_DIR=%q\n' "$run_dir/$variant-engine" > "$run_dir/$variant.rc"
+    coefficient=
+    [ "$variant" = stock ] || coefficient=0.45
+    PF_RC="$run_dir/$variant.rc" PF_BUILD_ISOLATED=1 PF_BUILD_OPT_LEVEL=2 \
+        PF_OPIUM_PSEUDO_MIXING="$coefficient" ./pseudoforge engines build opium
+    PF_RC="$run_dir/$variant.rc" ./pseudoforge generate --engine opium \
+        --family nc --profile pseudoforge-auto --xc pbe --rel scalar \
+        --elements K --formats upf --no-autofix \
+        --params examples/engine-pairs/opium-k -o "$run_dir/$variant" || \
+        printf '%s generation failed. See its atomic log.\n' "$variant"
+done
+```
+
+The stock run exhausted its atomic SCF procedure and the 0.45 build
+generated a nine-electron UPF and passed OPIUM's native ghost check.
+The same scalar-PBE silicon control produced the same UPF data with
+both builds. Qualify the recovered potassium potential in the intended
+simulation before using it.
+
 ## Evaluate compatible silicon UPFs
 
 Prepare the Si EOS input as described in the sibling `design-si-eos` example.

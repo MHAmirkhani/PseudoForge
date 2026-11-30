@@ -616,6 +616,11 @@ build_fhi98pp() {
 build_opium() {
     local build src log rc
     local iteration_limit=${PF_OPIUM_MAXIT:-}
+    local pseudo_mixing=${PF_OPIUM_PSEUDO_MIXING:-}
+    if [ -n "$pseudo_mixing" ] && [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+        error "PF_OPIUM_PSEUDO_MIXING requires an isolated source comparison"
+        return 1
+    fi
     if [ -n "$iteration_limit" ]; then
         if [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
             error "PF_OPIUM_MAXIT requires an isolated source comparison"
@@ -641,6 +646,10 @@ build_opium() {
     if [ -n "$iteration_limit" ]; then
         "$PF_ROOT/lib/patches/opium/set-maxit.sh" "$src" "$iteration_limit" || return 1
         info "OPIUM isolated build uses an iteration limit of $iteration_limit"
+    fi
+    if [ -n "$pseudo_mixing" ]; then
+        bash "$PF_ROOT/lib/patches/opium/set-pseudo-mixing.sh" "$src" "$pseudo_mixing" || return 1
+        info "OPIUM isolated build uses pseudoatom potential mixing of $pseudo_mixing"
     fi
 
     info "configuring OPIUM (log: $log)"

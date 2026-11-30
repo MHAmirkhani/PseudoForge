@@ -105,6 +105,24 @@ else
     bad_ "libxc glob fetch failed"
 fi
 
+mixing_script="$ROOT/lib/patches/opium/set-pseudo-mixing.sh"
+mkdir -p "$TEST_TMP/opium-src/src/atom"
+solver="$TEST_TMP/opium-src/src/atom/dftsolve.F"
+printf '         xmix = 0.9\n' > "$solver"
+if bash "$mixing_script" "$TEST_TMP/opium-src" 0.45 &&
+    bash "$mixing_script" "$TEST_TMP/opium-src" 0.25 &&
+    diff -u <(printf '         xmix = 0.9\n         if (ipsp.eq.1) xmix = 0.25d0\n') "$solver"; then
+    ok_ 'OPIUM source variant replaces only the pseudoatom mixing setting'
+else
+    bad_ 'OPIUM pseudoatom mixing patch did not preserve the stock branch'
+fi
+if ! bash "$mixing_script" "$TEST_TMP/opium-src" 0.0 2>/dev/null &&
+    [ "$(grep -c 'xmix = 0.25d0' "$solver")" = 1 ]; then
+    ok_ 'OPIUM source variant rejects zero without changing the source'
+else
+    bad_ 'OPIUM accepted a zero mixing coefficient or changed the source'
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \

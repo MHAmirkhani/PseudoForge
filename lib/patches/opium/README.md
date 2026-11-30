@@ -114,3 +114,20 @@ patch, and it is unchanged.
 ### Upstream
 
 Reported as rappegroup/opium#1 and fixed in rappegroup/opium#2.
+
+## Isolated pseudoatom SCF mixing
+
+The OPIUM 4.1.0 DFT solver mixes each newly computed radial potential
+with its previous value. The stock weight is 0.9. The experimental
+`PF_OPIUM_PSEUDO_MIXING` setting changes the new-potential weight when
+`ipsp=1` in `src/atom/dftsolve.F`. Supply a positive decimal below 1
+and at most six fractional digits. Use `PF_BUILD_ISOLATED=1` and a
+separate configuration with its own `ENGINE_DIR` for direct builds.
+An automatic `--rebuild-variant opium` also supplies an isolated prefix.
+
+This changes the approach to the SCF fixed point. The all-electron
+weight, XC, native deck, convergence tolerances and iteration criteria
+retain their usual values. Record the coefficient, source, native deck,
+binary and output fingerprints when comparing variants. Recheck the
+generated potential against atomic and intended consumer observables.
+The reproduction case uses scalar PBE.
