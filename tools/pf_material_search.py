@@ -54,7 +54,7 @@ def eligible(protocol, trial):
                              rel_tol=0, abs_tol=1e-6))
 
 
-def assess(design, protocol, trial, output, pw, env, check_stop, split, *, deadline=None):
+def assess(design, protocol, trial, output, pw, env, check_stop, split, *, deadline=None, work_dir=None):
     potential = output / trial["output"]
     project = potential.parent.parent
     try:
@@ -67,8 +67,9 @@ def assess(design, protocol, trial, output, pw, env, check_stop, split, *, deadl
             if design.digest(partner) != design.digest(path):
                 raise ValueError(f"fixed partner {symbol} changed before QE evaluation")
         cases = [case for case in protocol["benchmarks"] if case["split"] == split]
+        target_dir = Path(work_dir) if work_dir is not None else (project / f"material-{split}")
         result = design.evaluate(protocol, protocol["candidates"][0], project, cases, pw, env,
-                                 deadline=deadline, check_stop=check_stop, work_dir=project / f"material-{split}",
+                                 deadline=deadline, check_stop=check_stop, work_dir=target_dir,
                                  evidence_root=output)
     except (ValueError, OSError) as error:
         return {"resolved": False, "passes": False, "error_message": str(error)}
@@ -91,10 +92,61 @@ def audit_difference(stock, candidate, tolerance):
             "reduction_percent": 100 * gain / old if old else None}
 
 
-def qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance):
-    results = report["material_finalists"] = []
+def _run_qualify_step(design, protocol, arm, trial, output, pw, env, check_stop, split, report, save_fn):
+    checkpoint = report.get("checkpoint")
+    if not isinstance(checkpoint, dict):
+        return assess(design, protocol, trial, output, pw, env, check_stop, split)
+    import time
+    accounting = report.setdefault("resource_accounting", {})
+    prior = [
+        entry for entry in checkpoint.get("interruptions", [])
+        if entry.get("phase") == "qualifying" and entry.get("engine") == arm["engine"]
+        and entry.get("family") == arm["family"] and entry.get("id") == trial["id"]
+        and entry.get("split") == split
+    ]
+    project = (output / trial["output"]).parent.parent if trial.get("output") else (output / f"{arm['engine']}-{arm['family']}" / trial["id"])
+    work_dir = (project / f"material-{split}") if not prior else (
+        output / ".attempts" / f"{arm['engine']}-{arm['family']}" / trial["id"] / f"material-{split}-{len(prior) + 1}"
+    )
+    checkpoint["active"] = design.active_attempt(
+        trial["id"], work_dir, "qualifying", engine=arm["engine"], family=arm["family"], split=split,
+    )
+    save_fn()
+    t0 = time.monotonic()
+    cpu0 = design.child_cpu_seconds()
+    interrupted = None
+    try:
+        kwargs = {"work_dir": work_dir} if prior else {}
+        result = assess(design, protocol, trial, output, pw, env, check_stop, split, **kwargs)
+    except design.DesignInterrupted as err:
+        interrupted = err
+        result = None
+    dt = time.monotonic() - t0
+    dcpu = max(0.0, design.child_cpu_seconds() - cpu0)
+    accounting["qualifying_wall_seconds"] = accounting.get("qualifying_wall_seconds", 0.0) + dt
+    accounting["qualifying_cpu_seconds"] = accounting.get("qualifying_cpu_seconds", 0.0) + dcpu
+    active = checkpoint["active"]
+    checkpoint["active"] = None
+    if interrupted is not None:
+        checkpoint["paused"] = True
+        checkpoint["interruptions"].append({**active, "signal": interrupted.signum, "cpu_seconds": dcpu, "wall_seconds": dt})
+        save_fn()
+        raise interrupted
+    if result.get("assessment") and work_dir.exists():
+        files = [p for p in sorted(work_dir.rglob("*")) if p.is_file()]
+        if files:
+            design.sync_evidence(files, output)
+    return result
+
+
+def qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance, *, save_fn=None):
+    save = save_fn or (lambda: design.write_json(output / "native-screen.json", report))
+    results = report.setdefault("material_finalists", [])
     for arm in arms:
         if not arm["trials"]:
+            continue
+        existing_sel = arm.get("material_selection")
+        if isinstance(existing_sel, dict) and existing_sel.get("state") == "no finalist passed qualification":
             continue
         stock = arm["trials"][0]
         baseline = stock.get("material_training", {})
@@ -109,29 +161,52 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
         shortlist = candidates[:3]
         if baseline.get("passes") and stock not in shortlist:
             shortlist.append(stock)
-        qualification = arm["material_qualification"] = []
-        for trial in shortlist:
-            test = assess(design, protocol, trial, output, pw, env, check_stop, "test")
-            qualification.append({"id": trial["id"], "assessment": test})
-            if test["passes"]:
-                break
+
+        if isinstance(existing_sel, dict) and existing_sel.get("id"):
+            row = existing_sel
+            trial = next(t for t in arm["trials"] if t["id"] == row["id"])
         else:
-            arm["material_selection"] = {"state": "no finalist passed qualification"}
-            continue
-        # The chosen trial is locked before either audit; never replace it using audit data.
-        row = {"id": trial["id"], "engine": arm["engine"], "family": arm["family"], "output": trial["output"],
-               "sha256": trial["sha256"], "options": trial["options"], "binary": trial["binary"],
-               "valence_electrons": trial["valence_electrons"],
-               "training": trial["material_training"], "qualification": test}
-        arm["material_selection"] = row
-        design.write_json(output / "native-screen.json", report)
-        row["audit"] = assess(design, protocol, trial, output, pw, env, check_stop, "audit")
-        if eligible(protocol, stock):
-            row["stock_audit"] = (row["audit"] if stock is trial
-                                  else assess(design, protocol, stock, output, pw, env, check_stop, "audit"))
+            qualification = arm.setdefault("material_qualification", [])
+            done_by_id = {entry["id"]: entry["assessment"] for entry in qualification}
+            winner = None
+            winner_test = None
+            for trial in shortlist:
+                if trial["id"] in done_by_id:
+                    test = done_by_id[trial["id"]]
+                else:
+                    test = _run_qualify_step(design, protocol, arm, trial, output, pw, env, check_stop, "test", report, save)
+                    qualification.append({"id": trial["id"], "assessment": test})
+                    save()
+                if test["passes"]:
+                    winner = trial
+                    winner_test = test
+                    break
+            else:
+                arm["material_selection"] = {"state": "no finalist passed qualification"}
+                save()
+                continue
+            trial = winner
+            # The chosen trial is locked before either audit; never replace it using audit data.
+            row = {"id": trial["id"], "engine": arm["engine"], "family": arm["family"], "output": trial["output"],
+                   "sha256": trial["sha256"], "options": trial["options"], "binary": trial["binary"],
+                   "valence_electrons": trial["valence_electrons"],
+                   "training": trial["material_training"], "qualification": winner_test}
+            arm["material_selection"] = row
+            save()
+
+        if "audit" not in row:
+            row["audit"] = _run_qualify_step(design, protocol, arm, trial, output, pw, env, check_stop, "audit", report, save)
+            save()
+        if eligible(protocol, stock) and "stock_audit" not in row:
+            row["stock_audit"] = (
+                row["audit"] if stock is trial
+                else _run_qualify_step(design, protocol, arm, stock, output, pw, env, check_stop, "audit", report, save)
+            )
+            save()
         row["comparison_to_stock"] = audit_difference(row.get("stock_audit"), row["audit"], tolerance)
-        results.append(row)
-        design.write_json(output / "native-screen.json", report)
+        if not any(item["engine"] == row["engine"] and item["family"] == row["family"] for item in results):
+            results.append(row)
+        save()
     # Rank the locked results by training, and only then expose the audit verdict.
     cohorts = {}
     for row in sorted(results, key=lambda row: row["training"]["error"]):

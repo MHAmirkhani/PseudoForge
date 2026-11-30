@@ -1371,7 +1371,7 @@ def validate_commands(protocol, commands):
             raise ValueError(f"{candidate['id']}: unsupported generation settings: {reason}")
 
 
-def execution_identity(protocol, pw, env):
+def execution_identity_for_engines(engine_names, pw, env, *, extra_engine_binaries=None):
     # Fingerprint installed source as well as the actual engine paths; this
     # also works for installations that do not have Git metadata.
     source = hashlib.sha256()
@@ -1380,20 +1380,27 @@ def execution_identity(protocol, pw, env):
     for path in sorted(p for p in paths if p.is_file()):
         source.update(f"{path.relative_to(ROOT)}={digest(path)}\n".encode())
     engines = {}
-    for name in sorted({c["engine"] for c in protocol["candidates"]}):
+    for name in sorted(set(engine_names)):
         resolved = subprocess.run([str(ROOT / "pseudoforge"), "engines", "path", name],
                                   env=env, capture_output=True, text=True, timeout=30)
         path = Path(resolved.stdout.strip())
         engines[name] = ({"path": str(path.resolve()), "sha256": digest(path)}
                          if not resolved.returncode and path.is_file() else None)
+    if extra_engine_binaries:
+        for key, value in extra_engine_binaries.items():
+            engines[key] = value
     rc = Path(env.get("PF_RC") or (Path.home() / ".pseudoforgerc")).resolve()
     return {
         "source_sha256": source.hexdigest(),
         "engine_binaries": engines,
         "config_sha256": digest(rc) if rc.is_file() else None,
-        "solver": {"path": str(Path(pw).resolve()), "sha256": digest(pw)},
-        "mpi_btl": env["OMPI_MCA_btl"],
+        "solver": {"path": str(Path(pw).resolve()), "sha256": digest(pw)} if pw else None,
+        "mpi_btl": env.get("OMPI_MCA_btl"),
     }
+
+
+def execution_identity(protocol, pw, env):
+    return execution_identity_for_engines((c["engine"] for c in protocol["candidates"]), pw, env)
 
 
 def archive_protocol(protocol, original, archive):
@@ -1476,6 +1483,8 @@ def active_attempt(candidate_id, path, phase, **fields):
 def training_budget(search):
     if "training_core_hours" in search:
         return search["training_core_hours"] * 3600
+    if "training_wall_hours" in search and search["training_wall_hours"] is not None:
+        return search["training_wall_hours"] * 3600
     return search.get("training_wall_seconds")
 
 
@@ -1491,14 +1500,15 @@ def recover_attempt(report):
     accounting = report["resource_accounting"]
     elapsed = time.time() - active["started_unix"]
     charged = max(0, elapsed)
+    budget_cfg = report.get("search") or report.get("limits", {})
     if active["phase"] == "training":
-        budget = training_budget(report["search"])
+        budget = training_budget(budget_cfg)
         spent = accounting["training_active_wall_seconds"]
         if budget is not None:
             remaining = max(0, budget - spent)
             charged = remaining if elapsed < 0 else min(charged, remaining)
         accounting["training_active_wall_seconds"] += charged
-        if "training_core_hours" in report["search"]:
+        if "training_core_hours" in budget_cfg:
             accounting["training_elapsed_core_hours"] = accounting["training_active_wall_seconds"] / 3600
     else:
         # Actual CPU and wall time lost on reboot cannot be reconstructed.
@@ -1515,6 +1525,18 @@ def outcome(report):
         return "planned"
     if checkpoint.get("paused"):
         return "paused"
+    if report.get("mode") == "native-screen":
+        if checkpoint.get("phase") in ("training", "qualifying"):
+            return checkpoint["phase"]
+        if report.get("material_reference"):
+            return "selected_qualified" if report.get("material_recommendations") else "no_verified_candidate"
+        if report.get("joint_search"):
+            return ("selected_qualified"
+                    if (report.get("recommendations") or report.get("native_finalists"))
+                    else "no_verified_candidate")
+        return ("selected_qualified"
+                if any(row.get("status") == "generated" for arm in report.get("arms", []) for row in arm.get("trials", []))
+                else "no_verified_candidate")
     if checkpoint.get("phase") in ("training", "heldout"):
         return checkpoint["phase"]
     if report.get("qualify_top"):
@@ -1535,6 +1557,37 @@ def outcome(report):
 
 def progress(report):
     checkpoint = report.get("checkpoint", {})
+    if report.get("mode") == "native-screen":
+        arms = report.get("arms", [])
+        completed_trials = sum(len(arm.get("trials", [])) for arm in arms)
+        recs = report.get("material_recommendations")
+        if recs is None:
+            recs = report.get("recommendations", [])
+        return {
+            "schema_version": 1,
+            "mode": "native-screen",
+            "outcome": outcome(report),
+            "phase": checkpoint.get("phase", "plan" if report.get("plan_only") else "legacy"),
+            "paused": checkpoint.get("paused", False),
+            "active": checkpoint.get("active"),
+            "completed_trials": completed_trials,
+            "attempts": checkpoint.get("scheduler", {}).get("attempts", completed_trials),
+            "recommended": recs,
+            "material_recommendations": report.get("material_recommendations"),
+            "native_finalists": report.get("native_finalists", []),
+            "resource_accounting": report.get("resource_accounting"),
+            "arms": [
+                {
+                    "engine": arm["engine"],
+                    "family": arm["family"],
+                    "completed_trials": len(arm.get("trials", [])),
+                    "optimization": arm.get("optimization"),
+                    "material_selection": (arm.get("material_selection") or {}).get("id")
+                    if isinstance(arm.get("material_selection"), dict) else None,
+                }
+                for arm in arms
+            ],
+        }
     return {
         "schema_version": 1,
         "outcome": outcome(report),
@@ -2126,14 +2179,20 @@ def main(argv=None):
     if "'" in str(output) or "\n" in str(output) or "\r" in str(output):
         raise ValueError("output path cannot contain apostrophes or newlines because QE consumes it as a Fortran path")
     if args.status:
-        print(json.dumps(progress(json.loads((output / "report.json").read_text())), indent=2))
+        report_file = output / "report.json"
+        native_file = output / "native-screen.json"
+        source_file = report_file if report_file.is_file() else native_file
+        if not source_file.is_file():
+            raise ValueError(f"no checkpoint report found in {output}")
+        print(json.dumps(progress(json.loads(source_file.read_text())), indent=2))
         return 0
     if not args.resume:
         if output.exists() and not output.is_dir():
             raise ValueError("output must be a directory")
         output.mkdir(parents=True, exist_ok=True)
     with lock_run(output), capture_stop() as check_stop:
-        if args.native_screen:
+        if args.native_screen or (args.resume and (output / "native-screen.json").is_file()
+                                  and not (output / "report.json").is_file()):
             from pf_native_screen import run
             return run(sys.modules[__name__], args, output, auto_settings, check_stop)
         if args.target:
