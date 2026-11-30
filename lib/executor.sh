@@ -852,6 +852,14 @@ exec_opium() {
         [ -n "$EXEC_MESSAGE" ] || EXEC_MESSAGE="opium exited $rc without writing a pseudopotential"
         return 1
     fi
+    # A dropped occupied channel can leave the serialized operator with
+    # a different ionic charge even though the atomic ghost test passed.
+    local expected_charge charge_error
+    expected_charge=$(upf_v1_field "$upf" 'Z valence')
+    if ! charge_error=$(upf_check_opium_charge "$upf" "$expected_charge"); then
+        EXEC_MESSAGE=$charge_error
+        return 1
+    fi
 
     # OPIUM's UPF writer lacks strings for pwlda, pw91gga and wcgga, falling back
     # to writing "SLA PZ NOGX NOGC" into the header even though the solve used

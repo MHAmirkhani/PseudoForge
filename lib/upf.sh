@@ -47,6 +47,42 @@ upf_v1_field() {
         }' "$1"
 }
 
+# OPIUM stores the local potential in Ry and the radial grid in bohr.
+# With an asymptotic grid point, -r V_local / 2 is the ionic charge.
+upf_local_tail_charge() {
+    awk '
+        /^[[:space:]]*<PP_R([[:space:]]|>)/ { block = "radius" }
+        /^[[:space:]]*<PP_LOCAL([[:space:]]|>)/ { block = "potential" }
+        block {
+            sub(/^[[:space:]]*<PP_(R|LOCAL)[^>]*>/, "")
+            closed = sub(/<\/PP_(R|LOCAL)>.*$/, "")
+            for (i = 1; i <= NF; i++) {
+                value = $i
+                if (value !~ /^[-+]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eEdD][-+]?[0-9]+)?$/) exit 1
+                gsub(/[dD]/, "e", value)
+                last[block] = value + 0
+                count[block]++
+            }
+            if (closed) block = ""
+        }
+        END {
+            if (block || count["radius"] != count["potential"] || last["radius"] < 20) exit 1
+            printf "%.8g\n", -0.5 * last["radius"] * last["potential"]
+        }
+    ' "$1"
+}
+
+upf_check_opium_charge() {
+    local expected=$2 tail
+    [ -n "$expected" ] || return 0
+    tail=$(upf_local_tail_charge "$1") || return 0
+    if ! awk -v header="$expected" -v actual="$tail" \
+        'BEGIN { delta = header - actual; exit !(delta >= -0.05 && delta <= 0.05) }'; then
+        printf 'OPIUM local tail gives ionic charge %s, UPF header gives %s\n' "$tail" "$expected"
+        return 1
+    fi
+}
+
 # ---------------------------------------------------------------------------
 # upf_info <file> -- print "key=value" lines for whichever fields are present.
 # Keys: format element type nlcc functional z_valence ecutwfc ecutrho
@@ -200,6 +236,12 @@ upf_validate() {
     else
         awk -v z="$zval" 'BEGIN { exit (z > 0 && z <= 100) ? 0 : 1 }' \
             || { echo "ERROR: implausible z_valence=$zval"; bad=1; }
+    fi
+    local charge_error
+    if [ "$fmt" = v1 ] && grep -qiE '^#[[:space:]]*opium version[[:space:]]*:' "$f" &&
+        ! charge_error=$(upf_check_opium_charge "$f" "$zval"); then
+        echo "ERROR: $charge_error"
+        bad=1
     fi
 
     nproj=$(upf_get "$f" n_proj)

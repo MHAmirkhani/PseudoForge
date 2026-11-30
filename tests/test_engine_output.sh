@@ -49,6 +49,22 @@ got=$(exec_opium_message "$TMP/opium-internal.log" "$TMP/opium-transcript.log")
     && ok_ 'opium reports the fatal SCF error after the normal norm residual' \
     || bad_ "opium reports '$got' in place of its fatal SCF error"
 
+cat > "$TMP/opium-tail.UPF" <<'EOF'
+<PP_R>
+ 10.0 100.0
+</PP_R>
+<PP_LOCAL>
+ -1.6 -1.6d-1
+</PP_LOCAL>
+EOF
+if upf_check_opium_charge "$TMP/opium-tail.UPF" 8 &&
+    got=$(upf_check_opium_charge "$TMP/opium-tail.UPF" 9; test "$?" -eq 1) &&
+    [ "$got" = 'OPIUM local tail gives ionic charge 8, UPF header gives 9' ]; then
+    ok_ 'opium verifies the ionic Coulomb tail against the declared valence'
+else
+    bad_ "opium did not detect an inconsistent local tail: $got"
+fi
+
 # ---------------------------------------------------------------------------
 printf '\n%s== --rcut-scale: applied where implemented, refused where not%s\n' "$DIM" "$RESET"
 

@@ -70,11 +70,13 @@ for variant in stock damped; do
 done
 ```
 
-The stock run exhausted its atomic SCF procedure and the 0.45 build
-generated a nine-electron UPF and passed OPIUM's native ghost check.
-The same scalar-PBE silicon control produced the same UPF data with
-both builds. Qualify the recovered potassium potential in the intended
-simulation before using it.
+The stock run exhausts its atomic SCF procedure. The 0.45 build completes
+the atomic run and clears OPIUM's native ghost check. PseudoForge rejects
+the exported operator because its local Coulomb tail corresponds to
+charge 8 and the UPF header declares charge 9. A direct QE development
+run on the archived operator found a 12.632 eV/atom compression-energy
+error for BCC potassium. The scalar-PBE silicon control produced the
+same UPF data with both builds.
 
 ## Evaluate compatible silicon UPFs
 
