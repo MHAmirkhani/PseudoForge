@@ -196,6 +196,21 @@ reduced the corresponding error from 1.730 to 0.486~meV/atom, with
 \texttt{ld1} augmentation change both increased the errors of their
 respective baselines. The split uses volumes of the same structure.
 
+\subsection{Recovery of an OPIUM semicore recipe}
+
+We rebuilt OPIUM~4.1.0 at \texttt{-O2} with two pseudoatom
+potential-mixing weights, 0.25 and 0.45, and compared them with
+the stock weight of 0.90. The source change leaves the all-electron
+branch and SCF convergence criteria in place. Each build used the same
+four scalar-PBE Na and K semicore decks spanning the optimized and
+Troullier--Martins pseudization methods. The stock and 0.25 builds
+produced no usable UPF on these four decks. The 0.45 build recovered the
+K Troullier--Martins deck, yielding a nine-valence-electron UPF and
+passing the native ghost check. An independent rebuild reproduced the
+UPF data from its header onward. All three builds produced identical
+UPF data for the scalar-PBE Si control. This development panel measures
+generation and native diagnostics for the stated decks.
+
 \subsection{Oxygen-oxide development panel}
 
 We tested scalar PBE oxygen NC potentials with six valence electrons,
