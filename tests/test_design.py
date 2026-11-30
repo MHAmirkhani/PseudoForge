@@ -181,6 +181,15 @@ class JointSearchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "spin-orbit"):
                 upf_identity(path, {"element": "Si", "relativity": "scalar"}, "nc")
 
+    def test_upf_family_uses_the_engine_ultrasoft_header_spelling(self):
+        target = {"element": "Ca", "relativity": "scalar"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Ca.UPF"
+            path.write_text('<PP_HEADER element="Ca" pseudo_type="USPP" z_valence="10" has_so="false"/>')
+            self.assertEqual(upf_identity(path, target, "us"), 10)
+            with self.assertRaisesRegex(ValueError, "formulation"):
+                upf_identity(path, target, "nc")
+
     def test_transfer_uses_native_scheme_spelling_and_keeps_fixed_values(self):
         from pf_joint_search import transferable
 

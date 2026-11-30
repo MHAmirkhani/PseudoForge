@@ -90,6 +90,22 @@ def primary_cpus():
     return list(available.values())
 
 
+def collect_runs(root, lock):
+    rows = []
+    for job in lock["jobs"]:
+        path = root / "runs" / job["id"] / "report.json"
+        report = json.loads(path.read_text()) if path.is_file() else {}
+        recommended = report.get("recommended") or {}
+        rows.append({**job, "phase": report.get("checkpoint", {}).get("phase"),
+                     "active": (report.get("checkpoint", {}).get("active") or {}).get("id"),
+                     "selected": report.get("selected"), "recommended": recommended.get("id"),
+                     "verification": recommended.get("scope"),
+                     "trial_count": len(report.get("results", ())),
+                     "transfer_trials": report.get("search", {}).get("transfer_trials", 0),
+                     "active_training_seconds": report.get("resource_accounting", {}).get("training_active_wall_seconds")})
+    return rows
+
+
 def run(root, solver, jobs):
     lock = json.loads((root / "lock.json").read_text())
     if lock["solver_sha256"] != design.digest(solver) or any(
@@ -107,17 +123,7 @@ def run(root, solver, jobs):
         tasks = [pool.submit(run_one, root, solver, available, job) for job in order]
         for task in tasks:
             task.result()
-    rows = []
-    for job in lock["jobs"]:
-        path = root / "runs" / job["id"] / "report.json"
-        report = json.loads(path.read_text()) if path.is_file() else {}
-        recommended = report.get("recommended") or {}
-        rows.append({**job, "phase": report.get("checkpoint", {}).get("phase"),
-                     "selected": report.get("selected"), "recommended": recommended.get("id"),
-                     "verification": recommended.get("scope"),
-                     "trial_count": len(report.get("results", ())),
-                     "transfer_trials": report.get("search", {}).get("transfer_trials", 0),
-                     "active_training_seconds": report.get("resource_accounting", {}).get("training_active_wall_seconds")})
+    rows = collect_runs(root, lock)
     design.write_json(root / "summary.json", {"lock_sha256": design.digest(root / "lock.json"), "runs": rows})
     return 0 if all(row["phase"] == "complete" for row in rows) else 2
 
