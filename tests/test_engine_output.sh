@@ -25,7 +25,7 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 export PF_ROOT=$ROOT PF_LIB=$ROOT/lib PF_DATA=$ROOT/data
 PSM=$ROOT/pseudoforge
-for m in core sink config deps elements xc namelist profiles metadata formats gth sssp convert params engines upf input_builder; do
+for m in core sink config deps elements xc namelist profiles metadata formats gth sssp convert params engines upf input_builder executor; do
     . "$PF_LIB/$m.sh" || { echo "cannot load $m.sh" >&2; exit 1; }
 done
 pf_config_defaults; pf_elements_load; pf_xc_load 2>/dev/null
@@ -39,6 +39,15 @@ skip_() { printf '  %sSKIP%s  %s\n' "$YELLOW" "$RESET" "$1"; skip=$((skip + 1));
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 export OMP_NUM_THREADS=1
 have_engine() { "$PSM" engines path "$1" >/dev/null 2>&1; }
+
+# OPIUM prints this residual during successful searches as well. Its fatal
+# diagnostic must win even when it follows the residual in a separate log.
+printf '     Breakpoint norm error    : 2s   0.107E-13\n' > "$TMP/opium-internal.log"
+printf '  !!ERROR!! Could not find self-consistent solution!\n' > "$TMP/opium-transcript.log"
+got=$(exec_opium_message "$TMP/opium-internal.log" "$TMP/opium-transcript.log")
+[ "$got" = '!!ERROR!! Could not find self-consistent solution!' ] \
+    && ok_ 'opium reports the fatal SCF error after the normal norm residual' \
+    || bad_ "opium reports '$got' in place of its fatal SCF error"
 
 # ---------------------------------------------------------------------------
 printf '\n%s== --rcut-scale: applied where implemented, refused where not%s\n' "$DIM" "$RESET"

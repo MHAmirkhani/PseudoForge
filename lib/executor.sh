@@ -1507,9 +1507,29 @@ exec_adpack() {
 
 exec_opium_message() {
     local f
+    local -a logs=()
     for f in "$@"; do
-        [ -s "$f" ] || continue
-        grep -iE 'error|fatal|cannot|failed|not converged|bad ' "$f" 2>/dev/null \
-            | grep -viE 'no error' | head -1 | sed 's/^[[:space:]]*//' | cut -c1-200
-    done | grep . | head -1
+        [ ! -s "$f" ] || logs+=("$f")
+    done
+    [ "${#logs[@]}" -gt 0 ] || return 0
+
+    awk '
+        {
+            lower = tolower($0)
+            if (lower ~ /^[[:space:]]*(!+[[:space:]]*error!+|fatal[[:space:]:]|fortran runtime error:)/) {
+                message = $0
+                exit
+            }
+            # A normal OPIUM report calls its norm residual a "norm error".
+            if (!message && lower !~ /no error|breakpoint norm error/ &&
+                lower ~ /error|fatal|cannot|failed|not converged|bad /)
+                message = $0
+        }
+        END {
+            if (message != "") {
+                sub(/^[[:space:]]*/, "", message)
+                print substr(message, 1, 200)
+            }
+        }
+    ' "${logs[@]}"
 }
