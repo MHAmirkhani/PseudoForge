@@ -32,6 +32,9 @@ from tempfile import TemporaryDirectory
 import time
 
 from pf_control_transfer import portable_control
+from pf_search_policy import (
+    pareto_frontier, rank_candidates, rank_tuple, trial_reward, validate_selection,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = {
@@ -382,7 +385,7 @@ def portfolio_controls(settings, fixed, varied):
             target["engine_options"] = native_options if varying else native_options[0]
 
 
-def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None, *, reference_candidate=None):
+def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None, *, reference_candidate=None, selection=None):
     protocol = json.loads(path.read_text(), object_pairs_hook=unique_keys)
     keys(protocol, {"schema_version", "element", "xc", "relativity", "candidates", "benchmarks", "fixed_pseudos", "repeats", "timeout_seconds", "reference_description", "convergence", "selection", "search", "valence_electrons", "portfolio", "portfolio_discovery", "qualify_top"}, "protocol")
     if reference_candidate is not None:
@@ -392,6 +395,8 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None, *, ref
         qualify_top = 1
     if qualify_top is not None:
         protocol["qualify_top"] = qualify_top
+    if selection is not None:
+        protocol["selection"] = validate_selection(selection)
     limit = protocol.get("qualify_top", 0)
     if type(limit) is not int or not 0 <= limit <= 12:
         raise ValueError("qualify_top must be an integer from 0 to 12")
@@ -404,8 +409,7 @@ def load_protocol(path, auto=None, fixed=(), varied=(), qualify_top=None, *, ref
         raise ValueError("relativity must be nonrel, scalar or full")
     if "valence_electrons" in protocol:
         finite(protocol["valence_electrons"], "valence_electrons", positive=True)
-    if protocol.get("selection", "cost") not in ("cost", "accuracy"):
-        raise ValueError("selection must be cost or accuracy")
+    validate_selection(protocol.get("selection", "cost"))
     for key, default, maximum in (("repeats", 3, 20), ("timeout_seconds", 600, 86400)):
         value = protocol.get(key, default)
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
@@ -977,11 +981,14 @@ def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, che
 
 
 def pareto(results):
-    feasible = [r for r in results if r.get("training", {}).get("passes")]
-    objectives = lambda r: (r["training"]["cost_seconds"], r["training"]["worst_normalized_error"])
-    return [r["id"] for r in feasible if not any(
-        all(a <= b for a, b in zip(objectives(other), objectives(r))) and
-        any(a < b for a, b in zip(objectives(other), objectives(r))) for other in feasible)]
+    frontier = pareto_frontier(
+        results,
+        get_id=lambda r: r["id"],
+        get_error=lambda r: r["training"]["worst_normalized_error"],
+        get_cost=lambda r: r["training"]["cost_seconds"],
+        get_passes=lambda r: bool(r.get("training", {}).get("passes")),
+    )
+    return [r["id"] for r in frontier]
 
 
 def order_trials(trials, search):
@@ -1312,9 +1319,7 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
         # Stable feasible trials earn [0.5, 1]; other measured trials earn
         # less than 0.5. Failed generation or evaluation earns zero.
         error = assessment.get("worst_normalized_error")
-        reward = 0.0 if error is None else 0.49 / (1 + error)
-        if assessment.get("passes"):
-            reward = 1 - 0.5 * error
+        reward = trial_reward(assessment.get("passes"), error)
         rewards[arm].append(reward)
         observed[arm].append((candidate, reward))
         costs[arm].append(max(0.001, trial["trial_cpu_seconds"] + trial.get("prior_interrupted_cpu_seconds", 0)))
@@ -1572,8 +1577,11 @@ def progress(report):
             "active": checkpoint.get("active"),
             "completed_trials": completed_trials,
             "attempts": checkpoint.get("scheduler", {}).get("attempts", completed_trials),
+            "selection_objective": report.get("selection_objective", "accuracy"),
             "recommended": recs,
             "material_recommendations": report.get("material_recommendations"),
+            "overall_material_recommendation": report.get("overall_material_recommendation"),
+            "pareto": report.get("pareto"),
             "native_finalists": report.get("native_finalists", []),
             "resource_accounting": report.get("resource_accounting"),
             "arms": [
@@ -1608,10 +1616,15 @@ def save_report(path, report):
     write_json(path, report)
 
 
-def rank_trial(item, assessment, objective):
-    error, cost = assessment["worst_normalized_error"], assessment["cost_seconds"]
-    primary = (error, cost) if objective == "accuracy" else (cost, error)
-    return (*primary, item["id"])
+def rank_trial(item, assessment, objective, *, on_frontier=True, scale=None):
+    return rank_tuple(
+        assessment["worst_normalized_error"],
+        assessment["cost_seconds"],
+        objective,
+        item["id"],
+        on_frontier=on_frontier,
+        scale=scale,
+    )
 
 
 def recommend(report, candidate_id, scope):
@@ -1731,7 +1744,20 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
     report["pareto"] = pareto(results)
     feasible = [item for item in results if item.get("training", {}).get("passes")]
     if feasible:
-        feasible.sort(key=lambda item: rank_trial(item, item["training"], report["selection_objective"]))
+        ranked = rank_candidates(
+            feasible,
+            report["selection_objective"],
+            get_id=lambda item: item["id"],
+            get_error=lambda item: item["training"]["worst_normalized_error"],
+            get_cost=lambda item: item["training"]["cost_seconds"],
+        )
+        feasible = ranked["ranked"]
+        report["pareto_domain"] = {
+            "selection_objective": report["selection_objective"],
+            "frontier_ids": ranked["frontier_ids"],
+            "utopia_scale": ranked["utopia_scale"],
+            "note": "Comparable training candidates for the declared element, XC, relativity, and QE settings.",
+        }
         winner = feasible[0]
         report["selected"] = winner["id"]
         arm = (winner["candidate"]["engine"], winner["candidate"]["family"])
@@ -1829,8 +1855,13 @@ def run_heldout(protocol, output, report, pw, env, check_stop):
         qualified = [entry for entry in pool["results"] if entry["qualified"]]
         if qualified:
             if pool["locked"] is None:
-                pool["locked"] = min(qualified, key=lambda entry: rank_trial(
-                    entry, entry["test"], report["selection_objective"]))["id"]
+                pool["locked"] = rank_candidates(
+                    qualified,
+                    report["selection_objective"],
+                    get_id=lambda entry: entry["id"],
+                    get_error=lambda entry: entry["test"]["worst_normalized_error"],
+                    get_cost=lambda entry: entry["test"]["cost_seconds"],
+                )["ranked"][0]["id"]
                 save_report(output / "report.json", report)
             if independent:
                 if pool["audit"] is None:
@@ -1887,7 +1918,14 @@ def design_run(args, output, check_stop):
             raise ValueError("output must be a new or empty directory; existing runs are never removed")
         protocol_path = args.protocol.resolve(strict=True)
         original = protocol_path.read_bytes()
-        protocol = load_protocol(protocol_path, args.auto_settings, args.fixed_native, args.vary_native, args.qualify_top)
+        protocol = load_protocol(
+            protocol_path,
+            args.auto_settings,
+            args.fixed_native,
+            args.vary_native,
+            args.qualify_top,
+            selection=getattr(args, "selection", None),
+        )
         if args.expect and tuple(args.expect) != (protocol["element"], protocol["xc"], protocol["relativity"]):
             raise ValueError("reference protocol must match the selected element, XC and relativity")
         if protocol_path.read_bytes() != original:
@@ -2088,6 +2126,8 @@ def main(argv=None):
     parser.add_argument("--transfer-exact", action="store_true", help="map resolved NC radius scales onto recipient-native decks for --auto")
     parser.add_argument("--transfer-native", action="store_true", help="transfer resolved controls between compatible native QE generator/formulation pairs")
     parser.add_argument("--qualify-top", type=int, help="evaluate up to N training finalists plus stock and recommend a qualified result")
+    parser.add_argument("--selection", choices=("cost", "accuracy", "pareto"),
+                        help="ranking objective for feasible candidates: cost, accuracy, or pareto tradeoff")
     parser.add_argument("--consumer", help="consumer override for non-UPF native search (e.g. abinit, cp2k, openmx, or gth=cp2k)")
     parser.add_argument("--pao-dir", type=Path, help="OpenMX PAO basis directory for --consumer openmx")
     parser.add_argument("--cp2k-basis", type=Path, help="CP2K basis file for --consumer cp2k")
@@ -2175,7 +2215,7 @@ def main(argv=None):
     if args.auto_probes or args.target:
         auto_settings["auto_probes"] = True
     has_overrides = args.fixed_native or args.vary_native
-    if (args.auto or auto_settings or has_overrides or args.expect or args.qualify_top is not None) and not needs_protocol:
+    if (args.auto or auto_settings or has_overrides or args.expect or args.qualify_top is not None or args.selection is not None) and not needs_protocol:
         parser.error("automatic discovery and reference checks apply only to a new run or plan")
     if (auto_settings or has_overrides) and not (args.auto or args.native_screen):
         parser.error("automatic discovery options require --auto")

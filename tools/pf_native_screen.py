@@ -21,6 +21,9 @@ from pf_joint_search import (
 from pf_cutoff_reference import measure, upf_identity
 import pf_consumer as consumer_adapter
 import pf_material_search as material
+from pf_search_policy import (
+    candidate_cost, pareto_cohorts, rank_tuple, resolution_stop_reason, validate_selection,
+)
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
 BIN_ENV = {"ld1": "LD1_BIN", "oncvpsp": "ONCVPSP_BIN", "uspp": "USPP_BIN", "fhi98pp": "FHI98PP_BIN",
@@ -443,11 +446,77 @@ def _exit_code(report):
     arms = report["arms"]
     if report.get("joint_search"):
         if report.get("material_reference"):
-            return 0 if report.get("material_recommendations") else 2
+            return 0 if (report.get("material_recommendations") or report.get("overall_material_recommendation")) else 2
         selected = report.get("recommendations") or []
         finalists = report.get("native_finalists") or []
         return 0 if selected or finalists else 2
     return 0 if any(row["status"] == "generated" for arm in arms for row in arm["trials"]) else 2
+
+
+def _pareto_summary(arms, selection):
+    records = []
+    for arm in arms:
+        for row in arm.get("trials", []):
+            if row.get("status") != "generated" or not row.get("valence_compatible", True):
+                continue
+            mt = row.get("material_training")
+            cc = row.get("cutoff_comparison")
+            if isinstance(mt, dict) and mt.get("resolved"):
+                records.append({
+                    "id": row["id"],
+                    "engine": arm["engine"],
+                    "family": arm["family"],
+                    "valence_electrons": row.get("valence_electrons"),
+                    "consumer": mt.get("consumer") or "qe",
+                    "format": mt.get("format") or arm["format"],
+                    "passes": bool(mt.get("passes")),
+                    "error": mt.get("error"),
+                    "cost_seconds": candidate_cost(row, mt),
+                    "metric": "material reference error",
+                    "scope": "all-electron material benchmark",
+                    "comparator_mode": "material_reference",
+                    "options": row.get("options"),
+                })
+            elif isinstance(cc, dict) and cc.get("resolved"):
+                records.append({
+                    "id": row["id"],
+                    "engine": arm["engine"],
+                    "family": arm["family"],
+                    "valence_electrons": cc.get("valence_electrons", row.get("valence_electrons")),
+                    "consumer": "qe",
+                    "format": arm["format"],
+                    "passes": bool(cc.get("passes")),
+                    "error": cc.get("error_Ry_atom"),
+                    "cost_seconds": candidate_cost(row, cc),
+                    "metric": "QE cutoff error",
+                    "scope": cc.get("scope"),
+                    "comparator_mode": "cutoff",
+                    "options": row.get("options"),
+                })
+            elif arm["engine"] == "gth" and row.get("native", {}).get("transferability") in ("excellent", "good"):
+                val = row.get("native", {}).get("max_dE_Ry")
+                if val is not None:
+                    try:
+                        err = numeric(val)
+                    except (ValueError, TypeError):
+                        err = None
+                    if err is not None:
+                        records.append({
+                            "id": row["id"],
+                            "engine": arm["engine"],
+                            "family": arm["family"],
+                            "valence_electrons": row.get("valence_electrons"),
+                            "consumer": "native",
+                            "format": arm["format"],
+                            "passes": True,
+                            "error": err,
+                            "cost_seconds": candidate_cost(row),
+                            "metric": "GTH occupied-state fit residual",
+                            "scope": "GTH atomic fit residual",
+                            "comparator_mode": "native",
+                            "options": row.get("options"),
+                        })
+    return pareto_cohorts(records, selection=selection)
 
 
 def run(design, args, output, settings, check_stop):
@@ -477,6 +546,7 @@ def run(design, args, output, settings, check_stop):
         budget = report["limits"].get("training_wall_hours")
         patience = (report.get("plateau_policy") or {}).get("minimum_comparable_trials_per_arm", 1)
         tolerance = (report.get("plateau_policy") or {}).get("tolerance_fraction", .01)
+        selection = validate_selection(report.get("selection_objective"), default="accuracy")
         no_transfer = not report.get("transfer_enabled", True)
         solver_info = report.get("solver")
         pw = solver_info["path"] if solver_info else None
@@ -564,8 +634,10 @@ def run(design, args, output, settings, check_stop):
         limit = settings.get("max_trials", 600 if args.optimize else None)
         if limit is not None and limit < len(arms):
             raise ValueError("max-trials must allow one stock run per included engine/formulation")
+        selection = validate_selection(getattr(args, "selection", None), default="accuracy")
         report = {"version": 1, "mode": "native-screen", "target": target, "arms": arms,
                   "excluded": refused, "scope": "native atomic diagnostics within each engine/formulation",
+                  "selection_objective": selection,
                   "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint,
                   "native_inputs": native_inputs}
         if joint:
@@ -676,7 +748,7 @@ def run(design, args, output, settings, check_stop):
                 variant, binary_label = options.popleft()
             else:
                 choice = next_trial(arm, arms, spaces, transfer=not no_transfer,
-                                    tolerance=tolerance, patience=patience)
+                                    tolerance=tolerance, patience=patience, selection=selection)
                 if choice is None:
                     if not no_transfer:
                         parked.append((arm, options))
@@ -908,9 +980,24 @@ def run(design, args, output, settings, check_stop):
                     if status["state"] in ("waiting for stock", "searching"):
                         status["stopped_by"] = report["stop_reason"]
                         status["state"] = "budget limited"
+                        sweeps = status.get("sweeps") or []
+                        status["resolution_stop"] = resolution_stop_reason(
+                            state="budget limited",
+                            anchor_id=status.get("center"),
+                            final_step=status.get("step"),
+                            sweeps=sweeps,
+                            axes=spaces.get((arm["engine"], arm["family"]), {}),
+                            center_score=None,
+                            tolerance=tolerance,
+                            patience=patience,
+                            evidence_count=0,
+                            comparable_neighbors=sweeps[-1]["comparable"] if sweeps else 0,
+                            total_neighbors=sweeps[-1]["neighbors"] if sweeps else 0,
+                            stopped_by=report["stop_reason"],
+                        )
                     if arm["trials"]:
                         stock = arm["trials"][0]
-                        best = best_measured(arm, tolerance)
+                        best = best_measured(arm, tolerance, selection=selection)
                         if best:
                             status.update(best_measured=best["id"], output=best["output"], options=best["options"],
                                           comparison_to_stock=recipient_result(arm["engine"], stock, stock, best, tolerance))
@@ -921,9 +1008,13 @@ def run(design, args, output, settings, check_stop):
 
         if checkpoint["phase"] == "qualifying":
             save_qual = lambda: save_checkpoint(touch_training_clock=False)
-            recommend(design, output, target, arms, report, pw, env, check_stop, save_fn=save_qual)
+            recommend(design, output, target, arms, report, pw, env, check_stop, save_fn=save_qual, selection=selection)
             if protocol:
-                material.qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance, save_fn=save_qual)
+                material.qualify(
+                    design, protocol, output, arms, report, pw, env, check_stop, tolerance,
+                    save_fn=save_qual, selection=selection,
+                )
+            report["pareto"] = _pareto_summary(arms, selection)
             checkpoint["phase"] = "complete"
             checkpoint["paused"] = False
             checkpoint["active"] = None
@@ -943,6 +1034,8 @@ def run(design, args, output, settings, check_stop):
         if protocol:
             for candidate in report["material_recommendations"]:
                 print(f"Recommended after independent material audit: {output / candidate['output']}")
+            if overall := report.get("overall_material_recommendation"):
+                print(f"Overall material selection ({selection}): {overall['engine']}/{overall['family']} {output / overall['output']}")
             if not report["material_recommendations"]:
                 print("No locked candidate passed an independent material audit.")
         selected = report["recommendations"]
@@ -980,20 +1073,26 @@ def recipient_result(engine, stock, parent, row, tolerance=.01):
             "reduction_percent": 100 * difference / a[1] if a[1] else None}
 
 
-def recommendation_order(trial, arm):
+def recommendation_order(trial, arm, selection="accuracy"):
     stock = arm["trials"][0]
     measured = trial["cutoff_comparison"]
     baseline = stock.get("cutoff_comparison", {})
     error = measured["error_Ry_atom"]
+    cost = candidate_cost(trial, measured)
     if (trial is not stock and baseline.get("passes")
             and baseline["valence_electrons"] == measured["valence_electrons"]
             and error < baseline["error_Ry_atom"]
             and recipient_result(arm["engine"], stock, stock, trial)["status"] != "improved"):
-        return baseline["error_Ry_atom"], 1
-    return error, 0
+        if selection == "accuracy":
+            return baseline["error_Ry_atom"], 1
+        return rank_tuple(baseline["error_Ry_atom"], cost, selection, trial.get("id", ""))
+    if selection == "accuracy":
+        return error, 0
+    return rank_tuple(error, cost, selection, trial.get("id", ""))
 
 
-def recommend(design, output, target, arms, report, pw, env, check_stop, *, save_fn=None):
+def recommend(design, output, target, arms, report, pw, env, check_stop, *, save_fn=None, selection="accuracy"):
+    validate_selection(selection)
     save = save_fn or (lambda: design.write_json(output / "native-screen.json", report))
     cohorts = {}
     qual_rows = report.setdefault("qualification", [])
@@ -1023,7 +1122,7 @@ def recommend(design, output, target, arms, report, pw, env, check_stop, *, save
     accounting = report.setdefault("resource_accounting", {}) if isinstance(checkpoint, dict) else {}
     recs = report["recommendations"] = []
     for (family, valence), candidates in sorted(cohorts.items()):
-        candidates.sort(key=lambda entry: recommendation_order(*entry))
+        candidates.sort(key=lambda entry: recommendation_order(*entry, selection=selection))
         for trial, arm in candidates[:3]:
             key = (family, arm["engine"], trial["id"])
             if key in done_keys:

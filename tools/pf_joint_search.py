@@ -6,6 +6,9 @@ import re
 
 from pf_native_diagnostics import atomic_comparison, matched_atomic_score
 from pf_control_transfer import map_value, routes
+from pf_search_policy import (
+    candidate_cost, rank_candidates, rank_tuple, resolution_stop_reason, validate_selection,
+)
 
 
 CHANNELS = "spdf"
@@ -429,7 +432,33 @@ def proposals(axes, incumbent, step=1.0, *, single_first=False, coupling="all"):
     changes = [(key, axes[key].neighbours(incumbent.get(key, axes[key].baseline), step))
                for key in axes]
     changes = [(key, values) for key, values in changes if values]
-    singles = ({**incumbent, key: value} for key, values in changes for value in values)
+    seen = set()
+
+    def unique(item):
+        token = tuple((k, tuple(v) if isinstance(v, list) else v) for k, v in sorted(item.items()))
+        if token in seen:
+            return False
+        seen.add(token)
+        return True
+
+    def corners(first_key, first_vals, second_key, second_vals):
+        pairs = (
+            (first_vals[0], second_vals[-1]),
+            (first_vals[-1], second_vals[0]),
+            (first_vals[0], second_vals[0]),
+            (first_vals[-1], second_vals[-1]),
+        )
+        for a_val, b_val in pairs:
+            candidate = {**incumbent, first_key: a_val, second_key: b_val}
+            if unique(candidate):
+                yield candidate
+
+    singles = [
+        candidate
+        for key, values in changes
+        for value in values
+        if unique(candidate := {**incumbent, key: value})
+    ]
     if single_first:
         yield from singles
         if coupling == "none":
@@ -437,15 +466,14 @@ def proposals(axes, incumbent, step=1.0, *, single_first=False, coupling="all"):
     for i, (key, values) in enumerate(changes):
         if len(changes) > 1:
             second, options = changes[(i + 1) % len(changes)]
-            yield {**incumbent, key: values[0], second: options[-1]}
-            yield {**incumbent, key: values[-1], second: options[0]}
+            yield from corners(key, values, second, options)
     if not single_first:
         yield from singles
     if coupling != "all":
         return
-    # Couple non-neighbour axes in later trials without a Cartesian explosion.
+    # Couple non-neighbour axes with both opposite-sign and same-sign corners.
     for (a, av), (b, bv) in combinations(changes, 2):
-        yield {**incumbent, a: av[0], b: bv[-1]}
+        yield from corners(a, av, b, bv)
 
 
 def valid_proposals(axes, candidates, fixed=None):
@@ -498,7 +526,7 @@ def record_key(options):
     return tuple((key, tuple(value) if isinstance(value, list) else value) for key, value in sorted(options.items()))
 
 
-def mapped_proposals(arm, arms, spaces, anchor, tolerance):
+def mapped_proposals(arm, arms, spaces, anchor, tolerance, *, selection="accuracy"):
     if not anchor:
         return []
     recipient = arm["trials"][0]
@@ -512,7 +540,7 @@ def mapped_proposals(arm, arms, spaces, anchor, tolerance):
         key = (donor["engine"], donor["family"])
         if key[0] == target[0] or not donor["trials"]:
             continue
-        best = best_measured(donor, tolerance)
+        best = best_measured(donor, tolerance, selection=selection)
         stock = donor["trials"][0]
         if not best or trial_valence(best) != charge or trial_valence(stock) != charge:
             continue
@@ -579,30 +607,48 @@ def resolved_score(engine, baseline, row):
     return score if score and math.isfinite(score[1]) and score[1] >= 0 else None
 
 
-def refine_neighborhood(arm, axes, anchor, trials, tolerance, patience):
+def _row_uncertainty(row):
+    if "material_training" in row:
+        return float(row["material_training"].get("drift") or 0.0)
+    if "cutoff_comparison" in row:
+        return float(row["cutoff_comparison"].get("drift_Ry_atom") or 0.0)
+    return 0.0
+
+
+def refine_neighborhood(arm, axes, anchor, trials, tolerance, patience, *, selection="accuracy"):
     """Evaluate both directions around a frozen center before moving or refining."""
+    validate_selection(selection)
     steps = (1.0, .5, .25, .125)
     status = arm.setdefault("optimization", {"state": "searching", "sweeps": [], "level": 0})
     fixed = arm.get("fixed_options")
     baseline = trials[0]
     engine = arm["engine"]
     if not axes:
-        status["state"] = "catalogue unavailable" if arm.get("search_space_error") else "no tunable controls"
+        state = "catalogue unavailable" if arm.get("search_space_error") else "no tunable controls"
+        status["state"] = state
+        status["resolution_stop"] = resolution_stop_reason(
+            state=state, anchor_id=baseline.get("id"), final_step=None, sweeps=status["sweeps"],
+            axes=axes, center_score=None, tolerance=tolerance, patience=patience,
+            evidence_count=0, comparable_neighbors=0, total_neighbors=0,
+        )
         return None
     by_id = {row["id"]: row for row in trials}
     if status.get("center") in by_id:
         anchor = by_id[status["center"]]
     anchor = anchor or baseline
-    while status["level"] < len(steps):
-        level = status["level"]
-        step = steps[level]
+    center_score = resolved_score(engine, baseline, anchor)
+    last_neighbors = 0
+    last_comparable = 0
+
+    def evaluate_step(step, coupling):
+        nonlocal anchor, center_score, last_neighbors, last_comparable
         status.update(center=anchor["id"], step=step)
         binary = anchor["binary_variant"]
         values = {name: value for name, value in anchor.get("search_values", {}).items()
                   if name in axes and value != axes[name].baseline}
         history = {record_key(row["options"]): row for row in trials if row["binary_variant"] == binary}
         neighbors = {}
-        options = proposals(axes, values, step, single_first=True, coupling="adjacent" if level == 0 else "none")
+        options = proposals(axes, values, step, single_first=True, coupling=coupling)
         normalized = ({name: value for name, value in changes.items() if value != axes[name].baseline}
                       for changes in options)
         for encoded, changes in valid_proposals(axes, normalized, fixed):
@@ -624,27 +670,80 @@ def refine_neighborhood(arm, axes, anchor, trials, tolerance, patience):
                     (center_score is None or (score[0] == center_score[0] and trial_valence(row) == center_charge))]
         better = []
         for score, row in measured:
-            if center_score is None or (score[2] and not center_score[2]) or (
-                    score[2] == center_score[2] and center_score[1] - score[1] >
-                    comparison_allowance(score[0], anchor, row, center_score[1], tolerance)):
+            if center_score is None or (score[2] and not center_score[2]):
                 better.append((score, row))
+                continue
+            if score[2] == center_score[2]:
+                allowance = comparison_allowance(score[0], anchor, row, center_score[1], tolerance)
+                if center_score[1] - score[1] > allowance:
+                    better.append((score, row))
+                elif (selection in ("cost", "pareto") and score[2]
+                      and abs(center_score[1] - score[1]) <= allowance
+                      and candidate_cost(row) < candidate_cost(anchor)):
+                    better.append((score, row))
         status["sweeps"].append({"center": anchor["id"], "step": step, "neighbors": len(neighbors),
                                  "comparable": len(measured),
                                  "metric": center_score[0] if center_score else None})
+        last_neighbors, last_comparable = len(neighbors), len(measured)
         if better:
-            anchor = min(better, key=lambda item: (not item[0][2], item[0][1]))[1]
-            continue
-        status["level"] += 1
+            best_better = min(
+                better,
+                key=lambda item: (not item[0][2], *rank_tuple(item[0][1], candidate_cost(item[1]), selection, item[1]["id"])),
+            )
+            anchor = best_better[1]
+            status.update(center=anchor["id"], level=0)
+            return "recentered"
+        return None
+
+    while True:
+        while status["level"] < len(steps):
+            level = status["level"]
+            step = steps[level]
+            coupling = "all" if level == 0 else ("adjacent" if level == 1 and len(axes) > 1 else "none")
+            res = evaluate_step(step, coupling)
+            if isinstance(res, tuple):
+                return res
+            if res == "recentered":
+                continue
+            status["level"] += 1
+
+        # Coarse escape jump if refinement stalled around stock without improvement.
+        if anchor is baseline and not status.get("coarse_attempted"):
+            res = evaluate_step(2.0, "adjacent" if len(axes) > 1 else "none")
+            if isinstance(res, tuple):
+                return res
+            status["coarse_attempted"] = True
+            if res == "recentered":
+                continue
+        break
+
     evidence = {row["id"] for row in trials if row.get("decision", {}).get("kind") in ("adaptive", "transfer")
                 and (score := resolved_score(engine, baseline, row)) and center_score and score[0] == center_score[0]}
     # Discrete coordinates can have no new representable move at the final scale.
     last = next((sweep for sweep in reversed(status["sweeps"]) if sweep["neighbors"]), status["sweeps"][-1])
-    status["state"] = ("locally converged" if center_score and center_score[2] and len(evidence) >= patience
-                       and last["neighbors"] == last["comparable"] else "inconclusive")
+    state = ("locally converged" if center_score and center_score[2] and len(evidence) >= patience
+             and last["neighbors"] == last["comparable"] else "inconclusive")
+    status["state"] = state
+    status["resolution_stop"] = resolution_stop_reason(
+        state=state,
+        anchor_id=anchor["id"],
+        final_step=last.get("step", steps[-1]),
+        sweeps=status["sweeps"],
+        axes=axes,
+        center_score=center_score,
+        tolerance=tolerance,
+        patience=patience,
+        evidence_count=len(evidence),
+        comparable_neighbors=last["comparable"],
+        total_neighbors=last["neighbors"],
+        remaining_moves=0,
+        uncertainty=_row_uncertainty(anchor),
+    )
     return None
 
 
-def best_measured(arm, tolerance):
+def best_measured(arm, tolerance, selection="accuracy"):
+    validate_selection(selection)
     baseline = arm["trials"][0]
     engine = arm["engine"]
     stock_score = resolved_score(engine, baseline, baseline)
@@ -657,22 +756,39 @@ def best_measured(arm, tolerance):
             continue
         if stock_score and row is not baseline and (not score[2] or stock_score[2]):
             gain = stock_score[1] - score[1]
-            if gain <= comparison_allowance(score[0], baseline, row, stock_score[1], tolerance):
+            allowance = comparison_allowance(score[0], baseline, row, stock_score[1], tolerance)
+            if selection == "accuracy":
+                if gain <= allowance:
+                    continue
+            elif gain < -allowance:
+                continue
+            elif abs(gain) <= allowance and candidate_cost(row) >= candidate_cost(baseline):
                 continue
         contenders.append((score, row))
     if not contenders:
         return None
-    return min(contenders, key=lambda item: (not item[0][2], item[0][1]))[1]
+    feasible = [item for item in contenders if item[0][2]]
+    if feasible:
+        ranked = rank_candidates(
+            feasible,
+            selection,
+            get_id=lambda item: item[1]["id"],
+            get_error=lambda item: item[0][1],
+            get_cost=lambda item: candidate_cost(item[1]),
+        )
+        return ranked["ranked"][0][1]
+    return min(contenders, key=lambda item: (not item[0][2], item[0][1], candidate_cost(item[1]), item[1]["id"]))[1]
 
 
-def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1):
+def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, selection="accuracy"):
+    validate_selection(selection)
     key = (arm["engine"], arm["family"])
     axes = spaces[key]
     old = arm["trials"]
     center_id = arm.get("optimization", {}).get("center")
     anchor = next((row for row in old if row["id"] == center_id), None)
     if not anchor:
-        anchor = best_measured(arm, tolerance) or old[0]
+        anchor = best_measured(arm, tolerance, selection=selection) or old[0]
     binary = anchor["binary_variant"] if anchor else None
     fixed = arm.get("fixed_options")
     observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
@@ -680,13 +796,14 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1):
     status = arm.get("optimization", {})
     finished = status.get("state") in ("locally converged", "inconclusive")
     if transfer and len(old) >= 2 and (finished or len(old) % 2 == 0):
-        for donor in mapped_proposals(arm, arms, spaces, anchor, tolerance):
+        for donor in mapped_proposals(arm, arms, spaces, anchor, tolerance, selection=selection):
             for options, changes in valid_proposals(axes, [{**center, **donor["controls"]}], fixed):
                 if record_key(options) not in observed:
                     if finished:
                         status.update(state="searching", level=0)
+                        status.pop("resolution_stop", None)
                     return options, changes, {"kind": "transfer", "donor": donor, "parent": anchor["id"],
                                               "binary_variant": binary}
     if finished:
         return None
-    return refine_neighborhood(arm, axes, anchor, old, tolerance, patience)
+    return refine_neighborhood(arm, axes, anchor, old, tolerance, patience, selection=selection)

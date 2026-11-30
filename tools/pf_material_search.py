@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from pf_auto_reference import prepare
 import pf_consumer as consumer_adapter
+from pf_search_policy import candidate_cost, rank_candidates, validate_selection
 
 
 def prepare_reference(design, args, output, target, arms, settings):
@@ -222,7 +223,9 @@ def _run_qualify_step(design, protocol, arm, trial, output, pw, env, check_stop,
     return result
 
 
-def qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance, *, save_fn=None):
+def qualify(design, protocol, output, arms, report, pw, env, check_stop, tolerance, *,
+            save_fn=None, selection="accuracy"):
+    validate_selection(selection)
     save = save_fn or (lambda: design.write_json(output / "native-screen.json", report))
     results = report.setdefault("material_finalists", [])
     for arm in arms:
@@ -237,11 +240,26 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
                       and (not row["binary_variant"] or row.get("search_values") or row.get("same_native_inputs"))]
         if not candidates:
             continue
-        candidates.sort(key=lambda row: row["material_training"]["error"])
+        ranked_arm = rank_candidates(
+            candidates,
+            selection,
+            get_id=lambda row: row["id"],
+            get_error=lambda row: row["material_training"]["error"],
+            get_cost=lambda row: candidate_cost(row, row["material_training"]),
+        )["ranked"]
         if baseline.get("passes"):
-            candidates = [row for row in candidates if audit_difference(baseline, row["material_training"], tolerance)
-                          ["status"] == "improved"] + [stock]
-        shortlist = candidates[:3]
+            filtered = []
+            for row in ranked_arm:
+                if row is stock:
+                    continue
+                diff = audit_difference(baseline, row["material_training"], tolerance)
+                if diff["status"] == "improved":
+                    filtered.append(row)
+                elif selection in ("cost", "pareto") and diff["status"] == "unresolved":
+                    if candidate_cost(row, row["material_training"]) < candidate_cost(stock, baseline):
+                        filtered.append(row)
+            ranked_arm = filtered + [stock]
+        shortlist = ranked_arm[:3]
         if baseline.get("passes") and stock not in shortlist:
             shortlist.append(stock)
 
@@ -290,8 +308,35 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
         if not any(item["engine"] == row["engine"] and item["family"] == row["family"] for item in results):
             results.append(row)
         save()
-    # Rank the locked results by training, and only then expose the audit verdict.
+    # Rank the locked results using training evidence under the declared objective, then expose audited winners.
+    ranked_finalists = rank_candidates(
+        results,
+        selection,
+        get_id=lambda row: f"{row['engine']}:{row['family']}:{row['id']}",
+        get_error=lambda row: row["training"]["error"],
+        get_cost=lambda row: candidate_cost(row, row["training"]),
+    )["ranked"]
     cohorts = {}
-    for row in sorted(results, key=lambda row: row["training"]["error"]):
+    for row in ranked_finalists:
         cohorts.setdefault(row["family"], row)
     report["material_recommendations"] = [row for row in cohorts.values() if row["audit"]["passes"]]
+    if ranked_finalists and ranked_finalists[0]["audit"]["passes"]:
+        top = ranked_finalists[0]
+        consumers = sorted({r["training"].get("consumer") or "qe" for r in ranked_finalists})
+        families = sorted({r["family"] for r in ranked_finalists})
+        report["overall_material_recommendation"] = {
+            **top,
+            "selection_objective": selection,
+            "validity_domain": {
+                "scope": "cross-formulation" if len(families) > 1 else "single-formulation",
+                "formulations_compared": families,
+                "consumers_compared": consumers,
+                "comparator": "shared all-electron material reference",
+                "note": (
+                    "Selected before opening independent audits using gauge-invariant AE "
+                    "relative errors and configured DFT consumer execution cost."
+                ),
+            },
+        }
+    else:
+        report.pop("overall_material_recommendation", None)

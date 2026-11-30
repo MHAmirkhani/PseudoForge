@@ -1,6 +1,7 @@
 """Compare deformation-energy convergence with identical QE calculations."""
-import re
 import math
+import re
+import time
 from pathlib import Path
 
 from pf_joint_search import NUMBER, numeric
@@ -71,6 +72,7 @@ def measure(design, pw, target, family, potential, project, env, deadline, check
     folder = project / ("cutoff-audit" if audit else "cutoff-train")
     folder.mkdir()
     (folder / "candidate.UPF").symlink_to(potential)
+    started = time.monotonic()
     differences = []
     for wave in WAVES:
         energies = []
@@ -84,9 +86,11 @@ def measure(design, pw, target, family, potential, project, env, deadline, check
                            deadline=deadline, check_stop=check_stop)
             energies.append(design.parse_qe(log.read_text(), 1)["energy_Ry"])
         differences.append(energies[1] - energies[0])
+    cost_seconds = round(max(0.0, time.monotonic() - started), 4)
     error = abs(differences[0] - differences[2])
     drift = abs(differences[1] - differences[2])
     return {"scope": "cutoff convergence of a deformation energy", "structure": "bcc" if audit else "fcc",
             "valence_electrons": valence, "wave_cutoffs_Ry": list(WAVES),
             "deformation_energies_Ry_atom": differences, "error_Ry_atom": error, "drift_Ry_atom": drift,
+            "cost_seconds": cost_seconds,
             "resolved": drift <= DRIFT_LIMIT_RY, "passes": drift <= DRIFT_LIMIT_RY and error <= CUTOFF_ERROR_LIMIT_RY}
