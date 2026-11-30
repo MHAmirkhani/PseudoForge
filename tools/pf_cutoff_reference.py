@@ -9,6 +9,7 @@ from pf_joint_search import NUMBER, numeric
 WAVES = (30, 50, 75)
 DRIFT_LIMIT_RY = .001
 CUTOFF_ERROR_LIMIT_RY = .003
+UPF_FAMILIES = {"NC": "nc", "US": "us", "USPP": "us", "PAW": "paw"}
 
 
 def upf_identity(path, target, family):
@@ -19,11 +20,11 @@ def upf_identity(path, target, family):
     attributes, legacy = header[1], header[2] or ""
     field = lambda key: re.search(r"\b" + key + r"\s*=\s*['\"]([^'\"]+)['\"]", attributes)
     charge = field("z_valence") or re.search(r"(?im)^\s*(" + NUMBER + r")\s+Z valence", legacy)
-    pseudo = field("pseudo_type") or re.search(r"(?im)^\s*(NC|US|PAW)\s+.*pseudopotential", legacy)
+    pseudo = field("pseudo_type") or re.search(r"(?im)^\s*(NC|USPP|US|PAW)\s+.*pseudopotential", legacy)
     symbol = field("element") or re.search(r"(?im)^\s*([A-Z][a-z]?)\s+Element\b", legacy)
     if not charge or not pseudo or not symbol:
         raise ValueError("UPF header has no verifiable element, valence or formulation")
-    if symbol[1].strip().capitalize() != target["element"] or pseudo[1].strip().lower() != family:
+    if symbol[1].strip().capitalize() != target["element"] or UPF_FAMILIES.get(pseudo[1].strip().upper()) != family:
         raise ValueError("UPF output does not match the requested element or formulation")
     spin = field("has_so")
     full = spin[1].strip().lower() in ("t", "true", ".true.") if spin else "<PP_ADDINFO>" in content

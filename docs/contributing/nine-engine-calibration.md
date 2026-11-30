@@ -116,6 +116,24 @@ error. All six runs again recorded zero transfers. This eliminates
 the apparent policy difference in the first K panel under the tested
 scheduling conditions.
 
+## Matched ultrasoft starting decks
+
+QE `ld1` with PSlibrary and Vanderbilt USPP with GBRV generated
+scalar-PBE ultrasoft UPFs for Na and K with nine valence electrons, and
+for Ca, Sr and Ba with ten. Ca and Sr were regenerated from frozen copies
+of both libraries' native inputs. A direct 0.96 radius multiplier also
+generated a new UPF for both engines and both elements. The generators
+can choose different atomic reference occupations with the same valence
+electron count.
+
+QE and Vanderbilt write `USPP` in the UPF header. PseudoForge now
+recognizes that spelling in the automatic cutoff-reference search.
+The phase-split comparison uses the runner in
+`experiments/portfolio-release/semicore_policy.py`. Its three
+multi-engine policies share the same candidates and all policies receive
+five training attempts. Acceptance is the locked finalist passing a
+separate simple-cubic test against ACWF.
+
 ## Reproduction and publication
 
 The local evidence bundle contains native decks, pseudopotentials, build

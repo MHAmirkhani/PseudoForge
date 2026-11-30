@@ -62,3 +62,40 @@ records failures from incompatible starting recipes and candidates that
 failed the numerical or material gates. The primary outcome is passing
 the final audit. Interpret the results for the specified profiles and
 materials.
+
+## Matched ultrasoft semicore pilot
+
+`semicore_policy.py` uses two starting libraries, PSlibrary with QE
+`ld1` and GBRV with Vanderbilt USPP. It first builds both stock potentials,
+checks their UPF formulation, element, spin–orbit flag and valence count,
+then regenerates each from its archived native deck. The Ca, Sr and Ba
+tasks require ten valence electrons. Na and K are selectable nine-electron
+tasks. The protocol uses scalar PBE throughout.
+
+Every policy has five training attempts. The fixed-engine policy searches
+only `ld1`. Uniform allocation and both adaptive policies share the same
+ten candidates, comprising two stock decks and four radius scales per
+engine. The donor-enabled policy can move an existing recipient trial
+earlier when the measured donor effect clears the numerical gate. The
+cap applies to trial count. The runner records CPU and active wall time
+separately and schedules policies on distinct physical cores when topology
+information is available.
+
+BCC compression trains each policy, FCC qualifies the shortlist, and
+simple-cubic compression audits the locked finalist. The all-electron
+reference and 5 meV/atom error and 1 meV/atom drift limits are shared with
+the earlier pilot. This test isolates radius-priority transfer in one
+formulation.
+
+```sh
+python3 experiments/portfolio-release/semicore_policy.py semicore --pw /path/to/pw.x --prepare \
+  --element Ca --element Sr --seed 37 --seed 73
+sha256sum semicore/lock.json
+python3 experiments/portfolio-release/semicore_policy.py semicore --pw /path/to/pw.x --jobs 6
+python3 experiments/portfolio-release/semicore_policy.py semicore --status
+python3 experiments/portfolio-release/semicore_policy.py semicore --verify
+```
+
+Keep `lock.json`, `inputs/`, `preflight/`, `runs/` and `summary.json`
+together for offline replay. Replay checks the frozen fields, trial count,
+allocation history and recorded QE energies and potential fingerprints.
