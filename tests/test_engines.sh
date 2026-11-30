@@ -33,9 +33,24 @@ section() { printf '\n%s== %s%s\n' "$DIM" "$1" "$RESET"; }
 
 engine_installed() { "$PSM" engines path "$1" >/dev/null 2>&1; }
 
+resolve_pw() {
+    if [ -n "${PW_BIN:-}" ] && [ -x "$PW_BIN" ]; then
+        printf '%s\n' "$PW_BIN"
+    elif [ -x "${HOME}/.pseudoforge/bin/pw.x" ]; then
+        printf '%s\n' "${HOME}/.pseudoforge/bin/pw.x"
+    elif [ -x /opt/espresso/7.6/pw.x ]; then
+        printf '%s\n' /opt/espresso/7.6/pw.x
+    elif command -v pw.x >/dev/null 2>&1; then
+        command -v pw.x
+    else
+        return 1
+    fi
+}
+
 # pw_loads <upf> <ecutwfc> <ecutrho> -- does pw.x actually accept this file?
 pw_loads() {
-    local upf=$1 wfc=$2 rho=$3 el dir=$TMP/pw
+    local upf=$1 wfc=$2 rho=$3 el dir=$TMP/pw pw_bin
+    pw_bin=$(resolve_pw) || return 1
     el=$(basename "$upf" | cut -d. -f1)
     mkdir -p "$dir/out"
     cp -f "$upf" "$dir/" || return 1
@@ -58,12 +73,12 @@ ATOMIC_POSITIONS alat
 K_POINTS automatic
  4 4 4 0 0 0
 PWEOF
-    ( cd "$dir" && OMP_NUM_THREADS=1 timeout 900 "${PW_BIN:-/opt/espresso/7.6/pw.x}" \
-        -in t.in > t.out 2>&1 )
+    ( cd "$dir" && OMP_NUM_THREADS=1 timeout 900 "$pw_bin" \
+        -in t.in < /dev/null > t.out 2>&1 )
     grep -q '^!' "$dir/t.out"
 }
 
-have_pw() { [ -x "${PW_BIN:-/opt/espresso/7.6/pw.x}" ]; }
+have_pw() { resolve_pw >/dev/null 2>&1; }
 
 # ---------------------------------------------------------------------------
 section "engine registry"
@@ -77,7 +92,7 @@ if ! engine_installed oncvpsp; then
     skip_ "ONCVPSP not installed (pseudoforge engines build oncvpsp)"
 else
     out=$TMP/onc
-    "$PSM" generate -e Si,Cu -t nc --engine oncvpsp -x pbe -o "$out" -j 2 --no-test -q \
+    "$PSM" generate -e Si,Cu -t nc --engine oncvpsp -p sg15 -x pbe -o "$out" -j 2 --no-test -q \
         >"$TMP/onc.log" 2>&1
     for el in Si Cu; do
         f=$out/pseudos/$el.pbe-oncv.UPF
@@ -110,8 +125,8 @@ if ! engine_installed uspp; then
     skip_ "USPP not installed (pseudoforge engines build uspp)"
 else
     out=$TMP/usp
-    "$PSM" generate -e Si -t us --engine uspp -x pz -o "$out" --no-test -q >"$TMP/usp.log" 2>&1
-    f=$out/pseudos/Si.pz-uspp.UPF
+    "$PSM" generate -e Si -t us --engine uspp -p gbrv -x pbe -o "$out" --no-test -q >"$TMP/usp.log" 2>&1
+    f=$out/pseudos/Si.pbe-uspp.UPF
     if [ -s "$f" ]; then
         ok_ "Si generated and converted to UPF"
         grep -q '</UPF>' "$f" && ok_ "UPF is complete" || bad_ "UPF is complete"
@@ -141,19 +156,21 @@ if ! engine_installed fhi98pp; then
     skip_ "fhi98PP not installed (pseudoforge engines build fhi98pp)"
 else
     out=$TMP/fhi
-    "$PSM" generate -e Si -t nc --engine fhi98pp -x pbe -o "$out" --no-test -q >"$TMP/fhi.log" 2>&1
-    # The engine runs; whether a UPF appears depends on the QE version, because
-    # QE 7.x dropped .cpi/.fhi from its format dispatch.  Either outcome is a
-    # pass, as long as pseudoforge keeps the native file and says which happened.
-    if [ -s "$out/pseudos/Si.pbe-fhi.UPF" ]; then
-        ok_ "Si generated and converted to UPF"
-    elif [ -s "$out/pseudos/native/Si.cpi" ]; then
-        ok_ "Si generated as .cpi and kept (QE cannot convert FHI files)"
-        msg=$(awk -F'\t' '$1 == "Si" { print $11 }' "$out/state.tsv" 2>/dev/null)
-        case $msg in
-            *"cannot convert FHI"*) ok_ "the reason is reported accurately" ;;
-            *) bad_ "the reason is reported accurately" "got '$msg'" ;;
-        esac
+    "$PSM" generate -e Si -t nc --engine fhi98pp -p fhi -x pw -o "$out" --no-test -q >"$TMP/fhi.log" 2>&1
+    # fhi98PP emits native .cpi files rather than UPF; verify both native
+    # generation/validation and the explicit UPF format refusal guard.
+    if [ -s "$out/pseudos/Si.cpi" ]; then
+        ok_ "Si generated as .cpi and kept"
+        "$PSM" validate "$out/pseudos/Si.cpi" >/dev/null 2>&1 \
+            && ok_ "Si .cpi passes integrity validation" \
+            || bad_ "Si .cpi passes integrity validation"
+        upf_msg=$("$PSM" generate -e Si -t nc --engine fhi98pp -p fhi -x pw --format upf -o "$TMP/fhi-upf" --no-test -q 2>&1)
+        rc_upf=$?
+        if [ "$rc_upf" -ne 0 ] && printf '%s' "$upf_msg" | grep -q "cannot write 'upf'"; then
+            ok_ "fhi98PP UPF request rejected cleanly"
+        else
+            bad_ "fhi98PP UPF request rejected cleanly" "rc=$rc_upf got '$upf_msg'"
+        fi
     else
         bad_ "Si produced something" "see $TMP/fhi.log"
     fi
