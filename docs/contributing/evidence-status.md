@@ -236,6 +236,50 @@ inputs. The benchmark recipes stay identified by their own evidence.
 
 ---
 
+## Prospective cross-engine and multi-consumer verification
+
+Following `4f3ed1b`, three additional engineering and benchmark phases executed
+on matched binaries and element-disjoint solid targets (`Sc`, `Ag`, `GaSb`;
+zero intersection with all prior development elements):
+
+1. **Non-UPF consumer adapter and checkpointing (`pf_consumer.py`, `pf_native_screen.py`)**:
+   - Native optimization executed directly against live ABINIT (`fhi98pp/cpi`
+     and `gth/gth`, with numerical convergence drift on Si FCC `k=6/8` caught
+     explicitly as `unconverged_numerical_drift`) and live OpenMX (`adpack/vps`
+     He passing qualification at error `0.0205`, drift `0.000126`).
+   - Interrupted `--optimize` runs cleanly persisted `.attempts/` and
+     resumed bit-for-bit after `SIGTERM`.
+2. **Cohort-stratified Pareto selection and source rebuilds (`pf_search_policy.py`)**:
+   - Native/cutoff scores are ranked only within matched `(family, valence,
+     consumer, comparator_mode)` cohorts (`sc-multival-*` cleanly separated
+     `Sc Z=3` and `Z=11` cohorts; `opium/nc` cut `Z=3` cutoff error by `42.40%`).
+   - Isolated `--rebuild-variant` execution reproduced identical binaries/outputs
+     for `adpack` (`He/full`, `probe-05` `67.20%` lower integrated log-derivative
+     error) and `opium` (`Si`, `probe-03` `-4.19%`), alongside `-O2` vs `-O3`
+     panels across eight engines.
+3. **Prospective element-disjoint campaign (`Sc`, `Ag`, `GaSb` — 41 completed runs)**:
+   - **Pre-screening abstentions preserved honestly**: `B`, `As`, `Cr (sc)`, `Mo`,
+     `Nb`, `Ga`, `Rb`, `Cs`, `Ar`, `GaBr` (PySCF), scalar transition-metal `adpack`,
+     `Ag atompaw` (`drift = 1.875 > 1.0`), and `Ag fhi98pp/gth` (ABINIT SCF
+     non-convergence) were excluded or recorded as failures prior to locked runs.
+   - **Cross-formulation transfer verified alongside negative outcomes**: On Elk
+     10.4.9 all-electron `GaSb` (`zb-eos` train, `zb-dp` force test, `rs-eos` audit),
+     `opium/nc` improved `-24.65%` (`6.92 -> 5.21 meV/atom`). Transferring that `-10%`
+     d-channel hypothesis (`d:1.764 bohr`) from `opium/nc` to `atompaw/paw` cut
+     `atompaw` error by **`49.50%`** (`24.97 -> 12.61 meV/atom`, `probe-02`) at 10
+     and 18 trials; extending both `GaSb` adaptive runs to 18 trials confirmed the
+     non-transfer control reached the same radius (`probe-05`) only at its 6th
+     `atompaw` trial (trial 16 overall, a **`3x` AtomPAW speedup**), and a
+     25-trial `atompaw` budget exercised coupled `p`/`s` proposals while keeping
+     `probe-05` at `12.61 meV/atom`. Reverse `atompaw/paw -> oncvpsp/nc` transfer
+     failed ONCVPSP generation and remained logged. None of the fixed-budget Wave 1–3
+     runs reached the strict `< 5 meV/atom` qualification gate (`no_verified_candidate`),
+     while `Ag ld1/nc` (`fcc` drift `0.2256 > 0.20`) was cleanly rejected by the
+     numerical stability gate across both `--optimize` and `--auto` (blocking invalid
+     transfer `tr=0` across both seeds vs `tr=1` when converged in `Sc`).
+
+---
+
 ## 1. Subsystem Evidence Matrix (All Nine Engines)
 
 Claims regarding pseudopotential quality and validation are strictly categorized by the **L1–L6 Evidence Ladder**:
@@ -355,7 +399,8 @@ Under strict pre-registration rules, **any geometry or chemical system evaluated
 4. **Silane ($SiH_4$)** (displaced molecular training geometry).
 5. **Silanone ($H_2SiO$)** (displaced molecular holdout geometry evaluated in pilot and diagnosis).
 
-Ge diamond, the C and Al structures in the frozen policy comparison, and
-the Li and Mg phase panels also belong to calibration for later studies.
+Ge diamond, the C and Al structures in the frozen policy comparison,
+the Li and Mg phase panels, and the prospective `Sc`, `Ag`, and `GaSb`
+blocks belong to calibration for any subsequent studies.
 A new L6 claim needs previously unexamined families and phase-matched
 reference data.

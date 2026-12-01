@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Multi-seed equal-budget \texttt{--auto} ablations across element-disjoint blocks (all 18 completed runs; Trials shows attempted/cap and converged count in parentheses; ratio is worst normalized error against the 5~meV/atom gate).}
+\label{tab:phased_auto}
+\begin{tabular}{lllllll}
+\toprule
+Block & Seed & Policy & Trials & Xfer & Best converged (ratio) & Outcome \\
+\midrule
+Sc & 37 & Uniform & 8/8 (6) & -- & opium-nc-stock (2.661) & Unqual. \\
+Sc & 37 & Adaptive & 8/8 (6) & -- & opium-nc-stock (2.661) & Unqual. \\
+Sc & 37 & Adap.+xfer & 8/8 (6) & 1 & opium-nc-stock (2.661) & Unqual. \\
+Sc & 73 & Uniform & 8/8 (6) & -- & opium-nc-stock (2.661) & Unqual. \\
+Sc & 73 & Adaptive & 8/8 (5) & -- & opium-nc-stock (2.661) & Unqual. \\
+Sc & 73 & Adap.+xfer & 8/8 (5) & 1 & opium-nc-stock (2.661) & Unqual. \\
+Ag & 37 & Uniform & 6/6 (3) & -- & opium-nc-p01 (20.358) & Unqual. \\
+Ag & 37 & Adaptive & 6/6 (3) & -- & opium-nc-p01 (20.358) & Unqual. \\
+Ag & 37 & Adap.+xfer & 6/6 (3) & 0 & opium-nc-p01 (20.358) & Unqual. \\
+Ag & 73 & Uniform & 6/6 (3) & -- & opium-nc-p01 (20.358) & Unqual. \\
+Ag & 73 & Adaptive & 6/6 (3) & -- & opium-nc-p01 (20.358) & Unqual. \\
+Ag & 73 & Adap.+xfer & 6/6 (3) & 0 & opium-nc-p01 (20.358) & Unqual. \\
+GaSb & 37 & Uniform & 8/8 (7) & -- & oncvpsp-nc-p24 (1.193) & Unqual. \\
+GaSb & 37 & Adaptive & 8/8 (7) & -- & oncvpsp-nc-p24 (1.193) & Unqual. \\
+GaSb & 37 & Adap.+xfer & 8/8 (7) & 0 & oncvpsp-nc-p24 (1.193) & Unqual. \\
+GaSb & 73 & Uniform & 8/8 (6) & -- & oncvpsp-nc-stock (1.203) & Unqual. \\
+GaSb & 73 & Adaptive & 8/8 (6) & -- & oncvpsp-nc-stock (1.203) & Unqual. \\
+GaSb & 73 & Adap.+xfer & 8/8 (6) & 0 & oncvpsp-nc-stock (1.203) & Unqual. \\
+\bottomrule
+\end{tabular}
+\end{table}

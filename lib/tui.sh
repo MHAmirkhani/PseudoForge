@@ -608,6 +608,9 @@ tui_design() {
                 [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
                 tolerance=$(ui_input "Convergence" "Minimum relative score gain for a move. Leave blank for 1%." 9 75 "") || return 0
                 [ -z "$tolerance" ] || args+=(--plateau-tolerance "$tolerance")
+                selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 3 \
+                    accuracy "Accuracy (lowest error)" pareto "Accuracy-cost Pareto tradeoff" cost "Cost (lowest wall time)") || return 0
+                args+=(--selection "$selection")
                 fixed=$(ui_input "Fixed native controls" "Optional assignments, e.g. oncvpsp:qcut.s=5.12. Blank lets the search vary supported controls." 11 76 "") || return 0
                 read -r -a controls <<< "$fixed"
                 for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
@@ -648,6 +651,10 @@ tui_design() {
                     varied=$(ui_input "Native search grid" "Space-separated axes, e.g. oncvpsp:qcut.p=5.0,5.4. Blank keeps the protocol." 11 80 "") || return 0
                     read -r -a controls <<< "$varied"
                     for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
+                    selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 4 \
+                        protocol "Use the protocol or default" accuracy "Accuracy (lowest error)" \
+                        pareto "Accuracy-cost Pareto tradeoff" cost "Cost (lowest wall time)") || return 0
+                    [ "$selection" = protocol ] || args+=(--selection "$selection")
                 fi
                 if [[ ${strategy:-} != uniform && ${strategy:-} != random ]] && ui_yesno "Parameter transfer" "Share mapped controls between compatible generators when benchmarks show a resolved gain? Requires convergence checks and fixed valence." 12 76; then
                     args+=(--transfer-native)

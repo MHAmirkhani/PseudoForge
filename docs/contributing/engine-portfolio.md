@@ -1,21 +1,21 @@
 # Research proposal: allocating a pseudopotential design budget across engines
 
-Status: **experimental implementation and open benchmark**.
+Status: **implemented multi-consumer workflow and empirical evaluation** (see
+[evidence status](evidence-status.md)).
 Literature checked on 18 November 2026. The implemented foundation is the
 [nine-engine manual workflow](../how-to/manual-generation.md), its typed
-controls, input snapshots and failure reporting. The current `design` command
-evaluates a finite grid through QE, with random, uniform and cost-aware UCB
-allocation over engine/formulation pairs. It can discover installed compatible
-QE engines from the shared registry or use explicitly supplied candidates
-and native input decks. It supports optional cutoff/k-mesh
-stability checks, declared structural-family splits and a local training
-time budget. A conditional GP-UCB strategy proposes parameter combinations
-within the declared native grid. An optional NC experiment can prioritize one
-radius probe using a measured donor improvement and a numerical drift check.
-The recipient still needs its own independent evaluation. The matched native panel exercises all nine
-generators. Separate replays check GTH in CP2K, fhi98PP's semilocal data in
-ABINIT and ADPACK's VPS data in OpenMX. Independent material references for
-the latter two and a measured advantage over equal-budget baselines remain open.
+controls, input snapshots, native-screen checkpoint/resume, and failure reporting.
+The `design` command evaluates finite grids and bounded coupled local searches
+through QE (`upf`), ABINIT (`cpi`, `gth`), OpenMX (`openmx` VPS), and CP2K
+(`gth`) adapters (`pf_consumer.py`), with random, uniform, cost-aware UCB,
+and Bayesian allocation over engine/formulation pairs and accuracy/cost/Pareto
+objectives (`--selection`). Cross-formulation comparisons remain confined to
+matched `(family, valence, consumer)` cohorts unless normalized against a shared
+all-electron material reference (`cross_cohort_material`), and resolved cross-engine
+parameter transfers require numerical convergence. Equal-budget `Sc`, `Ag`,
+and `GaSb` studies record both verified transfer efficiency gains (`opium/nc ->
+atompaw/paw` `-49.50%` on GaSb at 10 trials) and negative/unconverged outcomes
+under finite budgets without universal claim of superiority over strong fixed engines.
 
 ## What is already established
 

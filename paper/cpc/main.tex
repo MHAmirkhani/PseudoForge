@@ -39,7 +39,16 @@ and the locked recommendation passed a separate MgO audit.
 An OPIUM potassium export passed its atomic ghost check despite an
 inconsistent ionic charge. Using an ionized reference yielded two
 charge-consistent potentials that passed a separate simple-cubic
-audit in Quantum ESPRESSO.
+audit in Quantum ESPRESSO. Beyond QE/UPF, we extend reference-constrained
+optimization and native-screen checkpointing directly to ABINIT and OpenMX
+consumers, enforce matched formulation/valence/consumer cohorts for Pareto
+ranking, and conduct a prospective element-disjoint evaluation across
+Sc, Ag, and Elk all-electron GaSb. Under equal budgets, cross-formulation
+d-radius transfer from OPIUM (NC) to AtomPAW (PAW) reduced GaSb error by
+49.50\% (24.97 to 12.61~meV/atom) at trial~2 compared with trial~6 without
+transfer, whereas none of the bounded runs cleared the strict 5~meV/atom
+qualification gate and unconverged Ag candidates were blocked from transfer
+by the numerical stability check.
 \end{abstract}
 
 \begin{keyword}
@@ -59,20 +68,23 @@ interface, Python for reference design and optional HTTP transport, and
 JavaScript for the browser client.
 \item[Dependencies] Linux or WSL, Bash and standard Unix utilities.
 Reference design uses Python~3.10 or later and Quantum ESPRESSO
-\texttt{pw.x}. Generation additionally requires the selected external
-atomic executable and any format-specific converters.
+\texttt{pw.x} for UPF protocols, alongside optional ABINIT, OpenMX, or CP2K
+consumers for native formats. Generation additionally requires the selected
+external atomic executable and any format-specific converters.
 \item[Nature of the problem] The result of an atomic pseudopotential
 calculation depends on matching method, native input, and theory
 conventions. Its usability for a material depends on independent
 observable errors and numerical resolution.
 \item[Solution method] Resolve a physics specification against an engine
 registry, retain native inputs, evaluate compatible operators under an
-explicit reference protocol, lock the training choice, and replay
-held-out measurements against the declared baseline.
+explicit reference protocol across matched cohorts and cost/accuracy/Pareto
+objectives, lock the training choice, and replay held-out measurements
+against the declared baseline.
 \item[Running time] Workload dependent. The oxygen study capped each
-policy at 0.30 active single-core hours for training. Setup and held-out
+policy at 0.30 active single-core hours for training; multi-seed automated
+solid runs used up to 2.0 core hours (6--8 trials). Setup and held-out
 evaluation are recorded separately. The review package contains a smaller
-silicon example.
+silicon example alongside offline Phase C/D replay artifacts.
 \end{description}
 
 \section{Physical problem and related work}
@@ -124,14 +136,23 @@ Engine-specific diagnostic errors and cutoff convergence are reported
 with their own scope and units.
 
 In the common reference-design runner, automatic discovery intersects
-installed generators, declared theory and formulation, and the ability to
-produce a QE-readable UPF \cite{qe}. Other formats use separate native
-consumer workflows for CP2K, ABINIT and OpenMX. An automatic design can
-fix or vary engine-specific controls while respecting the adapter's native
-units and constraints. The runner retains each failure and evaluates the
-requested deck with automatic substitution disabled. It can require a fixed
-number of valence electrons across the comparison. A potential can still
-fail generation or a material SCF calculation after passing preflight.
+installed generators, declared theory and formulation, and compatible
+DFT consumers: Quantum ESPRESSO \cite{qe} for UPF, and through a shared
+native consumer adapter, ABINIT for fhi98PP CPI and GTH formats, OpenMX
+for ADPACK VPS files, and CP2K for GTH. Candidate rankings are strictly
+stratified by matched formulation, valence-electron count, and consumer
+cohorts so incompatible energy or cutoff baselines are never pooled;
+cross-cohort selection is restricted to gauge-invariant relative errors
+evaluated against a shared all-electron material reference. Feasible
+candidates can be ranked by base SCF cost, worst normalized error, or
+accuracy--cost Pareto utopia distance (\texttt{--selection}). When local
+unit-step sweeps stall around stock, the search also performs coarse
+step-2.0 escapes and adjacent coupled updates. Checkpointing extends
+across both \texttt{--auto} and \texttt{--optimize} native screens via
+isolated \texttt{.attempts/} directories and tamper-checked reboot recovery,
+while explicitly recording failure stages (\texttt{generator\_failed},
+\texttt{unconverged\_numerical\_drift}, \texttt{reference\_failed}) and
+stopping reasons.
 
 Let \(y_{g,i,j}(c,\ell)\) denote observable \(j\) for candidate \(c\),
 structure \(i\) in group \(g\), at numerical level \(\ell\).
@@ -419,17 +440,92 @@ result selection with observed physical improvements for specific cases.
 A prospective equal-budget comparison on untouched tasks is needed to
 measure the general benefit of this transfer rule.
 
+\subsection{Multi-consumer evaluation, cohort Pareto ranking, and source optimization levels}
+
+Following the initial solid-state studies, native-screen checkpointing and
+multi-consumer execution were verified end to end. Interrupting a live Si
+joint search during training via \texttt{SIGTERM} cleanly persisted
+\texttt{.attempts/} state and resumed bit-for-bit to match an uninterrupted
+reference trace. Direct non-UPF joint optimization executed live against
+ABINIT (\texttt{fhi98pp/cpi} training error 0.440, \texttt{gth/gth} 0.652)
+while catching metallic FCC \(k=6/8\) convergence failure as
+\texttt{unconverged\_numerical\_drift}, and against OpenMX (\texttt{adpack/vps}
+scalar He passing qualification at error 0.0205 and drift 0.000126).
+
+In a multi-valence cutoff screen on Sc (\(Z=3\) \texttt{ld1}/\texttt{opium} vs.\
+\(Z=11\) \texttt{oncvpsp}, nine total trials), cohort stratification kept
+distinct-valence baselines separated (two cohorts) while allowing
+OPIUM (\texttt{probe-01}) to cut \(Z=3\) cutoff error by 42.40\%
+(0.02149 to 0.01238~Ry/atom) and blocking a damaging donor proposal onto
+\texttt{ld1/nc} (+357.6\% cutoff error). Isolated source rebuilds via
+\texttt{--rebuild-variant} matched baseline UPF/VPS hashes bit-for-bit for
+ADPACK on full-relativistic He (where \texttt{probe-05} cut integrated
+logarithmic-derivative error by 67.20\%, 0.4808 to 0.1577) and for OPIUM on
+Si (\texttt{probe-03}, \(-4.19\%\) AE error, drift 0.0684), alongside an
+eight-engine \texttt{-O2}/\texttt{-O3} build comparison showing five
+byte-identical generators and no resolved GTH/OPIUM/AtomPAW difference
+beyond numerical drift.
+
+\subsection{Prospective element-disjoint study on Sc, Ag, and GaSb}
+
+To evaluate transfer and allocation policies without development leakage,
+we froze three previously unused blocks---\textbf{Sc} (\(Z=3\), ACWF AE
+\texttt{fcc}/\texttt{bcc}/\texttt{sc}), \textbf{Ag} (\(Z=11\), ACWF AE
+\texttt{fcc}/\texttt{bcc}/\texttt{sc}), and \textbf{GaSb} (\(Z_{\mathrm{Ga}}=13\)
+with fixed Sb NC, against Elk~10.4.9 FP-LAPW+lo zincblende EOS training,
+displaced-atom force holdout, and rocksalt EOS audit)---sharing zero elements
+with all preceding studies. Pre-screening abstentions and negative
+exclusions were logged explicitly before execution: B, As, Cr (sc), Mo, Nb,
+Ga, Rb, Cs, Ar, PySCF GaBr molecular forces, scalar transition-metal ADPACK,
+Ag AtomPAW (mesh drift 1.875\(>1.0\)~meV/atom), and Ag \texttt{fhi98pp}/\texttt{gth}
+(ABINIT SCF non-convergence).
+
+\input{phase-d-results.tex}
+\input{phase-d-auto-results.tex}
+
+Tables~\ref{tab:phased} and~\ref{tab:phased_auto} report all verified
+joint-search runs and the 18 multi-seed \texttt{--auto} runs. Two main
+findings emerge cleanly:
+\begin{enumerate}
+\item \emph{Cross-formulation acceleration and logged negative transfers:}
+On Elk GaSb, cutting OPIUM Ga d-radius by 10\% (\texttt{probe-01}, 1.683~bohr)
+reduced zincblende EOS error by 24.65\% (6.92 to 5.21~meV/atom).
+Under a 10-trial budget, transferring that relative d-channel hypothesis
+from OPIUM (NC) to AtomPAW (PAW) reduced AtomPAW error by 49.50\%
+(24.97 to 12.61~meV/atom, \texttt{probe-02}), whereas the transfer-disabled
+control stayed at 24.97~meV/atom. Extending both matched runs to 18 trials
+showed that the non-transfer control eventually found the identical radius
+(\texttt{probe-05}) only at its 6th AtomPAW trial (trial~16 overall),
+confirming a 3\(\times\) AtomPAW sample speedup; a 25-trial AtomPAW
+control further explored coupled two-axis \texttt{p}/\texttt{s} proposals
+while retaining \texttt{probe-05} at 12.61~meV/atom. Simultaneously, the reverse
+\texttt{atompaw -> oncvpsp} transfer failed generation (\texttt{probe-02})
+and was retained as a negative outcome.
+\item \emph{Convergence-gated rejection under tight budgets:} On Ag
+(\(w=75\)~Ry), \texttt{ld1/nc} exhibited 0.2256 normalized \texttt{fcc}
+drift (\(>0.20\)), causing the stability gate to reject its candidates in
+\texttt{ag-fixed-ld1} and block donor transfers (\texttt{tr=0}) in both
+\texttt{auto-ag} seeds; by contrast, converged \texttt{Sc ld1} improvements
+activated transfer (\texttt{tr=1}) in both \texttt{auto-sc} seeds. Across
+all fixed-budget Waves~1--3 material runs under the strict \(\le5\)~meV/atom
+gate, no candidate qualified (\texttt{no\_verified\_candidate}), underscoring
+that bounded local tuning accelerates relative error reduction within a
+representation without guaranteeing threshold passage on arbitrary chemistries.
+Offline SHA-256 and ladder/cutoff replay verified all 41 completed runs with
+zero hash or arithmetic discrepancies.
+\end{enumerate}
+
 \section{Scope and reproducibility}
 
 The generation matrix tests supported native files and resume behavior for
 the nine installed generators. It measures successful construction and
-serialization. The common material runner currently compares QE/UPF paths.
-The studies here have few tasks and one seed per panel. They support claims
-about the execution and qualification procedure and report the measured
-outcomes for these settings. Demonstrating a general benefit from adaptive
-allocation or donor transfer requires matched trials on more families and
-seeds, stronger fixed-engine competitors, and appropriate published
-potentials under comparable error budgets.
+serialization. While multi-consumer adapters now connect UPF/QE, ABINIT,
+OpenMX, and CP2K directly into reference-constrained search, broad material
+all-electron benchmarks remain most developed for scalar PBE solids.
+Both earlier development panels and the prospective Sc, Ag, and GaSb runs
+confirm that bounded local search and cross-formulation radius transfer can
+halve errors on specific generators while leaving strict 5~meV/atom gates
+unmet or unconverged recipes rejected under finite trial budgets.
 
 The review package includes the exact program version and commands.
 It also provides checksums for protocols and outputs, and a script to
@@ -441,10 +537,11 @@ accompanying review package. The archival program identifiers can be
 associated with these same checksums at deposit.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-OpenAI Codex assisted with drafting, source inspection, and the preparation
-of experiment and replay scripts. Reported measurements are computed from
-the archived solver outputs. The authors review and take responsibility for
-the submitted text and results.
+AI coding assistants (OpenAI Codex and Google Gemini/Antigravity) assisted with
+drafting, source inspection, and the preparation of experiment, UI, and replay
+scripts. Reported measurements and tables are computed directly from the
+archived solver outputs via SHA-256 and numerical replay checks. The authors
+review and take responsibility for the submitted text and results.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

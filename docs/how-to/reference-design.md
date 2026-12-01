@@ -163,14 +163,23 @@ changes with that executable and retain its identity in the report.
 
 `--optimize` defaults to at most 600 attempted candidates and no wall-clock
 limit for training. Set `--max-trials`, `--budget-core-hours`, or both to
-control the search. A short run may stop partway through a sweep. The default
-minimum relative gain for a move is 1%, and QE comparisons also require
-the gain to exceed the measured numerical drift. The report records the best
-measured inputs and the search state for each pair. Local convergence requires
-comparable observations in the final measured neighborhood and at least one
-valid probe. Use `--plateau-patience` to raise that minimum. Local convergence
-describes the tested neighborhoods and step sizes within this bounded
-search.
+control the search, and send `--resume -o <dir>` to continue an interrupted
+`--optimize` or `--native-screen` run from its saved `.attempts/` and
+`checkpoint` ledger (`--status` reports current phase and usage). A short run
+may stop partway through a sweep. The default minimum relative gain for a move
+is 1%, and QE/DFT comparisons also require the gain to exceed the measured
+numerical drift. When local sweeps at step 1.0 stall around `stock` without
+improvement, the search tries a coarse step 2.0 escape and coupled adjacent
+axis perturbations on refined steps; the report records the best measured
+inputs, `resolution_stop.reason`, `failure_stage`, and `pareto.cohorts`
+(ranking native/cutoff metrics only within matched formulation, valence, and
+consumer cohorts, while allowing `cross_cohort_material` ranking only against
+a shared all-electron material reference). Pass `--selection {cost,accuracy,pareto}`
+to rank feasible candidates by base SCF time, worst normalized error, or
+accuracy–cost Pareto utopia distance. Local convergence requires comparable
+observations in the final measured neighborhood and at least one valid probe.
+Use `--plateau-patience` to raise that minimum. Local convergence describes the
+tested neighborhoods and step sizes within this bounded search.
 
 ### Evaluate candidates against an all-electron reference
 
@@ -493,13 +502,17 @@ same split with the same composition and atom count. The reference energy
 difference is subtracted from the candidate's energy difference before division
 by atom count. Training and test anchors cannot cross splits.
 
-## QE templates and mixtures
+## Consumer backends, QE templates and mixtures
 
-This evaluator requires QE-readable UPFs. Native-input preparation supports
-all nine generators, but this command does not compare GTH/CP2K or
-ADPACK/OpenMX outputs. Additional consumer backends and independent reference
-benchmarks are research work; see the
-[engine-portfolio research proposal](../contributing/engine-portfolio.md).
+UPF material protocols evaluate generated pseudopotentials through Quantum
+ESPRESSO `pw.x`. Under `--native-screen` and `--optimize`, `tools/pf_consumer.py`
+also evaluates native formats through configured external consumers (`abinit`
+for FHI98PP `cpi` and GTH `gth`, `cp2k` for GTH via `--cp2k-basis`, and
+`openmx` for ADPACK `openmx` VPS via `--pao-dir` or `--consumer`), recording
+resolved consumer paths, hashes, and availability in the report's `consumers`
+map. Multi-engine comparisons across distinct DFT consumers and basis sets stay
+stratified into comparable `(family, valence, consumer)` cohorts unless
+normalized against a shared all-electron material reference.
 
 Templates must request a single-point `calculation='scf'`, declare matching
 `nat`, `ntyp`, `ATOMIC_SPECIES` and `ATOMIC_POSITIONS`, and contain:
@@ -525,13 +538,17 @@ for their functional and relativistic consistency with the reference.
 OpenMP/BLAS thread. The sum of the median times per training case is the cost.
 The worst physical error over repeats is divided by each stated tolerance.
 A candidate is feasible only when every training constraint is satisfied.
-The report includes the nondominated training candidates in cost/error space.
+The report includes the nondominated training candidates in cost/error space
+and records `pareto_domain` alongside `selection_objective`.
 By default (`"selection": "cost"`), selection chooses the feasible candidate
 with the lowest measured base-setting SCF time. Ties use its worst normalized
 error across all completed numerical levels and then its ID. With
-`"selection": "accuracy"`, error comes first and time breaks ties.
-Use this mode for matched fixed-cutoff comparisons. A loaded machine can
-change wall-time rankings. The report records the host and solver identity.
+`"selection": "accuracy"`, error comes first and time breaks ties. With
+`"selection": "pareto"`, feasible candidates are ranked by normalized
+accuracy–cost utopia distance after filtering to nondominated frontier choices.
+Use `"accuracy"` or `"pareto"` for matched fixed-cutoff comparisons. A loaded
+machine can change wall-time rankings. The report records the host and solver
+identity.
 
 ### Test numerical stability
 

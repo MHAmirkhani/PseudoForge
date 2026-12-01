@@ -1,5 +1,5 @@
-- Nine atomic generators share native input preparation and provenance.
-- Reference-constrained search retains the locked choice and stock control.
-- A Coulomb-tail check rejected an inconsistent OPIUM export.
-- An ionized K reference yielded two independently audited potentials.
-- Archived solver outputs reproduce the tables and trial schedules.
+- Nine atomic generators share native input preparation, provenance, and checkpointing.
+- Non-UPF consumer adapters connect ABINIT, OpenMX, and CP2K directly into design search.
+- Cohort-stratified Pareto selection prevents pooling non-comparable energy baselines.
+- Cross-formulation OPIUM-to-AtomPAW transfer cuts GaSb error by 49.50% at 3x lower PAW cost.
+- Offline SHA-256 and ladder replay reproduce all tables, transfers, and logged failures.

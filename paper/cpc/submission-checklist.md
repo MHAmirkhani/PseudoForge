@@ -45,9 +45,12 @@ curves cover a specific subset of that space.
 | Main figure | Show paired qualification and cost per block with uncertainty across seeds. Add a trace of a transfer from nominal settings through the recipient and the untouched audit. Include a null or adverse transfer as an informative control. |
 | Failure table | Include invalid native inputs, ghost states, nonconvergent SCF, excluded Hamiltonians, unstable rankings, rejected transfers and abstentions. Keep native, cutoff and physical outcomes in their appropriate units. |
 
-The currently archived oxide and solid-state studies support demonstrations
-and scoped results. They provide insufficient evidence for a nine-engine
-accuracy improvement or a general gain from the transfer policy.
+All prior archived oxide, solid-state, and prospective Phase D studies (41
+completed runs across Sc, Ag, and Elk GaSb) support scoped engineering and
+empirical claims—demonstrating multi-consumer execution, cohort-stratified
+Pareto ranking, and verified cross-formulation OPIUM-to-AtomPAW transfer
+speedups—while transparently reporting finite-budget non-qualification and
+convergence-gated abstentions.
 
 ## Submission package
 

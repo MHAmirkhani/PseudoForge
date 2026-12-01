@@ -142,18 +142,42 @@ const {AxeBuilder} = require('@axe-core/playwright');
     await page.getByText('adpack / nc (openmx) · 1/1 generated', {exact: true}).click();
     assert.equal(await page.getByText('Matched atomic error reduction: 4.27% · probe-01', {exact: true}).isVisible(), true);
     assert.match(await page.locator('#design-results').innerText(), /grid.num=12000/);
-    const trial = {id: 'probe-01', status: 'generated', output: 'oncvpsp-nc/probe-01/pseudos/Si.UPF'};
+    const trial = {id: 'probe-01', status: 'generated', output: 'oncvpsp-nc/probe-01/pseudos/Si.UPF',
+      material_training: {failure_stage: 'reference_failed'}};
     const measured = {...trial, engine: 'oncvpsp', family: 'nc', audit: {passes: true},
       comparison_to_stock: {status: 'improved', reduction_percent: 10}};
     const tuned = {mode: 'native-screen', version: 1, joint_search: true, stop_reason: 'trial limit reached',
+      checkpoint: {version: 1, phase: 'training', paused: true, active: {id: 'oncvpsp/nc:probe-02'}},
+      selection_objective: 'pareto',
+      consumers: {upf: {consumer: 'qe', available: true}},
       material_reference: {description: 'fixture'}, material_recommendations: [measured],
+      overall_material_recommendation: measured,
+      pareto: {
+        non_comparability_note: 'Cohorts match formulation, valence, and consumer.',
+        cohorts: [{cohort: {family: 'nc', valence_electrons: 4, consumer: 'qe', comparator_mode: 'cutoff'},
+          selected_engine: 'oncvpsp', selected_id: 'probe-01', frontier_ids: ['probe-01']}],
+        cross_cohort_material: {
+          validity_domain: {note: 'Gauge-invariant relative AE deviations.', formulations_included: ['nc'], consumers_included: ['qe'], distinct_valences: [4]},
+          selected_engine: 'oncvpsp', selected_family: 'nc', selected_id: 'probe-01', frontier_ids: ['probe-01'],
+        },
+      },
       arms: [{engine: 'oncvpsp', family: 'nc', format: 'upf', trials: [trial],
-        optimization: {state: 'budget limited', best_measured: trial.id}, material_selection: measured}]};
+        optimization: {state: 'budget limited', best_measured: trial.id,
+          resolution_stop: {reason: 'plateau converged'}},
+        material_selection: measured}]};
     await uploadedReport.setInputFiles({name: 'tuned.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(tuned))});
     await page.getByText('oncvpsp / nc (upf) · 1/1 generated', {exact: true}).click();
+    assert.equal(await page.getByText('Joint search paused. Resume from the local output directory.', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('Selection objective: pareto', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('Consumers: upf → qe (available)', {exact: true}).isVisible(), true);
     assert.equal(await page.getByText('trial limit reached', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('Overall material selection · oncvpsp · nc · oncvpsp-nc/probe-01/pseudos/Si.UPF', {exact: true}).isVisible(), true);
+    await page.getByText('Cohorts and Pareto ranking', {exact: true}).click();
+    assert.equal(await page.getByText(/Cross-cohort selection: oncvpsp\/nc probe-01/).isVisible(), true);
     assert.equal(await page.getByText('budget limited · probe-01', {exact: true}).isVisible(), true);
+    assert.equal(await page.getByText('Resolution stop: plateau converged', {exact: true}).isVisible(), true);
+    assert.match(await page.locator('#design-results').innerText(), /reference_failed/);
     assert.equal(await page.getByText(/10\.00% lower error than stock/).isVisible(), true);
     const designViolations = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(designViolations.violations.map(v => v.id), [], 'design page accessibility');

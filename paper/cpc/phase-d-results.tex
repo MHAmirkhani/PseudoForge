@@ -1,0 +1,36 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{1pt}
+\caption{Prospective element-disjoint matched joint-search runs (Sc Z=3, Ag Z=11, GaSb Ga Z=13; Err in meV/atom against 5 meV/atom gate; pXX denotes probe-XX; all completed runs verified via SHA-256 and ladder replay).}
+\label{tab:phased}
+\begin{tabular}{lllllll}
+\toprule
+Block & Configuration & Gen & Xfer & Best & Err & Gain \\
+\midrule
+Sc & Stock (3) & 3/3 & 0 & opium/stock & 13.30 & 0\% \\
+Sc & fhi98 (ABINIT) & 12/12 & 0 & fhi98/p09 & 178.54 & 9.0\% \\
+Sc & Fixed ld1 (QE) & 11/12 & 0 & ld1/p07 & 30.12 & 6.7\% \\
+Sc & Fixed OPIUM & 11/12 & 0 & opium/stock & 13.30 & 0\% \\
+Sc & Adap. no xfer & 12/12 & 0 & opium/stock & 13.30 & 0\% \\
+Sc & Adap.+xfer acc & 12/12 & 0 & opium/stock & 13.30 & 0\% \\
+Sc & Adap.+xfer Par. & 12/12 & 0 & opium/stock & 13.30 & 0\% \\
+Sc 3/11 & Cohort (acc) & 9/9 & ld1+357.6\% & opium (2 coh.) & Cutoff & 42.4\% \\
+Sc 3/11 & Cohort (Par.) & 9/9 & ld1+357.6\% & opium (2 coh.) & Cutoff & 42.4\% \\
+Ag & Stock (2) & 2/2 & 0 & opium/stock & 106.51 & 0\% \\
+Ag & Fixed ld1 & 10/10 & 0 & ld1 (drift) & Unconv. & Rej. \\
+Ag & Fixed OPIUM & 9/10 & 0 & opium/p01 & 103.42 & 2.9\% \\
+Ag & Adap. no xfer & 10/10 & 0 & opium/p01 & 103.42 & 2.9\% \\
+Ag & Adap.+xfer (Par.) & 10/10 & 0 & opium/p01 & 103.42 & 2.9\% \\
+GaSb & Stock (3) & 3/3 & 0 & oncv/stock & 6.02 & 0\% \\
+GaSb & Fixed OPIUM & 9/10 & 0 & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Fixed ONCV & 7/10 & 0 & oncv/stock & 6.02 & 0\% \\
+GaSb & Adap. no xfer 10t & 9/10 & 0 & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Adap.+xfer 10t acc & 8/10 & paw-49.5\%, fail & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Adap.+xfer 10t Par. & 8/10 & paw-49.5\%, fail & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Adap. no xfer 18t & 15/18 & 0 & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Adap.+xfer 18t acc & 14/18 & paw-49.5\%, fail & opium/p01 & 5.21 & 24.6\% \\
+GaSb & Fixed AtomPAW 25t & 15/25 & 0 & atompaw/p05 & 12.61 & 49.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}

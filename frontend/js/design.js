@@ -72,11 +72,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     view.replaceChildren(make('p', report.plan_only ? 'Native generation plan'
       : report.joint_search ? 'Joint parameter search' : 'Native atomic screening'));
+    const checkpoint = report.checkpoint;
+    if (checkpoint?.version === 1 && checkpoint.paused) {
+      view.append(make('p', 'Joint search paused. Resume from the local output directory.', 'hint'));
+      if (typeof checkpoint.active?.id === 'string') view.append(make('p', `Active trial: ${checkpoint.active.id}`, 'hint'));
+    }
+    if (typeof report.selection_objective === 'string') {
+      view.append(make('p', `Selection objective: ${report.selection_objective}`, 'hint'));
+    }
+    const consumerEntries = Object.entries(report.consumers || {})
+      .filter(([, entry]) => entry && typeof entry.consumer === 'string')
+      .map(([fmt, entry]) => `${fmt} → ${entry.consumer} (${entry.available ? 'available' : 'unavailable'})`);
+    if (consumerEntries.length) {
+      view.append(make('p', `Consumers: ${consumerEntries.join(', ')}`, 'hint'));
+    }
     if (report.joint_search && !report.plan_only) {
       if (report.stop_reason) view.append(make('p', report.stop_reason));
       for (const candidate of Array.isArray(report.material_recommendations) ? report.material_recommendations : []) {
         if (typeof candidate?.output !== 'string') continue;
         view.append(make('p', ['Material audit passed', candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
+      }
+      const overall = report.overall_material_recommendation;
+      if (overall && typeof overall.engine === 'string') {
+        view.append(make('p', ['Overall material selection', overall.engine, overall.family, overall.output].filter(Boolean).join(' · '), 'success'));
       }
       for (const candidate of Array.isArray(report.recommendations) ? report.recommendations : []) {
         if (typeof candidate?.output !== 'string') continue;
@@ -93,6 +111,39 @@ document.addEventListener('DOMContentLoaded', () => {
     if (report.joint_search && report.transfer_enabled === false) {
       view.append(make('p', 'Transfers disabled for this search.', 'hint'));
     }
+    const pareto = report.pareto;
+    if (pareto && ((Array.isArray(pareto.cohorts) && pareto.cohorts.length) || pareto.cross_cohort_material)) {
+      const pDetails = make('details');
+      pDetails.append(make('summary', 'Cohorts and Pareto ranking'));
+      if (typeof pareto.non_comparability_note === 'string') {
+        pDetails.append(make('p', pareto.non_comparability_note, 'hint'));
+      }
+      for (const cohortWrap of Array.isArray(pareto.cohorts) ? pareto.cohorts : []) {
+        const c = cohortWrap?.cohort;
+        if (!c) continue;
+        const label = [c.family, c.valence_electrons != null ? `Z=${c.valence_electrons}` : '', c.consumer, c.comparator_mode].filter(Boolean).join(' · ');
+        const frontier = Array.isArray(cohortWrap.frontier_ids) ? cohortWrap.frontier_ids.join(', ') : '';
+        pDetails.append(make('p', `${label}: selected ${cohortWrap.selected_engine}/${cohortWrap.selected_id} · frontier [${frontier}]`));
+      }
+      const cross = pareto.cross_cohort_material;
+      if (cross) {
+        const vd = cross.validity_domain;
+        if (typeof vd?.note === 'string') pDetails.append(make('p', `Cross-cohort material domain: ${vd.note}`, 'hint'));
+        if (vd) {
+          const scope = [
+            Array.isArray(vd.formulations_included) ? `formulations: ${vd.formulations_included.join(', ')}` : '',
+            Array.isArray(vd.consumers_included) ? `consumers: ${vd.consumers_included.join(', ')}` : '',
+            Array.isArray(vd.distinct_valences) ? `Z: ${vd.distinct_valences.join(', ')}` : '',
+          ].filter(Boolean).join(' · ');
+          if (scope) pDetails.append(make('p', scope, 'hint'));
+        }
+        if (cross.selected_id) {
+          const frontier = Array.isArray(cross.frontier_ids) ? cross.frontier_ids.join(', ') : '';
+          pDetails.append(make('p', `Cross-cohort selection: ${cross.selected_engine}/${cross.selected_family} ${cross.selected_id} · frontier [${frontier}]`, 'success'));
+        }
+      }
+      view.append(pDetails);
+    }
     const transferPaths = Array.isArray(report.transfer_paths) ? report.transfer_paths : [];
     for (const arm of report.arms) {
       const details = make('details');
@@ -107,6 +158,10 @@ document.addEventListener('DOMContentLoaded', () => {
           ? `${best.reduction_percent.toFixed(2)}% lower ${best.metric}` : '';
         details.append(make('p', [optimization.state, optimization.stopped_by, optimization.best_measured, gain]
           .filter(Boolean).join(' · ')));
+        if (typeof optimization.resolution_stop?.reason === 'string'
+            && optimization.resolution_stop.reason !== optimization.stopped_by) {
+          details.append(make('p', `Resolution stop: ${optimization.resolution_stop.reason}`, 'hint'));
+        }
       }
       const audited = arm.material_selection;
       if (audited?.audit) {
@@ -138,8 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const donor = trial.decision?.donor?.engine;
         const result = trial.decision?.recipient_result;
         const change = Number.isFinite(result?.reduction_percent) ? `${result.reduction_percent.toFixed(2)}% error reduction` : '';
+        const stage = trial.material_training?.failure_stage;
         list.append(make('li', [trial.id, trial.status, trial.binary_variant, donor && `from ${donor}`,
-          result?.status, change, settings,
+          result?.status, change, stage, settings,
           trial.error || trial.material_training?.error_message || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);
@@ -165,6 +221,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof checkpoint.active?.id === 'string') view.append(make('p', 'Active candidate: ' + checkpoint.active.id));
     }
     view.append(make('p', 'Selected from training cases: ' + (report.selected || 'none')));
+    if (typeof report.selection_objective === 'string') {
+      view.append(make('p', 'Selection objective: ' + report.selection_objective, 'hint'));
+    }
+    if (typeof report.pareto_domain?.note === 'string') {
+      view.append(make('p', report.pareto_domain.note, 'hint'));
+    }
     if (Array.isArray(report.portfolio?.excluded)) {
       const details = make('details');
       details.append(make('summary', 'Engine discovery'));
