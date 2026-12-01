@@ -420,6 +420,12 @@ def encode(values, axes, fixed=None):
     if settings.get("nlcc") == "off":
         settings.pop("rcore", None)
         settings.pop("rho0", None)
+    elif settings.get("nlcc") == "on" and "rcore" not in settings and "rcore" in axes:
+        # Engines like fhi98pp/uspp reject NLCC=on if stock had no core radius unless positive --rcore is emitted.
+        nlcc_axis = axes.get("nlcc")
+        if nlcc_axis is not None and nlcc_axis.baseline in (None, "off"):
+            baseline = axes["rcore"].baseline
+            settings["rcore"] = baseline if (baseline is not None and baseline > 0) else DEFAULTS["rcore"]
     if native:
         settings["engine_options"] = [f"{key}={value}" for key, value in sorted(native.items())]
     if radii:
