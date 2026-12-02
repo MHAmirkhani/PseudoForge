@@ -362,11 +362,15 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
                 val = native.get(rel_key, _eff_native(rel_key, values, axes, fixed))
                 if val is not None:
                     vnum = float(val) * (1.0 if rel_key in native or rel_key in fixed_native else sf)
-                    if vnum > eff_rc_val:
+                    if vnum >= eff_rc_val - 1e-4:
                         if rel_key in fixed_native:
-                            raise ValueError(f"AtomPAW {rel_key} exceeds paw.rc")
+                            raise ValueError(f"AtomPAW {rel_key} must be strictly below paw.rc")
                         if rel_key in native or full_k in axes:
-                            native[rel_key] = float(f"{eff_rc_val:.4g}")
+                            # AtomPAW requires rc_shape, rc_vloc, rc_core < paw.rc strictly; floor avoids rounding up.
+                            clamped = int((eff_rc_val - 0.005) * 1000.0) / 1000.0
+                            if clamped <= 0.05:
+                                raise ValueError(f"AtomPAW {rel_key} cannot fit strictly below paw.rc={eff_rc_val}")
+                            native[rel_key] = clamped
 
     elif engine == "opium":
         eff_method = str(native.get("method", _eff_native("method", values, axes, fixed) or "opt")).lower()

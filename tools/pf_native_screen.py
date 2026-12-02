@@ -319,44 +319,66 @@ def _restore_scheduler(arms, sched):
 def _parse_consumer_overrides(spec):
     if not spec:
         return {}
+    tokens = []
+    items = spec if isinstance(spec, (list, tuple)) else [spec]
+    for item in items:
+        if item:
+            tokens.extend(str(item).split(","))
     mapping = {}
-    for token in str(spec).split(","):
-        tok = token.strip().lower()
+    for token in tokens:
+        tok = token.strip()
         if not tok:
             continue
         if "=" in tok:
             key, val = tok.split("=", 1)
-            mapping[key.strip()] = val.strip()
+            vclean = val.strip()
+            mapping[key.strip().lower()] = vclean if "/" in vclean else vclean.lower()
         else:
-            mapping["*"] = tok
+            mapping["*"] = tok if "/" in tok else tok.lower()
     return mapping
+
+
+def _infer_consumer_from_path(fmt, chosen):
+    low = Path(chosen).name.lower()
+    if "openmx" in low or fmt == "openmx":
+        return "openmx"
+    if "cp2k" in low or fmt == "cp2k":
+        return "cp2k"
+    if "abinit" in low or fmt in {"cpi", "gth"}:
+        return "abinit"
+    return consumer_adapter.consumer_for_format(fmt)
 
 
 def _resolve_consumer_for_fmt(design, fmt, chosen, pw, pao_dir=None, cp2k_basis=None):
     if fmt == "upf":
         return {"consumer": "qe", "available": bool(pw), "path": pw,
                 "sha256": design.digest(pw) if pw and Path(pw).is_file() else None}
-    if chosen == "abinit":
+    explicit_bin = None
+    canonical = chosen
+    if chosen and ("/" in str(chosen) or Path(str(chosen)).is_file()):
+        explicit_bin = str(chosen)
+        canonical = _infer_consumer_from_path(fmt, explicit_bin)
+    if canonical == "abinit":
         try:
             exe = consumer_adapter.resolve_binary(
-                None, "ABINIT_BIN",
+                explicit_bin, "ABINIT_BIN",
                 [Path.home() / ".cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit", "abinit"],
             )
             return {"consumer": "abinit", "available": True, "path": str(exe), "sha256": design.digest(exe)}
         except consumer_adapter.ConsumerFailure as err:
             return {"consumer": "abinit", "available": False, "path": None, "sha256": None, "reason": err.reason}
-    if chosen == "cp2k":
+    if canonical == "cp2k":
         try:
-            exe = consumer_adapter.resolve_binary(None, "CP2K_BIN", ["cp2k.ssmp", "cp2k.psmp", "cp2k"])
+            exe = consumer_adapter.resolve_binary(explicit_bin, "CP2K_BIN", ["cp2k.ssmp", "cp2k.psmp", "cp2k"])
             basis = consumer_adapter.detect_cp2k_basis(cp2k_basis)
             return {"consumer": "cp2k", "available": True, "path": str(exe), "sha256": design.digest(exe),
                     "basis": str(basis)}
         except consumer_adapter.ConsumerFailure as err:
             return {"consumer": "cp2k", "available": False, "path": None, "sha256": None, "reason": err.reason}
-    if chosen == "openmx":
+    if canonical == "openmx":
         try:
             exe = consumer_adapter.resolve_binary(
-                None, "OPENMX_BIN",
+                explicit_bin, "OPENMX_BIN",
                 [Path.home() / ".cache/pseudoforge/final-nine.aP9HDs/openmx-launch", "openmx"],
             )
             pdir = consumer_adapter.resolve_pao_dir(pao_dir)

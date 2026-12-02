@@ -254,6 +254,23 @@ class SearchPolicyTests(unittest.TestCase):
                 design.main(["--resume", "--selection", "cost", "-o", str(out)])
             self.assertEqual(ctx.exception.code, 2)
 
+    def test_consumer_override_parses_paths_and_repeated_flags(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "UpperCaseDir"
+            root.mkdir()
+            ab_bin = root / "abinit"
+            omx_bin = root / "openmx-launch"
+            for exe in (ab_bin, omx_bin):
+                exe.write_text("#!/bin/sh\nexit 0\n")
+                exe.chmod(0o755)
+            parsed = native_screen._parse_consumer_overrides([f"cpi={ab_bin}", f"openmx={omx_bin}"])
+            self.assertEqual(parsed["cpi"], str(ab_bin))
+            self.assertEqual(parsed["openmx"], str(omx_bin))
+            resolved_cpi = native_screen._resolve_consumer_for_fmt(design, "cpi", parsed["cpi"], None)
+            self.assertTrue(resolved_cpi["available"])
+            self.assertEqual(resolved_cpi["consumer"], "abinit")
+            self.assertEqual(resolved_cpi["path"], str(ab_bin))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

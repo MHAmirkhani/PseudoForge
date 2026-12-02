@@ -623,6 +623,11 @@ def inspect_cpi(cpi_path: Path, *, symbol: str, xc: str, project_dir: Path | Non
         raise ConsumerFailure("scope_incompatible", f"ABINIT consumer has no mapped ixc for {resolved_xc}")
 
     lmax = n_channels - 1
+    if lmax > 3:
+        raise ConsumerFailure(
+            "scope_incompatible",
+            f"ABINIT format-6 supports lmax <= 3 (s..f); {cpi_path.name} has n_channels={n_channels} (lmax={lmax})",
+        )
     lloc = ini_lloc if ini_lloc is not None and 0 <= ini_lloc <= lmax else lmax
     rchrg = "0.0 0.0 0.0"
     if has_nlcc:

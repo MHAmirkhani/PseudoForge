@@ -77,6 +77,14 @@ class AllEnginesConstraintTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 encode({"native:paw.local_channel": 2}, {**axes, "native:paw.local_channel": Axis(3, 0, 3, 1)},
                        engine="atompaw", family="paw")
+            # Clamps rc_shape / rc_vloc strictly below paw.rc even when rounded value equals or exceeds rc.
+            out_shape = encode(
+                {"radius:d": 1.47, "native:paw.rc_shape": 2.019},
+                {**axes, "native:paw.rc": Axis(2.0188, 1.4, 3.0, 0.1), "native:paw.rc_shape": Axis(1.96, 1.0, 2.8, 0.1)},
+                engine="atompaw", family="paw",
+            )
+            opts_shape = dict(e.split("=", 1) for e in out_shape["engine_options"])
+            self.assertLess(float(opts_shape["paw.rc_shape"]), 2.0188)
 
     def test_oncvpsp_local_radius_and_lloc4_coupling(self):
         axes = {

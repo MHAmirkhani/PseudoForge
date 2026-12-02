@@ -2137,7 +2137,7 @@ def main(argv=None):
     parser.add_argument("--qualify-top", type=int, help="evaluate up to N training finalists plus stock and recommend a qualified result")
     parser.add_argument("--selection", choices=("cost", "accuracy", "pareto"),
                         help="ranking objective for feasible candidates: cost, accuracy, or pareto tradeoff")
-    parser.add_argument("--consumer", help="consumer override for non-UPF native search (e.g. abinit, cp2k, openmx, or gth=cp2k)")
+    parser.add_argument("--consumer", action="append", help="consumer override for non-UPF native search (e.g. abinit, cp2k, openmx, or gth=cp2k)")
     parser.add_argument("--pao-dir", type=Path, help="OpenMX PAO basis directory for --consumer openmx")
     parser.add_argument("--cp2k-basis", type=Path, help="CP2K basis file for --consumer cp2k")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)

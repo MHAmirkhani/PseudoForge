@@ -333,6 +333,14 @@ Path("Si.out").write_text(f"  Utot.   {e:.10f}\\n")
             report_data = json.loads((cli_out / "consumer-report.json").read_text(encoding="utf-8"))
             self.assertTrue(report_data["resolved"] and report_data["passes"])
 
+    def test_abinit_cpi_rejects_lmax_above_3(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cpi = Path(tmp) / "Bi.cpi"
+            make_sample_cpi(cpi, zion=5.0, n_channels=5, count=3)
+            with self.assertRaises(consumer.ConsumerFailure) as ctx:
+                consumer.inspect_cpi(cpi, symbol="Bi", xc="pbe")
+            self.assertEqual(ctx.exception.stage, "scope_incompatible")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
