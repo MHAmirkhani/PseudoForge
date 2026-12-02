@@ -24,6 +24,21 @@ CUBIC = {
 }
 VALENCE = {"B": 3, "C": 4, "N": 5, "O": 6, "F": 7, "Al": 3, "Si": 4,
            "P": 5, "S": 6, "Cl": 7, "Ge": 4, "As": 5, "Se": 6, "Br": 7}
+SEMICORE_RECOMMENDED_VALENCE = {
+    "Sc": 11, "Ti": 12, "V": 13, "Cr": 14, "Mn": 15, "Fe": 16, "Co": 17, "Ni": 18,
+    "Cu": 11, "Zn": 12, "Ga": 13, "Y": 11, "Zr": 12, "Nb": 13, "Mo": 14,
+    "Ag": 11, "In": 13, "Sn": 14,
+}
+
+
+def valence_advisory(element, valence):
+    """Warn explicitly when shallow non-semicore valence is paired against AE references."""
+    el = element.capitalize()
+    rec = SEMICORE_RECOMMENDED_VALENCE.get(el)
+    if rec and valence is not None and valence < rec:
+        return (f"{el} selected Z_val={valence:g} omits shallow semicore shells; "
+                f"recommended semicore valence vs all-electron references is {rec}")
+    return None
 
 
 def fetch_reference(cache=None):

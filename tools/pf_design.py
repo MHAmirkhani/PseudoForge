@@ -194,7 +194,7 @@ NATIVE_PROBES = {
                                ["fit.charge_weight=0.85"], ["fit.charge_weight=1.15"])),
     "atompaw": ("engine_options", (["paw.shape=Besselshape"], ["paw.shape=SINC2"])),
     "ape": ("engine_options", (["scheme=tm"], ["scheme=ham"])),
-    "adpack": ("engine_options", (["grid.num=8000"], ["grid.num=12000"])),
+    "adpack": ("engine_options", (["vps.type=TM"], ["vps.type=MBK"])),
 }
 
 
@@ -216,9 +216,10 @@ def automatic_probes(engine, family, options, scales, *, radius=True):
 
 
 def material_numeric_probes(protocol, stock, engine, *, radii):
-    """Freeze coupled probes from the real generator's native parameter catalogue."""
+    """Freeze physically coherent Tier-1 probes from the generator's native parameter catalogue."""
     if stock["options"] or "params" in stock:
         return []
+    from pf_engine_constraints import ordered_axis_keys
     from pf_joint_search import catalogue, proposals, valid_proposals
 
     with TemporaryDirectory(prefix="pseudoforge-native-stock-") as directory:
@@ -229,14 +230,13 @@ def material_numeric_probes(protocol, stock, engine, *, radii):
             if process.returncode:
                 return []
             axes, _ = catalogue(engine, stock["family"], protocol["element"], project)
+            active_keys = ordered_axis_keys(axes, tier="physics", engine=engine["id"])
+            axes = {key: axes[key] for key in active_keys}
             if not radii:
                 axes = {key: axis for key, axis in axes.items()
                         if key != "rcut_scale" and not key.startswith(("radius:", "augmentation:"))}
-            if len(axes) > 1:
-                choices = itertools.islice(proposals(axes, {}), 0, len(axes) * 2, 2)
-            else:
-                choices = proposals(axes, {})
-            return [options for options, _ in valid_proposals(axes, choices)]
+            choices = itertools.islice(proposals(axes, {}, single_first=True, coupling="adjacent"), 0, max(6, len(axes) * 2))
+            return [options for options, _ in valid_proposals(axes, choices, engine=engine["id"], family=stock["family"])]
         except (ValueError, OSError, IndexError, subprocess.TimeoutExpired):
             return []
 
@@ -1236,8 +1236,8 @@ def transfer_proposal(arms, results, fraction, *, exact=False, native=False, blo
     return max(choices) if choices else None
 
 
-def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0):
-    """Sample every arm once when budget permits, then use cost-aware UCB."""
+def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0, selection="cost"):
+    """Sample every arm once when budget permits, then use objective-aware UCB."""
     arms = defaultdict(deque)
     costs = defaultdict(list)
     rewards = defaultdict(list)
@@ -1280,13 +1280,20 @@ def adaptive_trials(trials, search, results, decisions, convergence_fraction=1.0
             break
         else:
             typical_cost = statistics.median(cost for values in costs.values() for cost in values)
-            scores = {
-                arm: (statistics.mean(rewards[arm]) + math.sqrt(2 * math.log(index) / len(rewards[arm])))
-                     / math.sqrt(statistics.median(costs[arm]) / typical_cost)
-                for arm in arms
-            }
+            scores = {}
+            for a in arms:
+                explore = math.sqrt(2 * math.log(index) / len(rewards[a]))
+                if selection == "accuracy":
+                    exploit = 0.65 * max(rewards[a]) + 0.35 * statistics.mean(rewards[a])
+                    scores[a] = exploit + explore
+                elif selection == "pareto":
+                    exploit = 0.55 * max(rewards[a]) + 0.45 * statistics.mean(rewards[a])
+                    cost_scale = math.pow(max(0.1, statistics.median(costs[a]) / typical_cost), 0.25)
+                    scores[a] = (exploit + explore) / cost_scale
+                else:
+                    scores[a] = (statistics.mean(rewards[a]) + explore) / math.sqrt(statistics.median(costs[a]) / typical_cost)
             arm = max(scores, key=scores.get)
-            reason = {"stage": "cost-aware UCB",
+            reason = {"stage": f"{selection}-aware UCB" if selection != "cost" else "cost-aware UCB",
                       "scores": [{"engine": key[0], "family": key[1], "score": value}
                                  for key, value in scores.items()]}
         if proposal:
@@ -1664,7 +1671,9 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
     decisions = []
     adaptive = search["strategy"] in ("adaptive", "bayesian")
     fraction = protocol.get("convergence", {}).get("tolerance_fraction", 1.0)
-    schedule = adaptive_trials(trials, search, results, decisions, fraction) if adaptive else order_trials(trials, search)
+    selection_obj = report.get("selection_objective", "cost")
+    schedule = (adaptive_trials(trials, search, results, decisions, fraction, selection=selection_obj)
+                if adaptive else order_trials(trials, search))
     for index, (candidate, command) in enumerate(schedule):
         candidate_id = candidate["id"]
         if index < len(results):

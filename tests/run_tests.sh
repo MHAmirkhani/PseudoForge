@@ -648,6 +648,7 @@ run_subsuite "reference-constrained design" python3 "$HERE/test_design.py"
 run_subsuite "native-screen checkpoint & resume" python3 "$HERE/test_native_checkpoint.py"
 run_subsuite "non-UPF native consumer adapter" python3 "$HERE/test_consumer.py"
 run_subsuite "unified search and pareto policy" python3 "$HERE/test_search_policy.py"
+run_subsuite "nine-engine constraints and Optimizer v2" python3 "$HERE/test_joint_controls_all_engines.py"
 run_subsuite "paired numerical resolution" python3 "$HERE/test_paired_resolution.py"
 run_subsuite "defect repair outcomes" bash "$HERE/test_repair.sh"
 

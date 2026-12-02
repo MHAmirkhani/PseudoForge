@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pf_auto_reference import prepare
+from pf_auto_reference import prepare, valence_advisory
 import pf_consumer as consumer_adapter
 from pf_search_policy import candidate_cost, rank_candidates, validate_selection
 
@@ -48,14 +48,28 @@ def prepare_reference(design, args, output, target, arms, settings):
     metadata = {"description": protocol.get("reference_description"), "ecutwfc": wave, "ecutrho": rho,
                 "valence_electrons": valence, "input_hashes": hashes,
                 "protocol": str((archive / "protocol.json").relative_to(output))}
+    if adv := valence_advisory(target["element"], valence):
+        metadata["valence_advisory"] = adv
     return protocol, metadata
 
 
+def ineligible_reason(protocol, trial):
+    """Return structured reason when a generated trial fails cheap L1-L4 pre-screening before DFT."""
+    if trial.get("status") != "generated":
+        return "generator_failed", trial.get("error", "candidate generation did not produce an artifact")
+    if not trial.get("valence_compatible", True) or not math.isclose(
+        trial.get("valence_electrons", 0), protocol["valence_electrons"], rel_tol=0, abs_tol=1e-6
+    ):
+        return "valence_mismatch", f"valence {trial.get('valence_electrons')} differs from protocol {protocol['valence_electrons']}"
+    if trial.get("native", {}).get("transferability") in ("ghost", "fail"):
+        return "atomic_precheck_failed", f"atomic transferability={trial.get('native', {}).get('transferability')}"
+    if (trial.get("logderivative_nonconvergence_count") or 0) > 0:
+        return "atomic_precheck_failed", "atomic log-derivative non-convergence before DFT"
+    return None
+
+
 def eligible(protocol, trial):
-    return (trial["status"] == "generated" and trial.get("valence_compatible", True)
-            and trial.get("native", {}).get("transferability") != "ghost"
-            and math.isclose(trial.get("valence_electrons", 0), protocol["valence_electrons"],
-                             rel_tol=0, abs_tol=1e-6))
+    return ineligible_reason(protocol, trial) is None
 
 
 def assess(design, protocol, trial, output, pw, env, check_stop, split, *,

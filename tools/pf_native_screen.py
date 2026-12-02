@@ -22,7 +22,7 @@ from pf_cutoff_reference import measure, upf_identity
 import pf_consumer as consumer_adapter
 import pf_material_search as material
 from pf_search_policy import (
-    candidate_cost, pareto_cohorts, rank_tuple, resolution_stop_reason, validate_selection,
+    candidate_cost, pareto_cohorts, rank_tuple, resolution_stop_reason, trial_reward, validate_selection,
 )
 
 FORMATS = {"fhi98pp": "cpi", "gth": "gth", "adpack": "openmx"}
@@ -519,6 +519,69 @@ def _pareto_summary(arms, selection):
     return pareto_cohorts(records, selection=selection)
 
 
+def _arm_ucb_priority(arm, total_trials, selection):
+    """Rank active arms via unified reward, near-threshold boundary potential, and UCB exploration."""
+    trials = arm.get("trials") or []
+    n = len(trials)
+    if n == 0:
+        return (1, float("inf"))
+    baseline = trials[0]
+    engine = arm["engine"]
+    rewards = []
+    min_err = None
+    costs = []
+    fails = 0
+    for row in trials:
+        if row.get("status") != "generated":
+            fails += 1
+            rewards.append(0.0)
+            continue
+        sc = plateau_score(engine, baseline, row)
+        if sc and math.isfinite(sc[1]):
+            err = float(sc[1])
+            rewards.append(trial_reward(bool(sc[2]), err))
+            min_err = err if min_err is None else min(min_err, err)
+        else:
+            rewards.append(0.0)
+        cst = candidate_cost(row)
+        if cst > 0:
+            costs.append(cst)
+    best_r = max(rewards, default=0.0)
+    mean_r = sum(rewards) / max(1, len(rewards))
+    exploit = 0.7 * best_r + 0.3 * mean_r
+    boundary = 0.22 * max(0.0, 1.35 - min_err) if (min_err is not None and selection != "cost") else 0.0
+    explore = 0.35 * math.sqrt(math.log(max(2, total_trials)) / max(1, n))
+    fail_pen = 0.35 * (fails / max(1, n))
+    raw = exploit + boundary + explore - fail_pen
+    if selection == "cost" and costs:
+        med = sorted(costs)[len(costs) // 2]
+        raw = raw / max(0.25, math.sqrt(med))
+    return (0, raw)
+
+
+def _pop_next_arm(state, selection, joint):
+    """Rotate during initial warmup per arm, then concentrate on top UCB arms."""
+    if not joint or len(state) <= 1:
+        return state.popleft()
+    # Warmup: finish explicit initial queue or ensure >= 3 param probes unless arm keeps failing.
+    for arm, opts in state:
+        if opts:
+            return state.popleft()
+    if any(len(arm.get("trials") or []) < 3 and sum(
+            1 for t in (arm.get("trials") or []) if t.get("status") != "generated") < 2 for arm, _ in state):
+        return state.popleft()
+    total_trials = sum(len(arm.get("trials") or []) for arm, _ in state)
+    items = list(state)
+    best_idx = max(
+        range(len(items)),
+        key=lambda i: (_arm_ucb_priority(items[i][0], total_trials, selection), -i),
+    )
+    chosen = items.pop(best_idx)
+    state.clear()
+    state.extend(items)
+    return chosen
+
+
 def run(design, args, output, settings, check_stop):
     path = output / "native-screen.json"
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
@@ -563,6 +626,7 @@ def run(design, args, output, settings, check_stop):
                 name: Axis(
                     axis["baseline"], axis.get("lower", 0), axis.get("upper", 0),
                     axis.get("step", 0), axis.get("integer", False), tuple(axis.get("choices", ())),
+                    tier=axis.get("tier", "physics"), log_scale=axis.get("log_scale", False),
                 )
                 for name, axis in (arm.get("search_space") or {}).items()
             }
@@ -741,14 +805,15 @@ def run(design, args, output, settings, check_stop):
         while checkpoint["phase"] == "training" and state and (limit is None or attempts < limit) and (
                 deadline is None or time.monotonic() < deadline):
             check_stop()
-            arm, options = state.popleft()
+            arm, options = _pop_next_arm(state, selection, joint)
             pre_opt = copy.deepcopy(arm.get("optimization"))
             choice = None
             if options:
                 variant, binary_label = options.popleft()
             else:
                 choice = next_trial(arm, arms, spaces, transfer=not no_transfer,
-                                    tolerance=tolerance, patience=patience, selection=selection)
+                                    tolerance=tolerance, patience=patience, selection=selection,
+                                    seed=settings.get("seed", 42))
                 if choice is None:
                     if not no_transfer:
                         parked.append((arm, options))
@@ -875,10 +940,20 @@ def run(design, args, output, settings, check_stop):
                     row.update(native_diagnostics(engine, project, target["element"]))
                 except (ValueError, OSError, KeyError) as error:
                     row["diagnostic_error"] = str(error)
-                if protocol and _arm_consumer_ready(arm, consumers) and material.eligible(protocol, row):
-                    row["material_training"] = material.assess(
-                        design, protocol, row, output, pw, env, check_stop, "train",
-                        deadline=deadline, arm=arm, consumers=consumers, target=target)
+                if protocol and _arm_consumer_ready(arm, consumers):
+                    if material.eligible(protocol, row):
+                        row["material_training"] = material.assess(
+                            design, protocol, row, output, pw, env, check_stop, "train",
+                            deadline=deadline, arm=arm, consumers=consumers, target=target)
+                    elif reason_pair := material.ineligible_reason(protocol, row):
+                        row["material_training"] = {
+                            "resolved": False,
+                            "passes": False,
+                            "consumer": consumers[arm["format"]]["consumer"],
+                            "format": arm["format"],
+                            "failure_stage": reason_pair[0],
+                            "failure_reason": reason_pair[1],
+                        }
                 elif (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
                         and row.get("valence_compatible", True)):
                     row.pop("material_training", None)
