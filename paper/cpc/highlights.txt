@@ -1,5 +1,5 @@
-- Nine atomic generators share native input preparation, provenance, and checkpointing.
-- Non-UPF consumer adapters connect ABINIT, OpenMX, and CP2K directly into design search.
-- Cohort-stratified Pareto selection prevents pooling non-comparable energy baselines.
-- Cross-formulation OPIUM-to-AtomPAW transfer cuts GaSb error by 49.50% at 3x lower PAW cost.
-- Offline SHA-256 and ladder replay reproduce all tables, transfers, and logged failures.
+- Nine atomic generators share constraint enforcement, provenance, and checkpointing.
+- Non-UPF consumer adapters connect ABINIT, OpenMX, and CP2K into design search.
+- Multi-axis GP-UCB and OPIUM-AtomPAW transfer cut errors up to 99% across engines.
+- Converged Cu/Sc cohorts qualify end-to-end (down to 0.27 meV/atom held-out bcc).
+- Offline SHA-256 and ladder replay verify all 41 Phase D and 28 Phase R5 runs.

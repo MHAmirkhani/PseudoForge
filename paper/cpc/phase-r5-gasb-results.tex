@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\caption{Matched Elk 10.4.9 GaSb follow-up evaluation comparing stock vs.\ Optimizer~v2 candidates across zincblende EOS training (meV/atom), displaced force (Ry/bohr at k5 and k6), and held-out rocksalt EOS audit (meV/atom).}
+\label{tab:phaser5_gasb}
+\begin{tabular}{lllllll}
+\toprule
+Candidate & zb-eos & zb-dp k5 & zb-dp k6 & rs k5 & rs k6 & Ref. gate \\
+\midrule
+OPIUM stock & 7.04 & 0.000211 & 0.000501 & 8.73 & 6.47 & Fail (rs) \\
+OPIUM p12 (Opt. v2) & 1.11 & 0.000038 & 0.000254 & 2.05 & 0.11 & Pass (3/3) \\
+AtomPAW stock & 25.11 & 0.000849 & 0.001106 & 29.43 & 26.40 & Fail (rs) \\
+AtomPAW p08 (Opt. v2) & 0.83 & 0.000297 & 0.000008 & 2.65 & 0.58 & Pass (3/3) \\
+\bottomrule
+\end{tabular}
+\end{table}

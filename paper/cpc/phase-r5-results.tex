@@ -1,0 +1,37 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{1pt}
+\caption{Phase R5 constrained-search evaluation across all 24 native-screen campaigns spanning all nine generators and QE/ABINIT/OpenMX consumers (Cu Z=19, Sc Z=11, Cd Z=12; Stock/Best in meV/atom against 5~meV/atom gate except ADPACK atomic log-derivative; Holdout shows audit/qual.~error or normalized force F vs.\ 0.001~Ry/bohr with d: drift or r: ref.~failure).}
+\label{tab:phaser5}
+\begin{tabular}{lllllll}
+\toprule
+Block & Configuration & Gen & Stock & Best & Holdout & St. \\
+\midrule
+Cu & Fixed ld1/us (k12) & 11/16 & 42.56 & ld1/p10 38.99 & Train & Unq. \\
+Cu & US rescue (k10) & 14/16 & 3.60 & uspp/p08 0.36 & A:1.08 (d0.21) & Unq. \\
+Cu & US rescue (k12) & 14/14 & 3.60 & uspp/p07 1.37 & 0.84 (-72.3\%) & Qual. \\
+Cu & All-arm no xfer & 16/20 & 3.60 & uspp/p02 2.41 & 3 recs (2.42) & Qual. \\
+Cu & All-arm +xfer & 16/20 & 3.60 & uspp/p02 2.41 & 3 recs (2.42) & Qual. \\
+Sc & Verify (k10) & 8/10 & 0.33 & ld1/st 0.33 & A:1.18 (d0.32) & Unq. \\
+Sc & All-arm (k12) & 6/6 & 0.46 & ld1/st 0.46 & 3 recs (0.63) & Qual. \\
+Cd & NC no xfer (75) & 18/18 & 11.23 & ld1/p11 0.39 & Q:1.09 (d0.27) & Unq. \\
+Cd & NC +xfer (75) & 18/18 & 11.23 & ld1/p10 0.39 & Q:1.09 (d0.27) & Unq. \\
+Cd & ld1/nc (90, k12) & 11/14 & 10.90 & ld1/p06 1.51 & Train & Unq. \\
+Cd & Fixed AtPAW (75) & 14/14 & 262.40 & atpaw/p07 2.95 & A:13.75 (r0.19) & Unq. \\
+Cd & Multi no xfer (75) & 17/18 & 2.57 & uspp/p07 1.55 & Q:1.75 (d0.26) & Unq. \\
+Cd & Multi +xfer (75) & 18/18 & 2.57 & uspp/p08 1.55 & Q:1.75 (d0.26) & Unq. \\
+GaSb & Diag. 18t (k3->4) & 18/18 & 24.97 & atpaw/p08 0.79 & F:0.991 (d0.35) & Unq. \\
+GaSb & Diag. 30t (k3->4) & 26/30 & 24.97 & atpaw/p08 0.79 & F:0.991 (d0.35) & Unq. \\
+GaSb & Fixed OPIUM (k4/5) & 15/18 & 7.04 & opium/p08 1.08 & F:0.389 (d0.35) & Unq. \\
+GaSb & Fixed AtPAW (k4/5) & 18/18 & 25.11 & atpaw/p08 0.83 & F:0.655 (d0.36) & Unq. \\
+GaSb & Multi no xfer & 18/18 & 25.11 & atpaw/p08 0.83 & F:0.655 (d0.36) & Unq. \\
+GaSb & Multi +xfer & 18/18 & 25.11 & atpaw/p08 0.83 & F:0.655 (d0.36) & Unq. \\
+AB-C & fhi98pp ABINIT & 14/14 & 9.59 & fhi98/p11 4.97 & Q:5.92 (d6.58) & Unq. \\
+AB-Ga & fhi98 Z3 ABINIT & 14/14 & 24.76 & fhi98/p09 24.13 & Train & Unq. \\
+AB-Si & fhi98+gth ABINIT & 14/14 & 2.26 & fhi98/p08 1.21 & Q:7.37 (d0.35) & Unq. \\
+QE-Si & ape+oncv +xfer & 11/12 & 1.90 & oncv/p05 0.02 & Q:2.46 (d0.31) & Unq. \\
+OMX & adpack OpenMX & 6/6 & 171.9 & adpack/st & VPS log-d & Qual. \\
+\bottomrule
+\end{tabular}
+\end{table}

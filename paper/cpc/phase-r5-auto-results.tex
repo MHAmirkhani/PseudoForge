@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\caption{Phase R5 equal-budget \texttt{--auto} paired ablations (Cu Z=19 US at 80/640~Ry, Cd Z=12 NC at 90/720~Ry, all 10 trials at k=12--14; Trials shows evaluated/cap and converged count; Train/Held-out in meV/atom; Cu held-out reductions measured against USPP stock bcc baseline at 3.44~meV/atom).}
+\label{tab:phaser5_auto}
+\begin{tabular}{lllllll}
+\toprule
+Blk & Configuration & Trials & Xf & Train (meV) & Held-out bcc & Status \\
+\midrule
+Cu & Uniform US & 10/10 (7) & -- & p15 1.37 & 1.24 (-63.9\%) & Qual. \\
+Cu & Adaptive+xfer US & 10/10 (8) & 2 & p04 0.37 & 0.27 (-92.1\%) & Qual. \\
+Cd & Uniform NC & 10/10 (4) & -- & ld1/p16 8.59 & Unconv. train & Unq. \\
+Cd & Adaptive+xfer NC & 10/10 (3) & 0 & ld1/p16 8.59 & Unconv. train & Unq. \\
+\bottomrule
+\end{tabular}
+\end{table}

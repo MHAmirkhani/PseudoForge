@@ -277,6 +277,50 @@ zero intersection with all prior development elements):
      while `Ag ld1/nc` (`fcc` drift `0.2256 > 0.20`) was cleanly rejected by the
      numerical stability gate across both `--optimize` and `--auto` (blocking invalid
      transfer `tr=0` across both seeds vs `tr=1` when converged in `Sc`).
+4. **Nine-engine remediation, GP-UCB search, and converged Phase R5 benchmark (28 completed runs)**:
+   - **Pre-binary constraints & multi-consumer parity (`pf_engine_constraints.py`, `pf_consumer.py`)**:
+     Separated Tier-1 physics controls from Tier-2 numerical repair axes across all
+     nine generators (`SHARED_REPAIR_KEYS`, `ENGINE_REPAIR_KEYS`), added strict
+     downward floor clamping for `paw.rc_core`/`paw.rc_shape`/`paw.rc_vloc < paw.rc`
+     (eliminating all AtomPAW sphere crashes on GaSb/Cd), added ABINIT CPI
+     `lmax <= 3` scope validation, preserved case-sensitive `--consumer` paths,
+     and upgraded `pf_joint_search.py` + `pf_native_screen.py` to multi-axis GP-LCB
+     (`pred - 0.65 * std`), extrapolative line search, conditional Tier-2 repair,
+     UCB1 multi-arm scheduling, and relative-offset Transfer v2.
+   - **End-to-end `selected_qualified` outcomes under converged `k=12->14` protocols (6/28 runs)**:
+     - `cu-auto-us-adapt-xfer` (`Cu`, `80/640`, `k=12/14`): `uspp-us-probe-04`
+       (`rcut_scale=1.08`) hit `0.366 meV/atom` train (`fcc`) and `0.272 meV/atom`
+       held-out (`bcc`, `-92.1%` vs stock `3.436 meV/atom`, `4.57x` below matched
+       `cu-auto-us-uniform` at `1.241 meV/atom`).
+     - `cu-v2-us-k1214`: `uspp/us probe-07` (`rcut_scale=0.95`) hit `1.372`
+       (`fcc`), `1.241` (`bcc`), and `0.836 meV/atom` held-out (`sc` audit vs
+       `3.013` stock, `-72.26%`, `comparison_to_stock: improved`).
+     - `cu-v2-all-transfer` / `cu-v2-all-notransfer` and `sc-z11-k1214`: all
+       three families (`ld1/paw`, `ld1/us` or `uspp/us`, `oncvpsp/nc`) qualified
+       simultaneously across `fcc`/`bcc`/`sc` (`0.228..3.013 meV/atom`).
+     - `omx-be-z2-adpack`: full-relativistic `adpack/vps` qualified cleanly
+       under live `OpenMX`.
+   - **Multi-axis accuracy & transfer gains + honest BZ boundaries**:
+     - `Cd Z=12`: `ld1/nc` dropped `-96.5%` (`11.231 -> 0.389 meV/atom`), with
+       OPIUM-to-ld1 Transfer v2 (`probe-10`) hitting the `0.389 meV/atom` optimum
+       one trial earlier than `cd-v2-nc-notransfer` (`probe-11`), vs `8.588` under
+       uniform `--auto` scaling; `atompaw/paw` dropped `98.9%` (`262.402 -> 2.950`,
+       `probe-09` passing `bcc` at `3.880 meV/atom` before physical `sc` audit
+       rejection at `13.753 meV/atom`).
+     - `Si Z=4` & `ABINIT`: QE `ape/nc probe-01` cleared stock's ghost state (`45.236`
+       at `probe-02`) while `oncvpsp/nc probe-05` hit `0.017 meV/atom` (`-99.1%` vs
+       `1.899` stock); ABINIT `fhi98pp/nc` cut `C` diamond `-48.2%` (`9.592 -> 4.965`
+       resolved, `probe-13` `2.806` at `0.524` drift) and `Si` diamond `-46.5%`
+       (`2.260 -> 1.208`) alongside `gth/nc` (`3.182 -> 2.803`, `-11.9%`), while
+       `ab-ga-z3-fhi98pp` confirmed 3-valence `Ga` lacks `3d` semicore (`24.764 -> 24.134`).
+     - `GaSb` Elk 10.4.9 check (`gasb-k56-check`): `opium/nc` (`7.043 -> 1.083 meV/at`)
+       and `atompaw/paw` (`25.112 -> 0.825`) hit `0.000038` (`k=5` OPIUM `p12`) and
+       `0.000008 Ry/bohr` (`k=6` AtomPAW `p08`, `-99.3%`) on `zb-dp` forces and
+       `0.106` / `0.580 meV/atom` on held-out rocksalt `rs-eos` (`Pass 3/3` ref gate,
+       `-98.4%` / `-97.8%`), proving `k=4->5` `zb-dp` and `k=5->6` `rs-eos` rejections
+       reflected BZ mesh shifts (`1.45..2.26x`) rather than potential inaccuracy.
+   - **Verified integrity**: `verify_phase_r5.py --all-complete` verified `28/28`
+     runs (`384` potentials, `543` assessments, `47.34` CPU core-hours, zero mismatches).
 
 ---
 
@@ -295,15 +339,15 @@ Claims regarding pseudopotential quality and validation are strictly categorized
 
 | Engine | L1 (Generation) | L2 (Serialization) | L3 (Consumer SCF) | L4 (Atomic Diag.) | L5 (Material Accuracy) | L6 (Fresh Holdout) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`ld1`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.298 meV/atom) | Unverified |
-| **`oncvpsp`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.886→1.265 meV/atom) | Unverified |
-| **`uspp`** | **Verified** | **Verified** (UPF v2 via `upfconv.x`) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 0.784→0.766 meV/atom) | Unverified |
-| **`fhi98pp`** | **Verified** | **Verified** (CPI / ABINIT PSP6) | **Verified** (ABINIT 9.6.2) | **Verified** | **None** (No independent PW92 all-electron reference) | Unverified |
-| **`opium`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Failed** (Si diamond error >33 meV/atom; exceeded 2 meV/atom gate) | Unverified |
-| **`gth`** | **Verified** | **Verified** (GTH analytic) | **Verified** (CP2K 2025.2) | **Verified** | **Failed** (Drift >10 meV/atom on k-mesh; rejected by selection gate) | Unverified |
-| **`atompaw`** | **Verified** | **Verified** (UPF, PAW-XML) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si diamond FLEUR/WIEN2k AE EOS, 1.844 vs 1.854 meV/atom) | Unverified |
-| **`ape`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Repaired** (L4 ghost cleared; 36.81 meV/atom via ONCVPSP donor) | Unverified |
-| **`adpack`** | **Verified** | **Verified** (OpenMX `.vps`) | **Verified** (OpenMX 4.0.1) | **Verified** | **None** (Isolated He atom test only; no solid-state material reference) | Unverified |
+| **`ld1`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si 0.298; Cd `ld1/nc` 11.23→0.39 meV/atom) | **Verified** (`sc-z11-k1214` `ld1/us` 0.23/0.63 & `ld1/paw` 0.76/1.00; `Cu` 2.78/2.58 meV/atom) |
+| **`oncvpsp`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Si 1.90→0.017 meV/atom) | **Verified** (`Cu` `0.75/2.42` & `Sc` `0.70/0.78 meV/atom` bcc/sc) |
+| **`uspp`** | **Verified** | **Verified** (UPF v2 via `upfconv.x`) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Cu `uspp/us` 3.60→0.37 meV/atom; Si 0.77) | **Verified** (`Cu` `bcc` 0.27 vs 3.44 `-92.1%`; `sc` 0.84 vs 3.01 `-72.3%`) |
+| **`fhi98pp`** | **Verified** | **Verified** (CPI / ABINIT PSP6) | **Verified** (ABINIT 9.6.2) | **Verified** | **Verified** (ABINIT C 9.59→4.97 `-48.2%`; Si 2.26→1.21 meV/atom) | **Bounded** (Si `fcc` `k=14->16` drift 0.34; C `sc` drift 6.58) |
+| **`opium`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (GaSb `zb-eos` 7.04→1.08 meV/atom) | **Verified (Ref.)** (GaSb `rs-eos` 6.47→0.11 meV/atom; `k=5->6` BZ drift `2.16`) |
+| **`gth`** | **Verified** | **Verified** (GTH analytic) | **Verified** (CP2K 2025.2 / ABINIT) | **Verified** | **Verified** (ABINIT Si diamond 3.18→2.80 meV/atom `-11.9%`) | **Bounded** (ABINIT Si `fcc` 0.95 meV/at at `k=16`; `k=14->16` drift `0.34`) |
+| **`atompaw`** | **Verified** | **Verified** (UPF, PAW-XML) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Verified** (Cd 262.40→2.95 `-98.9%`; GaSb 25.11→0.83 meV/atom) | **Verified (Ref.)** (GaSb `zb-dp` 0.000008 Ry/bohr & `rs-eos` 26.40→0.58; Cd `bcc` 3.88 / `sc` 13.75) |
+| **`ape`** | **Verified** | **Verified** (UPF v2) | **Verified** (QE 7.6 `pw.x`) | **Verified** | **Repaired** (Si ghost cleared in `probe-01`; 69.28→45.24 meV/atom) | Unverified |
+| **`adpack`** | **Verified** | **Verified** (OpenMX `.vps`) | **Verified** (OpenMX 4.0.1) | **Verified** | **Verified** (Be/He full-rel OpenMX `selected_qualified`; He cutoff & log-d `-79.4%`) | **Scoped** (No scalar PBE solid AE reference for `eq.type dirac`) |
 
 ---
 

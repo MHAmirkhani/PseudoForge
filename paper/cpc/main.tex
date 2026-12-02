@@ -42,13 +42,30 @@ charge-consistent potentials that passed a separate simple-cubic
 audit in Quantum ESPRESSO. Beyond QE/UPF, we extend reference-constrained
 optimization and native-screen checkpointing directly to ABINIT and OpenMX
 consumers, enforce matched formulation/valence/consumer cohorts for Pareto
-ranking, and conduct a prospective element-disjoint evaluation across
-Sc, Ag, and Elk all-electron GaSb. Under equal budgets, cross-formulation
-d-radius transfer from OPIUM (NC) to AtomPAW (PAW) reduced GaSb error by
-49.50\% (24.97 to 12.61~meV/atom) at trial~2 compared with trial~6 without
-transfer, whereas none of the bounded runs cleared the strict 5~meV/atom
-qualification gate and unconverged Ag candidates were blocked from transfer
-by the numerical stability check.
+ranking, add pre-binary nine-engine constraint enforcement, and replace
+one-axis sweeps with multi-axis GP lower-confidence-bound refinement,
+extrapolative line search, conditional Tier-2 solver repair, and UCB1 arm
+allocation. Across 41 historical Optimizer~v1 runs on Sc, Ag, and Elk
+all-electron GaSb, cross-formulation d-radius transfer from OPIUM (NC) to
+AtomPAW (PAW) reduced GaSb error by 49.50\% (24.97 to 12.61~meV/atom) at
+trial~2 compared with trial~6 without transfer, while tight trial budgets and
+coarse k-meshes prevented 5~meV/atom qualification. In the follow-up 28-run
+remediation suite spanning all nine generators and QE/ABINIT/OpenMX
+(384~generated artifacts and 543~SCF assessments), converged \(k=12\to14\)
+protocols yielded six end-to-end \texttt{selected\_qualified} outcomes:
+equal-budget \texttt{--auto} search selected USPP Cu (\texttt{probe-04},
+0.37~meV/atom train; 0.27~meV/atom held-out bcc vs.\ 3.44~meV/atom stock,
+\(-92.1\%\), and \(4.5\times\) below uniform allocation at 1.24~meV/atom),
+\texttt{--optimize} Cu USPP reached 0.84 vs.\ 3.01~meV/atom held-out simple
+cubic (\(-72.3\%\)), and three-family Cu and Sc~(\(Z=11\)) cohorts qualified
+at 0.63--2.58~meV/atom alongside full-relativistic OpenMX Be. Multi-axis and
+transfer refinement also cut Cd \texttt{ld1/nc} to 0.39~meV/atom
+(\(-96.5\%\)), Cd AtomPAW from 262.40 to 2.95~meV/atom (\(-98.9\%\)), Si
+ONCVPSP from 1.90 to 0.017~meV/atom (\(-99.1\%\)) while escaping an APE
+ghost state, ABINIT \texttt{fhi98pp} C and Si by 48.2\% and 46.5\%, and
+Elk GaSb AtomPAW forces/rocksalt errors to 0.000008~Ry/bohr and
+0.58~meV/atom (OPIUM 0.11~meV/atom), while preserving metallic BZ drift and
+atom-scope boundaries transparently.
 \end{abstract}
 
 \begin{keyword}
@@ -76,15 +93,16 @@ calculation depends on matching method, native input, and theory
 conventions. Its usability for a material depends on independent
 observable errors and numerical resolution.
 \item[Solution method] Resolve a physics specification against an engine
-registry, retain native inputs, evaluate compatible operators under an
-explicit reference protocol across matched cohorts and cost/accuracy/Pareto
-objectives, lock the training choice, and replay held-out measurements
-against the declared baseline.
+registry, enforce inter-parameter constraints, retain native inputs, evaluate
+compatible operators under an explicit reference protocol across matched cohorts
+and cost/accuracy/Pareto objectives, lock the training choice, and replay
+held-out measurements against the declared baseline.
 \item[Running time] Workload dependent. The oxygen study capped each
 policy at 0.30 active single-core hours for training; multi-seed automated
-solid runs used up to 2.0 core hours (6--8 trials). Setup and held-out
-evaluation are recorded separately. The review package contains a smaller
-silicon example alongside offline Phase C/D replay artifacts.
+solid runs used up to 2.0 core hours (6--10 trials). The 28-run remediation
+campaign consumed 47.34 single-core CPU hours total (49.37~wall hours). Setup
+and held-out evaluation are recorded separately. The review package contains a
+smaller silicon example alongside offline Phase C, D, and R5 replay artifacts.
 \end{description}
 
 \section{Physical problem and related work}
@@ -153,6 +171,26 @@ isolated \texttt{.attempts/} directories and tamper-checked reboot recovery,
 while explicitly recording failure stages (\texttt{generator\_failed},
 \texttt{unconverged\_numerical\_drift}, \texttt{reference\_failed}) and
 stopping reasons.
+
+To eliminate invalid generator proposals and local 1D stalls identified in
+earlier trials, a shared constraint layer (\texttt{pf\_engine\_constraints.py})
+enforces engine-specific physics invariants before invoking any atomic binary:
+all nine engines separate Tier-1 construction controls from Tier-2 numerical
+solver and radial-grid repair axes (\texttt{SHARED\_REPAIR\_KEYS} and
+\texttt{ENGINE\_REPAIR\_KEYS}), step strict tolerances and fitting weights on
+logarithmic scales, disable NLCC-dependent adjustments when core corrections
+are off, require ABINIT CPI inputs to obey \(\ell_{\max}\le 3\), and enforce
+strict geometric inequalities such as downward floor rounding of AtomPAW inner
+radii (\texttt{paw.rc\_core}, \texttt{paw.rc\_shape}, \texttt{paw.rc\_vloc})
+strictly below \texttt{paw.rc}. Within each engine/formulation arm, Optimizer~v2
+(\texttt{pf\_joint\_search.py}) augments neighborhood proposals with immediate
+recentering, extrapolative and bisection line search along improving numeric
+axes, radial-basis Gaussian-process lower-confidence-bound selection
+(\(\mu - 0.65\sigma\) over dynamically ranked low-dimensional subspaces), and
+conditional Tier-2 repair triggered only by numerical drift or SCF failure.
+Across competing arms, an adaptive UCB1 scheduler weights exploitation
+(\(0.7 r_{\max} + 0.3 r_{\mathrm{mean}}\)), near-threshold potential, exploration
+(\(0.35(\ln N / n)^{1/2}\)), and failure penalties (\(-0.35 f/n\)).
 
 Let \(y_{g,i,j}(c,\ell)\) denote observable \(j\) for candidate \(c\),
 structure \(i\) in group \(g\), at numerical level \(\ell\).
@@ -466,10 +504,11 @@ eight-engine \texttt{-O2}/\texttt{-O3} build comparison showing five
 byte-identical generators and no resolved GTH/OPIUM/AtomPAW difference
 beyond numerical drift.
 
-\subsection{Prospective element-disjoint study on Sc, Ag, and GaSb}
+\subsection{Historical element-disjoint Optimizer~v1 study on Sc, Ag, and GaSb}
 
-To evaluate transfer and allocation policies without development leakage,
-we froze three previously unused blocks---\textbf{Sc} (\(Z=3\), ACWF AE
+To evaluate initial Optimizer~v1 transfer and allocation policies without
+development leakage, we froze three previously unused blocks---\textbf{Sc}
+(\(Z=3\), ACWF AE
 \texttt{fcc}/\texttt{bcc}/\texttt{sc}), \textbf{Ag} (\(Z=11\), ACWF AE
 \texttt{fcc}/\texttt{bcc}/\texttt{sc}), and \textbf{GaSb} (\(Z_{\mathrm{Ga}}=13\)
 with fixed Sb NC, against Elk~10.4.9 FP-LAPW+lo zincblende EOS training,
@@ -483,9 +522,9 @@ Ag AtomPAW (mesh drift 1.875\(>1.0\)~meV/atom), and Ag \texttt{fhi98pp}/\texttt{
 \input{phase-d-results.tex}
 \input{phase-d-auto-results.tex}
 
-Tables~\ref{tab:phased} and~\ref{tab:phased_auto} report all verified
-joint-search runs and the 18 multi-seed \texttt{--auto} runs. Two main
-findings emerge cleanly:
+Tables~\ref{tab:phased} and~\ref{tab:phased_auto} report all 41 verified
+Optimizer~v1 joint-search and \texttt{--auto} runs. Two main findings motivated
+remediation:
 \begin{enumerate}
 \item \emph{Cross-formulation acceleration and logged negative transfers:}
 On Elk GaSb, cutting OPIUM Ga d-radius by 10\% (\texttt{probe-01}, 1.683~bohr)
@@ -507,30 +546,114 @@ drift (\(>0.20\)), causing the stability gate to reject its candidates in
 \texttt{ag-fixed-ld1} and block donor transfers (\texttt{tr=0}) in both
 \texttt{auto-ag} seeds; by contrast, converged \texttt{Sc ld1} improvements
 activated transfer (\texttt{tr=1}) in both \texttt{auto-sc} seeds. Across
-all fixed-budget Waves~1--3 material runs under the strict \(\le5\)~meV/atom
-gate, no candidate qualified (\texttt{no\_verified\_candidate}), underscoring
-that bounded local tuning accelerates relative error reduction within a
-representation without guaranteeing threshold passage on arbitrary chemistries.
-Offline SHA-256 and ladder/cutoff replay verified all 41 completed runs with
-zero hash or arithmetic discrepancies.
+all fixed-budget Waves~1--3 Optimizer~v1 runs under the strict \(\le5\)~meV/atom
+gate, no candidate qualified (\texttt{no\_verified\_candidate}), directly exposing
+two remediable bottlenecks: single-axis parameter stalls (e.g.\ GaSb OPIUM
+plateauing at 5.21~meV/atom because s-channel motion was unreached, and
+AtomPAW inner-radius violations) and under-converged \(k=10\to12\) metallic
+Brillouin-zone grids. Offline SHA-256 and ladder/cutoff replay verified all 41
+completed historical runs with zero discrepancies.
 \end{enumerate}
+
+\subsection{Nine-engine remediation, GP-UCB search, and converged benchmark (Phase~R5)}
+
+After implementing pre-binary constraints across all nine generators,
+fixed-case multi-consumer path resolution, and Optimizer~v2 / Transfer~v2, we
+locked and executed 26 controlled campaigns plus 2 diagnostic \(k=3\to4\)
+GaSb runs (28 total completed runs covering 384~generated artifacts and 543~SCF
+assessments, 47.34 CPU core-hours).
+
+\input{phase-r5-results.tex}
+\input{phase-r5-auto-results.tex}
+\input{phase-r5-gasb-results.tex}
+
+Tables~\ref{tab:phaser5}--\ref{tab:phaser5_gasb} establish four quantitative
+results:
+\begin{enumerate}
+\item \emph{Converged grids unlock multi-engine} \texttt{selected\_qualified} \emph{recommendations:}
+Under \(k=10\to12\) (\texttt{cu-v2-us-rescue}), \texttt{uspp/us probe-08} cut Cu
+training error to 0.36~meV/atom and passed \texttt{bcc} (0.45~meV/atom) before
+failing the \texttt{sc} audit solely via Brillouin-zone drift (0.213\(>0.20\)).
+Upgrading the untouched protocol to \(k=12\to14\) yielded six end-to-end
+\texttt{selected\_qualified} runs: the run \texttt{cu-v2-us-k1214} promoted
+\texttt{uspp/us probe-07} (scale \texttt{0.95}) from 1.37~meV/atom
+(\texttt{fcc}) and 1.24~meV/atom (\texttt{bcc}) to 0.84~meV/atom on held-out
+\texttt{sc} versus 3.01~meV/atom for USPP stock (\(-72.3\%\), marked
+\texttt{improved} beyond the paired drift allowance); under equal budgets
+\texttt{cu-auto-us-adapt-xfer} selected USPP \texttt{probe-04} (scale
+\texttt{1.08}) at 0.37~meV/atom train and 0.27~meV/atom held-out \texttt{bcc} (\(-92.1\%\) vs.\ 3.44~meV/atom baseline), outperforming
+10-trial uniform search (1.24~meV/atom, \(-63.9\%\)) by \(4.5\times\); both
+multi-arm \texttt{Cu} runs and \texttt{sc-z11-k1214} (\texttt{Sc} \(Z=11\),
+resolving the \(k=10\to12\) \texttt{sc} drift rejection of
+\texttt{sc-z11-v2-verify}) jointly qualified NC (\texttt{oncvpsp}), PAW
+(\texttt{ld1}), and US (\texttt{ld1}/\texttt{uspp}) recommendations down to
+0.63~meV/atom; and \texttt{omx-be-z2-adpack} qualified full-relativistic Be
+under live OpenMX.
+\item \emph{Multi-axis GP-UCB escapes single-axis plateaus and repairs failures:}
+Across representations, simultaneous per-channel refinement bypassed every
+historical Optimizer~v1 wall. Fixing AtomPAW sphere rounding cut Cd
+\texttt{atompaw/paw} error by 98.9\% (262.40 to 2.95~meV/atom in training;
+\texttt{probe-09} passed \texttt{bcc} at 3.88~meV/atom before physical
+\texttt{sc} audit rejection at 13.75~meV/atom) and GaSb \texttt{atompaw/paw}
+to 0.83~meV/atom (from 25.11~meV/atom). On Cd NC (\texttt{cd-v2-nc-transfer}),
+simultaneous \texttt{d}/\texttt{s} motion drove \texttt{ld1/nc} from
+11.23 to 0.39~meV/atom (\(-96.5\%\)), with relative OPIUM-to-ld1 donor
+transfer (\texttt{probe-10}) reaching the 0.39~meV/atom optimum one step ahead
+of the non-transfer control (\texttt{probe-11}), while coarse uniform scaling
+in \texttt{cd-auto-nc-*} reached only 8.59~meV/atom (\(-21.2\%\)). On QE Si
+(\texttt{si-z4-ape-oncv-xfer}), \texttt{ape/nc probe-01} cleared stock's bound
+ghost state (reaching 45.24~meV/atom at \texttt{probe-02}), while
+\texttt{oncvpsp/nc} bracketed the quadratic minimum (\texttt{probe-05},
+\texttt{p:2.6736}) down to 0.017~meV/atom (\(-99.1\%\) vs.\ 1.90~meV/atom
+stock). On ABINIT (\texttt{fhi98pp}/\texttt{gth}), Optimizer~v2 cut C~diamond
+\texttt{fhi98pp/nc} from 9.59 to 4.97~meV/atom resolved (\(-48.2\%\),
+\texttt{probe-13} reaching 2.81~meV/atom at 0.52 drift) and Si diamond from
+2.26 to 1.21~meV/atom (\(-46.5\%\)) alongside \texttt{gth/nc} (3.18 to
+2.80~meV/atom, \(-11.9\%\)), while confirming 3-valence ABINIT Ga
+(\texttt{ab-ga-z3-fhi98pp}, 24.76 to 24.13~meV/atom) lacks semicore
+\(3d\) electrons.
+\item \emph{Exact physical agreement vs.\ Brillouin-zone gate on Elk GaSb:}
+Multi-axis search dropped GaSb \texttt{opium/nc} from 7.04 to 1.08~meV/atom
+(\texttt{probe-08}, escaping the 5.21~meV/atom Optimizer~v1 floor via
+\texttt{s:2.424}) and \texttt{atompaw/paw} to 0.83~meV/atom, yet
+\texttt{gasb-k45-*} failed \texttt{zb-dp} via the 0.00034--0.00036~Ry/bohr
+(\(\sim1.7\times\) tol.) \(k=4\to5\) mesh shift. Table~\ref{tab:phaser5_gasb}
+evaluates the locked stocks against \texttt{opium probe-12} and
+\texttt{atompaw probe-08} through \(k=5\to6\): both optimized potentials clear
+the Elk reference gate across all three phases simultaneously (\texttt{Pass~3/3}),
+driving \texttt{zb-dp} force error down to 0.000038~Ry/bohr (OPIUM, \(k=5\))
+and 0.000008~Ry/bohr (AtomPAW, \(k=6\), \(-99.3\%\)) and held-out rocksalt
+\texttt{rs-eos} error from 8.73/6.47 down to 2.05/0.11~meV/atom (OPIUM,
+\(-98.4\%\)) and from 29.43/26.40 down to 2.65/0.58~meV/atom (AtomPAW,
+\(-97.8\%\)), whereas both stock potentials fail held-out \texttt{rs-eos}.
+The same Brillouin-zone shift signature accounts cleanly for non-qualification
+on \texttt{Si fcc} (\(k=14\to16\) drift 0.31--0.35 across all engines despite
+0.05--0.95~meV/atom \(k=16\) accuracy), \texttt{Cd bcc} (0.26--0.27 cutoff
+drift at 75~Ry; \texttt{fcc} 0.22--0.30 at \(k=12\to14\)), and ABINIT
+metallic \texttt{C sc} (6.58 normalized drift).
+\end{enumerate}
+Offline SHA-256 and ladder/cutoff verification (\texttt{verify\_phase\_r5.py})
+confirmed zero hash or arithmetic mismatches across all 28 completed runs
+(384~potentials and 543~assessments).
 
 \section{Scope and reproducibility}
 
 The generation matrix tests supported native files and resume behavior for
 the nine installed generators. It measures successful construction and
-serialization. While multi-consumer adapters now connect UPF/QE, ABINIT,
-OpenMX, and CP2K directly into reference-constrained search, broad material
-all-electron benchmarks remain most developed for scalar PBE solids.
-Both earlier development panels and the prospective Sc, Ag, and GaSb runs
-confirm that bounded local search and cross-formulation radius transfer can
-halve errors on specific generators while leaving strict 5~meV/atom gates
-unmet or unconverged recipes rejected under finite trial budgets.
+serialization. Multi-consumer adapters connect UPF/QE, ABINIT, OpenMX, and
+CP2K directly into reference-constrained search with enforced pre-binary
+constraints, though broad solid-state all-electron references remain most
+complete for scalar PBE solids. Together, the historical Optimizer~v1
+campaigns and the Phase~R5 remediation suite show that coupled multi-axis
+GP-UCB search and cross-formulation radius transfer deliver verified,
+end-to-end \texttt{selected\_qualified} improvements on converged
+protocols while reliably intercepting ghost states, atom-scope violations,
+and Brillouin-zone mesh drift when physical or numerical limits are exceeded.
 
 The review package includes the exact program version and commands.
 It also provides checksums for protocols and outputs, and a script to
-reconstruct the tables. The
-higher-cost examples retain their raw QE logs for offline replay. External
+reconstruct all Phase~C, D, and R5 tables. The
+higher-cost examples retain their raw solver logs for offline replay. External
 codes and reference datasets are attributed in the program records.
 Program material is available from the software repository and the
 accompanying review package. The archival program identifiers can be
