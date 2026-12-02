@@ -62,8 +62,8 @@ class AllEnginesConstraintTests(unittest.TestCase):
                     {"key": "paw.projector_energy", "type": "number", "minimum": "-100", "maximum": "100"},
                 ],
             }
-            axes, _ = catalogue(eng, "paw", "Ga", proj)
-            self.assertEqual(axes["native:paw.local_channel"].upper, 3.0)
+            axes, held = catalogue(eng, "paw", "Ga", proj)
+            self.assertIn("native:paw.local_channel", held)
             # Expanding radius:d beyond baseline paw.rc=1.96 automatically expands free paw.rc!
             out = encode({"radius:d": 2.3}, axes, engine="atompaw", family="paw")
             self.assertIn("d:2.3", out["channel_radii"])
@@ -73,9 +73,10 @@ class AllEnginesConstraintTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 encode({"radius:d": 2.3}, axes, {"engine_options": ["paw.rc=1.96"]},
                        engine="atompaw", family="paw")
-            # Rejects local_channel > min(4, lmax+1)=3 cleanly.
+            # Rejects lowering local_channel into occupied projector range cleanly.
             with self.assertRaises(ValueError):
-                encode({"native:paw.local_channel": 4}, axes, engine="atompaw", family="paw")
+                encode({"native:paw.local_channel": 2}, {**axes, "native:paw.local_channel": Axis(3, 0, 3, 1)},
+                       engine="atompaw", family="paw")
 
     def test_oncvpsp_local_radius_and_lloc4_coupling(self):
         axes = {

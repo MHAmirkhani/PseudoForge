@@ -340,8 +340,12 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
     elif engine == "atompaw":
         lmax = max((CHANNELS.index(ch) for ch in eff_radii if ch in CHANNELS), default=2)
         if "paw.local_channel" in native:
-            if int(float(native["paw.local_channel"])) > min(4, lmax + 1):
+            loc_ch = int(float(native["paw.local_channel"]))
+            if loc_ch > min(4, lmax + 1):
                 raise ValueError(f"AtomPAW paw.local_channel exceeds lmax+1={min(4, lmax + 1)}")
+            base_loc = axes["native:paw.local_channel"].baseline if "native:paw.local_channel" in axes else None
+            if loc_ch <= lmax and base_loc is not None and int(float(base_loc)) >= min(4, lmax + 1):
+                raise ValueError(f"AtomPAW Vanderbilt local channel must stay >= lmax+1={min(4, lmax + 1)}")
         eff_rc = native.get("paw.rc", _eff_native("paw.rc", values, axes, fixed))
         if eff_rc is not None:
             eff_rc_val = float(eff_rc) * (1.0 if "paw.rc" in native or "paw.rc" in fixed_native else sf)

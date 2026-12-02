@@ -402,7 +402,11 @@ def catalogue(engine, family, element, project, fixed=None):
             if option["type"] == "positive":
                 lower = max(1e-17, lower)
             if name == "atompaw" and key == "native:paw.local_channel":
-                upper = min(upper, float(min(4, stock.get("_atompaw_lmax", 3) + 1)))
+                req = min(4, stock.get("_atompaw_lmax", 3) + 1)
+                upper = min(upper, float(req))
+                if value >= req:
+                    held[key] = "Vanderbilt local channel must stay above occupied projector lmax"
+                    continue
                 value = min(max(value, lower), upper)
             if name == "atompaw" and key in ("native:paw.local_energy", "native:paw.projector_energy"):
                 lower, upper = max(lower, value - 2.0), min(upper, value + 2.0)
