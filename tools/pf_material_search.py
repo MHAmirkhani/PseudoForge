@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from pf_auto_reference import VALENCE, prepare, valence_advisory
 import pf_elk_reference as elk
 import pf_consumer as consumer_adapter
+from pf_native_diagnostics import REJECTED_GHOSTS
 from pf_search_policy import candidate_cost, rank_candidates, validate_selection
 
 
@@ -59,6 +60,7 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
                 source, evidence = elk.prepare(design, args, target, Path(temporary), wave=wave, rho=rho,
                                                valence=valence, check_stop=check_stop)
                 if args.plan:
+                    evidence["qe_refinements"] = args.qe_refinements
                     return None, evidence
                 receipts_dir = Path(temporary) / "elk"
             elif source is None:
@@ -68,6 +70,9 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
             raise ValueError("material reference element, XC and relativity must match the search")
         if "valence_electrons" not in protocol or "convergence" not in protocol:
             raise ValueError("material reference requires fixed valence and a convergence ladder")
+        if args.qe_refinements is not None:
+            protocol["convergence"]["max_refinements"] = args.qe_refinements
+            design.convergence_settings(protocol)
         valence = protocol["valence_electrons"]
         if args.valence is not None and not math.isclose(valence, args.valence, rel_tol=0, abs_tol=1e-6):
             raise ValueError("material reference does not match --valence")
@@ -86,6 +91,7 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
         protocol = design.load_protocol(archive / "protocol.json")
     metadata = {"description": protocol.get("reference_description"), "ecutwfc": wave, "ecutrho": rho,
                 "valence_electrons": valence, "input_hashes": hashes,
+                "qe_refinements": protocol["convergence"].get("max_refinements", 0),
                 "provider": evidence["provider"], "protocol": str((archive / "protocol.json").relative_to(output))}
     if evidence["provider"] == "elk":
         metadata["provider_evidence"] = "material-inputs/elk/metadata.json"
@@ -96,6 +102,9 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
 
 def ineligible_reason(protocol, trial):
     """Return structured reason when a generated trial fails cheap L1-L4 pre-screening before DFT."""
+    ghost = trial.get("ghost_check", {}).get("status")
+    if ghost in REJECTED_GHOSTS:
+        return "atomic_precheck_failed", f"native ghost status: {ghost}"
     if trial.get("status") != "generated":
         return "generator_failed", trial.get("error", "candidate generation did not produce an artifact")
     if not trial.get("valence_compatible", True) or not math.isclose(

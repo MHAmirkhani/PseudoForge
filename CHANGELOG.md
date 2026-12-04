@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Record the affected state in APE bound-ghost diagnostics and try
+  local-channel or radius recovery as separate joint-search trials.
+- Retry QE numerical drift with higher cutoffs and denser k meshes within
+  a configurable limit. Retain the original results and the final
+  convergence window. Retry explicit SCF nonconvergence with gentler
+  density mixing.
+
 - Prepare all-electron unary compression benchmarks with local Elk. Verify
   reference convergence, reuse individual calculations, and archive their
   inputs, logs and checksums. Configure optional solvers from terminal

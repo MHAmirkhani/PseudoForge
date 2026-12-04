@@ -95,6 +95,7 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
         self.assertEqual([p["mesh"] for p in points if p["accepted"]], [12, 12, 16])
         protocol = json.loads((archive / "protocol.json").read_text())
         self.assertEqual(protocol["convergence"]["base_k_mesh"], [10, 10, 10])
+        self.assertEqual(protocol["convergence"]["max_refinements"], 2)
 
 
 if __name__ == "__main__":

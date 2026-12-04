@@ -50,6 +50,72 @@ K_POINTS gamma
 
 
 class PairedEvidenceTests(unittest.TestCase):
+    def test_qe_scf_retry_keeps_first_log_and_original_physical_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            job = root / "initial"
+            job.mkdir()
+            deck = (f"&CONTROL\n outdir='{job / 'scratch'}'\n/\n&SYSTEM\n ecutwfc=40\n/\n"
+                    "&ELECTRONS\n conv_thr=1.d-10, mixing_beta=0.3\n/\n")
+            calls = []
+
+            def execute(_cmd, cwd, out, _env, _timeout, stdin, **_kwargs):
+                calls.append((cwd, stdin.decode()))
+                out.write_text("convergence NOT achieved after 100 iterations\nJOB DONE.\n" if len(calls) == 1
+                               else "!    total energy = -9.0 Ry\nJOB DONE.\n")
+                return 1
+
+            with patch.object(design, "execute", side_effect=execute):
+                value, _ = design.qe_scf_point(
+                    {"timeout_seconds": 30, "convergence": {"max_refinements": 1}}, job, deck, "mock", {},
+                    nat=1, deadline=None, check_stop=None, evidence_root=root,
+                )
+            self.assertTrue(value["scf_retry"])
+            self.assertEqual(value["energy_Ry"], -9.0)
+            self.assertIn("NOT achieved", (job / "output.out").read_text())
+            retried = calls[1][1]
+            self.assertIn("mixing_beta=0.15", retried)
+            self.assertIn("electron_maxstep=200", retried)
+            self.assertIn("conv_thr=1.d-10", retried)
+            self.assertIn("ecutwfc=40", retried)
+            self.assertIn(str(job / "scf-retry/scratch"), retried)
+
+    def test_qe_refines_only_when_drift_requires_it_and_rechecks_at_a_new_base(self):
+        cases = [
+            {"id": "a", "composition": ["Si"], "tolerances": {}, "reference": {"energy_Ry": 0.0}},
+            {"id": "b", "relative_to": "a", "composition": ["Si"],
+             "tolerances": {"relative_energy_Ry_atom": 0.005}, "reference": {"energy_Ry": 0.003}},
+        ]
+        energies = (0.010, 0.008, 0.003, 0.0032, 0.0033)
+        candidate = {"ecutwfc": 40, "ecutrho": 160}
+        base_mesh, fine_mesh = [4] * 3, [6] * 3
+        protocol = {"convergence": {
+            "base_k_mesh": base_mesh, "tolerance_fraction": 0.2, "max_refinements": 1,
+            "levels": [{"ecutwfc": 50, "ecutrho": 200, "k_mesh": base_mesh},
+                       {"ecutwfc": 50, "ecutrho": 200, "k_mesh": fine_mesh}],
+        }}
+
+        def fake_run(*args, index=0, **kwargs):
+            ratio = abs(energies[index] - 0.003) / 0.005
+            return {"cases": [{"id": "a", "measurements": [{"energy_Ry": -10.0}]},
+                              {"id": "b", "measurements": [{"energy_Ry": -10.0 + energies[index]}]}],
+                    "worst_normalized_error": ratio, "passes": ratio <= 1, "cost_seconds": 1}
+
+        with patch.object(design, "run_cases", side_effect=fake_run) as mock:
+            result = design.evaluate(protocol, candidate, None, cases, None, {})
+        self.assertTrue(result["passes"])
+        self.assertEqual(mock.call_count, 5)
+        final = result["convergence"]
+        self.assertEqual(final["base_settings"]["k_mesh"], fine_mesh)
+        self.assertEqual(final["levels"][-1]["settings"]["k_mesh"], [8] * 3)
+        self.assertFalse(final["refinement_history"][0]["levels"][-1]["from_base"]["passes"])
+        self.assertEqual(result["qualification_scf_seconds"], 5)
+        protocol["convergence"]["max_refinements"] = 0
+        with patch.object(design, "run_cases", side_effect=fake_run) as mock:
+            result = design.evaluate(protocol, candidate, None, cases, None, {})
+        self.assertFalse(result["passes"])
+        self.assertEqual(mock.call_count, 3)
+
     def test_improvement_must_exceed_drift_and_pass_the_test(self):
         def trial(error, drift, *, passes=True):
             metric = "relative_energy_Ry_atom"

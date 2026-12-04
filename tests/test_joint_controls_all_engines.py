@@ -15,6 +15,7 @@ from pf_joint_search import (  # noqa: E402
     next_trial, stock_values, transferable,
 )
 from pf_material_search import ineligible_reason  # noqa: E402
+from pf_native_diagnostics import ghost_diagnostic  # noqa: E402
 from pf_native_screen import _pop_next_arm  # noqa: E402
 
 
@@ -215,6 +216,43 @@ class AllEnginesConstraintTests(unittest.TestCase):
 
 
 class OptimizerAndTransferV2Tests(unittest.TestCase):
+    def test_oncv_reports_positive_ghost_separately_and_disqualifies_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / "logs").mkdir()
+            (project / "logs/Si.log").write_text(
+                "  0  0.917793  2.262292  45.00  WARNING - GHOST(+)\n"
+                "  1  0.950510  2.473881  46.00  WARNING - GHOST(+)\n"
+            )
+            verdict = ghost_diagnostic("oncvpsp", project, "Si")
+        self.assertEqual(verdict["status"], "positive_energy_detected")
+        self.assertEqual(verdict["basis_cutoff_Ry"], 45)
+        self.assertEqual(verdict["channels"], ["p", "s"])
+        self.assertEqual(ineligible_reason({"valence_electrons": 4}, {
+            "status": "generated", "valence_electrons": 4, "ghost_check": verdict})[0], "atomic_precheck_failed")
+
+    def test_ape_ghost_recovery_uses_the_flagged_channel_and_respects_locks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / "logs").mkdir()
+            log = project / "logs/Si.log"
+            log.write_text("Ghost state analysis:\n State: 3s0.5\n => Ghost state found\n"
+                           " State: 3p1.5\n => No ghost states\n")
+            verdict = ghost_diagnostic("ape", project, "Si")
+            self.assertEqual((verdict["status"], verdict["states"]), ("detected", ["3s0.5"]))
+            log.write_text("Ghost state analysis:\n State: 3s0.5\n => No ghost states\n State: 3p1.5\n")
+            self.assertEqual(ghost_diagnostic("ape", project, "Si")["status"], "unresolved")
+        arm = {"engine": "ape", "family": "nc", "trials": [
+            {"id": "stock", "status": "failed", "options": {}, "binary_variant": None, "ghost_check": verdict}]}
+        axes = {"lloc": Axis(None, choices=(1, 0)), "radius:p": Axis(3.56, 1, 5, 0.356)}
+        options, _, decision = next_trial(arm, [arm], {("ape", "nc"): axes})
+        self.assertEqual(options, {"lloc": 0})
+        self.assertEqual(decision["kind"], "ghost_repair")
+        arm["fixed_options"] = {"lloc": 1}
+        axes.pop("lloc")
+        options, _, _ = next_trial(arm, [arm], {("ape", "nc"): axes})
+        self.assertEqual(options, {"lloc": 1, "channel_radii": ["p:3.204"]})
+
     def test_multi_axis_optimizer_recenters_immediately_and_converges(self):
         # 6D problem where radius:d dominates optimum at d=1.55, plus noisy grid/tol Tier-2 axes.
         axes = {

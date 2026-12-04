@@ -151,7 +151,7 @@ def convergence_settings(protocol):
     if "convergence" not in protocol:
         return
     check = protocol["convergence"]
-    keys(check, {"base_k_mesh", "levels", "tolerance_fraction"}, "convergence")
+    keys(check, {"base_k_mesh", "levels", "tolerance_fraction", "max_refinements"}, "convergence")
     def mesh(value):
         if (not isinstance(value, list) or len(value) != 3 or
                 any(type(n) is not int or n < 1 for n in value)):
@@ -164,6 +164,11 @@ def convergence_settings(protocol):
     levels = check.get("levels")
     if not isinstance(levels, list) or not 1 <= len(levels) <= 6:
         raise ValueError("provide 1..6 tighter convergence levels")
+    refinements = check.get("max_refinements", 0)
+    if type(refinements) is not int or not 0 <= refinements <= 3:
+        raise ValueError("convergence max_refinements must be an integer from 0 to 3")
+    if refinements and (len(levels) < 2 or protocol.get("repeats") != 1):
+        raise ValueError("QE refinement requires at least two tighter levels and one SCF repeat per level")
     for level in levels:
         keys(level, {"ecutwfc", "ecutrho", "k_mesh"}, "convergence level")
         wave = finite(level.get("ecutwfc"), "convergence ecutwfc", positive=True)
@@ -702,7 +707,7 @@ def generation_args(protocol, candidate, output):
 
 
 def parse_qe(text, nat):
-    if "JOB DONE." not in text or "convergence NOT achieved" in text:
+    if "JOB DONE." not in text or "convergence not achieved" in text.lower():
         raise ValueError("QE did not finish a converged SCF calculation")
     match = re.findall(r"!\s+total energy\s*=\s*(" + NUMBER + r")\s+Ry", text)
     if not match:
@@ -863,6 +868,59 @@ def execute(command, directory, logfile, env, timeout, stdin=None, *, deadline=N
     return time.perf_counter() - started
 
 
+def qe_scf_retry_input(rendered):
+    """Reduce SCF mixing and allow more iterations without changing the Hamiltonian."""
+    block = re.search(r"(?ims)^(\s*&electrons\b)(.*?)(^[ \t]*/[ \t]*$)", rendered)
+    if not block or "!" in block[2]:
+        return None
+    settings = block[2]
+    for key, default, update in (
+        ("mixing_beta", 0.7, lambda value: f"{value * .5:.8g}"),
+        ("electron_maxstep", 100, lambda value: str(max(int(value), min(1000, 2 * int(value))))),
+    ):
+        existing = re.search(r"(?i)\b" + key + r"\s*=\s*(" + NUMBER + r")", settings)
+        if existing:
+            value = float(existing[1].lower().replace("d", "e"))
+            settings = settings[:existing.start(1)] + update(value) + settings[existing.end(1):]
+        else:
+            settings = f"\n {key}={update(default)},\n" + settings
+    return rendered[:block.start(2)] + settings + rendered[block.end(2):]
+
+
+def qe_scf_point(protocol, folder, rendered, pw, env, *, nat, deadline, check_stop, evidence_root):
+    retry = protocol.get("convergence", {}).get("max_refinements", 0)
+    start = time.perf_counter()
+    scratch = folder / "scratch"
+    for attempt in range(2 if retry else 1):
+        scratch.mkdir()
+        input_path, logfile = folder / "input.in", folder / "output.out"
+        input_path.write_text(rendered)
+        try:
+            duration = execute([pw], folder, logfile, env, protocol["timeout_seconds"],
+                               rendered.encode(), deadline=deadline, check_stop=check_stop)
+            measurement = parse_qe(logfile.read_text(errors="replace"), nat)
+        except ValueError as error:
+            log = logfile.read_text(errors="replace") if logfile.is_file() else ""
+            if log:
+                sync_evidence((input_path, logfile), evidence_root)
+            if "S matrix not positive definite" in log:
+                raise ValueError(f"QE overlap matrix is not positive definite; see {logfile}") from error
+            if attempt or not retry or "convergence not achieved" not in log.lower():
+                raise
+            retried = qe_scf_retry_input(rendered)
+            if retried is None:
+                raise
+            folder = folder / "scf-retry"
+            folder.mkdir()
+            rendered = retried.replace(str(scratch), str(folder / "scratch"))
+            scratch = folder / "scratch"
+        else:
+            sync_evidence((input_path, logfile), evidence_root)
+            if attempt:
+                measurement["scf_retry"] = True
+            return measurement, time.perf_counter() - start if attempt else duration
+
+
 def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index=0, deadline=None,
               check_stop=None, work_dir=None, evidence_root=None):
     # Every repeat has a distinct scratch directory. No candidate benefits
@@ -896,7 +954,6 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
             folder = (work_dir or project) / directory / case["id"] / str(repeat + 1)
             folder.mkdir(parents=True)
             scratch = folder / "scratch"
-            scratch.mkdir()
             substitutions = {"PSEUDO_DIR": str(project / "pseudos"), "UPF": upfs[0].name,
                              "ECUTWFC": str(numerical["ecutwfc"]), "ECUTRHO": str(numerical["ecutrho"]),
                              "OUTDIR": str(scratch), "PREFIX": "pf_design", "ELEMENT": protocol["element"]}
@@ -907,19 +964,11 @@ def run_cases(protocol, candidate, project, cases, pw, env, *, level=None, index
                 rendered = rendered.replace("{{" + key + "}}", value)
             if re.search(r"{{[^}]+}}", rendered):
                 raise ValueError("unresolved input template token")
-            input_path = folder / "input.in"
-            input_path.write_text(rendered)
-            logfile = folder / "output.out"
-            try:
-                duration = execute([pw], folder, logfile, env, protocol["timeout_seconds"],
-                                   rendered.encode(), deadline=deadline, check_stop=check_stop)
-            except ValueError as error:
-                if logfile.is_file() and "S matrix not positive definite" in logfile.read_text(errors="replace"):
-                    raise ValueError(f"QE overlap matrix is not positive definite; see {logfile}") from error
-                raise
+            measurement, duration = qe_scf_point(
+                protocol, folder, rendered, pw, env, nat=len(case["composition"]), deadline=deadline,
+                check_stop=check_stop, evidence_root=evidence_root or (work_dir or project).parent,
+            )
             durations.append(duration)
-            measurement = parse_qe(logfile.read_text(errors="replace"), len(case["composition"]))
-            sync_evidence((input_path, logfile), evidence_root or (work_dir or project).parent)
             measurements.append(measurement)
         # Single-point calculations must be reproducible within their own
         # stated tolerances; use the worst error over repeats, never the best.
@@ -968,37 +1017,56 @@ def evaluate(protocol, candidate, project, cases, pw, env, *, deadline=None, che
              evidence_root=None):
     run_options = {"deadline": deadline, "check_stop": check_stop, "work_dir": work_dir,
                    "evidence_root": evidence_root}
-    result = run_cases(protocol, candidate, project, cases, pw, env, **run_options)
+    base = run_cases(protocol, candidate, project, cases, pw, env, **run_options)
     if "convergence" not in protocol:
-        return result
+        return base
     check = protocol["convergence"]
-    result["reference_passes"] = result["passes"]
-    result["base_worst_normalized_error"] = result["worst_normalized_error"]
-    result["qualification_scf_seconds"] = result["cost_seconds"]
-    result["convergence"] = {"passes": False, "levels": []}
-    record = result["convergence"]
-    previous = result
-    for index, settings in enumerate(check["levels"], start=1):
-        try:
-            assessed = run_cases(protocol, candidate, project, cases, pw, env, level=settings,
-                                 index=index, **run_options)
+    levels = check["levels"]
+    cap = check.get("max_refinements", 0)
+    mesh_step = [fine - initial for fine, initial in zip(levels[-1]["k_mesh"], check["base_k_mesh"])]
+    base_settings = {"ecutwfc": candidate["ecutwfc"], "ecutrho": candidate["ecutrho"], "k_mesh": check["base_k_mesh"]}
+    spent, index, history = base["cost_seconds"], 0, []
+    for window in range(cap + 1):
+        record = {"passes": False, "levels": [], "base_settings": base_settings}
+        result = {**base, "reference_passes": base["passes"],
+                  "base_worst_normalized_error": base["worst_normalized_error"], "convergence": record}
+        previous = base
+        for settings in levels:
+            index += 1
+            try:
+                assessed = run_cases(protocol, candidate, project, cases, pw, env, level=settings,
+                                     index=index, **run_options)
+            except (ValueError, OSError) as exc:
+                record["levels"].append({"settings": settings, "error": str(exc)})
+                record["solver_error"] = str(exc)
+                break
             fraction = check["tolerance_fraction"]
-            entry = {"settings": settings, "assessment": assessed,
-                     "from_previous": numerical_drift(cases, previous, assessed, fraction),
-                     "from_base": numerical_drift(cases, result, assessed, fraction)}
-        except (ValueError, OSError) as exc:
-            record["levels"].append({"settings": settings, "error": str(exc)})
-            result["passes"] = False
+            record["levels"].append({"settings": settings, "assessment": assessed,
+                                     "from_previous": numerical_drift(cases, previous, assessed, fraction),
+                                     "from_base": numerical_drift(cases, base, assessed, fraction)})
+            result["worst_normalized_error"] = max(result["worst_normalized_error"], assessed["worst_normalized_error"])
+            spent += assessed["cost_seconds"]
+            previous = assessed
+        else:
+            record["passes"] = all(level["from_previous"]["passes"] and level["from_base"]["passes"]
+                                   for level in record["levels"])
+        result["qualification_scf_seconds"] = spent
+        result["passes"] = result["reference_passes"] and record["passes"] and all(
+            level["assessment"]["passes"] for level in record["levels"])
+        if cap:
+            record["refinement_history"] = list(history)
+        if record["passes"] or window == cap or "solver_error" in record:
             return result
-        record["levels"].append(entry)
-        result["worst_normalized_error"] = max(result["worst_normalized_error"], assessed["worst_normalized_error"])
-        result["qualification_scf_seconds"] += assessed["cost_seconds"]
-        previous = assessed
-    record["passes"] = all(level["from_previous"]["passes"] and level["from_base"]["passes"]
-                           for level in record["levels"])
-    result["passes"] = result["reference_passes"] and record["passes"] and all(
-        level["assessment"]["passes"] for level in record["levels"])
-    return result
+        history.append({"base": base, "base_settings": base_settings, "levels": record["levels"]})
+        base, base_settings = previous, levels[-1]
+        tighter_basis = {**base_settings, "ecutwfc": base_settings["ecutwfc"] * 1.2,
+                         "ecutrho": base_settings["ecutrho"] * 1.2}
+        finer_mesh = [point + step for point, step in zip(base_settings["k_mesh"], mesh_step)]
+        tighter_check = {**tighter_basis, "k_mesh": finer_mesh}
+        if finer_mesh == base_settings["k_mesh"]:
+            tighter_check.update(ecutwfc=tighter_basis["ecutwfc"] * 1.2,
+                                 ecutrho=tighter_basis["ecutrho"] * 1.2)
+        levels = [tighter_basis, tighter_check]
 
 
 def pareto(results):
@@ -2147,6 +2215,8 @@ def main(argv=None):
                         help="base N x N x N mesh for an automatic material reference (default 6)")
     parser.add_argument("--reference-fine-k-mesh", type=int, metavar="N",
                         help="refined N x N x N mesh for an automatic material reference (default 8)")
+    parser.add_argument("--qe-refinements", type=int, choices=range(4), metavar="N",
+                        help="additional QE cutoff and mesh refinements after measured drift (default 2 for an explicit automatic reference)")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--pw", help="QE executable (defaults to PW_BIN or pw.x on new runs)")
     parser.add_argument("--auto", action="store_true", help="discover installed QE-compatible candidates for a reference protocol")
@@ -2191,6 +2261,10 @@ def main(argv=None):
         args.optimize = True
     if args.reference_only and not args.material_reference and not args.reference_source:
         args.reference_source = "auto"
+    if args.qe_refinements is not None and (not args.optimize or args.material_reference):
+        parser.error("--qe-refinements requires an automatic material reference; set max_refinements in an imported protocol")
+    if args.qe_refinements is None and args.reference_source:
+        args.qe_refinements = 2
     if (args.elk_bin or args.elk_species_dir or args.elk_cache or args.elk_volume
             or args.elk_k_mesh != 8 or args.elk_fine_k_mesh != 12 or args.elk_max_k_mesh is not None
             or args.reference_hours != .5):

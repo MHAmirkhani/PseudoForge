@@ -128,6 +128,15 @@ control, along with coarse coupled changes. When a complete sweep finds a
 resolved improvement, it moves the center and sweeps again. Otherwise it
 reduces the step size. Categorical choices and discrete values are tested
 when the native input can represent them. Failed attempts are retained.
+When the generator detects a bound ghost state, the joint search tries
+supported local-channel and radius changes before the general sweep.
+APE reports the checked states and identifies the affected angular
+channel when available. APE trials with missing or inconclusive native
+bound-state evidence are refused. Each recovery is a separate trial
+subject to the same physics, fixed controls and numerical gates.
+Joint design also refuses ONCVPSP trials with a reported positive-energy
+ghost and records the lowest basis cutoff at which it was reported.
+The report keeps that diagnostic separate from bound-state evidence.
 Direct `generate` uses the selected recipe and manual settings for one
 generation.
 
@@ -237,6 +246,18 @@ the runner increases that phase's mesh within the reference budget and
 `--elk-max-k-mesh`. The independent QE comparison has its own
 `--reference-k-mesh` and `--reference-fine-k-mesh`. The reference budget
 is separate from the generator training budget.
+If the QE observable exceeds its numerical drift allowance, an explicit
+automatic reference permits up to two additional refinement windows by
+default. Set `--qe-refinements 0..3` to choose that limit. The finer window
+reuses the previous finest calculation and tests a higher cutoff and a
+denser mesh. The result retains the rejected windows and requires both
+numerical stability and the original physical tolerances in the accepted
+window. A separate retry handles an explicit QE SCF nonconvergence
+message by reducing density mixing and allowing more electronic
+iterations. The input, output and timing of both attempts remain
+traceable. An imported protocol can opt in with `max_refinements` in
+its convergence settings. Training refinements and retries consume the
+same configured wall budget as other trials.
 
 For compounds, other theory, or your own benchmark properties, supply a
 protocol for the same element, XC, relativity and valence partition. It must

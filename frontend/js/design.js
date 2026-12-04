@@ -219,10 +219,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const result = trial.decision?.recipient_result;
         const change = Number.isFinite(result?.reduction_percent) ? `${result.reduction_percent.toFixed(2)}% error reduction` : '';
         const material = trial.material_training;
+        const ghost = trial.ghost_check?.status === 'detected'
+          ? `Bound ghost detected ${(trial.ghost_check.states || []).join(', ')}`.trim()
+          : trial.ghost_check?.status === 'positive_energy_detected'
+            ? Number.isFinite(trial.ghost_check.basis_cutoff_Ry)
+              ? `Positive-energy ghost detected at a ${trial.ghost_check.basis_cutoff_Ry} Ry basis cutoff`
+              : 'Positive-energy ghost detected'
+            : trial.ghost_check?.status === 'clear' ? 'Native bound-ghost check passed' : '';
+        const refinements = material?.assessment?.convergence?.refinement_history?.length;
         const score = material?.resolved && Number.isFinite(material.error)
           ? `normalized material training error ${material.error.toPrecision(3)}` : '';
         list.append(make('li', [trial.id, trial.status, trial.baseline_only && 'comparison baseline', trial.binary_variant, donor && `from ${donor}`,
-          result?.status, change, score, material?.failure_stage, settings,
+          trial.decision?.kind === 'ghost_repair' && 'Ghost recovery', ghost,
+          result?.status, change, score, refinements && `QE refinements: ${refinements}`, material?.failure_stage, settings,
           trial.error || trial.material_training?.error_message || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);

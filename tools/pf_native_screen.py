@@ -13,7 +13,7 @@ import subprocess
 from tempfile import mkdtemp
 import time
 
-from pf_native_diagnostics import atomic_comparison, native_diagnostics
+from pf_native_diagnostics import REJECTED_GHOSTS, atomic_comparison, ghost_diagnostic, native_diagnostics
 from pf_control_transfer import map_roles
 from pf_joint_search import (
     Axis, NUMBER, best_measured, catalogue, comparison_allowance, incumbent, next_trial, numeric,
@@ -991,6 +991,18 @@ def run(design, args, output, settings, check_stop):
                 potential = project / "pseudos" / native["pseudopotential"]
                 if native["status"] not in ("ok", "ok-warn") or not potential.is_file():
                     raise ValueError("generation did not produce a usable native file")
+                if joint or arm["engine"] == "ape":
+                    verdict = ghost_diagnostic(arm["engine"], project, target["element"], native.get("message") or "")
+                    row["ghost_check"] = verdict
+                    if verdict["status"] in REJECTED_GHOSTS or native.get("transferability") == "ghost":
+                        rejected = potential.parent / "rejected" / potential.name
+                        rejected.parent.mkdir(exist_ok=True)
+                        potential.rename(rejected)
+                        design.sync_evidence([rejected], output)
+                        row["rejected_output"] = str(rejected.relative_to(output))
+                        raise ValueError(f"{verdict['source']} detected a ghost state; candidate excluded from comparison")
+                    if arm["engine"] == "ape" and verdict["status"] != "clear":
+                        raise ValueError("APE native bound-ghost check did not establish a clear result")
                 design.sync_evidence([potential, project / "reports/summary.json"], output)
                 row.update(status="generated", native=native, output=str(potential.relative_to(output)),
                            sha256=design.digest(potential))
@@ -1067,6 +1079,11 @@ def run(design, args, output, settings, check_stop):
                     if message:
                         detail = f"{message} ({detail})"
                 row.update(status="failed", error=detail)
+                ghost = ghost_diagnostic(arm["engine"], project, target["element"], detail)
+                if ghost["status"] in REJECTED_GHOSTS:
+                    row["ghost_check"] = ghost
+                    if "material_training" in row:
+                        row["material_training"].update(failure_stage="atomic_precheck_failed", failure_reason=detail)
             trial_wall = time.monotonic() - started
             trial_cpu = max(0.0, design.child_cpu_seconds() - cpu_before)
             accounting["training_trial_wall_seconds"] += trial_wall

@@ -2,6 +2,15 @@
 
 This plan takes the project from nine working atomic generators to a reproducible way to choose, tune, and verify a pseudopotential for a stated application. It covers native engine work, physical validation, the optimizer, every product surface, release engineering, and the CPC submission. It builds on the [historical release plan](final-release-plan.md) and the [engine-portfolio research proposal](engine-portfolio.md).
 
+## Phase gates for physical qualification and release
+
+| Phase | Evidence required to close it |
+| --- | --- |
+| Bound-state screening and recovery | Establish what every generator's diagnostic covers. Record detected, clear and inconclusive results. Reproduce a known bad stock and a separately generated repair. Require matching theory and an explicit diagnostic before treating a repair as cleared. |
+| Numerical resolution and material qualification | Reuse a matching all-electron reference, refine consumer settings when measured drift exceeds tolerance and retain the attempted settings. Close the pilot with a locked candidate and a paired stock audit on independent structures, including failures and their classifications. |
+| All-engine source and search comparisons | Compare each proposed source change to its pinned upstream build with identical input, compiler settings and measured observables. Compare tuned recipes under a matched budget with transfer enabled and disabled on predeclared material families. Record null results and the domain of each improvement. |
+| Release and manuscript | Replay the frozen evidence, document installation and independent checks, and tie each scientific claim to the archived report and release commit. Verify the release artifacts, website and manuscript before publication. |
+
 > **Campaign update (2026-11-27)**: The pre-registered 6-block, 54-run scalar-PBE
 > multi-block campaign (`experiments/final-campaign/`, lock `2026-11-27T07:38:33Z`)
 > completed with verdict `positive_cpc`: `3/6` non-calibration blocks

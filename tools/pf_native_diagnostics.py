@@ -5,6 +5,38 @@ import re
 import statistics
 
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][-+]?\d+)?"
+REJECTED_GHOSTS = {"detected", "positive_energy_detected"}
+
+
+def ghost_diagnostic(engine, project, element, message=""):
+    """Keep positive, negative, and missing evidence distinct."""
+    if engine in ("ape", "oncvpsp"):
+        log = project / "logs" / f"{element}.log"
+        text = log.read_text(errors="replace") if log.is_file() else ""
+        if engine == "ape":
+            lines = text.partition("Ghost state analysis:")[2]
+            states = re.split(r"(?m)^\s*State:\s*(\S+)[^\n]*\n", lines)
+            outcomes = dict(zip(states[1::2], states[2::2]))
+            trapped = [state for state, result in outcomes.items() if "Ghost state found" in result]
+            if trapped or (outcomes and all("No ghost states" in result for result in outcomes.values())):
+                return {"status": "detected" if trapped else "clear", "states": trapped,
+                        "channels": sorted({match[1] for state in trapped if (match := re.match(r"\d+([spdfg])", state))}),
+                        "source": "APE native bound-state analysis", "checked_states": list(outcomes)}
+        if engine == "oncvpsp":
+            if re.search(r"GHOST\(-\)|bound ghost.*(?:found|detected)", text, re.I):
+                return {"status": "detected", "states": [], "source": "ONCVPSP native bound-state analysis"}
+            if "WARNING - GHOST(+)" in text:
+                marker = r"(?m)^[ \t]*(\d+)[ \t]+(?:" + NUMBER + r"[ \t]+){2}(" + NUMBER + r")[ \t]+WARNING - GHOST\(\+\)"
+                rows = re.findall(marker, text)
+                cutoffs = [float(cutoff.lower().replace("d", "e")) for _, cutoff in rows]
+                return {"status": "positive_energy_detected", "states": [],
+                        "channels": sorted({"spdfg"[int(channel)] for channel, _ in rows if int(channel) < 5}),
+                        "basis_cutoff_Ry": min((cutoff for cutoff in cutoffs if math.isfinite(cutoff)), default=None),
+                        "source": "ONCVPSP native positive-energy analysis"}
+    if re.search(r"reported a (?:bound )?ghost state|rejected: ghost state detected|"
+                 r"finds a ghost state", message, re.I):
+        return {"status": "detected", "states": [], "source": "generator or atomic validator"}
+    return {"status": "unresolved", "states": [], "source": "no matching diagnostic recorded"}
 
 
 def fhi_scattering(project, element):

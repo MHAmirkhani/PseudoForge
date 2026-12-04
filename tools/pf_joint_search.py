@@ -11,7 +11,7 @@ from pf_control_transfer import map_value, routes
 from pf_engine_constraints import (
     CHANNELS, control_tier, is_axis_active, is_log_scaled, ordered_axis_keys, validate_and_adapt,
 )
-from pf_native_diagnostics import atomic_comparison, matched_atomic_score
+from pf_native_diagnostics import REJECTED_GHOSTS, atomic_comparison, matched_atomic_score
 from pf_search_policy import (
     candidate_cost, rank_candidates, rank_tuple, resolution_stop_reason, validate_selection,
 )
@@ -1346,10 +1346,30 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, s
     center_id = arm.get("optimization", {}).get("center")
     anchor = next((row for row in old if row["id"] == center_id), None)
     if not anchor:
-        anchor = best_measured(arm, tolerance, selection=selection) or old[0]
+        recovery = next((row for row in old if row["status"] == "generated"
+                         and row.get("ghost_check", {}).get("status") == "clear"), None)
+        anchor = best_measured(arm, tolerance, selection=selection) or recovery or old[0]
     binary = anchor["binary_variant"] if anchor else None
     fixed = arm.get("fixed_options")
     observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
+    diagnosed = [row for row in old if row.get("ghost_check", {}).get("status") in REJECTED_GHOSTS]
+    if diagnosed and not any(row["status"] == "generated" for row in old):
+        failed = diagnosed[0]
+        channels = failed["ghost_check"].get("channels", [])
+        candidates = []
+        if "lloc" in axes:
+            local_channels = axes["lloc"].choices
+            priorities = ("spdfg".index(channel) for channel in sorted(channels))
+            candidates.extend({"lloc": value} for value in dict.fromkeys((*priorities, *local_channels))
+                              if value in local_channels and value != axes["lloc"].baseline)
+        radii = sorted((axis.baseline, name) for name, axis in axes.items()
+                       if name.startswith("radius:") and axis.baseline > 0)
+        for _, name in reversed(radii):
+            axis = axes[name]
+            candidates.extend({name: value} for value in axis.neighbours(axis.baseline, 1.0))
+        for options, changes in valid_proposals(axes, candidates, fixed, engine=key[0], family=key[1]):
+            if record_key(options) not in observed:
+                return options, changes, {"kind": "ghost_repair", "parent": failed["id"], "binary_variant": binary}
     # Cooldown transfer rules that previously failed generation or regressed from a donor.
     rejected_transfers = set()
     for trial in old:

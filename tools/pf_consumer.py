@@ -216,7 +216,7 @@ def from_qe_assessment(
         )
     conv = assessment.get("convergence")
     levels = conv.get("levels", []) if isinstance(conv, dict) else []
-    error_txt = assessment.get("error")
+    error_txt = assessment.get("error") or (conv.get("solver_error") if isinstance(conv, dict) else None)
     passes = bool(assessment.get("passes", False))
     wne = assessment.get("worst_normalized_error")
     max_drift = None
