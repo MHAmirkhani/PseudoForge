@@ -25,6 +25,9 @@ Usage: ./install.sh [OPTIONS] [DEST_DIR]
 Options:
   --deps         Install system packages for your operating system
   --bootstrap    Install dependencies and build the bundled engines
+  --with-solver SOLVER
+                 Opt in to installing elk, qe, abinit, cp2k, or openmx
+                 via apt where the package is available. Repeatable.
   --dry-run      Print commands without executing them or modifying files
   --yes, -y      Skip confirmation prompts (assume yes)
   --help, -h     Show this help message
@@ -37,7 +40,7 @@ EOF
 print_qe_note() {
     cat << 'EOF'
 
-Quantum ESPRESSO is not installed by this script.
+Quantum ESPRESSO can be requested with --with-solver qe.
 ld1.x will prompt to install it the first time a run needs it,
 or you can build it now with:
     pseudoforge engines build ld1
@@ -50,6 +53,7 @@ do_bootstrap=false
 dry_run=false
 assume_yes=false
 dest=""
+solvers=()
 
 while [ $# -gt 0 ]; do
     case $1 in
@@ -65,6 +69,11 @@ while [ $# -gt 0 ]; do
             do_bootstrap=true
             do_deps=true
             shift
+            ;;
+        --with-solver)
+            [ $# -gt 1 ] || { echo "--with-solver requires a solver name" >&2; exit 2; }
+            solvers+=("$2")
+            shift 2
             ;;
         --dry-run)
             dry_run=true
@@ -92,6 +101,40 @@ while [ $# -gt 0 ]; do
 done
 
 DEST=${dest:-$HOME/.local/bin}
+
+if [ "${#solvers[@]}" -gt 0 ]; then
+    packages=()
+    for solver in "${solvers[@]}"; do
+        case $solver in
+            elk) packages+=(elk-lapw) ;;
+            qe) packages+=(quantum-espresso) ;;
+            abinit|cp2k|openmx) packages+=("$solver") ;;
+            *) echo "Unknown optional solver: $solver" >&2; exit 2 ;;
+        esac
+    done
+    if [ "$(pf_detect_os)" != debian ] || ! have apt-get || ! have apt-cache; then
+        echo "Optional solver installation uses apt. Configure an existing executable using PseudoForge Settings or config --set." >&2
+        exit 1
+    fi
+    apt_command=(apt-get install)
+    if [ "$EUID" -ne 0 ]; then apt_command=(sudo "${apt_command[@]}"); fi
+    if [ "$assume_yes" = true ]; then apt_command+=(-y); fi
+    if [ "$dry_run" = true ]; then
+        printf '%s' "${apt_command[0]}"
+        printf ' %s' "${apt_command[@]:1}" "${packages[@]}"
+        printf '\n'
+    else
+        for package in "${packages[@]}"; do
+            candidate=$(LC_ALL=C apt-cache policy "$package" | awk '/Candidate:/ {print $2; exit}')
+            if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
+                echo "No apt candidate for $package. Configure an existing executable using PseudoForge Settings or config --set." >&2
+                exit 1
+            fi
+        done
+        "${apt_command[@]}" "${packages[@]}"
+    fi
+    if [ "$do_deps" = false ] && [ -z "$dest" ]; then exit 0; fi
+fi
 
 # ---------------------------------------------------------------------------
 # --deps flow

@@ -181,6 +181,13 @@ const {AxeBuilder} = require('@axe-core/playwright');
     assert.equal(await page.getByText(/10\.00% lower error than stock/).isVisible(), true);
     const designViolations = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(designViolations.violations.map(v => v.id), [], 'design page accessibility');
+    const refReport = {schema_version: 1, mode: 'material-reference', provider: 'elk',
+      target: {element: 'Si', xc: 'pbe', relativity: 'full'}, protocol: 'material-inputs/protocol.json',
+      provider_evidence: 'material-inputs/elk/metadata.json'};
+    await uploadedReport.setInputFiles({name: 'reference.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(refReport))});
+    await page.getByText('Elk · Si · pbe · full', {exact: true}).waitFor();
+    assert.equal(await page.getByText('Raw solver evidence: material-inputs/elk/metadata.json', {exact: true}).isVisible(), true);
     for (const route of ['/customize/', '/design/', '/repair/']) {
       await page.setViewportSize({width: 390, height: 844});
       await page.goto(base + route);

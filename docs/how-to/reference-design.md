@@ -13,8 +13,9 @@ For molecular systems with independent all-electron force references, see the
 molecular force benchmark in `examples/design-forces/README.md`.
 
 The atomic generators and ordinary generation remain in Bash. This optional
-command needs Python 3.10 or newer (standard library only) and a local Quantum
-ESPRESSO `pw.x`. The public server does not run these calculations. Its
+command needs Python 3.10 or newer (standard library only). UPF material
+comparisons use Quantum ESPRESSO `pw.x`. Other supported artifacts can use
+ABINIT, CP2K or OpenMX. The public server does not run these calculations. Its
 [design page](https://pseudo.amirkhani.me/design/) prepares protocol files and
 reads local reports; [custom generation](https://pseudo.amirkhani.me/customize/)
 shows engine-specific controls and builds commands.
@@ -116,7 +117,7 @@ pseudoforge design --target Si --rel full --families nc --optimize \
   --max-trials 96 --plateau-tolerance 0.01 -o ./si-full
 ```
 
-Choose **Automatically tune every compatible engine** under **Reference
+Choose **Compare defaults, tune or test a manual deck** under **Reference
 design** in the TUI. In each run, PseudoForge discovers compatible
 engine/formulation pairs and takes turns running each pair. It starts with
 the stock recipe and measures increases and decreases in each applicable
@@ -143,9 +144,15 @@ exclusion reasons, including the possible transfer paths for the actual
 decks. The requested element and theory stay fixed. Each generator writes
 its requested formulation. Use `--valence` to enforce one core/valence
 partition. Comparative scores require a matching partition.
-When an engine needs a recipe beyond the bundled stock coverage, use
-`--native-input ENGINE=DIR` with a compatible native deck. The run snapshots
-the directory and checks its hashes before each trial for that engine.
+Use `--native-input ENGINE=DIR` to start tuning from a compatible native
+deck and `--fixed-native ENGINE:KEY=VALUE` to keep a supported control
+fixed. For example, `ld1:beta=0.25` locks an SCF control and
+`oncvpsp:qcut.s=5.12` locks a native channel control. Pass an explicit
+channel list as `ld1:channel_radii=s:1.9,p:2.1`. The run archives the deck
+and verifies its hashes before each trial
+for that engine. With a custom starting deck or lock, an unmodified recipe
+runs as `stock` for comparison. Only candidates from the customized search
+can be selected for that engine.
 
 ```bash
 pseudoforge design --target Si --optimize \
@@ -160,6 +167,12 @@ candidate limit, wall budget and input settings. In joint search, selected
 binary variants receive the same assessment as the installed executable.
 When a same-input variant wins, later trials can explore deck
 changes with that executable and retain its identity in the report.
+
+Use `--stocks-only` to evaluate one default recipe per eligible arm.
+Add `--compare-native ENGINE=DIR` to also run a user-supplied native deck
+without tuning it. If you have one particular engine in mind, add
+`--engines ENGINE`. You can create an editable input with
+`pseudoforge prepare` before using either manual path.
 
 `--optimize` defaults to at most 600 attempted candidates and no wall-clock
 limit for training. Set `--max-trials`, `--budget-core-hours`, or both to
@@ -183,8 +196,46 @@ tested neighborhoods and step sizes within this bounded search.
 
 ### Evaluate candidates against an all-electron reference
 
-Scalar PBE uses the pinned ACWF unary reference when one is available. To
-target other functionals, relativistic treatments or compounds, supply a QE
+With `--reference-source auto`, PseudoForge tries pinned ACWF when the
+requested theory is scalar PBE, then tries local Elk if ACWF is unavailable.
+Choose `--reference-source elk` to calculate the reference with Elk. The
+unary preset supports PBE, PBEsol and Perdew–Zunger LDA (`pz`) with scalar
+or full relativity. The preset uses nonmagnetic cubic cells and compares
+electronic free-energy changes under 6% compression. It defaults to ACWF
+volumes, which can be replaced with one `--elk-volume PHASE=A3` for each
+chosen phase. Volumes are in Å³ per primitive cell. The reference checks
+three basis and k-point settings and rejects numerical drift over 1 meV per
+atom. These checks cover compression for the selected structures.
+
+~~~bash
+# Point to an existing installation, or use ./install.sh --with-solver elk
+pseudoforge config --set ELK_BIN=/path/to/elk
+pseudoforge config --set ELK_SPECIES_DIR=/path/to/species
+
+# Preview the all-electron run before starting
+pseudoforge design --target Si --xc pbe --rel full --reference-source elk \
+  --phases diamond,fcc,sc --reference-only --plan -o ./si-elk-plan
+
+# Prepare the reference without running generators
+pseudoforge design --target Si --xc pbe --rel full --reference-source elk \
+  --phases diamond,fcc,sc --reference-only --reference-hours 1 -o ./si-elk
+~~~
+
+In the terminal, configure these tools under **Settings → Reference and DFT
+solvers**. The design runner stores converged Elk points by input and binary
+checksum. Later runs reuse matching points. Each completed reference writes
+`reference.json` and `material-inputs/protocol.json`, with raw Elk files and
+checksums in `material-inputs/elk/`. Reuse the protocol with
+`--material-reference` and keep its original report and evidence beside it.
+A failed convergence check retains
+completed points in the cache. Set the initial Elk integration meshes with
+`--elk-k-mesh` and `--elk-fine-k-mesh`. If a phase exceeds the drift limit,
+the runner increases that phase's mesh within the reference budget and
+`--elk-max-k-mesh`. The independent QE comparison has its own
+`--reference-k-mesh` and `--reference-fine-k-mesh`. The reference budget
+is separate from the generator training budget.
+
+For compounds, other theory, or your own benchmark properties, supply a
 protocol for the same element, XC, relativity and valence partition. It must
 include convergence settings and separate all-electron `train`, `test` and
 `audit` splits. A compound protocol freezes the other elements' UPFs while
@@ -198,6 +249,9 @@ pseudoforge design --target Si --material-reference references.json \
   --ecutwfc 90 --ecutrho 360 --families nc -o ./si-material
 ```
 
+An explicit reference request fails early if the reference or every usable
+consumer is unavailable. With plain `--optimize`, PseudoForge uses the
+catalog if available and can fall back to numerical or atomic checks.
 Material finalists are selected using training and qualification results
 before the independent audit. Its report includes stock audit results
 when measurable. Qualification and audit run after the training budget.
@@ -206,7 +260,10 @@ QE cutoff ladder and a second structure for cutoff qualification. This
 measures numerical convergence of the deformation energy. FHI98PP CPI, GTH
 and ADPACK OpenMX VPS use matched engine-local diagnostics. The report
 identifies the evidence used by each engine and loads on the website's
-**Reference Design** page. Use `--pw` to select a QE executable.
+**Reference Design** page. `selected_qualified` records a successful
+all-electron material audit for this workflow. `cutoff_qualified`,
+`native_screened` and `generated` record their respective evidence.
+Use `--pw` to select a QE executable.
 
 ## Automatic engine discovery
 

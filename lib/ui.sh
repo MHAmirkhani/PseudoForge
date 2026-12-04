@@ -1515,6 +1515,34 @@ ui_reports() {
     ui_text "$(basename "$c")" "$c/reports/summary.txt" 26 100
 }
 
+ui_solver_settings() {
+    local key value solver
+    while :; do
+        key=$(ui_menu "Reference and DFT solvers" "Blank paths use automatic discovery." 21 9 \
+            ELK_BIN "Elk executable [${ELK_BIN:-auto}]" \
+            ELK_SPECIES_DIR "Elk species data [${ELK_SPECIES_DIR:-auto}]" \
+            PW_BIN "Quantum ESPRESSO executable [${PW_BIN:-auto}]" \
+            ABINIT_BIN "ABINIT executable [${ABINIT_BIN:-auto}]" \
+            CP2K_BIN "CP2K executable [${CP2K_BIN:-auto}]" \
+            CP2K_BASIS "CP2K basis file [${CP2K_BASIS:-auto}]" \
+            OPENMX_BIN "OpenMX executable [${OPENMX_BIN:-auto}]" \
+            OPENMX_PAO_DIR "OpenMX PAO data [${OPENMX_PAO_DIR:-auto}]" \
+            install "Install a solver using apt") || return 0
+        if [ "$key" = install ]; then
+            solver=$(ui_menu "Install optional solver" "Choose a solver to install using apt." 15 5 \
+                elk Elk qe "Quantum ESPRESSO" abinit ABINIT cp2k CP2K openmx OpenMX) || continue
+            if ui_yesno "Install $solver" "Run the system package manager to install $solver?" 9 68; then
+                clear
+                "$PF_ROOT/install.sh" --with-solver "$solver"
+                ui_pause
+            fi
+        elif value=$(ui_input "$key" "Enter a path or leave blank for automatic discovery." 10 76 "${!key}"); then
+            pf_config_set "$key" "$value"
+            pf_config_expand
+        fi
+    done
+}
+
 ui_settings() {
     local c v
     while : ; do
@@ -1522,6 +1550,7 @@ ui_settings() {
             qe      "QE_ROOT_DIR        [${QE_ROOT_DIR:-not set}]" \
             ld1     "LD1_BIN            [${LD1_BIN:-not set}]" \
             pw      "PW_BIN             [${PW_BIN:-not set}]" \
+            solvers "Reference and DFT solvers" \
             para    "PARA_PREFIX        [${PARA_PREFIX:-none}]" \
             out     "OUTPUT_BASE_DIR    [${OUTPUT_BASE_DIR}]" \
             scratch "SCRATCH_DIR        [${SCRATCH_DIR}]" \
@@ -1537,6 +1566,7 @@ ui_settings() {
                          pf_config_set PW_BIN  "$v/bin/pw.x"; } ;;
             ld1)     v=$(ui_input "LD1_BIN" "Full path to ld1.x" 9 70 "$LD1_BIN") && pf_config_set LD1_BIN "$v" ;;
             pw)      v=$(ui_input "PW_BIN"  "Full path to pw.x"  9 70 "$PW_BIN")  && pf_config_set PW_BIN "$v" ;;
+            solvers) ui_solver_settings ;;
             para)    v=$(ui_input "PARA_PREFIX" "Parallel launcher for pw.x, e.g.\n\n  mpirun -np 8\n\nLeave empty for serial runs." 13 70 "$PARA_PREFIX") && pf_config_set PARA_PREFIX "$v" ;;
             out)     v=$(ui_input "OUTPUT_BASE_DIR" "Where new projects are created." 9 70 "$OUTPUT_BASE_DIR") && pf_config_set OUTPUT_BASE_DIR "$v" ;;
             scratch) v=$(ui_input "SCRATCH_DIR" "Scratch space for QE temporary files." 9 70 "$SCRATCH_DIR") && pf_config_set SCRATCH_DIR "$v" ;;

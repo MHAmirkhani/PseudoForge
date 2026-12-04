@@ -804,6 +804,7 @@ def detect_cp2k_basis(preferred: str | Path | None = None) -> Path:
         raise ConsumerFailure("consumer_failed", f"explicit CP2K basis file not found: {preferred}")
     candidates = [
         os.environ.get("CP2K_BASIS"),
+        Path("/usr/share/cp2k/BASIS_MOLOPT"),
         Path.home() / ".cache/pseudoforge/panel-runtime/gth-stock/cp2k/BASIS",
         Path.home() / "gth/cp2k-data/basis/BASIS_MOLOPT",
     ]
@@ -859,6 +860,7 @@ def resolve_pao_dir(preferred: str | Path | None = None) -> Path:
     candidates = [
         os.environ.get("OPENMX_PAO_DIR"),
         os.environ.get("PF_OPENMX_PAO_DIR"),
+        Path("/usr/share/openmx/DFT_DATA19/PAO"),
         Path.home() / ".cache/pseudoforge/cpc-qualification.zTdZrw/runtime/openmx/pkg/opt/openmx4.0/DFT_DATA19/PAO",
         Path("/opt/openmx/DFT_DATA19/PAO"),
     ]

@@ -376,11 +376,32 @@ def portfolio_controls(settings, fixed, varied):
             keys(target, set(FLAGS), "portfolio " + field)
             if "engine_options" in target:
                 raise ValueError(f"{engine}: native controls already supplied in the {field} object")
-            if math.prod(len(values) for values in controls.values()) > 256:
+            native_controls = {}
+            for key, values in controls.items():
+                if key.startswith("native:"):
+                    native_controls[key.removeprefix("native:")] = values
+                elif not varying and key in FLAGS and key != "engine_options":
+                    if key in target:
+                        raise ValueError(f"{engine}: control {key} is already fixed")
+                    value = values[0]
+                    if key in ("channel_radii", "extra_projectors"):
+                        value = [entry.strip() for entry in value.split(",")]
+                    elif key in ("lsd", "gipaw"):
+                        if value.lower() not in ("true", "on", "1"):
+                            raise ValueError(f"{key} accepts on; use a native deck to set explicit false values")
+                        value = True
+                    elif key in {"zed", "zval", "rcore", "rho0", "rmatch_augfun", "lloc", "rcloc", "rcut_scale", "beta", "tr2"}:
+                        value = int(value) if re.fullmatch(r"[+-]?\d+", value) else finite(float(value), key)
+                    target[key] = value
+                else:
+                    native_controls[key] = values
+            if not native_controls:
+                continue
+            if math.prod(len(values) for values in native_controls.values()) > 256:
                 raise ValueError("native option grid exceeds 256 combinations")
             native_options = [
-                [f"{key}={value}" for key, value in zip(controls, values)]
-                for values in itertools.product(*controls.values())
+                [f"{key}={value}" for key, value in zip(native_controls, values)]
+                for values in itertools.product(*native_controls.values())
             ]
             target["engine_options"] = native_options if varying else native_options[0]
 
@@ -1388,7 +1409,7 @@ def execution_identity_for_engines(engine_names, pw, env, *, extra_engine_binari
     # also works for installations that do not have Git metadata.
     source = hashlib.sha256()
     paths = [ROOT / "pseudoforge", *ROOT.glob("lib/*.sh"), *ROOT.glob("tools/*.py"),
-             *ROOT.glob("tools/awk/*.awk"), *ROOT.glob("data/**/*")]
+             *ROOT.glob("lib/patches/**/*"), *ROOT.glob("tools/awk/*.awk"), *ROOT.glob("data/**/*")]
     for path in sorted(p for p in paths if p.is_file()):
         source.update(f"{path.relative_to(ROOT)}={digest(path)}\n".encode())
     engines = {}
@@ -1542,13 +1563,13 @@ def outcome(report):
             return checkpoint["phase"]
         if report.get("material_reference"):
             return "selected_qualified" if report.get("material_recommendations") else "no_verified_candidate"
-        if report.get("joint_search"):
-            return ("selected_qualified"
-                    if (report.get("recommendations") or report.get("native_finalists"))
-                    else "no_verified_candidate")
-        return ("selected_qualified"
-                if any(row.get("status") == "generated" for arm in report.get("arms", []) for row in arm.get("trials", []))
-                else "no_verified_candidate")
+        if report.get("recommendations"):
+            return "cutoff_qualified"
+        if report.get("native_finalists") or any(arm.get("native_choice") for arm in report.get("arms", [])):
+            return "native_screened"
+        if any(row.get("status") == "generated" for arm in report.get("arms", []) for row in arm.get("trials", [])):
+            return "generated"
+        return "no_verified_candidate"
     if checkpoint.get("phase") in ("training", "heldout"):
         return checkpoint["phase"]
     if report.get("qualify_top"):
@@ -2095,8 +2116,23 @@ def main(argv=None):
     parser.add_argument("--optimize", action="store_true", help="tune every compatible generator and use an all-electron material reference when available")
     parser.add_argument("--material-reference", type=Path, metavar="PROTOCOL",
                         help="use matching all-electron material benchmarks in --optimize")
+    parser.add_argument("--reference-source", choices=("auto", "acwf", "elk"),
+                        help="require an all-electron reference: pinned ACWF, local Elk, or try ACWF then Elk")
+    parser.add_argument("--reference-only", action="store_true", help="prepare and archive a reference without running generators")
+    parser.add_argument("--elk", dest="elk_bin", metavar="PATH", help="Elk executable; defaults to ELK_BIN or PATH")
+    parser.add_argument("--elk-species", dest="elk_species_dir", type=Path, help="directory containing Elk species files")
+    parser.add_argument("--elk-cache", type=Path, help="cache directory for converged Elk points")
+    parser.add_argument("--elk-k-mesh", type=int, default=8, metavar="N", help="base Elk k mesh (default 8)")
+    parser.add_argument("--elk-fine-k-mesh", type=int, default=12, metavar="N", help="refined Elk k mesh (default 12)")
+    parser.add_argument("--elk-max-k-mesh", type=int, metavar="N", help="stop refining Elk at this mesh (default at least 20)")
+    parser.add_argument("--elk-volume", action="append", default=[], metavar="PHASE=A3",
+                        help="reference cell volume in Å³ for each chosen phase; defaults to ACWF geometries")
+    parser.add_argument("--reference-hours", type=float, default=.5, help="Elk wall-clock limit, separate from search (default 0.5 h)")
+    parser.add_argument("--stocks-only", action="store_true", help="compare only the starting recipe for each compatible generator")
     parser.add_argument("--native-input", action="append", default=[], metavar="ENGINE=DIR",
                         help="supply a directory of native starting decks for one engine in joint search")
+    parser.add_argument("--compare-native", action="append", default=[], metavar="ENGINE=DIR",
+                        help="compare an unchanged manual deck to the default recipe with --stocks-only")
     parser.add_argument("--no-native-transfer", action="store_true", help="disable parameter transfer during joint search")
     parser.add_argument("--binary-variant", action="append", default=[], metavar="ENGINE:LABEL=EXECUTABLE",
                         help="compare an alternate compiled engine under matched native inputs in --native-screen")
@@ -2128,7 +2164,7 @@ def main(argv=None):
                         help="trial allocation for --auto")
     parser.add_argument("--radius-scales", help="comma-separated radius scales for --auto (empty means baselines only)")
     parser.add_argument("--fixed-native", action="append", default=[], metavar="ENGINE:KEY=VALUE",
-                        help="keep an engine-specific control fixed during --auto or --joint-search")
+                        help="lock a common or engine-specific control; e.g. ld1:beta=0.25 or oncvpsp:qcut.s=5.12")
     parser.add_argument("--vary-native", action="append", default=[], metavar="ENGINE:KEY=VALUE,VALUE",
                         help="vary an engine-specific control for --auto")
     parser.add_argument("--transfer-radii", action="store_true", help="allow an evidence-gated NC radius proposal for --auto")
@@ -2147,8 +2183,27 @@ def main(argv=None):
         parser.error("provide a protocol or --target for a new run, or use --resume or --status")
     if (args.phases or args.reference_cache or args.valence is not None) and not args.target:
         parser.error("--phases, --valence and --reference-cache require --target")
-    if (args.optimize or args.material_reference) and not args.target:
-        parser.error("--optimize and --material-reference require --target")
+    if (args.optimize or args.material_reference or args.reference_source or args.reference_only) and not args.target:
+        parser.error("automatic and imported material references require --target")
+    if args.reference_source and args.material_reference:
+        parser.error("choose either --reference-source or --material-reference")
+    if args.reference_source or args.reference_only:
+        args.optimize = True
+    if args.reference_only and not args.material_reference and not args.reference_source:
+        args.reference_source = "auto"
+    if (args.elk_bin or args.elk_species_dir or args.elk_cache or args.elk_volume
+            or args.elk_k_mesh != 8 or args.elk_fine_k_mesh != 12 or args.elk_max_k_mesh is not None
+            or args.reference_hours != .5):
+        if args.reference_source not in ("elk", "auto"):
+            parser.error("Elk settings require --reference-source elk or auto")
+    if args.elk_k_mesh < 1 or args.elk_fine_k_mesh <= args.elk_k_mesh:
+        parser.error("Elk k meshes must satisfy 1 <= base < fine")
+    if args.elk_max_k_mesh is not None and args.elk_max_k_mesh < args.elk_fine_k_mesh:
+        parser.error("--elk-max-k-mesh cannot be smaller than --elk-fine-k-mesh")
+    if args.elk_volume and args.reference_source != "elk":
+        parser.error("--elk-volume requires --reference-source elk")
+    if not math.isfinite(args.reference_hours) or args.reference_hours <= 0:
+        parser.error("--reference-hours requires a finite positive value")
     if args.material_reference:
         args.optimize = True
         if args.phases or args.reference_cache or args.reference_k_mesh is not None or args.reference_fine_k_mesh is not None:
@@ -2159,11 +2214,15 @@ def main(argv=None):
         args.joint_search = True
     if args.joint_search:
         args.native_screen = True
+    if args.stocks_only and (not args.native_screen or args.reference_only or args.binary_variant or args.rebuild_variant):
+        parser.error("--stocks-only requires a generator screen without separate binary variants")
+    if args.compare_native and (not args.stocks_only or args.native_input or args.fixed_native):
+        parser.error("--compare-native requires --stocks-only with no --native-input or --fixed-native")
     if (args.reference_k_mesh is not None or args.reference_fine_k_mesh is not None) and (
             not args.target or (args.native_screen and not args.optimize)):
         parser.error("reference k meshes require --target with a material reference")
-    base_mesh = 6 if args.reference_k_mesh is None else args.reference_k_mesh
-    fine_mesh = 8 if args.reference_fine_k_mesh is None else args.reference_fine_k_mesh
+    base_mesh = (10 if args.reference_source == "elk" else 6) if args.reference_k_mesh is None else args.reference_k_mesh
+    fine_mesh = (14 if args.reference_source == "elk" else 8) if args.reference_fine_k_mesh is None else args.reference_fine_k_mesh
     if base_mesh < 1 or fine_mesh <= base_mesh:
         parser.error("reference k meshes must satisfy 1 <= base < fine")
     if (args.consumer or args.pao_dir or args.cp2k_basis) and not (args.optimize or not needs_protocol):
@@ -2235,6 +2294,10 @@ def main(argv=None):
     if args.status:
         report_file = output / "report.json"
         native_file = output / "native-screen.json"
+        ref_file = output / "reference.json"
+        if ref_file.is_file() and not (report_file.is_file() or native_file.is_file()):
+            print(ref_file.read_text(), end="")
+            return 0
         source_file = report_file if report_file.is_file() else native_file
         if not source_file.is_file():
             raise ValueError(f"no checkpoint report found in {output}")
@@ -2245,6 +2308,18 @@ def main(argv=None):
             raise ValueError("output must be a directory")
         output.mkdir(parents=True, exist_ok=True)
     with lock_run(output), capture_stop() as check_stop:
+        if args.reference_only:
+            from pf_material_search import prepare_reference
+            if any(output.iterdir()):
+                raise ValueError("output must be a new or empty directory")
+            target = {"element": args.target.capitalize(), "xc": (args.xc or "pbe").lower(),
+                      "relativity": args.rel or "scalar"}
+            arms = [{"engine": "ld1", "family": "nc", "format": "upf", "profile": "psl-high"}]
+            _, reference = prepare_reference(sys.modules[__name__], args, output, target, arms, auto_settings, check_stop)
+            write_json(output / "reference.json", {"schema_version": 1, "mode": "material-reference",
+                                                   "target": target, "plan_only": args.plan, **reference})
+            print(f"{'Planned' if args.plan else 'Prepared'} reference: {output / 'reference.json'}")
+            return 0
         if args.native_screen or (args.resume and (output / "native-screen.json").is_file()
                                   and not (output / "report.json").is_file()):
             from pf_native_screen import run

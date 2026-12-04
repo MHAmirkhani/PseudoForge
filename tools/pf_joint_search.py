@@ -470,7 +470,9 @@ def encode(values, axes, fixed=None, *, engine=None, family=None):
             native[key.split(":", 1)[1]] = value
         elif key.startswith("radius:") or key.startswith("augmentation:"):
             kind, channel = key.split(":")
-            fields = radii.setdefault(channel, [axes[f"radius:{channel}"].baseline])
+            if channel not in radii:
+                radii[channel] = [axes[f"radius:{channel}"].baseline]
+            fields = radii[channel]
             if kind == "radius":
                 fields[0] = value
             else:
@@ -524,6 +526,8 @@ def encode(values, axes, fixed=None, *, engine=None, family=None):
             raise ValueError("channel-dependent augmentation requires PSQ")
         settings["which_augfun"] = "PSQ"
     if settings.get("nlcc") == "off":
+        if (fixed or {}).keys() & {"rcore", "rho0"}:
+            raise ValueError("the fixed core-correction controls require NLCC")
         settings.pop("rcore", None)
         settings.pop("rho0", None)
 
@@ -1256,11 +1260,14 @@ def refine_neighborhood(arm, axes, anchor, trials, tolerance, patience, *,
 
 def best_measured(arm, tolerance, selection="accuracy"):
     validate_selection(selection)
-    baseline = arm["trials"][0]
+    trials = [row for row in arm["trials"] if not row.get("baseline_only")]
+    if not trials:
+        return None
+    baseline = trials[0]
     engine = arm["engine"]
     stock_score = resolved_score(engine, baseline, baseline)
     contenders = []
-    for row in arm["trials"]:
+    for row in trials:
         if row["binary_variant"] and not (row.get("same_native_inputs") or row.get("search_values")):
             continue
         score = resolved_score(engine, baseline, row)
@@ -1333,7 +1340,9 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, s
     validate_selection(selection)
     key = (arm["engine"], arm["family"])
     axes = spaces[key]
-    old = arm["trials"]
+    old = [row for row in arm["trials"] if not row.get("baseline_only")]
+    if not old:
+        return None
     center_id = arm.get("optimization", {}).get("center")
     anchor = next((row for row in old if row["id"] == center_id), None)
     if not anchor:

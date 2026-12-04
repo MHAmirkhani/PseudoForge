@@ -68,17 +68,18 @@ def fetch_reference(cache=None):
     return json.loads(raw)
 
 
-def qe_template(element, mass, phase, volume):
+def qe_template(element, mass, phase, volume, *, relativity="scalar"):
     _, bravais, multiplicity, positions = phase
     a = (multiplicity * volume) ** (1 / 3) / BOHR_ANG
     rows = "\n".join(f"{element} " + " ".join(map(str, row)) for row in positions)
+    spinors = "\n noncolin=.true., lspinorb=.true.," if relativity == "full" else ""
     return f"""&CONTROL
  calculation='scf', prefix='{{{{PREFIX}}}}', outdir='{{{{OUTDIR}}}}',
  pseudo_dir='{{{{PSEUDO_DIR}}}}', disk_io='none'
 /
 &SYSTEM
  ibrav={bravais}, celldm(1)={a:.12f}, nat={len(positions)}, ntyp=1,
- ecutwfc={{{{ECUTWFC}}}}, ecutrho={{{{ECUTRHO}}}},
+ ecutwfc={{{{ECUTWFC}}}}, ecutrho={{{{ECUTRHO}}}},{spinors}
  occupations='smearing', smearing='fd', degauss=0.0045
 /
 &ELECTRONS

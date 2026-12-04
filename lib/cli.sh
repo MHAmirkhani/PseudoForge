@@ -132,6 +132,8 @@ WORKFLOWS
     references in Quantum ESPRESSO. It writes candidates to its own project.
     Use design --auto for compatible engine discovery, design --target Si
     for an automatic reference, or add --native-screen for atomic checks.
+    Add design --reference-source elk for local all-electron comparisons,
+    or design --stocks-only to compare default recipes without tuning.
     See design --help.
 
 BEHAVIOUR

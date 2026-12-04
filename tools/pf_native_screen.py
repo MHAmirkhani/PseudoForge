@@ -10,6 +10,7 @@ import re
 import shlex
 import shutil
 import subprocess
+from tempfile import mkdtemp
 import time
 
 from pf_native_diagnostics import atomic_comparison, native_diagnostics
@@ -40,7 +41,7 @@ def native_args(root, target, candidate, output, options):
                "-r", target["relativity"], "-t", candidate["family"], "-p", candidate["profile"],
                "--engine", engine, "--format", candidate["format"], "--source", "local",
                "--no-autofix", "-j", "1"]
-    if engine == "gth":
+    if engine == "gth" and not candidate.get("exact_native"):
         command += ["--refit", "--refit-cycles", "40"]
     if "params" in candidate:
         command += ["--params", candidate["params"]]
@@ -231,8 +232,9 @@ def binary_variants(design, expressions, arms, relativity):
 
 
 def rebuild(design, engine, output, env, deadline, check_stop):
-    workspace = output / "source-builds" / engine
-    workspace.mkdir(parents=True)
+    build_root = output / "source-builds" / engine
+    build_root.mkdir(parents=True, exist_ok=True)
+    workspace = Path(mkdtemp(prefix="build-", dir=build_root))
     config = workspace / "config"
     config.write_text("ENGINE_DIR=" + shlex.quote(str(workspace / "engine")) + "\n")
     build_env = {**env, "PF_RC": str(config), "PF_BUILD_ISOLATED": "1"}
@@ -248,14 +250,14 @@ def rebuild(design, engine, output, env, deadline, check_stop):
     return binary
 
 
-def archive_native_inputs(design, specifications, output):
+def archive_native_inputs(design, specifications, output, folder="native-inputs"):
     inputs = {}
     for specification in specifications:
         name, separator, path = specification.partition("=")
         if not separator or not re.fullmatch(r"[a-z][a-z0-9]*", name) or not path or name in inputs:
-            raise ValueError("--native-input requires a distinct ENGINE=DIR for each engine")
+            raise ValueError("native input options require a distinct ENGINE=DIR for each engine")
         source = Path(path).resolve(strict=True)
-        target = output / "native-inputs" / name
+        target = output / folder / name
         if target.is_relative_to(source):
             raise ValueError("use a search output outside supplied native input directories")
         files = design.native_files(source)
@@ -271,6 +273,7 @@ def archive_native_inputs(design, specifications, output):
             if design.digest(destination) != checksum:
                 raise ValueError(f"{name}: {relative} changed during snapshot")
             hashes[str(relative)] = checksum
+        design.sync_evidence(design.native_files(target), output)
         inputs[name] = {"directory": str(target.relative_to(output)), "hashes": hashes}
     return inputs
 
@@ -446,8 +449,9 @@ def _verify_resume_state(design, output, report, pw, env):
         return
     if mat_ref := report.get("material_reference"):
         design.verify_inputs(output / "material-inputs", mat_ref["input_hashes"])
-    for engine, meta in (report.get("native_inputs") or {}).items():
-        design.verify_inputs(output / meta["directory"], meta["hashes"])
+    for kind in ("native_inputs", "manual_inputs"):
+        for meta in (report.get(kind) or {}).values():
+            design.verify_inputs(output / meta["directory"], meta["hashes"])
     for arm in report["arms"]:
         for row in arm.get("trials", ()):
             if row.get("status") == "generated" and row.get("output"):
@@ -479,7 +483,7 @@ def _pareto_summary(arms, selection):
     records = []
     for arm in arms:
         for row in arm.get("trials", []):
-            if row.get("status") != "generated" or not row.get("valence_compatible", True):
+            if row.get("baseline_only") or row.get("status") != "generated" or not row.get("valence_compatible", True):
                 continue
             mt = row.get("material_training")
             cc = row.get("cutoff_comparison")
@@ -586,9 +590,12 @@ def _pop_next_arm(state, selection, joint):
     if not joint or len(state) <= 1:
         return state.popleft()
     # Warmup: finish explicit initial queue or ensure >= 3 param probes unless arm keeps failing.
-    for arm, opts in state:
+    for index, (_, opts) in enumerate(state):
         if opts:
-            return state.popleft()
+            state.rotate(-index)
+            chosen = state.popleft()
+            state.rotate(index)
+            return chosen
     if any(len(arm.get("trials") or []) < 3 and sum(
             1 for t in (arm.get("trials") or []) if t.get("status") != "generated") < 2 for arm, _ in state):
         return state.popleft()
@@ -625,8 +632,10 @@ def run(design, args, output, settings, check_stop):
         arms = report["arms"]
         refused = report["excluded"]
         joint = report["joint_search"]
+        stocks_only = report.get("stocks_only", False)
         requested = report.get("requested_rebuilds", [])
         native_inputs = report.get("native_inputs", {})
+        manual_inputs = report.get("manual_inputs", {})
         limit = report["limits"]["max_trials"]
         budget = report["limits"].get("training_wall_hours")
         patience = (report.get("plateau_policy") or {}).get("minimum_comparable_trials_per_arm", 1)
@@ -682,11 +691,14 @@ def run(design, args, output, settings, check_stop):
         overrides = {}
         design.portfolio_controls(overrides, args.fixed_native, ())
         native_inputs = archive_native_inputs(design, args.native_input, output)
+        manual_inputs = archive_native_inputs(design, args.compare_native, output, "manual-inputs")
         arms, refused = discover(design, target, families, settings.get("engines"), output, check_stop,
                                  overrides["overrides"], native_inputs)
         if not arms:
             raise ValueError("no compatible native generator: " + "; ".join(
                 f"{row['engine']}: {row['reason']}" for row in refused))
+        if missing := manual_inputs.keys() - {arm["engine"] for arm in arms}:
+            raise ValueError("no compatible stock recipe for manual comparison: " + ", ".join(sorted(missing)))
         variants = binary_variants(design, args.binary_variant, arms, target["relativity"])
         included = set(variants)
         requested = sorted(included) if "all" in args.rebuild_variant else list(dict.fromkeys(args.rebuild_variant))
@@ -703,6 +715,7 @@ def run(design, args, output, settings, check_stop):
                 if f.is_file() and f.suffix in {".patch", ".sh", ".py"}
             }
         joint = args.joint_search
+        stocks_only = args.stocks_only
         no_transfer = args.no_native_transfer
         spaces = {}
         registered = {row["id"]: row for row in design.local_catalog("/api/engines")} if joint else {}
@@ -718,14 +731,16 @@ def run(design, args, output, settings, check_stop):
                 arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
                 arm["held_controls"] = held
         limit = settings.get("max_trials", 600 if args.optimize else None)
-        if limit is not None and limit < len(arms):
-            raise ValueError("max-trials must allow one stock run per included engine/formulation")
+        mandatory = len(arms) + sum(bool(arm["engine"] in manual_inputs or arm.get("fixed_options") or arm.get("params"))
+                                    for arm in arms)
+        if limit is not None and limit < mandatory:
+            raise ValueError(f"max-trials must allow all {mandatory} stock and custom starting runs")
         selection = validate_selection(getattr(args, "selection", None), default="accuracy")
         report = {"version": 1, "mode": "native-screen", "target": target, "arms": arms,
                   "excluded": refused, "scope": "native atomic diagnostics within each engine/formulation",
                   "selection_objective": selection,
                   "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint,
-                  "native_inputs": native_inputs}
+                  "native_inputs": native_inputs, "manual_inputs": manual_inputs, "stocks_only": stocks_only}
         if joint:
             report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
             report["transfer_paths"] = transfer_paths(spaces)
@@ -754,14 +769,14 @@ def run(design, args, output, settings, check_stop):
             any_consumer = bool(pw) or any(meta.get("available") for meta in consumers.values())
             if any_consumer or args.plan:
                 try:
-                    protocol, report["material_reference"] = material.prepare_reference(
-                        design, args, output, target, arms, settings)
+                    protocol, reference = material.prepare_reference(design, args, output, target, arms, settings, check_stop)
+                    report["material_reference" if protocol else "material_reference_plan"] = reference
                 except (ValueError, OSError) as error:
-                    if args.material_reference:
+                    if args.material_reference or args.reference_source:
                         raise
                     report["material_reference_unavailable"] = str(error)
-            elif args.material_reference:
-                raise ValueError("--material-reference requires an available DFT consumer executable (QE, ABINIT, CP2K, or OpenMX)")
+            elif args.material_reference or args.reference_source:
+                raise ValueError("material comparison requires an available DFT consumer executable (QE, ABINIT, CP2K, or OpenMX)")
             else:
                 report["material_reference_unavailable"] = "no DFT consumer executable is available"
             if protocol:
@@ -782,8 +797,14 @@ def run(design, args, output, settings, check_stop):
             labels = list(arm["binary_variants"])
             if arm["engine"] in requested:
                 labels.append("rebuilt")
-            options = deque([({}, None), *(({}, label) for label in labels),
-                             *((probe, None) for probe in (arm["variants"] if not joint else []))])
+            options = deque([({}, None)])
+            if arm.get("fixed_options") or arm.get("params"):
+                options.append(({"starting_recipe": True}, None))
+            options.extend(({}, label) for label in labels)
+            if not joint and not stocks_only:
+                options.extend((probe, None) for probe in arm["variants"])
+            if arm["engine"] in manual_inputs:
+                options.append(({"manual_input": True}, None))
             state.append((arm, options))
             arm["trials"] = []
         attempts = 0
@@ -846,9 +867,18 @@ def run(design, args, output, settings, check_stop):
                 binary_label = decision["binary_variant"]
             post_opt = copy.deepcopy(arm.get("optimization"))
             next_id = len(arm["trials"])
-            row_id = ("stock" if next_id == 0 else f"binary-{binary_label}" if binary_label and not choice
-                      else f"probe-{next_id:02d}")
-            variant_to_run = {**arm.get("fixed_options", {}), **variant} if not choice else variant
+            manual = variant.get("manual_input", False)
+            seed = variant.get("starting_recipe", False)
+            default_comparator = next_id == 0 and bool(
+                joint and (arm.get("fixed_options") or arm.get("params")))
+            row_id = ("stock" if next_id == 0 else "manual" if manual else f"binary-{binary_label}" if binary_label and not choice
+                      else "seed" if seed else f"probe-{next_id:02d}")
+            if default_comparator or manual:
+                variant_to_run = {}
+            elif seed:
+                variant_to_run = arm.get("fixed_options", {})
+            else:
+                variant_to_run = {**arm.get("fixed_options", {}), **variant} if not choice else variant
 
             # Keep report state pre-attempt until the trial commits or is paused cleanly.
             _apply_opt(arm, pre_opt)
@@ -888,7 +918,15 @@ def run(design, args, output, settings, check_stop):
                 }
             if choice:
                 row.update(search_values=values, decision=decision)
-            command = native_args(design.ROOT, target, arm, project, design.option_args(variant_to_run))
+            recipe = arm
+            if default_comparator:
+                recipe = {key: value for key, value in arm.items() if key != "params"}
+                row["baseline_only"] = True
+            if manual:
+                recipe = {**arm, "params": str(output / manual_inputs[arm["engine"]]["directory"]),
+                          "exact_native": True}
+                row["native_input"] = manual_inputs[arm["engine"]]["directory"]
+            command = native_args(design.ROOT, target, recipe, project, design.option_args(variant_to_run))
             started = time.monotonic()
             cpu_before = design.child_cpu_seconds()
             interrupted = None
@@ -897,8 +935,10 @@ def run(design, args, output, settings, check_stop):
                 if refusal:
                     raise ValueError(refusal)
                 engine = arm["engine"]
-                if engine in native_inputs:
+                if engine in native_inputs and not default_comparator:
                     design.verify_inputs(Path(arm["params"]), native_inputs[engine]["hashes"])
+                if manual:
+                    design.verify_inputs(Path(recipe["params"]), manual_inputs[engine]["hashes"])
                 if binary_label:
                     if binary_label == "rebuilt" and engine in requested and engine not in report["rebuilds"]:
                         try:
@@ -984,13 +1024,13 @@ def run(design, args, output, settings, check_stop):
                                                            env, deadline, check_stop)
                     except (ValueError, OSError) as error:
                         row["cutoff_error"] = str(error)
-                if joint and next_id == 0 and engine == "fhi98pp":
+                if joint and (seed or (next_id == 0 and not default_comparator)) and engine == "fhi98pp":
                     key = engine, arm["family"]
                     axes, held = arm_catalogue(arm, registered[engine], target, project)
                     spaces[key] = axes
                     arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
                     arm["held_controls"] = held
-                if not joint and next_id == 0:
+                if not joint and not stocks_only and next_id == 0:
                     try:
                         measured = measured_probes(engine, target["element"], project)
                     except (ValueError, OSError) as error:
@@ -1039,9 +1079,10 @@ def run(design, args, output, settings, check_stop):
             row["cpu_seconds"] = trial_cpu
             arm["trials"].append(row)
             stock = arm["trials"][0]
-            if binary_label and not choice and row.get("input_manifest_sha256") and stock.get("input_manifest_sha256"):
-                row["same_native_inputs"] = row["input_manifest_sha256"] == stock["input_manifest_sha256"]
-                row["same_output_bytes"] = bool(row.get("sha256") and row["sha256"] == stock.get("sha256"))
+            binary_baseline = next((trial for trial in arm["trials"] if trial["id"] == "seed"), stock)
+            if binary_label and not choice and row.get("input_manifest_sha256") and binary_baseline.get("input_manifest_sha256"):
+                row["same_native_inputs"] = row["input_manifest_sha256"] == binary_baseline["input_manifest_sha256"]
+                row["same_output_bytes"] = bool(row.get("sha256") and row["sha256"] == binary_baseline.get("sha256"))
             if choice and decision["kind"] == "transfer":
                 parent = next(prior_row for prior_row in arm["trials"] if prior_row["id"] == decision["parent"])
                 decision["recipient_result"] = recipient_result(arm["engine"], stock, parent, row, tolerance)
@@ -1052,10 +1093,10 @@ def run(design, args, output, settings, check_stop):
                           arm["trials"][0], item)) is not None and grade >= GRADES["good"]]
             if comparable:
                 arm["native_choice"] = min(comparable, key=lambda pair: (-pair[0], pair[1] != "stock", pair[1]))[1]
-            if not joint and "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
+            if not joint and not stocks_only and "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
                 arm["radius_refinement"] = refinement
                 options.appendleft((refinement["options"], None))
-            if options or joint:
+            if options or (joint and not stocks_only):
                 state.append((arm, options))
             if parked:
                 # A later donor improvement can reopen a completed recipient.
@@ -1068,12 +1109,14 @@ def run(design, args, output, settings, check_stop):
         if checkpoint["phase"] == "training":
             if joint:
                 report["transfer_paths"] = transfer_paths(spaces)
-                report["stop_reason"] = ("trial limit reached" if limit is not None and attempts >= limit
+                report["stop_reason"] = ("stock recipes screened" if stocks_only and not state
+                                         else "trial limit reached" if limit is not None and attempts >= limit
                                          else "time budget reached" if deadline is not None and time.monotonic() >= deadline
                                          else "all available neighborhoods screened")
                 for arm in arms:
                     arm["attempted_controls"] = sorted({name for row in arm["trials"] for name in row.get("search_values", {})})
-                    status = arm.setdefault("optimization", {"state": "waiting for stock", "sweeps": []})
+                    status = arm.setdefault("optimization", {"state": "stock only" if stocks_only else "waiting for stock",
+                                                             "sweeps": []})
                     if status["state"] in ("waiting for stock", "searching"):
                         status["stopped_by"] = report["stop_reason"]
                         status["state"] = "budget limited"
@@ -1146,7 +1189,18 @@ def run(design, args, output, settings, check_stop):
 
 
 def arm_catalogue(arm, engine, target, project):
-    fixed = {"native:" + entry.partition("=")[0] for entry in arm.get("fixed_options", {}).get("engine_options", ())}
+    settings = arm.get("fixed_options", {})
+    fixed = set(settings) - {"engine_options", "channel_radii"}
+    fixed.update("native:" + entry.partition("=")[0] for entry in settings.get("engine_options", ()))
+    for entry in settings.get("channel_radii", ()):
+        channel, *fields = entry.split(":")
+        fixed.add(f"radius:{channel}")
+        if len(fields) == 2:
+            fixed.add(f"augmentation:{channel}")
+    if "grid" in fixed:
+        fixed.update(("xmin", "dx", "rmax"))
+    if "extra_projectors" in fixed:
+        fixed.add("extra_projector")
     return catalogue(engine, arm["family"], target["element"], project, fixed)
 
 
@@ -1198,7 +1252,7 @@ def recommend(design, output, target, arms, report, pw, env, check_stop, *, save
         report["native_finalists"] = []
         for arm in arms:
             if arm["format"] != "upf":
-                best = incumbent(arm["trials"], arm["engine"])
+                best = incumbent([row for row in arm["trials"] if not row.get("baseline_only")], arm["engine"])
                 comparison = arm.get("atomic_comparison")
                 if best and (comparison or (arm["engine"] == "gth" and
                              best.get("native", {}).get("transferability") in ("excellent", "good"))):
@@ -1210,7 +1264,7 @@ def recommend(design, output, target, arms, report, pw, env, check_stop, *, save
     for arm in arms:
         for trial in arm["trials"]:
             score = trial.get("cutoff_comparison", {})
-            if score.get("passes") and (not trial["binary_variant"] or trial.get("search_values") or
+            if not trial.get("baseline_only") and score.get("passes") and (not trial["binary_variant"] or trial.get("search_values") or
                                       trial.get("same_native_inputs")):
                 key = arm["family"], score["valence_electrons"]
                 cohorts.setdefault(key, []).append((trial, arm))

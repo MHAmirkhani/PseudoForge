@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Prepare all-electron unary compression benchmarks with local Elk. Verify
+  reference convergence, reuse individual calculations, and archive their
+  inputs, logs and checksums. Configure optional solvers from terminal
+  Settings or opt in to installation on an apt-based system.
+- Compare default recipes and exact manual decks, preserve a separate
+  default for custom and locked searches, and distinguish material audit
+  results from numerical cutoff checks and atomic screening.
+
 - Tune compatible engine/formulation pairs independently with bilateral
   native probes and step refinement. Report each pair's convergence and
   best measured inputs. Use pinned or supplied all-electron material

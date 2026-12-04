@@ -645,6 +645,7 @@ run_subsuite "native input round-trip and physics controls" bash "$HERE/test_nat
 
 section "reference-constrained design"
 run_subsuite "reference-constrained design" python3 "$HERE/test_design.py"
+run_subsuite "local Elk reference preparation and cache" python3 "$HERE/test_elk_reference.py"
 run_subsuite "native-screen checkpoint & resume" python3 "$HERE/test_native_checkpoint.py"
 run_subsuite "non-UPF native consumer adapter" python3 "$HERE/test_consumer.py"
 run_subsuite "unified search and pareto policy" python3 "$HERE/test_search_policy.py"

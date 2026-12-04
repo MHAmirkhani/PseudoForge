@@ -46,6 +46,15 @@ pseudopotential reference. The oxide and P/S studies use all-electron
 reference data. Read the [ACWF dataset record](https://archive.materialscloud.org/records/yf0rj-w3r97)
 and the generator license and attribution records in the release.
 
+The [reference design guide](../../docs/how-to/reference-design.md#evaluate-candidates-against-an-all-electron-reference)
+describes the local Elk preparation route. The fully relativistic PBE Si
+pilot ran diamond, FCC and simple cubic at two volumes per phase. The
+largest observed sensitivity across the accepted numerical settings was
+0.075, 0.447 and 0.553 meV/atom, respectively. Simple cubic needed
+automatic refinement from a 12³ to a 16³ mesh. These numbers characterize
+the reference calculation. Compare the locked candidates with their
+stocks in downstream calculations to measure changes in potential quality.
+
 ## Editorial verification before deposit
 
 Use the [submission and evidence checklist](submission-checklist.md) to link

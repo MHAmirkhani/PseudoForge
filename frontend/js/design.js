@@ -61,17 +61,42 @@ document.addEventListener('DOMContentLoaded', () => {
   editor.append(uploadLabel, label, textarea, notice, save,
     make('pre', 'pseudoforge design protocol.json --plan -o design-plan\npseudoforge design protocol.json --pw /path/to/pw.x -o design-run\npseudoforge design --status -o design-run\npseudoforge design --resume -o design-run'));
   const results = make('section'); results.append(make('h2', 'Inspect a run'));
-  const reportLabel = make('label', 'Load report.json or native-screen.json');
+  const reportLabel = make('label', 'Load report.json, native-screen.json or reference.json');
   const reportFile = make('input'); reportFile.type = 'file'; reportFile.accept = '.json,application/json'; reportFile.id = 'design-report-file';
   reportLabel.append(reportFile);
   const view = make('div'); view.id = 'design-results'; view.setAttribute('aria-live', 'polite');
+  const providers = {elk: 'Elk', acwf: 'ACWF', import: 'Imported protocol'};
+  const nativeOutcomes = {
+    cutoff_qualified: 'Numerical cutoff audit passed',
+    native_screened: 'Atomic screening completed',
+    generated: 'Artifact generated',
+    no_verified_candidate: 'No candidate qualified',
+  };
+  const renderReference = report => {
+    if (!Object.hasOwn(providers, report.provider) || typeof report.target?.element !== 'string') {
+      throw new Error('Choose a PseudoForge reference report.');
+    }
+    const provider = providers[report.provider];
+    view.replaceChildren(make('p', `${provider} · ${report.target.element} · ${report.target.xc} · ${report.target.relativity}`));
+    if (report.protocol) view.append(make('p', `Archived protocol: ${report.protocol}`));
+    if (report.provider_evidence) view.append(make('p', `Raw solver evidence: ${report.provider_evidence}`));
+    if (report.plan_only) view.append(make('p', 'Reference preview. No Elk calculations were performed.', 'hint'));
+  };
   const renderNative = report => {
     if (report.version !== 1 || !Array.isArray(report.arms)
         || !report.arms.every(arm => arm && typeof arm.engine === 'string' && typeof arm.family === 'string')) {
       throw new Error('Choose a PseudoForge native screen report with engine and formulation pairs.');
     }
     view.replaceChildren(make('p', report.plan_only ? 'Native generation plan'
-      : report.joint_search ? 'Joint parameter search' : 'Native atomic screening'));
+      : report.stocks_only ? 'Default and requested manual recipes'
+        : report.joint_search ? 'Joint parameter search' : 'Native atomic screening'));
+    if (Object.hasOwn(nativeOutcomes, report.outcome)) {
+      view.append(make('p', nativeOutcomes[report.outcome]));
+    }
+    const ref = report.material_reference || report.material_reference_plan;
+    if (ref && Object.hasOwn(providers, ref.provider)) {
+      view.append(make('p', `All-electron reference: ${providers[ref.provider]}${report.plan_only ? ' (preview)' : ''}`, 'hint'));
+    }
     const checkpoint = report.checkpoint;
     if (checkpoint?.version === 1 && checkpoint.paused) {
       view.append(make('p', 'Joint search paused. Resume from the local output directory.', 'hint'));
@@ -193,9 +218,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const donor = trial.decision?.donor?.engine;
         const result = trial.decision?.recipient_result;
         const change = Number.isFinite(result?.reduction_percent) ? `${result.reduction_percent.toFixed(2)}% error reduction` : '';
-        const stage = trial.material_training?.failure_stage;
-        list.append(make('li', [trial.id, trial.status, trial.binary_variant, donor && `from ${donor}`,
-          result?.status, change, stage, settings,
+        const material = trial.material_training;
+        const score = material?.resolved && Number.isFinite(material.error)
+          ? `normalized material training error ${material.error.toPrecision(3)}` : '';
+        list.append(make('li', [trial.id, trial.status, trial.baseline_only && 'comparison baseline', trial.binary_variant, donor && `from ${donor}`,
+          result?.status, change, score, material?.failure_stage, settings,
           trial.error || trial.material_training?.error_message || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }
       if (list.childElementCount) details.append(list);
@@ -208,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderReport = text => {
     const report = JSON.parse(text);
     if (report?.mode === 'native-screen') return renderNative(report);
+    if (report?.mode === 'material-reference' && report.schema_version === 1) return renderReference(report);
     if (!report || report.schema_version !== 1 || !Array.isArray(report.results)
         || !report.results.every(row => row && typeof row.id === 'string')) {
       throw new Error('Choose a PseudoForge design report with candidate IDs.');

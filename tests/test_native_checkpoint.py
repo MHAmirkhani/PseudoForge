@@ -176,6 +176,39 @@ class NativeScreenCheckpointTests(unittest.TestCase):
             "ADPACK_BIN": "/nonexistent/adpack",
         }
 
+    def test_locked_controls_and_exact_manual_use_separate_stock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "home").mkdir()
+            refs = root / "refs"
+            refs.mkdir()
+            proto = make_material_reference(refs)
+            env = self._isolated_env(root, make_mock_ld1_wrapper(root),
+                                     make_sig_pw(root, root / "never.flag", match_substring="NOPE"))
+            command = [str(ROOT / "pseudoforge"), "design", "--target", "Si", "--families", "nc",
+                       "--engines", "ld1", "--material-reference", str(proto)]
+            locked = root / "locked"
+            result = subprocess.run([*command, "--fixed-native", "ld1:beta=0.25",
+                                     "--max-trials", "2", "-o", str(locked)],
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            arm = json.loads((locked / "native-screen.json").read_text())["arms"][0]
+            stock, seed = arm["trials"]
+            self.assertNotIn("beta", arm["search_space"])
+            self.assertEqual((stock["id"], stock["baseline_only"], stock["options"]), ("stock", True, {}))
+            self.assertEqual((seed["id"], seed["options"]), ("seed", {"beta": 0.25}))
+            self.assertEqual(arm["material_selection"]["id"], "seed")
+            ref_inputs = locked / seed["project"] / "inputs"
+            exact = root / "exact"
+            result = subprocess.run([*command, "--stocks-only", "--compare-native", f"ld1={ref_inputs}",
+                                     "-o", str(exact)], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            report = json.loads((exact / "native-screen.json").read_text())
+            stock, manual = report["arms"][0]["trials"]
+            self.assertEqual(report["stop_reason"], "stock recipes screened")
+            self.assertEqual((stock["id"], manual["id"], manual["status"]), ("stock", "manual", "generated"))
+            self.assertIn("ld1", report["manual_inputs"])
+
     def test_training_interrupt_resume_matches_uninterrupted_and_tracks_attempts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

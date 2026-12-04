@@ -93,6 +93,7 @@ case $cmd in
     design)
         shift
         have python3 || die "design requires Python 3.10 or newer; ordinary generation is available without Python"
+        export PW_BIN ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR
         exec python3 "$PF_ROOT/tools/pf_design.py" "$@" ;;
     doctor|check|check-env)
         shift; cmd_doctor "$@" ;;

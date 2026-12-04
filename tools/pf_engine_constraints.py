@@ -164,20 +164,19 @@ def _eff_native(short, values, axes, fixed=None):
 
 
 def _eff_radii(values, axes, fixed=None):
-    radii = {}
     scale = _eff("rcut_scale", values, axes, fixed)
     sf = float(scale) if isinstance(scale, (int, float)) and scale > 0 else 1.0
-    fixed_radii = {}
+    radii = {}
     if fixed and "channel_radii" in fixed:
         for entry in fixed["channel_radii"]:
             parts = entry.split(":")
-            fixed_radii[parts[0]] = float(parts[1])
+            radii[parts[0]] = float(parts[1])
     for key, axis in axes.items():
         if key.startswith("radius:"):
             ch = key.split(":", 1)[1]
-            if ch in fixed_radii:
-                radii[ch] = fixed_radii[ch]
-            elif key in values:
+            if ch in radii:
+                continue
+            if key in values:
                 radii[ch] = float(values[key])
             elif axis.baseline is not None:
                 radii[ch] = float(axis.baseline) * sf

@@ -1,18 +1,21 @@
 """Score native search candidates against a frozen material benchmark across UPF and non-UPF consumers."""
+import json
 import math
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pf_auto_reference import prepare, valence_advisory
+from pf_auto_reference import VALENCE, prepare, valence_advisory
+import pf_elk_reference as elk
 import pf_consumer as consumer_adapter
 from pf_search_policy import candidate_cost, rank_candidates, validate_selection
 
 
-def prepare_reference(design, args, output, target, arms, settings):
+def prepare_reference(design, args, output, target, arms, settings, check_stop):
     arm = next((arm for arm in arms if arm["format"] == "upf"), arms[0])
-    wave = settings.get("ecutwfc", 90.0)
-    rho = settings.get("ecutrho", wave * (4 if all(a["family"] == "nc" for a in arms) else 10))
+    wave = design.finite(settings.get("ecutwfc", 90.0), "ecutwfc", positive=True)
+    rho = design.finite(settings.get("ecutrho", wave * (4 if all(a["family"] == "nc" for a in arms) else 10)),
+                        "ecutrho", positive=True)
     if arm["format"] == "upf":
         candidate = {"id": "reference-settings", "engine": arm["engine"], "family": arm["family"],
                      "profile": arm["profile"], "ecutwfc": wave, "ecutrho": rho, "stock": True}
@@ -21,14 +24,45 @@ def prepare_reference(design, args, output, target, arms, settings):
                      "profile": "psl-high", "ecutwfc": wave, "ecutrho": rho, "stock": True}
     with TemporaryDirectory(prefix="pseudoforge-material-") as temporary:
         source = args.material_reference
+        evidence = {"provider": "import" if source else "acwf"}
+        receipts_dir = None
+        if source and source.name == "protocol.json" and (source.parent / "elk/metadata.json").is_file():
+            project = source.parent.parent
+            for name in ("reference.json", "native-screen.json"):
+                manifest = project / name
+                if manifest.is_file():
+                    recorded = json.loads(manifest.read_text())
+                    recorded = recorded.get("material_reference", recorded)
+                    if recorded.get("provider") == "elk" and recorded.get("protocol") == str(source.relative_to(project)):
+                        design.verify_inputs(source.parent, recorded["input_hashes"])
+                        receipts_dir = source.parent / "elk"
+                        evidence["provider"] = "elk"
+                        break
+            if receipts_dir is None:
+                raise ValueError("import the Elk protocol together with its original report and archived evidence")
         if source is None:
-            if (target["xc"], target["relativity"]) != ("pbe", "scalar"):
+            catalog_fit = (target["xc"], target["relativity"]) == ("pbe", "scalar")
+            provider = args.reference_source
+            if provider != "elk" and catalog_fit:
+                try:
+                    source = prepare(Path(temporary), target["element"],
+                                     [value.strip().lower() for value in (args.phases or "diamond,fcc,bcc").split(",")],
+                                     args.valence, wave=wave, rho=rho, cache=args.reference_cache,
+                                     base_mesh=args.reference_k_mesh or 6, fine_mesh=args.reference_fine_k_mesh or 8)
+                except (ValueError, OSError):
+                    if provider != "auto":
+                        raise
+            if source is None and provider in ("elk", "auto"):
+                valence = args.valence if args.valence is not None else VALENCE.get(target["element"])
+                if valence is None:
+                    raise ValueError(f"Elk needs the intended core/valence partition for {target['element']}; use --valence")
+                source, evidence = elk.prepare(design, args, target, Path(temporary), wave=wave, rho=rho,
+                                               valence=valence, check_stop=check_stop)
+                if args.plan:
+                    return None, evidence
+                receipts_dir = Path(temporary) / "elk"
+            elif source is None:
                 raise ValueError("automatic ACWF benchmarks require scalar-relativistic PBE")
-            phases = [value.strip().lower() for value in (args.phases or "diamond,fcc,bcc").split(",")]
-            source = prepare(Path(temporary), target["element"], phases, args.valence, wave=wave, rho=rho,
-                             cache=args.reference_cache, base_mesh=6 if args.reference_k_mesh is None
-                             else args.reference_k_mesh, fine_mesh=8 if args.reference_fine_k_mesh is None
-                             else args.reference_fine_k_mesh)
         protocol = design.load_protocol(source, reference_candidate=candidate)
         if any(protocol[key] != target[key] for key in ("element", "xc", "relativity")):
             raise ValueError("material reference element, XC and relativity must match the search")
@@ -44,10 +78,17 @@ def prepare_reference(design, args, output, target, arms, settings):
             raise ValueError("material reference requires all-electron observables in every split")
         archive = output / "material-inputs"
         hashes = design.archive_protocol(protocol, source.read_bytes(), archive)
+        if receipts_dir:
+            shutil.copytree(receipts_dir, archive / "elk")
+            receipts = design.native_files(archive / "elk")
+            design.sync_evidence(receipts, archive)
+            hashes.update({str(file.relative_to(archive)): design.digest(file) for file in receipts})
         protocol = design.load_protocol(archive / "protocol.json")
     metadata = {"description": protocol.get("reference_description"), "ecutwfc": wave, "ecutrho": rho,
                 "valence_electrons": valence, "input_hashes": hashes,
-                "protocol": str((archive / "protocol.json").relative_to(output))}
+                "provider": evidence["provider"], "protocol": str((archive / "protocol.json").relative_to(output))}
+    if evidence["provider"] == "elk":
+        metadata["provider_evidence"] = "material-inputs/elk/metadata.json"
     if adv := valence_advisory(target["element"], valence):
         metadata["valence_advisory"] = adv
     return protocol, metadata
@@ -250,7 +291,8 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
             continue
         stock = arm["trials"][0]
         baseline = stock.get("material_training", {})
-        candidates = [row for row in arm["trials"] if row.get("material_training", {}).get("passes")
+        candidates = [row for row in arm["trials"] if not row.get("baseline_only")
+                      and row.get("material_training", {}).get("passes")
                       and (not row["binary_variant"] or row.get("search_values") or row.get("same_native_inputs"))]
         if not candidates:
             continue
@@ -261,7 +303,7 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
             get_error=lambda row: row["material_training"]["error"],
             get_cost=lambda row: candidate_cost(row, row["material_training"]),
         )["ranked"]
-        if baseline.get("passes"):
+        if baseline.get("passes") and not stock.get("baseline_only"):
             filtered = []
             for row in ranked_arm:
                 if row is stock:
@@ -274,7 +316,7 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
                         filtered.append(row)
             ranked_arm = filtered + [stock]
         shortlist = ranked_arm[:3]
-        if baseline.get("passes") and stock not in shortlist:
+        if baseline.get("passes") and not stock.get("baseline_only") and stock not in shortlist:
             shortlist.append(stock)
 
         if isinstance(existing_sel, dict) and existing_sel.get("id"):

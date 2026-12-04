@@ -13,6 +13,8 @@ pf_config_defaults() {
     : "${QE_ROOT_DIR:=}"
     : "${LD1_BIN:=${QE_ROOT_DIR:+$QE_ROOT_DIR/bin/}ld1.x}"
     : "${PW_BIN:=${QE_ROOT_DIR:+$QE_ROOT_DIR/bin/}pw.x}"
+    : "${ELK_BIN:=}" "${ELK_SPECIES_DIR:=}" "${ABINIT_BIN:=}"
+    : "${CP2K_BIN:=}" "${CP2K_BASIS:=}" "${OPENMX_BIN:=}" "${OPENMX_PAO_DIR:=}"
     : "${SCRATCH_DIR:=${TMPDIR:-/tmp}/pseudoforge}"
     : "${OUTPUT_BASE_DIR:=$PWD/pseudoforge-output}"
     local cores
@@ -122,6 +124,14 @@ pf_config_template() {
 QE_ROOT_DIR=""
 #LD1_BIN="$QE_ROOT_DIR/bin/ld1.x"
 #PW_BIN="$QE_ROOT_DIR/bin/pw.x"
+# Optional executables and data for reference design. Blank uses discovery.
+#ELK_BIN=elk-lapw
+#ELK_SPECIES_DIR=/usr/share/elk-lapw/species
+#ABINIT_BIN=abinit
+#CP2K_BIN=cp2k
+#CP2K_BASIS=/path/to/BASIS_MOLOPT
+#OPENMX_BIN=openmx
+#OPENMX_PAO_DIR=/path/to/DFT_DATA19/PAO
 
 # Parallel launcher used for every QE call, e.g. PARA_PREFIX="mpirun -np 4".
 # Leave empty for serial runs.  ld1.x is a serial code; PARA_PREFIX is applied
@@ -288,7 +298,8 @@ pf_config_load() {
     # Environment variables set explicitly by the caller win over the config file.
     local _v
     declare -A _env_overrides=()
-    for _v in QE_ROOT_DIR LD1_BIN PW_BIN ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN; do
+    for _v in QE_ROOT_DIR LD1_BIN PW_BIN ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN \
+              ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR; do
         if [ -n "${!_v:-}" ]; then
             _env_overrides[$_v]="${!_v}"
         fi
@@ -305,32 +316,37 @@ pf_config_load() {
 # Expand ~ and make paths absolute so later `cd`s cannot break them.
 pf_config_expand() {
     local v
-    for v in QE_ROOT_DIR LD1_BIN PW_BIN SCRATCH_DIR OUTPUT_BASE_DIR ENGINE_DIR ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN PARAMS_DIR ONCVPSP_SRC_DIR USPP_SRC_DIR FHI98PP_SRC_DIR USPP_ROOT FHI98PP_ROOT; do
+    for v in QE_ROOT_DIR LD1_BIN PW_BIN SCRATCH_DIR OUTPUT_BASE_DIR ENGINE_DIR ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN PARAMS_DIR ONCVPSP_SRC_DIR USPP_SRC_DIR FHI98PP_SRC_DIR USPP_ROOT FHI98PP_ROOT \
+             ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR; do
         local cur=${!v:-}
         [ -n "$cur" ] || continue
         case $cur in "~"/*) cur=$HOME/${cur#\~/} ;; esac
         printf -v "$v" '%s' "$cur"
     done
     # LD1_BIN/PW_BIN may be bare command names found on PATH -- leave those alone.
-    for v in LD1_BIN PW_BIN ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN; do
+    for v in LD1_BIN PW_BIN ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN \
+             ELK_BIN ABINIT_BIN CP2K_BIN OPENMX_BIN; do
         local cur=${!v:-}
         case $cur in */*) abspath_r "$cur"; printf -v "$v" "%s" "$REPLY" ;; esac
     done
-    for v in SCRATCH_DIR OUTPUT_BASE_DIR; do
+    for v in SCRATCH_DIR OUTPUT_BASE_DIR ELK_SPECIES_DIR CP2K_BASIS OPENMX_PAO_DIR; do
+        [ -n "${!v:-}" ] || continue
         abspath_r "${!v:-}"; printf -v "$v" "%s" "$REPLY"
     done
 }
 
 # Persist a single key back into ~/.pseudoforgerc (used by the TUI settings screen).
 pf_config_set() {
-    local key=$1 val=$2
+    local key=$1 val=$2 assignment
+    [[ $key =~ ^[A-Za-z_][A-Za-z_0-9]*$ ]] || die "invalid configuration key: $key"
+    printf -v assignment '%s=%q' "$key" "$val"
     [ -f "$PF_RC" ] || pf_config_load
     if grep -q "^[[:space:]]*#\?[[:space:]]*$key=" "$PF_RC"; then
-        awk -v k="$key" -v v="$val" '
-            $0 ~ "^[[:space:]]*#?[[:space:]]*" k "=" && !done { print k "=\"" v "\""; done = 1; next }
+        PF_CONFIG_ASSIGNMENT="$assignment" awk -v k="$key" '
+            $0 ~ "^[[:space:]]*#?[[:space:]]*" k "=" && !done { print ENVIRON["PF_CONFIG_ASSIGNMENT"]; done = 1; next }
             { print }' "$PF_RC" | write_atomic "$PF_RC"
     else
-        printf '%s="%s"\n' "$key" "$val" >> "$PF_RC"
+        printf '%s\n' "$assignment" >> "$PF_RC"
     fi
     printf -v "$key" '%s' "$val"
 }
@@ -339,6 +355,7 @@ pf_config_set() {
 pf_config_show() {
     local v
     for v in QE_ROOT_DIR LD1_BIN PW_BIN PARA_PREFIX PARA_POSTFIX \
+             ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR \
              OUTPUT_BASE_DIR SCRATCH_DIR MAX_PARALLEL_JOBS \
              LD1_TIMEOUT PW_TIMEOUT RESUME \
              DEFAULT_PSEUDOTYPE DEFAULT_XC DEFAULT_RELATIVITY DEFAULT_PROFILE \
