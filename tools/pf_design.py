@@ -813,19 +813,53 @@ def capture_stop():
             signal.signal(signum, handler)
 
 
+def descendant_handles(pid):
+    """Track local solver ranks that use a process group of their own."""
+    if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
+        return []
+    seen, pending, handles = {pid}, [pid], []
+    while pending:
+        tasks = Path(f"/proc/{pending.pop()}/task")
+        for children in tasks.glob("*/children"):
+            try:
+                children_ids = [int(value) for value in children.read_text().split()]
+            except OSError:
+                continue
+            for child in children_ids:
+                if child in seen:
+                    continue
+                seen.add(child)
+                try:
+                    handles.append(os.pidfd_open(child))
+                    pending.append(child)
+                except OSError:
+                    continue
+    return handles
+
+
 def terminate_process(process, *, immediate=False):
+    handles = descendant_handles(process.pid)
     try:
-        os.killpg(process.pid, signal.SIGKILL if immediate else signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    try:
-        process.wait(timeout=5)
-    except subprocess.TimeoutExpired:
         try:
-            os.killpg(process.pid, signal.SIGKILL)
+            os.killpg(process.pid, signal.SIGKILL if immediate else signal.SIGTERM)
         except ProcessLookupError:
             pass
-        process.wait()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+    finally:
+        for handle in reversed(handles):
+            try:
+                signal.pidfd_send_signal(handle, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            finally:
+                os.close(handle)
 
 
 def execute(command, directory, logfile, env, timeout, stdin=None, *, deadline=None, check_stop=None):

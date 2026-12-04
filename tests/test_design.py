@@ -50,6 +50,33 @@ K_POINTS gamma
 
 
 class PairedEvidenceTests(unittest.TestCase):
+    @unittest.skipUnless(hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal") and Path("/proc").is_dir(),
+                         "requires Linux process handles")
+    def test_deadline_terminates_a_solver_child_in_another_process_group(self):
+        source = """import os, subprocess, sys
+from pathlib import Path
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"], start_new_session=True)
+Path("child.pid").write_text(str(child.pid))
+child.wait()
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "wall budget exhausted"):
+                design.execute([sys.executable, "-c", source], root, root / "log", os.environ,
+                               timeout=15, deadline=time.monotonic() + 0.75)
+            pid = int((root / "child.pid").read_text())
+            proc = Path(f"/proc/{pid}/stat")
+            for _ in range(25):
+                try:
+                    if proc.read_text().rsplit(")", 1)[1].split()[0] in ("Z", "X"):
+                        return
+                except FileNotFoundError:
+                    return
+                time.sleep(.02)
+            if Path(f"/proc/{pid}/cwd").resolve() == root:
+                os.kill(pid, signal.SIGKILL)
+            self.fail("the detached solver rank survived the training deadline")
+
     def test_qe_scf_retry_keeps_first_log_and_original_physical_settings(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
