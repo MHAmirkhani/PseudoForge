@@ -216,6 +216,51 @@ class NativeScreenCheckpointTests(unittest.TestCase):
             self.assertEqual((stock["id"], manual["id"], manual["status"]), ("stock", "manual", "generated"))
             self.assertIn("ld1", report["manual_inputs"])
 
+    def test_budget_extension_reuses_failed_stock_and_can_find_a_verified_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "home").mkdir()
+            refs = root / "refs"
+            refs.mkdir()
+            proto = make_material_reference(refs)
+            data = json.loads(proto.read_text())
+            for case in data["benchmarks"]:
+                case["tolerances"]["relative_energy_Ry_atom"] = 0.0005
+            proto.write_text(json.dumps(data))
+            pw = write_exec(root / "portfolio-pw", r"""#!/usr/bin/env python3
+import re
+import sys
+from pathlib import Path
+inp = sys.stdin.read()
+cell = float(re.search(r"celldm\(1\)=(\d+\.\d+)", inp)[1])
+stock = "stock" in Path.cwd().parts
+delta = (0.0208 if stock else 0.0200) if cell in (9.6, 9.8, 9.9) else 0
+print(f"!    total energy = {-10 + delta:.8f} Ry")
+print("JOB DONE.")
+""")
+            env = self._isolated_env(root, make_mock_ld1_wrapper(root), pw)
+            output = root / "search"
+            command = [sys.executable, str(ROOT / "tools/pf_design.py"), "-o", str(output)]
+            first = subprocess.run([*command, "--target", "Si", "--families", "nc", "--engines", "ld1",
+                                    "--material-reference", str(proto), "--max-trials", "1", "--no-time-limit"],
+                                   env=env, capture_output=True, text=True)
+            self.assertEqual(first.returncode, 2, first.stderr + first.stdout)
+            path = output / "native-screen.json"
+            report = json.loads(path.read_text())
+            self.assertEqual(report["stop_reason"], "trial limit reached")
+            stock = report["arms"][0]["trials"][0]
+            result = subprocess.run([*command, "--resume", "--extend-trials", "1"],
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            report = json.loads(path.read_text())
+            self.assertEqual(report["arms"][0]["trials"][0], stock)
+            self.assertEqual(report["limits"]["max_trials"], 2)
+            self.assertEqual(report["verified_material_finalists"][0]["id"], "probe-01")
+            denied = subprocess.run([*command, "--resume", "--extend-trials", "1"],
+                                    env=env, capture_output=True, text=True)
+            self.assertNotEqual(denied.returncode, 0)
+            self.assertIn("fresh audit split", denied.stderr)
+
     def test_training_interrupt_resume_matches_uninterrupted_and_tracks_attempts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

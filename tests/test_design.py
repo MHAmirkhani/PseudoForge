@@ -300,6 +300,48 @@ class JointSearchTests(unittest.TestCase):
         self.assertFalse(arm["material_selection"]["audit"]["passes"])
         self.assertFalse(report["material_recommendations"])
 
+    def test_failed_leader_does_not_hide_other_independently_verified_engines(self):
+        def result(error, passes=True):
+            return {"resolved": True, "passes": passes, "error": error, "drift": .01}
+
+        arms = [{"engine": engine, "family": "nc", "trials": [{
+            "id": engine, "binary_variant": None, "status": "generated", "output": engine + ".UPF",
+            "sha256": engine, "options": {}, "binary": {}, "valence_electrons": 4,
+            "material_training": result(error),
+        }]} for engine, error in (("ld1", .1), ("ape", .2), ("oncvpsp", .3))]
+
+        def assess(_design, _protocol, row, _output, _pw, _env, _stop, split):
+            if split == "audit" and row["id"] == "ld1":
+                return result(1.2, False)
+            return result(.05 if row["id"] == "oncvpsp" else .4)
+
+        report = {}
+        with tempfile.TemporaryDirectory() as folder, patch("pf_material_search.assess", side_effect=assess):
+            qualify(design, {"valence_electrons": 4}, Path(folder), arms, report, "pw", {}, None, .01)
+        self.assertEqual([row["engine"] for row in report["verified_material_finalists"]], ["ape", "oncvpsp"])
+        self.assertEqual(report["overall_material_recommendation"]["engine"], "ape")
+        self.assertEqual([row["engine"] for row in report["material_recommendations"]], ["ape"])
+
+    def test_qualification_checks_all_feasible_fallbacks_before_locking_audit(self):
+        names = ["stock", "one", "two", "three"]
+        rows = [{"id": name, "binary_variant": None, "status": "generated", "output": name + ".UPF",
+                 "sha256": name, "options": {}, "binary": {}, "valence_electrons": 4,
+                 "material_training": {"resolved": True, "passes": True, "error": .4 + .01 * i, "drift": .01}}
+                for i, name in enumerate(names)]
+        arm = {"engine": "ape", "family": "nc", "trials": rows}
+        calls = []
+
+        def assess(_design, _protocol, row, _output, _pw, _env, _stop, split):
+            name = row["id"]
+            calls.append((name, split))
+            return {"resolved": True, "passes": name == "three" or split == "audit", "error": .4, "drift": .01}
+
+        report = {}
+        with tempfile.TemporaryDirectory() as folder, patch("pf_material_search.assess", side_effect=assess):
+            qualify(design, {"valence_electrons": 4}, Path(folder), [arm], report, "pw", {}, None, .01)
+        self.assertEqual(calls, [(name, "test") for name in names] + [("three", "audit"), ("stock", "audit")])
+        self.assertEqual(report["overall_material_recommendation"]["id"], "three")
+
     def test_reuses_resolved_coupled_values_and_rechecks_transfers(self):
         base = {"status": "generated", "id": "stock", "binary_variant": None, "options": {}}
 

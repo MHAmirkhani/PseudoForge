@@ -113,7 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (report.joint_search && !report.plan_only) {
       if (report.stop_reason) view.append(make('p', report.stop_reason));
-      for (const candidate of Array.isArray(report.material_recommendations) ? report.material_recommendations : []) {
+      const verified = report.verified_material_finalists || report.material_recommendations;
+      for (const candidate of Array.isArray(verified) ? verified : []) {
         if (typeof candidate?.output !== 'string') continue;
         view.append(make('p', ['Material audit passed', candidate.engine, candidate.family, candidate.output].join(' · '), 'success'));
       }
@@ -230,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const score = material?.resolved && Number.isFinite(material.error)
           ? `normalized material training error ${material.error.toPrecision(3)}` : '';
         list.append(make('li', [trial.id, trial.status, trial.baseline_only && 'comparison baseline', trial.binary_variant, donor && `from ${donor}`,
-          trial.decision?.kind === 'ghost_repair' && 'Ghost recovery', ghost,
+          (trial.decision?.kind === 'ghost_repair' || trial.decision?.purpose === 'ghost_repair') && 'Ghost recovery', ghost,
           result?.status, change, score, refinements && `QE refinements: ${refinements}`, material?.failure_stage, settings,
           trial.error || trial.material_training?.error_message || trial.cutoff_error || trial.output].filter(Boolean).join(' · ')));
       }

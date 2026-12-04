@@ -546,7 +546,7 @@ tui_design() {
         fi
     else
         action=$(ui_menu "Reference design" \
-            "\nCompare native recipes or choose an all-electron reference.\n" 24 13 \
+            "\nCompare native recipes or choose an all-electron reference.\n" 25 14 \
             plan "Check a protocol without running solvers" \
             run "Run a protocol in a new project" \
             auto-plan "Discover and preview compatible engines" \
@@ -559,6 +559,7 @@ tui_design() {
             native-run "Probe compatible generators with native atomic checks" \
             status "Read an existing project's status" \
             resume "Resume an existing project" \
+            extend "Add budget and continue searching" \
             help "Read protocol, manual controls and examples") || return 0
     fi
 
@@ -701,6 +702,14 @@ tui_design() {
             fi
             ;;
         status|resume) args+=("--$action") ;;
+        extend)
+            limit=$(ui_input "Additional trials" "Enter the number of trials to add, or leave blank." 9 75 "") || return 0
+            budget=$(ui_input "Additional hours" "Enter training wall hours to add, or leave blank." 9 75 "") || return 0
+            [ -n "${limit}${budget}" ] || return 0
+            args+=(--resume)
+            [ -z "$limit" ] || args+=(--extend-trials "$limit")
+            [ -z "$budget" ] || args+=(--extend-hours "$budget")
+            ;;
         *) return 0 ;;
     esac
     dir=$(ui_input "Design project" "Enter the project directory. A plan and a new run each need a new or empty directory." 11 80 "") || return 0

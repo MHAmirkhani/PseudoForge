@@ -454,8 +454,6 @@ def _verify_resume_state(design, output, report, pw, env):
     checkpoint = report.get("checkpoint", {})
     if checkpoint.get("version") != 1:
         raise ValueError("this native-screen report has no resumable checkpoint")
-    if checkpoint.get("phase") == "complete":
-        return
     settings = report.get("source_build_settings")
     if settings is not None and settings != source_build_settings(env, report["requested_rebuilds"]):
         raise ValueError("isolated source build settings changed since the checkpoint")
@@ -598,29 +596,86 @@ def _arm_ucb_priority(arm, total_trials, selection):
 
 
 def _pop_next_arm(state, selection, joint):
-    """Rotate during initial warmup per arm, then concentrate on top UCB arms."""
+    """Cover every active arm before concentrating on the most promising trials."""
     if not joint or len(state) <= 1:
         return state.popleft()
-    # Warmup: finish explicit initial queue or ensure >= 3 param probes unless arm keeps failing.
-    for index, (_, opts) in enumerate(state):
-        if opts:
+    def pop_match(predicate):
+        for index, (arm, opts) in enumerate(state):
+            if not predicate(arm, opts):
+                continue
             state.rotate(-index)
             chosen = state.popleft()
             state.rotate(index)
             return chosen
-    if any(len(arm.get("trials") or []) < 3 and sum(
-            1 for t in (arm.get("trials") or []) if t.get("status") != "generated") < 2 for arm, _ in state):
-        return state.popleft()
+        return None
+
+    if chosen := pop_match(lambda _, opts: bool(opts)):
+        return chosen
+    if chosen := pop_match(lambda arm, _: len(arm.get("trials", [])) < 3):
+        return chosen
     total_trials = sum(len(arm.get("trials") or []) for arm, _ in state)
     items = list(state)
+    eligible = range(len(items))
+    if not any(score[2] for arm, _ in state for row in arm["trials"]
+               if (score := plateau_score(arm["engine"], arm["trials"][0], row))):
+        fewest = min(len(arm["trials"]) for arm, _ in items)
+        eligible = [index for index, (arm, _) in enumerate(items) if len(arm["trials"]) == fewest]
     best_idx = max(
-        range(len(items)),
+        eligible,
         key=lambda i: (_arm_ucb_priority(items[i][0], total_trials, selection), -i),
     )
     chosen = items.pop(best_idx)
     state.clear()
     state.extend(items)
     return chosen
+
+
+def _extend_training(report, extra_trials, extra_hours):
+    checkpoint = report["checkpoint"]
+    phase = checkpoint["phase"]
+    if not report["joint_search"] or report.get("stocks_only"):
+        raise ValueError("budget extension requires a parameter search")
+    if any((arm.get("material_selection") or {}).get("id") for arm in report["arms"]) or report.get("qualification"):
+        raise ValueError("this run has locked an independent audit; continuing training requires a fresh audit split")
+    if phase == "complete" and report.get("stop_reason") not in ("trial limit reached", "time budget reached"):
+        raise ValueError("the available search neighborhoods are exhausted; use a different starting recipe or search space")
+    if phase not in ("training", "complete"):
+        raise ValueError("budget extension applies during training or after a budget-limited search")
+    scheduler = checkpoint["scheduler"]
+    if not scheduler["order"]:
+        raise ValueError("there are no queued training proposals to continue")
+    limits = report["limits"]
+    cap, hours = limits["max_trials"], limits["training_wall_hours"]
+    if extra_trials is not None:
+        if cap is None:
+            raise ValueError("this search has no trial cap to extend")
+        cap += extra_trials
+    if extra_hours is not None:
+        if hours is None:
+            raise ValueError("this search has no time cap to extend")
+        hours += extra_hours
+        if not math.isfinite(hours * 3600):
+            raise ValueError("the extended training budget must be finite")
+    if cap is not None and cap <= scheduler["attempts"]:
+        raise ValueError("the trial limit is exhausted; include --extend-trials")
+    if hours is not None and hours * 3600 <= report["resource_accounting"]["training_active_wall_seconds"]:
+        raise ValueError("the time budget is exhausted; include --extend-hours")
+    updated = {"max_trials": cap, "training_wall_hours": hours}
+    report.setdefault("budget_extensions", []).append({"after_attempts": scheduler["attempts"],
+                                                       "previous": limits, "updated": updated})
+    report["limits"] = updated
+    checkpoint["phase"] = "training"
+    report.pop("stop_reason", None)
+    for arm in report["arms"]:
+        opt = arm.get("optimization") or {}
+        if opt.get("state") == "budget limited":
+            opt["state"] = "searching"
+            opt.setdefault("level", 0)
+            opt.pop("stopped_by", None)
+            opt.pop("resolution_stop", None)
+        if (arm.get("material_selection") or {}).get("state") == "no finalist passed qualification":
+            arm.pop("material_selection")
+    return cap, hours
 
 
 def run(design, args, output, settings, check_stop):
@@ -637,7 +692,9 @@ def run(design, args, output, settings, check_stop):
         if report.get("plan_only"):
             raise ValueError("cannot resume a --plan run")
         checkpoint = report.get("checkpoint", {})
-        if checkpoint.get("phase") == "complete":
+        extra_trials, extra_hours = args.extend_trials, args.extend_hours
+        extending = extra_trials is not None or extra_hours is not None
+        if checkpoint.get("phase") == "complete" and not extending:
             print(f"Native-screen already complete: {path}")
             return _exit_code(report)
         target = report["target"]
@@ -661,6 +718,8 @@ def run(design, args, output, settings, check_stop):
         variants = {arm["engine"]: dict(arm.get("binary_variants") or {}) for arm in arms}
         consumers = report.get("consumers") or {}
         _verify_resume_state(design, output, report, pw, env)
+        if extending:
+            limit, budget = _extend_training(report, extra_trials, extra_hours)
         protocol = None
         if mat_ref := report.get("material_reference"):
             protocol = design.load_protocol(output / mat_ref["protocol"])
@@ -870,7 +929,8 @@ def run(design, args, output, settings, check_stop):
             else:
                 choice = next_trial(arm, arms, spaces, transfer=not no_transfer,
                                     tolerance=tolerance, patience=patience, selection=selection,
-                                    seed=settings.get("seed", 42))
+                                    seed=settings.get("seed", 42),
+                                    expected_valence=(protocol or target).get("valence_electrons"))
                 if choice is None:
                     if not no_transfer:
                         parked.append((arm, options))
@@ -1204,7 +1264,7 @@ def run(design, args, output, settings, check_stop):
         if report.get("material_reference_unavailable"):
             print(f"Material reference unavailable: {report['material_reference_unavailable']}")
         if protocol:
-            for candidate in report["material_recommendations"]:
+            for candidate in report.get("verified_material_finalists", report["material_recommendations"]):
                 print(f"Recommended after independent material audit: {output / candidate['output']}")
             if overall := report.get("overall_material_recommendation"):
                 print(f"Overall material selection ({selection}): {overall['engine']}/{overall['family']} {output / overall['output']}")

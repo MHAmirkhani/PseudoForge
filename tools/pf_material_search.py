@@ -313,20 +313,15 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
             get_cost=lambda row: candidate_cost(row, row["material_training"]),
         )["ranked"]
         if baseline.get("passes") and not stock.get("baseline_only"):
-            filtered = []
+            preferred, remaining = [], []
             for row in ranked_arm:
                 if row is stock:
                     continue
                 diff = audit_difference(baseline, row["material_training"], tolerance)
-                if diff["status"] == "improved":
-                    filtered.append(row)
-                elif selection in ("cost", "pareto") and diff["status"] == "unresolved":
-                    if candidate_cost(row, row["material_training"]) < candidate_cost(stock, baseline):
-                        filtered.append(row)
-            ranked_arm = filtered + [stock]
-        shortlist = ranked_arm[:3]
-        if baseline.get("passes") and not stock.get("baseline_only") and stock not in shortlist:
-            shortlist.append(stock)
+                cheaper = (selection in ("cost", "pareto") and diff["status"] == "unresolved"
+                           and candidate_cost(row, row["material_training"]) < candidate_cost(stock, baseline))
+                (preferred if diff["status"] == "improved" or cheaper else remaining).append(row)
+            ranked_arm = [*preferred, stock, *remaining]
 
         if isinstance(existing_sel, dict) and existing_sel.get("id"):
             row = existing_sel
@@ -336,7 +331,7 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
             done_by_id = {entry["id"]: entry["assessment"] for entry in qualification}
             winner = None
             winner_test = None
-            for trial in shortlist:
+            for trial in ranked_arm:
                 if trial["id"] in done_by_id:
                     test = done_by_id[trial["id"]]
                 else:
@@ -381,12 +376,14 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
         get_error=lambda row: row["training"]["error"],
         get_cost=lambda row: candidate_cost(row, row["training"]),
     )["ranked"]
+    verified = [row for row in ranked_finalists if row["audit"]["passes"]]
+    report["verified_material_finalists"] = verified
     cohorts = {}
-    for row in ranked_finalists:
+    for row in verified:
         cohorts.setdefault(row["family"], row)
-    report["material_recommendations"] = [row for row in cohorts.values() if row["audit"]["passes"]]
-    if ranked_finalists and ranked_finalists[0]["audit"]["passes"]:
-        top = ranked_finalists[0]
+    report["material_recommendations"] = list(cohorts.values())
+    if verified:
+        top = verified[0]
         consumers = sorted({r["training"].get("consumer") or "qe" for r in ranked_finalists})
         families = sorted({r["family"] for r in ranked_finalists})
         report["overall_material_recommendation"] = {
@@ -398,8 +395,9 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
                 "consumers_compared": consumers,
                 "comparator": "shared all-electron material reference",
                 "note": (
-                    "Selected before opening independent audits using gauge-invariant AE "
-                    "relative errors and configured DFT consumer execution cost."
+                    "One finalist per engine and formulation was locked before its audit. "
+                    "Audits determine eligibility. Training error and configured consumer cost "
+                    "determine the order of eligible finalists."
                 ),
             },
         }

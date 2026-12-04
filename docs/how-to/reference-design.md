@@ -206,6 +206,32 @@ observations in the final measured neighborhood and at least one valid probe.
 Use `--plateau-patience` to raise that minimum. Local convergence describes the
 tested neighborhoods and step sizes within this bounded search.
 
+The scheduler gives each eligible search arm an initial sweep before
+concentrating on promising candidates. When no arm has a feasible
+training result yet, the arms with the fewest attempts have priority.
+For a recipe rejected by a ghost diagnostic, a donor from the same
+portfolio can seed a repair using validated mapped controls when its
+measured valence partition matches the target. The recipient runs its
+own generation, spectral checks and material evaluation.
+
+If a joint search reaches its budget while it still has queued proposals,
+add trials or training time in **Reference design → Add budget and
+continue searching**, or use the CLI.
+
+```bash
+pseudoforge design --resume -o ./si-design --extend-trials 24 --extend-hours 1
+```
+
+Omit the extension for a limit the task does not use or has not reached.
+The checkpoint retains the completed trials, the measured artifacts, and
+the search queue. If an independent audit has already been locked, a
+fresh audit split is needed for additional training. The report lists
+each engine's verified finalist and picks the highest-ranked passing
+finalist using the original training ranking.
+Each arm works through its feasible training candidates on the
+qualification split until one passes. It locks that candidate before
+opening the independent audit.
+
 ### Evaluate candidates against an all-electron reference
 
 With `--reference-source auto`, PseudoForge tries pinned ACWF when the

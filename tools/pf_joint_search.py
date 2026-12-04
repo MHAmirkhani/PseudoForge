@@ -1299,13 +1299,14 @@ def best_measured(arm, tolerance, selection="accuracy"):
     return min(contenders, key=lambda item: (not item[0][2], item[0][1], candidate_cost(item[1]), item[1]["id"]))[1]
 
 
-def mapped_proposals(arm, arms, spaces, anchor, tolerance, *, selection="accuracy"):
+def mapped_proposals(arm, arms, spaces, anchor, tolerance, *, selection="accuracy", rescue_charge=None):
     if not anchor:
         return []
     recipient = arm["trials"][0]
     received = plateau_score(arm["engine"], recipient, anchor)
-    charge = trial_valence(anchor)
-    if received is None or charge is None or trial_valence(recipient) != charge:
+    rescue = received is None and rescue_charge is not None
+    charge = rescue_charge if rescue else trial_valence(anchor)
+    if not rescue and (received is None or charge is None or trial_valence(recipient) != charge):
         return []
     result = []
     target = (arm["engine"], arm["family"])
@@ -1318,7 +1319,7 @@ def mapped_proposals(arm, arms, spaces, anchor, tolerance, *, selection="accurac
         if not best or trial_valence(best) != charge or trial_valence(stock) != charge:
             continue
         baseline, score = (plateau_score(key[0], stock, trial) for trial in (stock, best))
-        if not baseline or not score or baseline[0] != score[0]:
+        if not baseline or not score or baseline[0] != score[0] or (rescue and not score[2]):
             continue
         metric, base, _ = baseline
         gain = base - score[1]
@@ -1328,15 +1329,17 @@ def mapped_proposals(arm, arms, spaces, anchor, tolerance, *, selection="accurac
         changed = transferable(spaces[target], spaces[key], best.get("search_values", {}),
                                target[0], key[0], target[1], key[1])
         if changed:
-            result.append((metric == received[0], gain / base, {
+            recipient_metric = received[0] if received else None
+            result.append((metric == recipient_metric, gain / base, {
                 "engine": key[0], "family": key[1], "candidate": best["id"], "controls": changed,
-                "donor_metric": metric, "recipient_metric": received[0], "donor_reduction_fraction": gain / base,
+                "donor_metric": metric, "recipient_metric": recipient_metric, "donor_reduction_fraction": gain / base,
                 "same_formulation": key[1] == target[1],
             }))
     return [row for _, _, row in sorted(result, key=lambda entry: (-entry[0], -entry[1]))]
 
 
-def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, selection="accuracy", seed=42):
+def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, selection="accuracy", seed=42,
+               expected_valence=None):
     validate_selection(selection)
     key = (arm["engine"], arm["family"])
     axes = spaces[key]
@@ -1353,8 +1356,19 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, s
     fixed = arm.get("fixed_options")
     observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
     diagnosed = [row for row in old if row.get("ghost_check", {}).get("status") in REJECTED_GHOSTS]
-    if diagnosed and not any(row["status"] == "generated" for row in old):
+    generated = [row for row in old if row["status"] == "generated"]
+    material_search = any("material_training" in row for row in old)
+    if diagnosed and (not generated or (material_search and not any(
+            row.get("material_training", {}).get("passes") for row in generated))):
         failed = diagnosed[0]
+        if transfer and not generated:
+            for donor in mapped_proposals(arm, arms, spaces, anchor, tolerance, selection=selection,
+                                          rescue_charge=expected_valence):
+                for options, changes in valid_proposals(axes, [donor["controls"]], fixed,
+                                                        engine=key[0], family=key[1]):
+                    if record_key(options) not in observed:
+                        return options, changes, {"kind": "transfer", "purpose": "ghost_repair", "donor": donor,
+                                                  "parent": failed["id"], "binary_variant": binary}
         channels = failed["ghost_check"].get("channels", [])
         candidates = []
         if "lloc" in axes:

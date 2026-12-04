@@ -355,6 +355,10 @@ class OptimizerAndTransferV2Tests(unittest.TestCase):
         state = deque([(far, deque()), (near, deque())])
         chosen, _ = _pop_next_arm(state, "accuracy", True)
         self.assertEqual(chosen["engine"], "opium")
+        underexplored = make_arm("ape", 9.0, 3)
+        state = deque([(near, deque()), (underexplored, deque())])
+        chosen, _ = _pop_next_arm(state, "accuracy", True)
+        self.assertEqual(chosen["engine"], "ape")
 
         self.assertEqual(
             ineligible_reason({"valence_electrons": 4}, {
@@ -363,6 +367,27 @@ class OptimizerAndTransferV2Tests(unittest.TestCase):
             })[0],
             "atomic_precheck_failed",
         )
+
+    def test_matched_donor_can_propose_repair_for_rejected_recipient(self):
+        def trial(name, error, values=None):
+            return {"id": name, "status": "generated", "binary_variant": None, "options": {},
+                    "valence_electrons": 4, "search_values": values or {},
+                    "material_training": {"resolved": True, "passes": True, "error": error, "drift": .01}}
+
+        recipient = {"engine": "ape", "family": "nc", "trials": [{
+            "id": "stock", "status": "failed", "binary_variant": None, "options": {},
+            "ghost_check": {"status": "detected", "channels": ["s"]},
+        }]}
+        donor = {"engine": "oncvpsp", "family": "nc",
+                 "trials": [trial("stock", .8), trial("tuned", .2, {"radius:p": 1.9})]}
+        spaces = {("ape", "nc"): {"radius:p": Axis(3, 1, 4, .25)},
+                  ("oncvpsp", "nc"): {"radius:p": Axis(2, 1, 3, .1)}}
+        _, changed, choice = next_trial(recipient, [recipient, donor], spaces, expected_valence=4)
+        self.assertEqual((choice["kind"], choice["purpose"], choice["donor"]["engine"]),
+                         ("transfer", "ghost_repair", "oncvpsp"))
+        self.assertAlmostEqual(changed["radius:p"], 2.85)
+        _, _, other_partition = next_trial(recipient, [recipient, donor], spaces, expected_valence=6)
+        self.assertEqual(other_partition["kind"], "ghost_repair")
 
 
 if __name__ == "__main__":

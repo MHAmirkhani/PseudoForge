@@ -1703,6 +1703,8 @@ def progress(report):
             "mode": "native-screen",
             "outcome": outcome(report),
             "phase": checkpoint.get("phase", "plan" if report.get("plan_only") else "legacy"),
+            "stop_reason": report.get("stop_reason"),
+            "limits": report.get("limits"),
             "paused": checkpoint.get("paused", False),
             "active": checkpoint.get("active"),
             "completed_trials": completed_trials,
@@ -1710,6 +1712,7 @@ def progress(report):
             "selection_objective": report.get("selection_objective", "accuracy"),
             "recommended": recs,
             "material_recommendations": report.get("material_recommendations"),
+            "verified_material_finalists": report.get("verified_material_finalists", []),
             "overall_material_recommendation": report.get("overall_material_recommendation"),
             "pareto": report.get("pareto"),
             "native_finalists": report.get("native_finalists", []),
@@ -1719,6 +1722,9 @@ def progress(report):
                     "engine": arm["engine"],
                     "family": arm["family"],
                     "completed_trials": len(arm.get("trials", [])),
+                    "available_controls": sorted(arm.get("search_space") or {}),
+                    "tested_controls": sorted({key for trial in arm.get("trials", [])
+                                               for key in trial.get("search_values", {})}),
                     "optimization": arm.get("optimization"),
                     "material_selection": (arm.get("material_selection") or {}).get("id")
                     if isinstance(arm.get("material_selection"), dict) else None,
@@ -2213,6 +2219,10 @@ def main(argv=None):
     mode.add_argument("--status", action="store_true", help="print checkpoint progress as JSON")
     parser.add_argument("protocol", type=Path, nargs="?")
     parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
+    parser.add_argument("--extend-trials", type=int, metavar="N",
+                        help="add this many proposals to a budget-limited joint search with --resume")
+    parser.add_argument("--extend-hours", type=float, metavar="H",
+                        help="add this many hours to a budget-limited joint search with --resume")
     parser.add_argument("--native-screen", action="store_true", help="run automatic native probing for --target without a material reference")
     parser.add_argument("--joint-search", action="store_true", help="tune compatible generators using cutoff convergence or matched native diagnostics")
     parser.add_argument("--optimize", action="store_true", help="tune every compatible generator and use an all-electron material reference when available")
@@ -2282,6 +2292,13 @@ def main(argv=None):
     parser.add_argument("--cp2k-basis", type=Path, help="CP2K basis file for --consumer cp2k")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.extend_trials is not None or args.extend_hours is not None:
+        if not args.resume:
+            parser.error("--extend-trials and --extend-hours require --resume")
+        if args.extend_trials is not None and args.extend_trials < 1:
+            parser.error("--extend-trials must be positive")
+        if args.extend_hours is not None and (not math.isfinite(args.extend_hours) or args.extend_hours <= 0):
+            parser.error("--extend-hours must be finite and positive")
     needs_protocol = not (args.resume or args.status)
     if int(bool(args.protocol)) + int(bool(args.target)) != int(needs_protocol):
         parser.error("provide a protocol or --target for a new run, or use --resume or --status")
@@ -2432,6 +2449,8 @@ def main(argv=None):
                                   and not (output / "report.json").is_file()):
             from pf_native_screen import run
             return run(sys.modules[__name__], args, output, auto_settings, check_stop)
+        if args.extend_trials is not None or args.extend_hours is not None:
+            raise ValueError("budget extension requires a joint-search checkpoint")
         if args.target:
             from pf_auto_reference import prepare
             if any(output.iterdir()):
