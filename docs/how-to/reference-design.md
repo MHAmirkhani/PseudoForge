@@ -108,6 +108,9 @@ variant using the stock input. Source improvements are explicit patches
 reviewed and built through the engine's supported build process. Pass
 `--rebuild-variant all` to queue the included engines. The stock trial of
 each arm runs before any rebuild, and the native time budget includes builds.
+The checkpoint records the isolated build settings that affect the requested
+engines. A resumed rebuild requires the same settings. Byte comparison is
+available when both runs produced a valid artifact.
 
 ## Tune coupled parameters for a requested theory
 

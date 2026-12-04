@@ -88,6 +88,7 @@ Reference design uses Python~3.10 or later and Quantum ESPRESSO
 \texttt{pw.x} for UPF protocols, alongside optional ABINIT, OpenMX, or CP2K
 consumers for native formats. Generation additionally requires the selected
 external atomic executable and any format-specific converters.
+Optional local reference preparation uses Elk.
 \item[Nature of the problem] The result of an atomic pseudopotential
 calculation depends on matching method, native input, and theory
 conventions. Its usability for a material depends on independent
@@ -238,6 +239,18 @@ snapshots, generated potentials and completed raw QE measurements before
 committing their checkpoint. The report exposes whether
 the baseline, the selection or neither qualified. A failed held-out
 evaluation leaves the training decision fixed.
+
+The local Elk route constructs independent all-electron deformation-energy
+references for nonmagnetic cubic elemental cells
+(\url{https://elk.sourceforge.io/}). It uses either ACWF geometry seeds
+or supplied cell volumes and computes a pair at the nominal and 94\% volumes
+for each phase. It checks basis and Brillouin-zone sensitivity before
+archiving a reference. When the measured drift exceeds 1~meV/atom, the
+runner increases the phase's integration mesh within the prescribed budget
+and mesh limit. Its accepted fully relativistic PBE silicon reference had
+observed drifts of 0.075, 0.447, and 0.553~meV/atom for diamond, fcc, and
+simple cubic, respectively. These values characterize resolution of the
+all-electron calculation for the chosen compression observable.
 
 \section{Computational studies}
 

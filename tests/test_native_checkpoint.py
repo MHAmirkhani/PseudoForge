@@ -157,6 +157,13 @@ exit $rc
 
 
 class NativeScreenCheckpointTests(unittest.TestCase):
+    def test_isolated_source_settings_cannot_change_mid_search(self):
+        report = {"checkpoint": {"version": 1, "phase": "training"},
+                  "requested_rebuilds": ["opium"], "source_build_settings": {"PF_OPIUM_PSEUDO_MIXING": "0.7"}}
+        with self.assertRaisesRegex(ValueError, "isolated source build settings changed"):
+            native_screen._verify_resume_state(design, ROOT, report, None, {"PF_OPIUM_PSEUDO_MIXING": "0.8"})
+        self.assertEqual(native_screen.source_build_settings({"PF_OPIUM_PSEUDO_MIXING": "0.8"}, ["gth"]), {})
+
     def _isolated_env(self, root: Path, ld1_bin: Path, pw_bin: Path) -> dict[str, str]:
         rc = root / "pf.rc"
         rc.write_text(f"LD1_BIN={ld1_bin}\n", encoding="utf-8")

@@ -49,6 +49,12 @@ got=$(exec_opium_message "$TMP/opium-internal.log" "$TMP/opium-transcript.log")
     && ok_ 'opium reports the fatal SCF error after the normal norm residual' \
     || bad_ "opium reports '$got' in place of its fatal SCF error"
 
+printf ' Newton solver jumping boundaries.\n' > "$TMP/opium-transcript.log"
+got=$(exec_opium_message "$TMP/opium-internal.log" "$TMP/opium-transcript.log")
+[ "$got" = 'Newton solver jumping boundaries.' ] \
+    && ok_ 'opium reports the Newton boundary failure when the potential is missing' \
+    || bad_ "opium reports '$got' in place of its Newton boundary failure"
+
 cat > "$TMP/opium-tail.UPF" <<'EOF'
 <PP_R>
  10.0 100.0

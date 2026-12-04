@@ -1524,7 +1524,7 @@ exec_opium_message() {
     awk '
         {
             lower = tolower($0)
-            if (lower ~ /^[[:space:]]*(!+[[:space:]]*error!+|fatal[[:space:]:]|fortran runtime error:)/) {
+            if (lower ~ /^[[:space:]]*(!+[[:space:]]*error!+|fatal[[:space:]:]|fortran runtime error:|newton solver jumping boundaries[.])/) {
                 message = $0
                 exit
             }

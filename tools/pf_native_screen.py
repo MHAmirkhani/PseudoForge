@@ -35,6 +35,15 @@ GRADES = {"poor": 0, "marginal": 1, "good": 2, "excellent": 3}
 CHANNELS = "spdfg"
 
 
+def source_build_settings(env, engines):
+    keys = ["PF_BUILD_OPT_LEVEL"]
+    if "opium" in engines:
+        keys.extend(("PF_OPIUM_MAXIT", "PF_OPIUM_PSEUDO_MIXING"))
+    if "adpack" in engines:
+        keys.append("PF_ADPACK_SRC_OVERRIDE")
+    return {key: env[key] for key in keys if env.get(key)}
+
+
 def native_args(root, target, candidate, output, options):
     engine = candidate["engine"]
     command = [str(root / "pseudoforge"), "generate", "-e", target["element"], "-x", target["xc"],
@@ -447,6 +456,9 @@ def _verify_resume_state(design, output, report, pw, env):
         raise ValueError("this native-screen report has no resumable checkpoint")
     if checkpoint.get("phase") == "complete":
         return
+    settings = report.get("source_build_settings")
+    if settings is not None and settings != source_build_settings(env, report["requested_rebuilds"]):
+        raise ValueError("isolated source build settings changed since the checkpoint")
     if mat_ref := report.get("material_reference"):
         design.verify_inputs(output / "material-inputs", mat_ref["input_hashes"])
     for kind in ("native_inputs", "manual_inputs"):
@@ -741,6 +753,8 @@ def run(design, args, output, settings, check_stop):
                   "selection_objective": selection,
                   "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint,
                   "native_inputs": native_inputs, "manual_inputs": manual_inputs, "stocks_only": stocks_only}
+        if requested:
+            report["source_build_settings"] = source_build_settings(env, requested)
         if joint:
             report["scope"] = "shared QE cutoff convergence where supported and engine-local native diagnostics elsewhere"
             report["transfer_paths"] = transfer_paths(spaces)
@@ -1082,7 +1096,8 @@ def run(design, args, output, settings, check_stop):
             binary_baseline = next((trial for trial in arm["trials"] if trial["id"] == "seed"), stock)
             if binary_label and not choice and row.get("input_manifest_sha256") and binary_baseline.get("input_manifest_sha256"):
                 row["same_native_inputs"] = row["input_manifest_sha256"] == binary_baseline["input_manifest_sha256"]
-                row["same_output_bytes"] = bool(row.get("sha256") and row["sha256"] == binary_baseline.get("sha256"))
+                if row.get("sha256") and binary_baseline.get("sha256"):
+                    row["same_output_bytes"] = row["sha256"] == binary_baseline["sha256"]
             if choice and decision["kind"] == "transfer":
                 parent = next(prior_row for prior_row in arm["trials"] if prior_row["id"] == decision["parent"])
                 decision["recipient_result"] = recipient_result(arm["engine"], stock, parent, row, tolerance)
