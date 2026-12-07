@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "60d0dfe",
+  "branch": "gemini/work",
+  "created_at_utc": "2026-12-07T21:54:00Z",
+  "defects": [
+    {
+      "id": "DEF-001",
+      "category": "search_policy_contract",
+      "severity": "high",
+      "target_phase": 4,
+      "status": "open",
+      "location": "tests/test_search_policy.py:127-132 vs tools/pf_material_search.py:379-403",
+      "summary": "Unit test test_overall_material_recommendation_respects_selection_and_audit_lock fails because pf_material_search.py promotes verified cohort finalist paw-second into overall_material_recommendation even when nc-top failed audit.",
+      "reproduction": "python3 tests/test_search_policy.py"
+    },
+    {
+      "id": "DEF-002",
+      "category": "cli_doctor_install",
+      "severity": "high",
+      "target_phase": 6,
+      "status": "open",
+      "location": "lib/doctor.sh:186-193 vs tests/test_install_smoke.sh:72-88",
+      "summary": "doctor --check exits 0 when unzip is missing whenever at least one engine (e.g. /opt/espresso/7.6/ld1.x) is already detected (n_ok != 0), failing test_install_smoke.sh and masking missing unzip for engines build all.",
+      "reproduction": "bash tests/test_install_smoke.sh"
+    },
+    {
+      "id": "DEF-003",
+      "category": "capabilities_store_path",
+      "severity": "high",
+      "target_phase": 6,
+      "status": "open",
+      "location": "lib/capabilities.sh:13-26 vs lib/config.sh:66 vs server/app.py:48-52",
+      "summary": "_cap_find_native_dir short-circuits on non-existent default PF_NATIVE_DIR=$HOME/.pseudoforge/native instead of falling back to ~/pf-native, causing CLI/API /api/capabilities to report 0 available files despite 28527 files on disk.",
+      "reproduction": "./pseudoforge api GET /api/capabilities"
+    },
+    {
+      "id": "DEF-004",
+      "category": "xc_resolution",
+      "severity": "medium",
+      "target_phase": 1,
+      "status": "open",
+      "location": "lib/xc.sh:192-196",
+      "summary": "Fork-free xc_generator_r does not consult xc_engine_native (unlike xc_generator at lib/xc.sh:119-125), risking inconsistent engine-native XC mapping such as atompaw r2scan.",
+      "reproduction": "Inspect xc_generator vs xc_generator_r in lib/xc.sh"
+    },
+    {
+      "id": "DEF-005",
+      "category": "install_quoting",
+      "severity": "low",
+      "target_phase": 6,
+      "status": "open",
+      "location": "install.sh:124,183,253-255",
+      "summary": "install.sh --dry-run prints unquoted $ROOT/pseudoforge paths that break copy-paste when workspace directory contains spaces (Pseudo Maker).",
+      "reproduction": "bash install.sh --dry-run"
+    },
+    {
+      "id": "DEF-006",
+      "category": "periodic_table_coverage",
+      "severity": "medium",
+      "target_phase": 1,
+      "status": "open",
+      "location": "data/elements/table.tsv",
+      "summary": "table.tsv covers Z=1..103 (H..Lr); elements Z=104..118 (Rf..Og) are absent and must be tracked/disclosed explicitly in compatibility matrices and UI/CLI messaging.",
+      "reproduction": "experiments/baseline-60d0dfe/compatibility_evidence_matrix.json"
+    },
+    {
+      "id": "DEF-007",
+      "category": "consumer_and_host_runtime",
+      "severity": "high",
+      "target_phase": 2,
+      "status": "open",
+      "location": "host environment & consumer wrappers",
+      "summary": "1) elk-lapw under ~/.cache/pseudoforge/elk-test requires LD_LIBRARY_PATH=$HOME/.cache/pseudoforge/elk-test/root/usr/lib/x86_64-linux-gnu for libxcf03.so.9; 2) cp2k binary is absent on disk (prior Nov 24 binary was under /tmp); 3) unzip and gnuplot missing from host PATH; 4) Playwright Chromium cached but node_modules removed under /tmp.",
+      "reproduction": "ldd ~/.cache/pseudoforge/elk-test/root/usr/bin/elk-lapw; command -v cp2k.psmp unzip gnuplot"
+    },
+    {
+      "id": "DEF-008",
+      "category": "param_filename_case",
+      "severity": "low",
+      "target_phase": 1,
+      "status": "open",
+      "location": "data/params/marburg/scalar/Es.in vs data/params/marburg/full/es.in",
+      "summary": "Case inconsistency between scalar (Es.in) and full (es.in) Marburg input filenames on case-sensitive Linux filesystems.",
+      "reproduction": "ls data/params/marburg/scalar data/params/marburg/full"
+    },
+    {
+      "id": "DEF-009",
+      "category": "evidence_and_manuscript_sync",
+      "severity": "medium",
+      "target_phase": 7,
+      "status": "open",
+      "location": "docs/contributing/evidence-status.md and paper/cpc/main.tex",
+      "summary": "Evidence status doc and CPC manuscript reflect pre-Dec-4 state and need full synchronization with archived Dec 4 Si runs and upcoming Phases 1-6 evidence.",
+      "reproduction": "Compare docs/contributing/evidence-status.md against git log 7445b53..60d0dfe"
+    },
+    {
+      "id": "DEF-010",
+      "category": "scientific_si_nc_fcc_failure",
+      "severity": "high",
+      "target_phase": 4,
+      "status": "open",
+      "location": "experiments/baseline-60d0dfe/archives/si-multi-structure-phase2.1nvWbp.tar.gz",
+      "summary": "In Dec 4 Si NC/PBE/full-rel pilot, ape repaired its bound ghost state and hit 2.41-2.43 meV/atom on diamond, yet all 4 NC engines (ld1 18.48, ape 41.02, opium 77.77, oncvpsp 80.18 meV/atom) failed fcc under Elk k=16->20 (+2.21 meV/atom shift vs k=8->12).",
+      "reproduction": "Inspect experiments/baseline-60d0dfe/archives/si-multi-structure-phase2.1nvWbp.tar.gz"
+    }
+  ]
+}
