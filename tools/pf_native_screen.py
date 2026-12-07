@@ -372,27 +372,21 @@ def _resolve_consumer_for_fmt(design, fmt, chosen, pw, pao_dir=None, cp2k_basis=
         canonical = _infer_consumer_from_path(fmt, explicit_bin)
     if canonical == "abinit":
         try:
-            exe = consumer_adapter.resolve_binary(
-                explicit_bin, "ABINIT_BIN",
-                [Path.home() / ".cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit", "abinit"],
-            )
+            exe = consumer_adapter.resolve_consumer_binary("abinit", explicit_bin)
             return {"consumer": "abinit", "available": True, "path": str(exe), "sha256": design.digest(exe)}
         except consumer_adapter.ConsumerFailure as err:
             return {"consumer": "abinit", "available": False, "path": None, "sha256": None, "reason": err.reason}
     if canonical == "cp2k":
         try:
-            exe = consumer_adapter.resolve_binary(explicit_bin, "CP2K_BIN", ["cp2k.ssmp", "cp2k.psmp", "cp2k"])
+            exe = consumer_adapter.resolve_consumer_binary("cp2k", explicit_bin)
             basis = consumer_adapter.detect_cp2k_basis(cp2k_basis)
             return {"consumer": "cp2k", "available": True, "path": str(exe), "sha256": design.digest(exe),
-                    "basis": str(basis)}
+                    "basis": str(basis), "basis_sha256": design.digest(basis)}
         except consumer_adapter.ConsumerFailure as err:
             return {"consumer": "cp2k", "available": False, "path": None, "sha256": None, "reason": err.reason}
     if canonical == "openmx":
         try:
-            exe = consumer_adapter.resolve_binary(
-                explicit_bin, "OPENMX_BIN",
-                [Path.home() / ".cache/pseudoforge/final-nine.aP9HDs/openmx-launch", "openmx"],
-            )
+            exe = consumer_adapter.resolve_consumer_binary("openmx", explicit_bin)
             pdir = consumer_adapter.resolve_pao_dir(pao_dir)
             return {"consumer": "openmx", "available": True, "path": str(exe), "sha256": design.digest(exe),
                     "pao_dir": str(pdir)}
@@ -838,9 +832,13 @@ def run(design, args, output, settings, check_stop):
             if not pw and not any(meta.get("available") for meta in consumers.values()):
                 report["comparison_unavailable"] = "pw.x is unavailable; native calculations have no shared cutoff score"
         protocol = None
+        ref_wall = 0.0
+        ref_cpu = 0.0
         if args.optimize:
             any_consumer = bool(pw) or any(meta.get("available") for meta in consumers.values())
             if any_consumer or args.plan:
+                ref_t0 = time.monotonic()
+                ref_c0 = design.child_cpu_seconds()
                 try:
                     protocol, reference = material.prepare_reference(design, args, output, target, arms, settings, check_stop)
                     report["material_reference" if protocol else "material_reference_plan"] = reference
@@ -848,6 +846,9 @@ def run(design, args, output, settings, check_stop):
                     if args.material_reference or args.reference_source:
                         raise
                     report["material_reference_unavailable"] = str(error)
+                finally:
+                    ref_wall += time.monotonic() - ref_t0
+                    ref_cpu += max(0.0, design.child_cpu_seconds() - ref_c0)
             elif args.material_reference or args.reference_source:
                 raise ValueError("material comparison requires an available DFT consumer executable (QE, ABINIT, CP2K, or OpenMX)")
             else:
@@ -882,15 +883,25 @@ def run(design, args, output, settings, check_stop):
             arm["trials"] = []
         attempts = 0
         parked = []
+        total_setup_wall = time.monotonic() - setup_start
+        total_setup_cpu = max(0.0, design.child_cpu_seconds() - setup_cpu)
         report["resource_accounting"] = {
             "scope": "local elapsed time and OS CPU time for reaped child processes",
             "training_active_wall_seconds": 0.0,
             "training_trial_wall_seconds": 0.0,
             "training_trial_cpu_seconds": 0.0,
+            "generation_wall_seconds": 0.0,
+            "generation_cpu_seconds": 0.0,
+            "material_assessment_wall_seconds": 0.0,
+            "material_assessment_cpu_seconds": 0.0,
+            "failure_wall_seconds": 0.0,
+            "failure_cpu_seconds": 0.0,
             "qualifying_wall_seconds": 0.0,
             "qualifying_cpu_seconds": 0.0,
-            "setup_wall_seconds": time.monotonic() - setup_start,
-            "setup_cpu_seconds": max(0.0, design.child_cpu_seconds() - setup_cpu),
+            "reference_wall_seconds": ref_wall,
+            "reference_cpu_seconds": ref_cpu,
+            "setup_wall_seconds": max(0.0, total_setup_wall - ref_wall),
+            "setup_cpu_seconds": max(0.0, total_setup_cpu - ref_cpu),
         }
         report["checkpoint"] = {
             "version": 1,
@@ -1004,6 +1015,10 @@ def run(design, args, output, settings, check_stop):
             started = time.monotonic()
             cpu_before = design.child_cpu_seconds()
             interrupted = None
+            gen_wall = 0.0
+            gen_cpu = 0.0
+            mat_wall = 0.0
+            mat_cpu = 0.0
             try:
                 refusal = design.command_refusal(command)
                 if refusal:
@@ -1045,8 +1060,14 @@ def run(design, args, output, settings, check_stop):
                         if target["relativity"] in alternatives:
                             binary = binary.with_name(alternatives[target["relativity"]]).resolve(strict=True)
                     row["binary"] = binary_identity(design, engine, binary)
-                design.execute(command, output, log_path, run_env, 600,
-                               deadline=deadline, check_stop=check_stop)
+                gen_t0 = time.monotonic()
+                gen_c0 = design.child_cpu_seconds()
+                try:
+                    design.execute(command, output, log_path, run_env, 600,
+                                   deadline=deadline, check_stop=check_stop)
+                finally:
+                    gen_wall += time.monotonic() - gen_t0
+                    gen_cpu += max(0.0, design.child_cpu_seconds() - gen_c0)
                 native = json.loads((project / "reports/summary.json").read_text())["elements"][0]
                 potential = project / "pseudos" / native["pseudopotential"]
                 if native["status"] not in ("ok", "ok-warn") or not potential.is_file():
@@ -1090,9 +1111,15 @@ def run(design, args, output, settings, check_stop):
                     row["diagnostic_error"] = str(error)
                 if protocol and _arm_consumer_ready(arm, consumers):
                     if material.eligible(protocol, row):
-                        row["material_training"] = material.assess(
-                            design, protocol, row, output, pw, env, check_stop, "train",
-                            deadline=deadline, arm=arm, consumers=consumers, target=target)
+                        mat_t0 = time.monotonic()
+                        mat_c0 = design.child_cpu_seconds()
+                        try:
+                            row["material_training"] = material.assess(
+                                design, protocol, row, output, pw, env, check_stop, "train",
+                                deadline=deadline, arm=arm, consumers=consumers, target=target)
+                        finally:
+                            mat_wall += time.monotonic() - mat_t0
+                            mat_cpu += max(0.0, design.child_cpu_seconds() - mat_c0)
                     elif reason_pair := material.ineligible_reason(protocol, row):
                         row["material_training"] = {
                             "resolved": False,
@@ -1105,11 +1132,16 @@ def run(design, args, output, settings, check_stop):
                 elif (joint and pw and arm["format"] == "upf" and native.get("transferability") != "ghost"
                         and row.get("valence_compatible", True)):
                     row.pop("material_training", None)
+                    mat_t0 = time.monotonic()
+                    mat_c0 = design.child_cpu_seconds()
                     try:
                         row["cutoff_comparison"] = measure(design, pw, target, arm["family"], potential, project,
                                                            env, deadline, check_stop)
                     except (ValueError, OSError) as error:
                         row["cutoff_error"] = str(error)
+                    finally:
+                        mat_wall += time.monotonic() - mat_t0
+                        mat_cpu += max(0.0, design.child_cpu_seconds() - mat_c0)
                 if joint and (seed or (next_id == 0 and not default_comparator)) and engine == "fhi98pp":
                     key = engine, arm["family"]
                     axes, held = arm_catalogue(arm, registered[engine], target, project)
@@ -1148,6 +1180,16 @@ def run(design, args, output, settings, check_stop):
             trial_cpu = max(0.0, design.child_cpu_seconds() - cpu_before)
             accounting["training_trial_wall_seconds"] += trial_wall
             accounting["training_trial_cpu_seconds"] += trial_cpu
+            accounting["generation_wall_seconds"] = accounting.get("generation_wall_seconds", 0.0) + gen_wall
+            accounting["generation_cpu_seconds"] = accounting.get("generation_cpu_seconds", 0.0) + gen_cpu
+            accounting["material_assessment_wall_seconds"] = accounting.get("material_assessment_wall_seconds", 0.0) + mat_wall
+            accounting["material_assessment_cpu_seconds"] = accounting.get("material_assessment_cpu_seconds", 0.0) + mat_cpu
+            trial_failed = (row.get("status") != "generated") or (
+                isinstance(row.get("material_training"), dict) and not row["material_training"].get("resolved", True)
+            )
+            if trial_failed:
+                accounting["failure_wall_seconds"] = accounting.get("failure_wall_seconds", 0.0) + trial_wall
+                accounting["failure_cpu_seconds"] = accounting.get("failure_cpu_seconds", 0.0) + trial_cpu
             active = checkpoint["active"]
             checkpoint["active"] = None
             if interrupted is not None:

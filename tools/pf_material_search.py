@@ -156,11 +156,12 @@ def assess(design, protocol, trial, output, pw, env, check_stop, split, *,
             }
         target_dir = Path(work_dir) if work_dir is not None else (project / f"material-{split}")
         # Ensure benchmark relative input paths resolve against frozen material-inputs/
+        lead_cand = (protocol.get("candidates") or [{}])[0]
         scoped_proto = {
             **protocol,
             "_inputs_root": str(output / "material-inputs"),
-            "ecutwfc": protocol.get("candidates", [{}])[0].get("ecutwfc", 90.0),
-            "ecutrho": protocol.get("candidates", [{}])[0].get("ecutrho", 360.0),
+            "ecutwfc": lead_cand.get("ecutwfc", protocol.get("ecutwfc", 90.0)),
+            "ecutrho": lead_cand.get("ecutrho", protocol.get("ecutrho", 360.0)),
         }
         el = (target or protocol).get("element", protocol["element"])
         xc = (target or protocol).get("xc", protocol["xc"])
@@ -188,6 +189,7 @@ def assess(design, protocol, trial, output, pw, env, check_stop, split, *,
             "error": res["error"],
             "drift": res["drift"] if res["drift"] is not None else 0.0,
             "cost_seconds": res["cost_seconds"],
+            "cpu_seconds": res.get("cpu_seconds"),
             "consumer": res["consumer"],
             "format": res["format"],
             "failure_stage": res["failure_stage"],
@@ -219,6 +221,7 @@ def assess(design, protocol, trial, output, pw, env, check_stop, split, *,
     return {"resolved": record["passes"], "passes": result["passes"], "error": result["worst_normalized_error"],
             "drift": max(margins, default=0) * protocol["convergence"]["tolerance_fraction"],
             "cost_seconds": result.get("cost_seconds"),
+            "cpu_seconds": result.get("cpu_seconds"),
             "consumer": "qe", "format": "upf", "failure_stage": projected["failure_stage"],
             "failure_reason": projected["failure_reason"], "assessment": result}
 

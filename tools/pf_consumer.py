@@ -318,6 +318,64 @@ def resolve_binary(preferred: str | Path | None, env_var: str, candidates: list[
     raise ConsumerFailure("consumer_failed", f"consumer executable not found (checked {env_var} and PATH)")
 
 
+CONSUMER_BINARY_CANDIDATES: dict[str, tuple[str, list[str | Path]]] = {
+    "abinit": (
+        "ABINIT_BIN",
+        [
+            Path.home() / ".pseudoforge/bin/abinit",
+            Path.home() / ".cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit",
+            "abinit",
+        ],
+    ),
+    "cp2k": (
+        "CP2K_BIN",
+        [
+            Path.home() / ".pseudoforge/bin/cp2k.psmp",
+            Path.home() / ".pseudoforge/bin/cp2k",
+            "cp2k.ssmp",
+            "cp2k.psmp",
+            "cp2k",
+            Path.home() / ".cache/pseudoforge/cp2k-test/root/usr/bin/cp2k.psmp",
+        ],
+    ),
+    "openmx": (
+        "OPENMX_BIN",
+        [
+            Path.home() / ".pseudoforge/bin/openmx",
+            Path.home() / ".cache/pseudoforge/final-nine.aP9HDs/openmx-launch",
+            "openmx",
+        ],
+    ),
+}
+
+
+def resolve_consumer_binary(consumer: str, preferred: str | Path | None = None) -> Path:
+    """Resolve executable for a named DFT consumer using canonical env and local fallback paths."""
+    spec = CONSUMER_BINARY_CANDIDATES.get(consumer.lower())
+    if not spec:
+        raise ConsumerFailure("scope_incompatible", f"unsupported consumer {consumer!r}")
+    env_var, candidates = spec
+    return resolve_binary(preferred, env_var, list(candidates))
+
+
+def _prepare_consumer_env(consumer: str, exe_path: Path, base_env: dict[str, str]) -> dict[str, str]:
+    """Enrich consumer subprocess env for unpacked package roots and WSL Open MPI singleton runs."""
+    run_env = dict(base_env)
+    prefix = exe_path.parent.parent
+    lib_dir = prefix / "lib" / "x86_64-linux-gnu"
+    if lib_dir.is_dir():
+        cur = run_env.get("LD_LIBRARY_PATH", "")
+        parts = [p for p in cur.split(":") if p]
+        if str(lib_dir) not in parts:
+            run_env["LD_LIBRARY_PATH"] = f"{lib_dir}:{cur}" if cur else str(lib_dir)
+    if consumer == "cp2k":
+        run_env.setdefault("OMPI_MCA_btl", "^uct")
+        data_dir = prefix / "share" / "cp2k"
+        if data_dir.is_dir():
+            run_env.setdefault("CP2K_DATA_DIR", str(data_dir))
+    return run_env
+
+
 # ---------------------------------------------------------------------------
 # General QE case geometry & convergence settings extractor
 # ---------------------------------------------------------------------------
@@ -796,18 +854,24 @@ def gth_to_abinit_format10(gth_path: Path, out_path: Path, *, symbol: str, xc: s
     }
 
 
-def detect_cp2k_basis(preferred: str | Path | None = None) -> Path:
+def detect_cp2k_basis(preferred: str | Path | None = None, *, xc: str = "pbe") -> Path:
     if preferred is not None:
         p = Path(preferred).expanduser()
         if p.is_file():
             return p.resolve()
         raise ConsumerFailure("consumer_failed", f"explicit CP2K basis file not found: {preferred}")
-    candidates = [
-        os.environ.get("CP2K_BASIS"),
-        Path("/usr/share/cp2k/BASIS_MOLOPT"),
+    uzh_paths = [
+        Path("/usr/share/cp2k/BASIS_MOLOPT_UZH"),
+        Path.home() / ".cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT_UZH",
         Path.home() / ".cache/pseudoforge/panel-runtime/gth-stock/cp2k/BASIS",
+    ]
+    molopt_paths = [
+        Path("/usr/share/cp2k/BASIS_MOLOPT"),
+        Path.home() / ".cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT",
         Path.home() / "gth/cp2k-data/basis/BASIS_MOLOPT",
     ]
+    ordered = ([*molopt_paths, *uzh_paths] if xc.lower() in {"pz", "pw"} else [*uzh_paths, *molopt_paths])
+    candidates = [os.environ.get("CP2K_BASIS"), *ordered]
     for cand in candidates:
         if not cand:
             continue
@@ -815,6 +879,64 @@ def detect_cp2k_basis(preferred: str | Path | None = None) -> Path:
         if p.is_file():
             return p.resolve()
     raise ConsumerFailure("consumer_failed", "CP2K basis file not found (set CP2K_BASIS or --basis)")
+
+
+def select_cp2k_basis_name(
+    basis_path: Path,
+    *,
+    symbol: str,
+    valence: int | float,
+    xc: str,
+    explicit: str | None = None,
+) -> str:
+    """Resolve an available CP2K basis set name from basis_path matching symbol, valence, and XC."""
+    entries: list[list[str]] = []
+    for raw in basis_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line.startswith(symbol + " ") and not line.startswith(symbol + "\t"):
+            continue
+        toks = line.split()
+        if toks and toks[0] == symbol and len(toks) >= 2:
+            entries.append(toks[1:])
+    available = {name for aliases in entries for name in aliases}
+    if explicit:
+        if entries and explicit not in available:
+            raise ConsumerFailure("conversion_failed", f"CP2K basis {explicit!r} for {symbol} missing in {basis_path}")
+        return explicit
+    q_int = int(round(float(valence)))
+    q_tag = f"-q{q_int}"
+    xc_up = xc.upper()
+    if xc.lower() in {"pz", "pw"}:
+        xc_aliases = ["GTH", "PBE", "GGA"]
+    elif xc.lower() in {"pbe", "pbesol", "revpbe", "blyp", "bp", "olyp"}:
+        xc_aliases = [xc_up, "PBE", "GGA"]
+    else:
+        xc_aliases = [xc_up, "PBE", "GGA"]
+
+    preferred_order: list[str] = []
+    for tier in ("DZVP-MOLOPT", "TZVP-MOLOPT", "SZV-MOLOPT"):
+        for xtag in xc_aliases:
+            if xtag == "GTH":
+                preferred_order.append(f"{tier}-GTH{q_tag}")
+                preferred_order.append(f"{tier}-SR-GTH{q_tag}")
+            else:
+                preferred_order.append(f"{tier}-{xtag}-GTH{q_tag}")
+        preferred_order.extend([
+            f"{tier}-GTH{q_tag}",
+            f"{tier}-SR-GTH{q_tag}",
+            f"{tier}-GTH",
+            f"{tier}-SR-GTH",
+        ])
+
+    for name in preferred_order:
+        if name in available:
+            return name
+    q_matches = [aliases[0] for aliases in entries if any(a.endswith(q_tag) for a in aliases)]
+    if q_matches:
+        return q_matches[0]
+    if entries:
+        return entries[0][0]
+    return f"DZVP-MOLOPT-GGA-GTH-q{q_int}"
 
 
 # ---------------------------------------------------------------------------
@@ -879,7 +1001,14 @@ def find_pao_basis(pao_dir: Path, symbol: str, basis_name: str | None = None) ->
         if cand.is_file():
             return cand
         raise ConsumerFailure("conversion_failed", f"requested OpenMX basis {basis_name}.pao missing in {pao_dir}")
-    matches = sorted(pao_dir.glob(f"{symbol}[0-9]*.pao"))
+    all_matches = sorted(pao_dir.glob(f"{symbol}*.pao"))
+    # Prefer standard single-species numerical radii (e.g. Si8.0.pao) over alloys (C5Si5.pao) or core-hole/H variants.
+    pure = [p for p in all_matches if re.fullmatch(rf"{re.escape(symbol)}[1-9][0-9]*(?:\.[0-9]+)?", p.stem)]
+    if not pure:
+        pure = [p for p in all_matches if re.fullmatch(rf"{re.escape(symbol)}[1-9][0-9]*(?:\.[0-9]+)?[SHMp]", p.stem)]
+    if not pure:
+        pure = [p for p in all_matches if "_CH" not in p.stem and "_1s" not in p.stem and "_2p" not in p.stem]
+    matches = pure or sorted(pao_dir.glob(f"{symbol}[0-9]*.pao")) or all_matches
     if not matches:
         raise ConsumerFailure("conversion_failed", f"no OpenMX PAO basis found for {symbol} in {pao_dir}")
     return matches[len(matches) // 2]
@@ -887,8 +1016,8 @@ def find_pao_basis(pao_dir: Path, symbol: str, basis_name: str | None = None) ->
 
 def parse_pao_orbitals(pao_path: Path) -> str:
     text = pao_path.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"maxL\.pao\s+(\d+)", text)
-    n_mul = re.search(r"num\.pao\s+(\d+)", text)
+    m = re.search(r"maxL\.pao\s+(\d+)", text) or re.search(r"PAO\.Lmax\s+(\d+)", text)
+    n_mul = re.search(r"num\.pao\s+(\d+)", text) or re.search(r"PAO\.Mul\s+(\d+)", text)
     if m and n_mul:
         max_l, count = int(m.group(1)), int(n_mul.group(1))
         labels = ["s", "p", "d", "f", "g"]
@@ -1265,12 +1394,9 @@ def evaluate_abinit_protocol(
     solver_sha = None
     valence = None
     try:
-        abinit_bin = resolve_binary(
-            solver,
-            "ABINIT_BIN",
-            [Path.home() / ".cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit", "abinit"],
-        )
+        abinit_bin = resolve_consumer_binary("abinit", solver)
         solver_sha = file_sha256(abinit_bin)
+        run_env = _prepare_consumer_env("abinit", abinit_bin, run_env)
         conv_dir = output_dir / "consumer-pseudo"
         if fmt == "cpi":
             abinit_psp = conv_dir / f"{element}.fhi"
@@ -1374,6 +1500,9 @@ def _cp2k_input_text(
     basis_file: str,
     xc: str,
     cutoff_ry: float,
+    k_mesh: list[int] | None = None,
+    require_forces: bool = False,
+    require_stress: bool = False,
 ) -> str:
     section = CP2K_XC.get(xc.lower())
     if not section:
@@ -1387,23 +1516,39 @@ def _cp2k_input_text(
         f"    &KIND {sym}\n      BASIS_SET {bname}\n      POTENTIAL {plabel}\n    &END KIND"
         for sym, (bname, plabel) in species_labels.items()
     )
-    k = geom["k_mesh"]
+    k = list(k_mesh if k_mesh is not None else geom["k_mesh"])
     kpts = f"      &KPOINTS\n        SCHEME MONKHORST-PACK {k[0]} {k[1]} {k[2]}\n      &END KPOINTS" if any(x > 1 for x in k) else ""
-    return "\n".join([
+    smear_block = ""
+    if geom.get("occupations") == "smearing":
+        temp_k = max(50.0, float(geom.get("degauss_ry", 0.0045)) * 157887.66)
+        smear_block = (
+            "\n      ADDED_MOS 8"
+            f"\n      &SMEAR ON\n        METHOD FERMI_DIRAC\n        ELECTRONIC_TEMPERATURE {temp_k:.2f}\n      &END SMEAR"
+        )
+    run_type = "ENERGY_FORCE" if (require_forces or require_stress) else "ENERGY"
+    print_level = "MEDIUM" if require_forces else "LOW"
+    stress_line = "  STRESS_TENSOR ANALYTICAL" if require_stress else ""
+    print_blocks: list[str] = []
+    if require_forces:
+        print_blocks.append("    &FORCES ON\n    &END FORCES")
+    if require_stress:
+        print_blocks.append("    &STRESS_TENSOR ON\n    &END STRESS_TENSOR")
+    print_section = ("\n  &PRINT\n" + "\n".join(print_blocks) + "\n  &END PRINT") if print_blocks else ""
+    return "\n".join(line for line in [
         "&GLOBAL",
         "  PROJECT pf_cp2k",
-        "  RUN_TYPE ENERGY_FORCE",
-        "  PRINT_LEVEL LOW",
+        f"  RUN_TYPE {run_type}",
+        f"  PRINT_LEVEL {print_level}",
         "&END GLOBAL",
         "&FORCE_EVAL",
         "  METHOD Quickstep",
-        "  STRESS_TENSOR ANALYTICAL",
+        stress_line,
         "  &DFT",
         f"    BASIS_SET_FILE_NAME {basis_file}",
         f"    POTENTIAL_FILE_NAME {potential_file}",
         f"    &MGRID\n      CUTOFF {cutoff_ry:.2f}\n      REL_CUTOFF 60\n    &END MGRID",
         "    &QS\n      EPS_DEFAULT 1.0E-12\n    &END QS",
-        "    &SCF\n      SCF_GUESS ATOMIC\n      EPS_SCF 1.0E-7\n      MAX_SCF 120\n    &END SCF",
+        f"    &SCF\n      SCF_GUESS ATOMIC\n      EPS_SCF 1.0E-7\n      MAX_SCF 120{smear_block}\n    &END SCF",
         f"    &XC\n      &XC_FUNCTIONAL {section}\n      &END XC_FUNCTIONAL\n    &END XC",
         kpts,
         "  &END DFT",
@@ -1415,9 +1560,47 @@ def _cp2k_input_text(
         "    &END CELL",
         f"    &COORD\n{coord_lines}\n    &END COORD",
         kind_blocks,
-        "  &END SUBSYS",
+        "  &END SUBSYS" + print_section,
         "&END FORCE_EVAL",
-    ]).strip() + "\n"
+    ] if line).strip() + "\n"
+
+
+def _parse_cp2k_output(stdout: str, *, nat: int, require_forces: bool, require_stress: bool) -> dict:
+    if "SCF run NOT converged" in stdout:
+        raise ConsumerFailure("consumer_failed", "CP2K SCF did not converge")
+    energies = re.findall(r"ENERGY\|\s+Total FORCE_EVAL[^:\n]*?(?::|\])\s*([-+0-9.Ee]+)", stdout)
+    if not energies:
+        raise ConsumerFailure("consumer_failed", "CP2K output omitted ENERGY| Total FORCE_EVAL")
+    forces_ry: list[list[float]] = []
+    if require_forces:
+        m_force = re.search(r"ATOMIC FORCES in \[a\.u\.\]\s*\n(?:[^\n]*\n)+", stdout)
+        if not m_force:
+            raise ConsumerFailure("consumer_failed", "CP2K output omitted ATOMIC FORCES")
+        for line in m_force.group(0).splitlines()[2:]:
+            toks = line.split()
+            if len(toks) >= 6 and toks[0].isdigit():
+                forces_ry.append([float(toks[3]) * HA_TO_RY, float(toks[4]) * HA_TO_RY, float(toks[5]) * HA_TO_RY])
+                if len(forces_ry) == nat:
+                    break
+            elif toks and toks[0].upper() == "SUM":
+                break
+        if len(forces_ry) < nat:
+            raise ConsumerFailure("consumer_failed", "incomplete CP2K ATOMIC FORCES block")
+    stress_kbar: list[list[float]] = []
+    if require_stress:
+        m_stress = re.search(r"STRESS\|\s+Analytical stress tensor\s*\[([^\]]+)\]\s*\n([^\n]+\n(?:[^\n]+\n){3})", stdout)
+        if not m_stress:
+            raise ConsumerFailure("consumer_failed", "CP2K output omitted STRESS| Analytical stress tensor")
+        unit = m_stress.group(1).strip().lower()
+        scale = 1e-3 if unit == "bar" else (10.0 if unit == "gpa" else (HA_BOHR3_TO_KBAR if "a.u" in unit else 1.0))
+        rows = m_stress.group(2).splitlines()[1:4]
+        for row in rows:
+            toks = row.split()
+            if len(toks) >= 5 and toks[0] == "STRESS|":
+                stress_kbar.append([float(toks[2]) * scale, float(toks[3]) * scale, float(toks[4]) * scale])
+        if len(stress_kbar) != 3:
+            raise ConsumerFailure("consumer_failed", "incomplete CP2K analytical stress tensor block")
+    return {"energy_Ry": float(energies[-1]) * HA_TO_RY, "forces_Ry_bohr": forces_ry, "stress_kbar": stress_kbar, "nat": nat}
 
 
 def evaluate_cp2k_protocol(
@@ -1447,27 +1630,36 @@ def evaluate_cp2k_protocol(
     try:
         if rel == "full":
             raise ConsumerFailure("scope_incompatible", "CP2K GTH path does not cover fully relativistic spin-orbit")
-        cp2k_bin = resolve_binary(solver, "CP2K_BIN", ["cp2k.ssmp", "cp2k.psmp", "cp2k"])
+        cp2k_bin = resolve_consumer_binary("cp2k", solver)
         solver_sha = file_sha256(cp2k_bin)
-        basis_path = detect_cp2k_basis(basis_file)
+        run_env = _prepare_consumer_env("cp2k", cp2k_bin, run_env)
+        basis_path = detect_cp2k_basis(basis_file, xc=xc)
+        basis_sha = file_sha256(basis_path)
         parsed = parse_gth_block(gth_path, expected_symbol=element)
         valence = parsed["zion"]
         label = parsed["labels"][0] if parsed["labels"] else f"GTH-{xc.upper()}"
-        chosen_basis = basis_name or f"DZVP-MOLOPT-GGA-GTH-q{valence}"
+        chosen_basis = select_cp2k_basis_name(basis_path, symbol=element, valence=valence, xc=xc, explicit=basis_name)
 
         base_cut = float(_level_setting(protocol, "ecutrho", 400.0))
-        levels_spec = [{"cutoff": base_cut, "label": "base"}]
+        base_k = list(_level_setting(protocol, "base_k_mesh", [4, 4, 4]))
+        levels_spec = [{"cutoff": base_cut, "k_mesh": base_k, "label": "base"}]
         conv_cfg = protocol.get("convergence")
         if isinstance(conv_cfg, dict):
             for idx, row in enumerate(conv_cfg.get("levels", []), 1):
-                levels_spec.append({"cutoff": float(row.get("ecutrho", base_cut)), "label": f"level-{idx}"})
+                levels_spec.append({
+                    "cutoff": float(row.get("ecutrho", base_cut)),
+                    "k_mesh": list(row.get("k_mesh", base_k)),
+                    "label": f"level-{idx}",
+                })
 
         inputs_root = Path(protocol.get("_inputs_root") or (project_dir or output_dir))
 
         def run_case(lv: dict, bench: dict, geom: dict, case_dir: Path) -> tuple[dict, float, float]:
-            del bench
             if len(geom["species_symbols"]) > 1:
                 raise ConsumerFailure("scope_incompatible", "multi-species CP2K requires combined GTH potential file")
+            tol = bench.get("tolerances", {})
+            req_f = "force_max_Ry_bohr" in tol
+            req_s = "stress_max_kbar" in tol
             local_pot = case_dir / gth_path.name
             local_pot.write_text(gth_path.read_text(encoding="utf-8"), encoding="utf-8")
             (case_dir / "calc.inp").write_text(
@@ -1478,6 +1670,9 @@ def evaluate_cp2k_protocol(
                     basis_file=str(basis_path),
                     xc=xc,
                     cutoff_ry=lv["cutoff"],
+                    k_mesh=lv["k_mesh"],
+                    require_forces=req_f,
+                    require_stress=req_s,
                 ),
                 encoding="utf-8",
             )
@@ -1485,12 +1680,8 @@ def evaluate_cp2k_protocol(
             (case_dir / "calc.out").write_text(stdout, encoding="utf-8")
             if rc != 0:
                 raise ConsumerFailure("consumer_failed", f"CP2K exited {rc}: {(stderr or stdout)[-200:]}")
-            if "SCF run NOT converged" in stdout:
-                raise ConsumerFailure("consumer_failed", "CP2K SCF did not converge")
-            m = re.findall(r"ENERGY\|\s+Total FORCE_EVAL.*?:\s*([-+0-9.Ee]+)", stdout)
-            if not m:
-                raise ConsumerFailure("consumer_failed", "CP2K output omitted ENERGY| Total FORCE_EVAL")
-            return {"energy_Ry": float(m[-1]) * HA_TO_RY, "nat": geom["nat"]}, wall, cpu
+            parsed_out = _parse_cp2k_output(stdout, nat=geom["nat"], require_forces=req_f, require_stress=req_s)
+            return parsed_out, wall, cpu
 
         return _evaluate_levels_with_runner(
             consumer="cp2k",
@@ -1506,7 +1697,12 @@ def evaluate_cp2k_protocol(
             check_stop=check_stop,
             run_case=run_case,
             level_dir_root=output_dir,
-            extra_level_fields=lambda lv: {"cutoff_Ry": lv["cutoff"]},
+            extra_level_fields=lambda lv: {
+                "basis": chosen_basis,
+                "basis_sha256": basis_sha,
+                "cutoff_Ry": lv["cutoff"],
+                "k_mesh": lv["k_mesh"],
+            },
         )
     except ConsumerFailure as exc:
         return normalize_result(
@@ -1616,17 +1812,32 @@ def evaluate_openmx_protocol(
     try:
         meta = inspect_vps(vps_path, expected_symbol=element)
         valence = meta["valence"]
-        openmx_bin = resolve_binary(
-            solver,
-            "OPENMX_BIN",
-            [Path.home() / ".cache/pseudoforge/final-nine.aP9HDs/openmx-launch", "openmx"],
-        )
+        openmx_bin = resolve_consumer_binary("openmx", solver)
         solver_sha = file_sha256(openmx_bin)
-        resolved_pao_dir = resolve_pao_dir(pao_dir)
-        pao_file = find_pao_basis(resolved_pao_dir, element, basis_name=basis_name)
+        run_env = _prepare_consumer_env("openmx", openmx_bin, run_env)
+        companion_pao = vps_path.with_suffix(".pao")
+        if str(pao_dir) == "companion":
+            if not companion_pao.is_file():
+                raise ConsumerFailure("conversion_failed", f"companion ADPACK .pao file missing next to {vps_path}")
+            pao_file = companion_pao
+            resolved_pao_dir = companion_pao.parent
+            pao_source = "companion"
+        else:
+            try:
+                resolved_pao_dir = resolve_pao_dir(pao_dir)
+                pao_file = find_pao_basis(resolved_pao_dir, element, basis_name=basis_name)
+                pao_source = "library"
+            except ConsumerFailure:
+                if pao_dir is None and companion_pao.is_file():
+                    pao_file = companion_pao
+                    resolved_pao_dir = companion_pao.parent
+                    pao_source = "companion"
+                else:
+                    raise
+        pao_sha = file_sha256(pao_file)
         orb_str = parse_pao_orbitals(pao_file)
 
-        base_cut = float(_level_setting(protocol, "ecutrho", 220.0))
+        base_cut = float(_level_setting(protocol, "ecutrho", 240.0))
         base_k = list(_level_setting(protocol, "base_k_mesh", [4, 4, 4]))
         levels_spec = [{"cutoff_Ry": base_cut, "k_mesh": base_k, "label": "base"}]
         conv_cfg = protocol.get("convergence")
@@ -1700,7 +1911,13 @@ def evaluate_openmx_protocol(
             check_stop=check_stop,
             run_case=run_case,
             level_dir_root=output_dir,
-            extra_level_fields=lambda lv: {"basis": pao_file.stem, "cutoff_Ry": lv["cutoff_Ry"], "k_mesh": lv["k_mesh"]},
+            extra_level_fields=lambda lv: {
+                "basis": pao_file.stem,
+                "pao_source": pao_source,
+                "pao_sha256": pao_sha,
+                "cutoff_Ry": lv["cutoff_Ry"],
+                "k_mesh": lv["k_mesh"],
+            },
         )
     except ConsumerFailure as exc:
         return normalize_result(

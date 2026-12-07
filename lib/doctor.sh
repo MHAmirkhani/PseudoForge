@@ -142,6 +142,93 @@ doctor_checks() {
                 "$MIRROR_URL unreachable; --source online falls back to upstream" ""
         fi
     fi
+
+    # Optional downstream DFT consumers & all-electron references.
+    local s_bin s_tag s_extra
+    _doc_hash() {
+        local p=$1
+        [ -f "$p" ] || return 0
+        if have sha256sum; then
+            sha256sum "$p" 2>/dev/null | awk '{print substr($1, 1, 12)}'
+        elif have shasum; then
+            shasum -a 256 "$p" 2>/dev/null | awk '{print substr($1, 1, 12)}'
+        fi
+    }
+    _doc_first_exec() {
+        local c resolved
+        for c in "$@"; do
+            [ -n "$c" ] || continue
+            if [ -x "$c" ] && [ ! -d "$c" ]; then
+                printf '%s\n' "$c"; return 0
+            fi
+            if resolved=$(command -v "$c" 2>/dev/null) && [ -x "$resolved" ]; then
+                printf '%s\n' "$resolved"; return 0
+            fi
+        done
+        return 1
+    }
+
+    if s_bin=$(_doc_first_exec "${PW_BIN:-}" "${QE_ROOT_DIR:+$QE_ROOT_DIR/bin/pw.x}" "$HOME/.pseudoforge/bin/pw.x" pw.x); then
+        s_tag=$(_doc_hash "$s_bin")
+        doctor_record solver "pw.x" ok "${s_bin}${s_tag:+ [sha256:$s_tag]}" ""
+    else
+        doctor_record solver "pw.x" optional "optional for QE EOS/cutoff checks" \
+            "pseudoforge config --set PW_BIN /path/to/pw.x"
+    fi
+
+    if s_bin=$(_doc_first_exec "${ELK_BIN:-}" "$HOME/.pseudoforge/bin/elk-lapw" elk-lapw elk "$HOME/.cache/pseudoforge/elk-test/root/usr/bin/elk-lapw"); then
+        s_tag=$(_doc_hash "$s_bin")
+        s_extra=${ELK_SPECIES_DIR:-}
+        [ -n "$s_extra" ] || for d in "$HOME/.cache/pseudoforge/elk-test/root/usr/share/elk-lapw/species" "/usr/share/elk-lapw/species"; do
+            [ -d "$d" ] && { s_extra=$d; break; }
+        done
+        doctor_record solver "elk-lapw" ok "${s_bin}${s_tag:+ [sha256:$s_tag]}${s_extra:+ species=$s_extra}" ""
+    else
+        doctor_record solver "elk-lapw" optional "optional for AE solid references" \
+            "./install.sh --with-solver elk"
+    fi
+
+    if s_bin=$(_doc_first_exec "${ABINIT_BIN:-}" "$HOME/.pseudoforge/bin/abinit" "$HOME/.cache/pseudoforge/panel-runtime/mamba/envs/abinit/bin/abinit" abinit); then
+        s_tag=$(_doc_hash "$s_bin")
+        doctor_record solver "abinit" ok "${s_bin}${s_tag:+ [sha256:$s_tag]}" ""
+    else
+        doctor_record solver "abinit" optional "optional consumer for .cpi/.gth" \
+            "./install.sh --with-solver abinit"
+    fi
+
+    if s_bin=$(_doc_first_exec "${CP2K_BIN:-}" "$HOME/.pseudoforge/bin/cp2k.psmp" "$HOME/.pseudoforge/bin/cp2k" cp2k.ssmp cp2k.psmp cp2k "$HOME/.cache/pseudoforge/cp2k-test/root/usr/bin/cp2k.psmp"); then
+        s_tag=$(_doc_hash "$s_bin")
+        s_extra=${CP2K_BASIS:-}
+        [ -n "$s_extra" ] || for f in "/usr/share/cp2k/BASIS_MOLOPT_UZH" "$HOME/.cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT_UZH" "$HOME/.cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT"; do
+            [ -f "$f" ] && { s_extra=$f; break; }
+        done
+        doctor_record solver "cp2k" ok "${s_bin}${s_tag:+ [sha256:$s_tag]}${s_extra:+ basis=$s_extra}" ""
+    else
+        doctor_record solver "cp2k" optional "optional consumer for .gth" \
+            "./install.sh --with-solver cp2k"
+    fi
+
+    if s_bin=$(_doc_first_exec "${OPENMX_BIN:-}" "$HOME/.pseudoforge/bin/openmx" "$HOME/.cache/pseudoforge/final-nine.aP9HDs/openmx-launch" openmx); then
+        s_tag=$(_doc_hash "$s_bin")
+        s_extra=${OPENMX_PAO_DIR:-}
+        [ -n "$s_extra" ] || for d in "/usr/share/openmx/DFT_DATA19/PAO" "$HOME/.cache/pseudoforge/cpc-qualification.zTdZrw/runtime/openmx/pkg/opt/openmx4.0/DFT_DATA19/PAO"; do
+            [ -d "$d" ] && { s_extra=$d; break; }
+        done
+        doctor_record solver "openmx" ok "${s_bin}${s_tag:+ [sha256:$s_tag]}${s_extra:+ pao=$s_extra}" ""
+    else
+        doctor_record solver "openmx" optional "optional consumer for .vps/.pao" \
+            "./install.sh --with-solver openmx"
+    fi
+
+    local pyscf_py
+    if pyscf_py=$(_doc_first_exec "${PF_AE_PYTHON:-}" "$HOME/.cache/pseudoforge/panel-runtime/ae/bin/python" "${PYTHON_BIN:-}" python3) && \
+       "$pyscf_py" -c "import pyscf" >/dev/null 2>&1; then
+        s_tag=$(_doc_hash "$pyscf_py")
+        doctor_record solver "pyscf" ok "${pyscf_py}${s_tag:+ [sha256:$s_tag]}" ""
+    else
+        doctor_record solver "pyscf" optional "optional molecular AE reference" \
+            "pip install pyscf (set PF_AE_PYTHON)"
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -219,6 +306,7 @@ doctor_render_cli() {
                 library)   printf '\n  Libraries\n' ;;
                 engine)    printf '\n  Engines\n' ;;
                 database)  printf '\n  Recipe database\n' ;;
+                solver)    printf '\n  Reference & DFT solvers\n' ;;
             esac
             last=$cat
         fi

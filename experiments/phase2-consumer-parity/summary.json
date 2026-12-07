@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "work_dir": "/home/mammadzi/.cache/pseudoforge/phase2-consumer-parity",
+  "stages": {
+    "discovery_and_coverage": {
+      "doctor_rc": 0,
+      "solvers": [
+        {
+          "category": "solver",
+          "name": "pw.x",
+          "status": "ok",
+          "detail": "/home/mammadzi/.pseudoforge/bin/pw.x [sha256:2898d74916f0]",
+          "fix": ""
+        },
+        {
+          "category": "solver",
+          "name": "elk-lapw",
+          "status": "ok",
+          "detail": "/home/mammadzi/.pseudoforge/bin/elk-lapw [sha256:98a06b350d82] species=/home/mammadzi/.cache/pseudoforge/elk-test/root/usr/share/elk-lapw/species",
+          "fix": ""
+        },
+        {
+          "category": "solver",
+          "name": "abinit",
+          "status": "ok",
+          "detail": "/home/mammadzi/.pseudoforge/bin/abinit [sha256:7a3188a4bee0]",
+          "fix": ""
+        },
+        {
+          "category": "solver",
+          "name": "cp2k",
+          "status": "ok",
+          "detail": "/home/mammadzi/.pseudoforge/bin/cp2k.psmp [sha256:29567dde9f88] basis=/home/mammadzi/.cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT_UZH",
+          "fix": ""
+        },
+        {
+          "category": "solver",
+          "name": "openmx",
+          "status": "ok",
+          "detail": "/home/mammadzi/.pseudoforge/bin/openmx [sha256:4629d8a45300] pao=/home/mammadzi/.cache/pseudoforge/cpc-qualification.zTdZrw/runtime/openmx/pkg/opt/openmx4.0/DFT_DATA19/PAO",
+          "fix": ""
+        },
+        {
+          "category": "solver",
+          "name": "pyscf",
+          "status": "ok",
+          "detail": "/home/mammadzi/.cache/pseudoforge/panel-runtime/ae/bin/python [sha256:fa67443527ed]",
+          "fix": ""
+        }
+      ],
+      "coverage_total": 118,
+      "coverage_supported": 103,
+      "coverage_unsupported": [
+        "Rf",
+        "Db",
+        "Sg",
+        "Bh",
+        "Hs",
+        "Mt",
+        "Ds",
+        "Rg",
+        "Cn",
+        "Nh",
+        "Fl",
+        "Mc",
+        "Lv",
+        "Ts",
+        "Og"
+      ]
+    },
+    "elk_reference": {
+      "binary_used": "/home/mammadzi/.cache/pseudoforge/elk-test/root/usr/bin/elk-lapw",
+      "diamond_c94_Ry_2atom": 0.0033112599999185477,
+      "diamond_drift_meV_atom": 0.0750081864478369,
+      "import_replay_ok": true,
+      "fresh_registry_entries": 1,
+      "fresh_registry_checksums_ok": true
+    },
+    "pyscf_reference": {
+      "schema_version": 1,
+      "provider": "pyscf",
+      "pyscf_version": "2.15.1",
+      "libxc_version": "7.1.2",
+      "composition": "SiH4",
+      "xc": "pbe",
+      "relativity": "scalar",
+      "spin_2s": 0,
+      "method": "RKS",
+      "hamiltonian": "sfx2c1e",
+      "basis_hashes": {
+        "def2-qzvp:H": "2ace6f409b9ae72074b44a179ba8bc2c1b31d9e762b78cd30cd1e59d75fa6056",
+        "def2-qzvp:Si": "7ca64a4ed94a247b7c7acf3546611b107fd060f7ed47d095e6484a0977d5286a",
+        "def2-tzvp:H": "e4ce7251e9c48ee7d3818de9f96c3cf4c6b7b3348aa129d33a1f8bccea244e80",
+        "def2-tzvp:Si": "ce727cbe9722a1a495cbe3373faa61254371e13670bbe64df81f8850fd5f7255",
+        "def2-universal-jkfit:H": "daf0d74eb4db3fb6389feb196325436552358423d591a68fea012cb657b1184d",
+        "def2-universal-jkfit:Si": "7b58ea3d4762e612901d005464b27e05c9c3a5c8e5f1bedeefdda3759418eaf2"
+      },
+      "levels": [
+        {
+          "basis": "def2-tzvp",
+          "grid": 4,
+          "auxiliary": "def2-universal-jkfit",
+          "energy_Ry": -584.5310646292384,
+          "forces_Ry_bohr": [
+            [
+              0.0002876478841211655,
+              -0.00016611377362006174,
+              -1.3738386136335218e-13
+            ],
+            [
+              0.008715422964022945,
+              5.968013088023095e-06,
+              2.717663802168929e-13
+            ],
+            [
+              -0.003036040840924903,
+              0.008484002046058592,
+              -2.606947360500285e-13
+            ],
+            [
+              -0.0029835441710488464,
+              -0.004162059014731989,
+              0.007302617656119725
+            ],
+            [
+              -0.0029835441701047127,
+              -0.004162059012205788,
+              -0.007302617655988275
+            ]
+          ],
+          "wall_seconds": 4.9398
+        },
+        {
+          "basis": "def2-qzvp",
+          "grid": 5,
+          "auxiliary": "def2-universal-jkfit",
+          "energy_Ry": -584.6073463480263,
+          "forces_Ry_bohr": [
+            [
+              0.00028672290889788295,
+              -0.00016595688095407692,
+              1.1594495794076443e-09
+            ],
+            [
+              0.008222987696625328,
+              5.923509662672157e-06,
+              -4.984922211529689e-10
+            ],
+            [
+              -0.0028713690512400802,
+              0.008018242956720822,
+              -5.288514655515729e-10
+            ],
+            [
+              -0.0028192091902323746,
+              -0.0039290691847611026,
+              0.006899461431729481
+            ],
+            [
+              -0.002819208832598896,
+              -0.0039290686647754924,
+              -0.006899461568614651
+            ]
+          ],
+          "wall_seconds": 30.545
+        }
+      ],
+      "energy_Ry": -584.6073463480263,
+      "forces_Ry_bohr": [
+        [
+          0.00028672290889788295,
+          -0.00016595688095407692,
+          1.1594495794076443e-09
+        ],
+        [
+          0.008222987696625328,
+          5.923509662672157e-06,
+          -4.984922211529689e-10
+        ],
+        [
+          -0.0028713690512400802,
+          0.008018242956720822,
+          -5.288514655515729e-10
+        ],
+        [
+          -0.0028192091902323746,
+          -0.0039290691847611026,
+          0.006899461431729481
+        ],
+        [
+          -0.002819208832598896,
+          -0.0039290686647754924,
+          -0.006899461568614651
+        ]
+      ],
+      "basis_grid_energy_drift_Ry": 0.07628171878798184,
+      "basis_grid_force_drift_Ry_bohr": 0.0004924352673976173
+    },
+    "consumers_si_diamond": {
+      "qe_oncvpsp": {
+        "consumer": "qe",
+        "format": "upf",
+        "resolved": true,
+        "passes": true,
+        "worst_normalized_error": 0.5418603344285695,
+        "relative_energy_err_meV_atom": 2.075616514942676,
+        "drift": 0.6336851572010865,
+        "cost_seconds": 8.985006612001598,
+        "cpu_seconds": null,
+        "failure_stage": null,
+        "failure_reason": null,
+        "basis": null,
+        "solver_sha256": "483eb204afdd88b15e08b70dc2376e1d83c1497c22b2aba82ca7b81842746ed4"
+      },
+      "abinit_cpi": {
+        "consumer": "abinit",
+        "format": "cpi",
+        "resolved": true,
+        "passes": true,
+        "worst_normalized_error": 0.41925644022168823,
+        "relative_energy_err_meV_atom": 2.0962822011093656,
+        "drift": 0.11351610731725659,
+        "cost_seconds": 7.877496981996956,
+        "cpu_seconds": 35.289938999999976,
+        "failure_stage": null,
+        "failure_reason": null,
+        "basis": null,
+        "solver_sha256": "7a3188a4bee01fb79fbaf86dc6781a604aed9a8e12a0a243fe1e608224d862f4"
+      },
+      "abinit_gth": {
+        "consumer": "abinit",
+        "format": "gth",
+        "resolved": true,
+        "passes": true,
+        "worst_normalized_error": 0.7440861049154149,
+        "relative_energy_err_meV_atom": 3.720430524578715,
+        "drift": 0.12567224989773507,
+        "cost_seconds": 7.363738604999526,
+        "cpu_seconds": 35.40682800000002,
+        "failure_stage": null,
+        "failure_reason": null,
+        "basis": null,
+        "solver_sha256": "7a3188a4bee01fb79fbaf86dc6781a604aed9a8e12a0a243fe1e608224d862f4"
+      },
+      "cp2k_gth": {
+        "consumer": "cp2k",
+        "format": "gth",
+        "resolved": false,
+        "passes": false,
+        "worst_normalized_error": 0.06795041601019035,
+        "relative_energy_err_meV_atom": 0.3397520800511016,
+        "drift": 0.3520448575240877,
+        "cost_seconds": 85.65636888899826,
+        "cpu_seconds": 225.66108199999996,
+        "failure_stage": "unconverged_numerical_drift",
+        "failure_reason": "CP2K convergence drift 1.7602 exceeded tolerance",
+        "basis": "DZVP-MOLOPT-PBE-GTH-q4",
+        "solver_sha256": "29567dde9f88632d005d5c283c39a3a1bc97bbf883dd53e60e918a9954e78296"
+      },
+      "openmx_vps": {
+        "consumer": "openmx",
+        "format": "openmx",
+        "resolved": true,
+        "passes": true,
+        "worst_normalized_error": 0.7830542905401376,
+        "relative_energy_err_meV_atom": 3.9152714527024144,
+        "drift": 0.0018181641481433315,
+        "cost_seconds": 99.1916070000043,
+        "cpu_seconds": 215.87805400000002,
+        "failure_stage": null,
+        "failure_reason": null,
+        "basis": "Si8.0",
+        "solver_sha256": "4629d8a453004dcd04a8291162d582fa97a0a43289306ca015760c5d1a52f883"
+      }
+    },
+    "adpack_pao_companion_check": {
+      "vps_exists": true,
+      "pao_exists": true,
+      "parsed_orbitals": "s2p2d1f1",
+      "vps_sha256": "2047277535f3ce0147799f9ee5e27a3c4a7ebf798e5eeeb5171263fbdbfb65db",
+      "pao_sha256": "0f75770a70d5314b2e76591e5f8170a014a20047edcabc869cfc09997e5357b6"
+    },
+    "resource_accounting_check": {
+      "returncode": 2,
+      "scope": "shared all-electron material benchmarks across QE and native consumers (cpi)",
+      "consumers": {
+        "cpi": {
+          "consumer": "abinit",
+          "available": true
+        },
+        "upf": {
+          "consumer": "qe",
+          "available": true
+        }
+      },
+      "resource_accounting": {
+        "scope": "local elapsed time and OS CPU time for reaped child processes",
+        "training_active_wall_seconds": 39.82965459499974,
+        "training_trial_wall_seconds": 39.43955154700234,
+        "training_trial_cpu_seconds": 35.73114699999999,
+        "generation_wall_seconds": 4.984447286002251,
+        "generation_cpu_seconds": 4.818286999999994,
+        "material_assessment_wall_seconds": 33.404121673997,
+        "material_assessment_cpu_seconds": 30.110545999999996,
+        "failure_wall_seconds": 39.43955154700234,
+        "failure_cpu_seconds": 35.73114699999999,
+        "qualifying_wall_seconds": 0.0,
+        "qualifying_cpu_seconds": 0.0,
+        "reference_wall_seconds": 0.0423672369979613,
+        "reference_cpu_seconds": 0.0,
+        "setup_wall_seconds": 12.619737108001573,
+        "setup_cpu_seconds": 12.121659000000001
+      }
+    }
+  }
+}

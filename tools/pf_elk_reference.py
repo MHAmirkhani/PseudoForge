@@ -28,9 +28,20 @@ NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
 
 def executable(explicit=None):
     name = explicit or os.getenv("ELK_BIN")
-    choices = (name,) if name else ("elk", "elk-lapw")
+    choices = ((name,) if name else (
+        Path.home() / ".pseudoforge/bin/elk-lapw",
+        Path.home() / ".pseudoforge/bin/elk",
+        "elk",
+        "elk-lapw",
+        Path.home() / ".cache/pseudoforge/elk-test/root/usr/bin/elk-lapw",
+        Path.home() / ".cache/pseudoforge/elk-test/root/usr/bin/elk",
+    ))
     for candidate in choices:
-        found = shutil.which(os.path.expanduser(candidate))
+        c_str = str(candidate)
+        p = Path(c_str).expanduser()
+        if p.is_file() and os.access(p, os.X_OK):
+            return p.resolve(strict=True)
+        found = shutil.which(os.path.expanduser(c_str))
         if found:
             return Path(found).resolve(strict=True)
     raise ValueError(f"Elk executable not found: {name or 'set ELK_BIN or install elk-lapw'}")
@@ -41,7 +52,9 @@ def species_file(binary, element, explicit=None):
     prefix = binary.parent.parent
     candidates = ((Path(configured).expanduser(),) if configured else
                   (binary.parent / "species", prefix / "species", prefix / "share/elk-lapw/species",
-                   prefix / "share/elk/species", Path("/usr/share/elk-lapw/species")))
+                   prefix / "share/elk/species",
+                   Path.home() / ".cache/pseudoforge/elk-test/root/usr/share/elk-lapw/species",
+                   Path("/usr/share/elk-lapw/species")))
     for directory in candidates:
         path = directory / f"{element}.in"
         if path.is_file():
@@ -192,6 +205,11 @@ def point(design, cache, source, binary, species, species_hash, provenance, chec
             if design.digest(work / species.name) != species_hash:
                 raise ValueError("Elk species data changed since reference planning")
             env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+            lib_dir = binary.parent.parent / "lib" / "x86_64-linux-gnu"
+            if lib_dir.is_dir():
+                cur = env.get("LD_LIBRARY_PATH", "")
+                if str(lib_dir) not in cur.split(":"):
+                    env["LD_LIBRARY_PATH"] = f"{lib_dir}:{cur}" if cur else str(lib_dir)
             try:
                 design.execute([str(binary)], work, work / "elk.log", env, 900,
                                deadline=deadline, check_stop=check_stop)
@@ -300,4 +318,6 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
                            {"ecutwfc": wave * 1.25, "ecutrho": rho * 1.25, "k_mesh": [qe_fine] * 3}]}}
     path = directory / "protocol.json"
     design.write_json(path, protocol)
+    from pf_reference_registry import ReferenceRegistry, record_elk_run
+    record_elk_run(ReferenceRegistry(cache.parent / "registry.json"), metadata, directory)
     return path, metadata

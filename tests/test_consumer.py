@@ -341,6 +341,118 @@ Path("Si.out").write_text(f"  Utot.   {e:.10f}\\n")
                 consumer.inspect_cpi(cpi, symbol="Bi", xc="pbe")
             self.assertEqual(ctx.exception.stage, "scope_incompatible")
 
+    def test_cp2k_2025_output_basis_selection_and_kmesh_ladder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            basis_uzh = root / "BASIS_MOLOPT_UZH"
+            basis_uzh.write_text(
+                "Si DZVP-MOLOPT-PBE-GTH-q4 DZVP-MOLOPT-GGA-GTH-q4\n"
+                "Si TZVP-MOLOPT-SCAN-GTH-q4\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                consumer.select_cp2k_basis_name(basis_uzh, symbol="Si", valence=4, xc="pbe"),
+                "DZVP-MOLOPT-PBE-GTH-q4",
+            )
+            basis_lda = root / "BASIS_MOLOPT"
+            basis_lda.write_text("Si DZVP-MOLOPT-SR-GTH DZVP-MOLOPT-SR-GTH-q4\n", encoding="utf-8")
+            self.assertEqual(
+                consumer.select_cp2k_basis_name(basis_lda, symbol="Si", valence=4, xc="pz"),
+                "DZVP-MOLOPT-SR-GTH-q4",
+            )
+            with self.assertRaises(consumer.ConsumerFailure) as ctx:
+                consumer.select_cp2k_basis_name(basis_lda, symbol="Si", valence=4, xc="pz", explicit="MISSING-BASIS")
+            self.assertEqual(ctx.exception.stage, "conversion_failed")
+
+            sample_2025 = """
+ ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -7.896119636417005
+ ATOMIC FORCES in [a.u.]
+
+ # Atom   Kind   Element          X              Y              Z
+      1      1      Si         -0.01000000     0.00000000     0.00000000
+      2      1      Si          0.01000000     0.00000000     0.00000000
+ SUM OF ATOMIC FORCES           0.00000000     0.00000000     0.00000000
+ STRESS| Analytical stress tensor [bar]
+ STRESS|                        x                   y                   z
+ STRESS|      x        2.50000000000E+04   0.00000000000E+00   0.00000000000E+00
+ STRESS|      y        0.00000000000E+00   2.50000000000E+04   0.00000000000E+00
+ STRESS|      z        0.00000000000E+00   0.00000000000E+00   2.50000000000E+04
+"""
+            parsed = consumer._parse_cp2k_output(sample_2025, nat=2, require_forces=True, require_stress=True)
+            self.assertAlmostEqual(parsed["energy_Ry"], -7.896119636417005 * 2.0, places=9)
+            self.assertAlmostEqual(parsed["forces_Ry_bohr"][0][0], -0.02, places=8)
+            self.assertAlmostEqual(parsed["stress_kbar"][0][0], 25.0, places=6)
+
+            geom = consumer.parse_qe_geometry(SI_QE_DIAMOND_EQ, primary_element="Si")
+            inp_txt = consumer._cp2k_input_text(
+                geom,
+                species_labels={"Si": ("DZVP-MOLOPT-PBE-GTH-q4", "GTH-PBE")},
+                potential_file="Si.gth",
+                basis_file=str(basis_uzh),
+                xc="pbe",
+                cutoff_ry=300.0,
+                k_mesh=[8, 8, 8],
+                require_forces=True,
+                require_stress=True,
+            )
+            self.assertIn("SCHEME MONKHORST-PACK 8 8 8", inp_txt)
+            self.assertIn("&SMEAR ON", inp_txt)
+            self.assertIn("&FORCES ON", inp_txt)
+
+    def test_find_pao_basis_skips_alloys_and_supports_companion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pao_dir = root / "PAO"
+            pao_dir.mkdir()
+            for name in ("C02.pao", "C5.0.pao", "C6.0.pao", "C6.0_1s.pao", "C5Si5.pao", "C7.0.pao"):
+                (pao_dir / name).write_text("PAO.Lmax 2\nPAO.Mul 2\n", encoding="utf-8")
+            picked_c = consumer.find_pao_basis(pao_dir, "C")
+            self.assertEqual(picked_c.name, "C6.0.pao")
+
+            for name in ("Si7.0.pao", "Si8.0.pao", "Si8.0H.pao", "Si9.0.pao", "Si9.0_SCH2p.pao"):
+                (pao_dir / name).write_text("maxL.pao 3\nnum.pao 15\n", encoding="utf-8")
+            picked_si = consumer.find_pao_basis(pao_dir, "Si")
+            self.assertEqual(picked_si.name, "Si8.0.pao")
+
+            inp_dir = root / "inputs"
+            inp_dir.mkdir()
+            (inp_dir / "eq.in").write_text(SI_QE_DIAMOND_EQ, encoding="utf-8")
+            (inp_dir / "c94.in").write_text(SI_QE_DIAMOND_C94, encoding="utf-8")
+            vps = root / "Si.vps"
+            vps.write_text("AtomSpecies 14\nvalence.electron 4.0\nxc.type GGA\n", encoding="utf-8")
+            (root / "Si.pao").write_text("PAO.Lmax 2\nPAO.Mul 2\n", encoding="utf-8")
+            mock_omx = write_executable(
+                root / "mock-openmx",
+                """#!/usr/bin/env python3
+from pathlib import Path
+import sys
+dat = Path(sys.argv[1]).read_text()
+e = -7.85630 if "2.679" in dat else -7.85900
+Path("Si.out").write_text(f"  Utot.   {e:.10f}\\n")
+""",
+            )
+            proto = {
+                "_inputs_root": str(inp_dir),
+                "valence_electrons": 4,
+                "ecutrho": 240.0,
+                "base_k_mesh": [4, 4, 4],
+                "benchmarks": [
+                    {"id": "eq", "split": "train", "input": "eq.in", "relative_to": "c94",
+                     "tolerances": {"relative_energy_Ry_atom": 0.001}, "reference": {"energy_Ry": 0.0}},
+                    {"id": "c94", "split": "train", "input": "c94.in", "relative_to": "eq",
+                     "tolerances": {"relative_energy_Ry_atom": 0.001}, "reference": {"energy_Ry": 0.00540}},
+                ],
+            }
+            res = consumer.assess_native_artifact(
+                fmt="openmx", artifact_path=vps, protocol=proto, output_dir=root / "comp_out",
+                element="Si", xc="pbe", rel="scalar", consumer="openmx",
+                solver=mock_omx, pao_dir="companion", split="train",
+            )
+            self.assertTrue(res["resolved"] and res["passes"])
+            self.assertEqual(res["levels"][0]["pao_source"], "companion")
+            self.assertEqual(res["levels"][0]["basis"], "Si")
+            self.assertTrue(res["levels"][0]["pao_sha256"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
