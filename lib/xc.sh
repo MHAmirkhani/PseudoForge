@@ -190,6 +190,10 @@ rel_label() {
 # in per-element loops do not pay for a subshell on every lookup.
 # ---------------------------------------------------------------------------
 xc_generator_r() {
+    if xc_engine_native "$1" 2>/dev/null; then
+        REPLY=$1
+        return 0
+    fi
     REPLY=$1
     [ "${XC_STATUS[$1]:-}" = proxy ] && REPLY=${XC_PROXY[$1]}
     return 0

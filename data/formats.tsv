@@ -12,7 +12,7 @@ champ	CHAMP	opium	champ	champ	Quantum Monte Carlo, CHAMP code.
 teter	Teter	opium	teter	teter	Teter's format, an older ABINIT input.
 qso	QSO / Qbox XML	opium	xml	qso	Qbox and the quantum-simulation.org schema.
 ncpp	NCPP	opium	ncpp	ncpp	Plain norm-conserving tabulation.
-xml	UPF XML schema	ld1 oncvpsp uspp fhi98pp opium	xml	-	Converted from UPF with QE's upfconv.x -x.
+xml	UPF XML schema	ld1 oncvpsp uspp opium	xml	-	Converted from UPF with QE's upfconv.x -x.
 cpi	cpi (FHI/abinit)	fhi98pp	cpi	-	What fhi98PP itself writes; see docs/ENGINES.md on converting it.
 uspp	Vanderbilt .uspp	uspp	uspp	-	The uspp code's own binary format, before conversion.
 van	Vanderbilt .van (ASCII)	uspp	van	-	The ASCII form QE's upfconv.x can read.

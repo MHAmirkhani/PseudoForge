@@ -25,7 +25,7 @@ remembering to add it.
 | `teter` | Teter | opium | `.teter` |
 | `qso` | QSO / Qbox XML | opium | `.xml` |
 | `ncpp` | NCPP | opium | `.ncpp` |
-| `xml` | UPF XML schema | ld1 oncvpsp uspp fhi98pp opium | `.xml` |
+| `xml` | UPF XML schema | ld1 oncvpsp uspp opium | `.xml` |
 | `cpi` | cpi (FHI/abinit) | fhi98pp | `.cpi` |
 | `uspp` | Vanderbilt .uspp | uspp | `.uspp` |
 | `van` | Vanderbilt .van (ASCII) | uspp | `.van` |

@@ -685,8 +685,28 @@ cli_check_spec() {
     elif [ -n "${SPEC[formats]:-}" ] \
          && _v=$(fmt_validate "${SPEC[engine]}" "${SPEC[formats]}" 2>/dev/null); then
         SPEC[formats]=$_v
+    elif [ -n "${DEFAULT_FORMATS:-}" ] \
+         && _v=$(fmt_validate "${SPEC[engine]}" "${DEFAULT_FORMATS}" 2>/dev/null); then
+        SPEC[formats]=$_v
+    elif _v=$(fmt_validate "${SPEC[engine]}" upf 2>/dev/null); then
+        SPEC[formats]=$_v
     else
-        SPEC[formats]=${DEFAULT_FORMATS:-upf}
+        local _f _rel_ok=""
+        while IFS= read -r _f; do
+            [ -n "$_f" ] || continue
+            if fmt_engine_supports_rel "${SPEC[engine]}" "$_f" "${SPEC[rel]}"; then
+                _rel_ok=$_f; break
+            fi
+        done < <(fmt_for_engine "${SPEC[engine]}")
+        SPEC[formats]=${_rel_ok:-upf}
+    fi
+
+    if [ -z "${CLI_FORMATS:-}" ] && [ "${SPEC[engine]}" = atompaw ] \
+       && [ "${XC_FAMILY[${SPEC[xc]}]:-}" = metaGGA ]; then
+        case " ${SPEC[formats]:-} " in
+            *" paw-xml "*|*" paw-abinit "*) ;;
+            *) SPEC[formats]="paw-xml paw-abinit" ;;
+        esac
     fi
 
     if [ "${SPEC[engine]}" = gth ] && { [ "${GTH_REFIT:-0}" = 1 ] || [ -n "${PARAMS_DIR:-}" ]; }; then

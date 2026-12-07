@@ -302,6 +302,71 @@ else
     skip_ "APE output (engine not built)"
 fi
 
+printf '\n%s== Phase 1 non-UPF defaults, pao validation, and format completeness%s\n' "$DIM" "$RESET"
+cat > "$TMP/sample.pao" <<'EOF'
+***************************************************
+  Eigen values(Hartree) of pseudo atomic orbitals
+***************************************************
+xc.type   GGA
+eq.type   dirac
+PAO.Lmax  3
+PAO.Mul   15
+<valence.charge.density
+ 0.0 1.0 0.5
+valence.charge.density>
+<pseudo.atomic.orbitals.L=0
+ 0.0 1.0 0.1
+pseudo.atomic.orbitals.L=0>
+EOF
+if upf_validate_any "$TMP/sample.pao" >/dev/null 2>&1; then
+    ok_ "pao_validate passes valid .pao with banner asterisks"
+else
+    bad_ "pao_validate rejected valid .pao" "$(upf_validate_any "$TMP/sample.pao" 2>&1)"
+fi
+lm pass "label_mismatch accepts matching .pao metadata" "$TMP/sample.pao" pbe full
+lm catch "label_mismatch catches mismatched .pao relativity" "$TMP/sample.pao" pbe scalar
+
+if ( declare -A SPEC=([formats]="psp8 xml"); ib_oncv_psfile ) | grep -qx both; then
+    ok_ "oncvpsp sets psfile=both when psp8 and xml are requested without upf"
+else
+    bad_ "oncvpsp did not request psfile=both for psp8,xml"
+fi
+
+if "$PSM" build-command -e Si -t nc -p pseudoforge-auto --engine fhi98pp -x pz | grep -q 'generate'; then
+    ok_ "fhi98pp under pseudoforge-auto accepts pz without requiring --format"
+else
+    bad_ "fhi98pp under pseudoforge-auto failed on pz/default format"
+fi
+
+if "$PSM" build-command -e Li -t paw -p pseudoforge-auto --engine atompaw -x r2scan -r nonrel | grep -q 'paw-xml'; then
+    ok_ "atompaw r2scan under pseudoforge-auto selects paw-xml/paw-abinit by default"
+else
+    bad_ "atompaw r2scan under pseudoforge-auto did not default away from UPF"
+fi
+
+if have_engine fhi98pp; then
+    if "$PSM" generate -e Si -t nc -p pseudoforge-auto --engine fhi98pp -x pz -o "$TMP/fhi_pz" --no-test -q >/dev/null 2>&1 &&
+       [ -s "$TMP/fhi_pz/pseudos/Si.cpi" ] && awk 'NR==1{exit !($4 == 3)}' "$TMP/fhi_pz/inputs/Si.ini"; then
+        ok_ "fhi98pp pseudoforge-auto pz sets iexc=3 and writes Si.cpi"
+    else
+        bad_ "fhi98pp pseudoforge-auto pz generation failed"
+    fi
+else
+    skip_ "fhi98pp pseudoforge-auto pz live generation (engine not built)"
+fi
+
+if have_engine adpack; then
+    if "$PSM" generate -e Be -t nc -p adpack --engine adpack -x pz -r full --format openmx,openmx-pao -o "$TMP/adp_both" --no-test -q >/dev/null 2>&1 &&
+       ls "$TMP/adp_both/pseudos/"*.vps >/dev/null 2>&1 && ls "$TMP/adp_both/pseudos/"*.pao >/dev/null 2>&1 &&
+       "$PSM" validate "$TMP/adp_both/pseudos/"*.pao >/dev/null 2>&1; then
+        ok_ "adpack --format openmx,openmx-pao writes and validates both .vps and .pao"
+    else
+        bad_ "adpack --format openmx,openmx-pao failed to deliver validated .vps + .pao"
+    fi
+else
+    skip_ "adpack openmx,openmx-pao live check (engine not built)"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \

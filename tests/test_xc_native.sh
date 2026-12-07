@@ -44,6 +44,16 @@ else
     bad_ "xc_engine_native without second argument disagreed with explicit atompaw"
 fi
 
+SPEC[engine]=atompaw
+xc_generator_r r2scan
+[ "$REPLY" = r2scan ] && ok_ "xc_generator_r keeps r2scan native for atompaw" \
+    || bad_ "xc_generator_r gave '$REPLY' for atompaw r2scan"
+SPEC[engine]=ld1
+xc_generator_r r2scan
+[ "$REPLY" = pbe ] && ok_ "xc_generator_r falls back to pbe for ld1 r2scan" \
+    || bad_ "xc_generator_r gave '$REPLY' for ld1 r2scan"
+SPEC[engine]=atompaw
+
 printf '\n%s%d passed%s, %s%d failed%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET"

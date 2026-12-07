@@ -41,7 +41,7 @@ bad_() { printf '  %sFAIL%s  %s\n' "$RED" "$RESET" "$1"; [ -n "${2:-}" ] && prin
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 
-SPEC[xc]=pz; SPEC[rel]=scalar; SPEC[family]=paw; SPEC[profile]=pseudoforge-auto
+SPEC[xc]=pw; SPEC[rel]=scalar; SPEC[family]=paw; SPEC[profile]=pseudoforge-auto
 SPEC[engine]=atompaw
 
 # deck_for <element> -- build one and echo the path
@@ -83,16 +83,17 @@ done
 
 printf '\n%s== projector rules%s\n' "$DIM" "$RESET"
 # Sodium: one valence shell, so it must gain a p channel to scatter into.
-d=$(deck_for Na)
-if [ "$(awk '/^VANDERBILT/ { exit } /^y$/ { n++ } END { print n + 0 }' "$d")" -ge 1 ]; then
+d=$(deck_for Na) || d=""
+if [ -n "$d" ] && [ "$(awk '/^VANDERBILT/ { exit } /^y$/ { n++ } END { print n + 0 }' "$d")" -ge 1 ]; then
     ok_ "Na (single valence shell) gains an extra projector"
 else
     bad_ "Na got no extra projector" "one projector gives a negative overlap eigenvalue: 'PAW basis is incomplete'"
 fi
 
 # Calcium: 4s is occupied, so l=0 must NOT gain a duplicate.
-d=$(deck_for Ca)
-first_answer=$(awk '/^VANDERBILT/ { exit } /^[yn]$/ { print; exit }' "$d")
+d=$(deck_for Ca) || d=""
+first_answer=""
+[ -n "$d" ] && first_answer=$(awk '/^VANDERBILT/ { exit } /^[yn]$/ { print; exit }' "$d")
 if [ "$first_answer" = n ]; then
     ok_ "Ca does not add a duplicate projector to its occupied s channel"
 else
@@ -106,7 +107,7 @@ if ib_build_atompaw Si "$TMP" >/dev/null 2>&1; then
 else
     ok_ "an unsupported functional is refused, not substituted"
 fi
-SPEC[xc]=pz
+SPEC[xc]=pw
 
 printf '\n%s%d passed%s, %s%d failed%s\n' \
     "$GREEN" "$pass" "$RESET" \

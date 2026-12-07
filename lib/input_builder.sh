@@ -717,13 +717,10 @@ ib_oncv_psfile() {
     case " ${SPEC[formats]:-upf} " in
         *" psp8 "*)
             case " ${SPEC[formats]:-upf} " in
-                *" upf "*) printf 'both
-' ;;
-                *)         printf 'psp8
-' ;;
+                *" upf "*|*" xml "*) printf 'both\n' ;;
+                *)                   printf 'psp8\n' ;;
             esac ;;
-        *)  printf 'upf
-' ;;
+        *)  printf 'upf\n' ;;
     esac
 }
 
@@ -977,15 +974,27 @@ ib_build_fhi98pp() {
     physics_copy "$ini" "$outdir/$el.ini" || return 1
     IB_PROVENANCE=vendor
     IB_SOURCE="fhi98PP $ini"
-    # The automatic profile may reuse a vendor layout as a seed for a PBE
-    # calculation. Explicit inputs and the published PW profile keep their XC.
+    # The automatic profile may reuse a vendor layout as a seed for a supported
+    # native functional (e.g. iexc 3=PZ, 4=PW91, 5=BP, 6=PBE, 8=PW). Explicit
+    # inputs and the published PW profile keep their XC.
     read -r _ _ _ code _ < "$outdir/$el.ini"
-    if [[ "${SPEC[profile]}:${PARAMS_DIR:-}:$(xc_generator "${SPEC[xc]}"):$code" == pseudoforge-auto::pbe:8 ]]; then
-        local retargeted="$outdir/$el.ini.pbe"
-        awk 'NR==1 {$4=6} {print}' "$outdir/$el.ini" > "$retargeted" &&
-            mv -f "$retargeted" "$outdir/$el.ini" || return 1
-        IB_PROVENANCE=pseudoforge
-        IB_SOURCE="fhi98PP $ini, native iexc 6 (PBE)"
+    if [ "${SPEC[profile]}" = pseudoforge-auto ] && [ -z "${PARAMS_DIR:-}" ]; then
+        local target_xc target_code=""
+        target_xc=$(xc_generator "${SPEC[xc]}")
+        case $target_xc in
+            pz)   target_code=3 ;;
+            pw91) target_code=4 ;;
+            bp)   target_code=5 ;;
+            pbe)  target_code=6 ;;
+            pw)   target_code=8 ;;
+        esac
+        if [ -n "$target_code" ] && [ "$code" != "$target_code" ]; then
+            local retargeted="$outdir/$el.ini.retarget"
+            awk -v c="$target_code" 'NR==1 {$4=c} {print}' "$outdir/$el.ini" > "$retargeted" &&
+                mv -f "$retargeted" "$outdir/$el.ini" || return 1
+            IB_PROVENANCE=pseudoforge
+            IB_SOURCE="fhi98PP $ini, native iexc $target_code ($(upper "$target_xc"))"
+        fi
     fi
 
     # fhipp.x takes its switches from fort.20 rather than the command line.
@@ -1536,6 +1545,23 @@ ib_build_ape() {
     # elements it cannot do.
 
     core=$(el_core "${SPEC[config]:-${EL_CONFIG[$el]}}" 2>/dev/null)
+    local all_rows extra_core
+    all_rows=$(ib_shell_rows "$el" "${SPEC[config]:-${EL_CONFIG[$el]}}") || return 1
+    extra_core=$(printf '%s\n' "$all_rows" | awk -v core="$core" '
+        BEGIN {
+            rare["He"] = "1:0"
+            rare["Ne"] = "1:0 2:0 2:1"
+            rare["Ar"] = "1:0 2:0 2:1 3:0 3:1"
+            rare["Kr"] = "1:0 2:0 2:1 3:0 3:1 3:2 4:0 4:1"
+            rare["Xe"] = "1:0 2:0 2:1 3:0 3:1 3:2 4:0 4:1 4:2 5:0 5:1"
+            rare["Rn"] = "1:0 2:0 2:1 3:0 3:1 3:2 4:0 4:1 4:2 4:3 5:0 5:1 5:2 6:0 6:1"
+            n = split(rare[core], a, " ")
+            for (i = 1; i <= n; i++) covered[a[i]] = 1
+        }
+        $4 == "core" && $3 + 0 > 0 {
+            key = ($1 + 0) ":" ($2 + 0)
+            if (!(key in covered)) printf "  %d  |  %d  |  %g\n", $1, $2, $3
+        }')
     rc_val=$(ib_ape_rc "$el")
     upf=$(exec_upf_name "$el")
 
@@ -1555,6 +1581,7 @@ ib_build_ape() {
         printf 'NuclearCharge = %s\n\n' "$z"
         printf '%%Orbitals\n'
         [ -n "$core" ] && printf '"%s"\n' "$core"
+        [ -n "$extra_core" ] && printf '%s\n' "$extra_core"
         # Every shell ib_ape_shells returns, including an empty one it added to
         # close an angular-momentum gap -- see that function for why both the
         # "no empty shells" and the "no gaps" rules have to hold at once.

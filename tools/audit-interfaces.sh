@@ -955,7 +955,7 @@ expected_formats() {
         ld1)      printf 'upf xml\n' ;;
         oncvpsp)  printf 'upf psp8 xml\n' ;;
         uspp)     printf 'upf xml uspp van\n' ;;
-        fhi98pp)  printf 'xml cpi\n' ;;
+        fhi98pp)  printf 'cpi\n' ;;
         opium)    printf 'upf fhi recpot siesta cpmd casino champ teter qso ncpp xml\n' ;;
         gth)      printf 'gth gth-cpmd gth-abinit\n' ;;
         atompaw)  printf 'upf paw-abinit paw-xml\n' ;;

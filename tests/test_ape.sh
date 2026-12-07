@@ -201,6 +201,29 @@ done
     || bad_ "only $d_el of the 7 known failures carry a valence d shell" \
             "the failure pattern has changed; re-measure before trusting the documented scope"
 
+printf '\n%s== non-shorthand core shells preserved in %%Orbitals%s\n' "$DIM" "$RESET"
+d_hf=$(deck_for Hf)
+if [ -n "$d_hf" ] && awk '/%Orbitals/{f=1;next} /^%/{f=0} f && /4[ \t]*\|[ \t]*3[ \t]*\|[ \t]*14/{ok=1} END{exit !ok}' "$d_hf"; then
+    ok_ "Hf preserves core 4f14 beside \"Xe\" shorthand in %Orbitals"
+else
+    bad_ "Hf lost core 4f14 in %Orbitals"
+fi
+SPEC[xc]=pbe SPEC[config]='[Ne] 3s2 3p6 4s2'
+d_ca=$(deck_for Ca)
+if [ -n "$d_ca" ] && awk '/%Orbitals/{f=1;next} /^%/{f=0} f && /3[ \t]*\|[ \t]*0[ \t]*\|[ \t]*2/{s=1} f && /3[ \t]*\|[ \t]*1[ \t]*\|[ \t]*6/{p=1} END{exit !(s&&p)}' "$d_ca"; then
+    ok_ "Ca custom config preserves 3s2 3p6 core shells beside \"Ne\" shorthand"
+else
+    bad_ "Ca custom config dropped 3s2/3p6 core shells"
+fi
+SPEC[config]='1s2 2s2 2p2'
+d_c=$(deck_for C)
+if [ -n "$d_c" ] && awk '/%Orbitals/{f=1;next} /^%/{f=0} f && /1[ \t]*\|[ \t]*0[ \t]*\|[ \t]*2/{ok=1} END{exit !ok}' "$d_c"; then
+    ok_ "C explicit config preserves 1s2 core shell without shorthand"
+else
+    bad_ "C explicit config dropped 1s2 core shell"
+fi
+SPEC[config]="" SPEC[xc]=pz
+
 printf '\n%s%d passed%s, %s%d failed%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET"

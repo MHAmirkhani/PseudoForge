@@ -550,6 +550,7 @@ upf_validate_any() {
         gth) gth_validate_block "$f"; return $? ;;
         xml) pawxml_validate "$f"; return $? ;;
         vps) vps_validate "$f"; return $? ;;
+        pao) pao_validate "$f"; return $? ;;
         psp8) psp8_validate "$f"; return $? ;;
     esac
 
@@ -658,5 +659,27 @@ vps_validate() {
         bad=1
     fi
     [ "$bad" = 0 ] && echo "NOTE: OpenMX .vps; read by OpenMX, not by Quantum ESPRESSO"
+    return $bad
+}
+
+# ---------------------------------------------------------------------------
+# pao_validate <file> -- ADPACK's OpenMX pseudo-atomic orbital (.pao) format.
+# ---------------------------------------------------------------------------
+pao_validate() {
+    local f=$1 bad=0 k
+    [ -s "$f" ] || { echo "ERROR: file is empty"; return 1; }
+    for k in PAO.Lmax PAO.Mul; do
+        grep -qi "$k" "$f" || { echo "ERROR: no '$k' keyword -- not a complete .pao"; bad=1; }
+    done
+    grep -qF '<valence.charge.density' "$f" || { echo "ERROR: no <valence.charge.density block -- missing valence density"; bad=1; }
+    grep -qF '<pseudo.atomic.orbitals.L=0' "$f" || { echo "ERROR: no <pseudo.atomic.orbitals.L=0 block -- orbital table missing"; bad=1; }
+    if grep -qiE '(^|[^A-Za-z])(nan|-?inf(inity)?)([^A-Za-z]|$)' "$f"; then
+        echo "ERROR: file contains NaN or Infinity -- the solve did not converge"; bad=1
+    fi
+    if awk '/\*\*\*\*/ && /[0-9]\./ { found = 1 } END { exit !found }' "$f"; then
+        echo "ERROR: Fortran overflow markers (****) inside numeric data"
+        bad=1
+    fi
+    [ "$bad" = 0 ] && echo "NOTE: OpenMX .pao; read by OpenMX, not by Quantum ESPRESSO"
     return $bad
 }

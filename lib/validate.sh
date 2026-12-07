@@ -109,7 +109,7 @@ label_mismatch() {
                 *:|scalar:scalar|full:full|nonrel:no|nonrel:nonrelativistic|nonrel:non-relativistic|nonrel:none) ;;
                 *) printf 'labelled %s-relativistic, the file declares relativistic="%s"\n' "$rel" "$r" ;;
             esac ;;
-        vps)
+        vps|pao)
             got=$(awk '$1 == "xc.type" { print $2; exit }' "$f")
             case "$xc:$(upper "$got")" in
                 pz:LDA|pbe:GGA|*:) ;;

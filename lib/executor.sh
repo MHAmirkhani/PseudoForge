@@ -1397,7 +1397,7 @@ exec_atompaw_message() {
 # ---------------------------------------------------------------------------
 exec_adpack() {
     local el=$1 deck=$2 expected=$3 wd=$4 log=$5
-    local bin rc vps out base
+    local bin rc vps="" pao="" out base stem want_vps=0 want_pao=0 deck_calc
 
     bin=$(eng_resolve adpack) || {
         EXEC_MESSAGE="ADPACK not installed -- run: pseudoforge engines build adpack"
@@ -1407,40 +1407,39 @@ exec_adpack() {
     base=$(basename "$deck")
     cp -f "$deck" "$wd/$base" 2>/dev/null || { printf '\n'; return 1; }
 
+    case " ${SPEC[formats]:-openmx} " in
+        *" openmx "*)     want_vps=1 ;;
+    esac
+    case " ${SPEC[formats]:-openmx} " in
+        *" openmx-pao "*) want_pao=1 ;;
+    esac
+    [ "$want_vps" = 1 ] || [ "$want_pao" = 1 ] || want_vps=1
+
+    deck_calc=$(awk '/^[[:space:]]*calc\.type/ { print tolower($2); exit }' "$deck")
+    stem=$(exec_upf_name "$el"); stem=${stem%.UPF}
+
+    if [ "$want_vps" = 0 ] && [ "$want_pao" = 1 ] && [ "$deck_calc" != pao ]; then
+        awk '
+            /^[[:space:]]*calc\.type/             { print "calc.type             PAO"; next }
+            /^[[:space:]]*System\.UseRestartfile/ { print "System.UseRestartfile  no"; next }
+            /^[[:space:]]*log\.deri\.RadF\.calc/  { print "log.deri.RadF.calc      off"; next }
+            /^[[:space:]]*ghost\.check/           { print "ghost.check             off"; next }
+            { print }
+        ' "$deck" > "$wd/$base"
+    fi
+
     ( cd "$wd" && OMP_NUM_THREADS=1 timeout "${ADPACK_TIMEOUT:-1800}" \
         "$bin" "$base" -nt 1 ) > "$log" 2>&1
     rc=$?
 
     vps=$(ls "$wd"/*.vps 2>/dev/null | head -1)
+    pao=$(ls "$wd"/*.pao 2>/dev/null | head -1)
 
-    # ------------------------------------------------------------------
     # Auto-fix: widen the cut-off radii when the TM root-finder gives up.
-    #
-    # ADPACK's Troullier-Martins construction solves for a coefficient c2 that
-    # satisfies its matching conditions.  For tellurium the radii shipped in
-    # Te_VPS.inp put that solve out of reach and ADPACK declines cleanly --
-    # exit 0, no file, and a message saying which step failed.
-    #
-    # Widening the radii slightly brings it back in range.  Two things make
-    # this safe to do automatically:
-    #
-    #   - the shipped deck is never modified.  The retry edits a copy in the
-    #     scratch directory; data/params/adpack/Te_VPS.inp stays byte-identical
-    #     to the distribution, which is what a test asserts.
-    #   - the radius that actually worked is recorded, so the result is
-    #     reproducible and visibly not the published parameter set.
-    #
-    # A wider radius is a softer pseudopotential: it is a real change to the
-    # physics, not a build fix, and it is reported as one rather than folded
-    # into a success.
-    # ------------------------------------------------------------------
-    if [ -z "$vps" ] && [ "${AUTOFIX_ENABLED:-1}" = 1 ] && [ "${ADPACK_NO_RETRY:-0}" != 1 ] \
+    if [ -z "$vps" ] && [ -z "$pao" ] && [ "${AUTOFIX_ENABLED:-1}" = 1 ] && [ "${ADPACK_NO_RETRY:-0}" != 1 ] \
        && grep -qiE 'Failure in searching of an appropriate c2|Please check cutoff radii' "$log" 2>/dev/null; then
         local scale tried=""
-        # Always scale from the pristine deck.  Scaling the working copy again
-        # on the second pass would compound (1.1 x 1.2 = 1.32) and the radius
-        # recorded in the report would not be the radius that ran.
-        cp -f "$deck" "$wd/$base.orig" 2>/dev/null
+        cp -f "$wd/$base" "$wd/$base.orig" 2>/dev/null
         for scale in 1.1 1.2; do
             awk -v s="$scale" '
                 /<pseudo\.NandL/ { g = 1; print; next }
@@ -1456,23 +1455,20 @@ exec_adpack() {
             rc=$?
             cat "$log.retry" >> "$log" 2>/dev/null
             vps=$(ls "$wd"/*.vps 2>/dev/null | head -1)
+            pao=$(ls "$wd"/*.pao 2>/dev/null | head -1)
             tried="$tried $scale"
-            if [ -n "$vps" ]; then
+            if [ -n "$vps" ] || [ -n "$pao" ]; then
                 EXEC_AUTOFIX="cut-off radii scaled by $scale (the published radii were declined by the TM solver)"
                 EXEC_WARNING_EXTRA="This is NOT the published ADPACK parameter set: every cut-off radius was scaled by $scale because the TM solver declined the published ones. A wider radius is a softer pseudopotential -- validate before use."
                 PF_AUTOFIX_RC=$scale
                 break
             fi
         done
-        [ -z "$vps" ] && [ -n "$tried" ] && \
+        [ -z "$vps" ] && [ -z "$pao" ] && [ -n "$tried" ] && \
             EXEC_MESSAGE="ADPACK declined the published radii, and retries at$tried did not converge either"
     fi
 
-    if [ -z "$vps" ]; then
-        # ADPACK declines cleanly when its Troullier-Martins root-finder cannot
-        # satisfy the deck's radii -- exit 0, no file, and a message saying so.
-        # That is a parameter problem in the deck, not a crash, and the user is
-        # better served by ADPACK's own words than by ours.
+    if [ -z "$vps" ] && [ -z "$pao" ]; then
         EXEC_MESSAGE=$(grep -A3 -iE 'Failure in searching' "$log" 2>/dev/null \
                        | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-160)
         [ -n "$EXEC_MESSAGE" ] || EXEC_MESSAGE="ADPACK wrote no pseudopotential (exit $rc)"
@@ -1491,26 +1487,71 @@ exec_adpack() {
     if [ -n "${EXEC_AUTOFIX:-}" ] && ! cmp -s "$deck" "$wd/$base"; then
         cp -f "$deck" "$deck.requested" && cp -f "$wd/$base" "$deck" || { EXEC_MESSAGE="could not retain successful ADPACK input"; printf '\n'; return 1; }
     fi
-    out=$wd/$(exec_upf_name "$el"); out=${out%.UPF}.vps
-    mv -f "$vps" "$out" 2>/dev/null || out=$vps
-    EXEC_NATIVE=$out
 
-    # The pseudo-atomic orbital basis comes out of the same solve when the deck
-    # asks for it; keep it beside the potential where one exists.
-    local pao n=0
-    case " ${SPEC[formats]:-upf} " in
-        *" openmx-pao "*)
-            pao=$(ls "$wd"/*.pao 2>/dev/null | head -1)
-            if [ -n "$pao" ]; then
-                cp -f "$pao" "${out%.vps}.pao" 2>/dev/null && n=1
-            fi ;;
-    esac
+    # If the user asked for openmx (.vps) and supplied a PAO-only deck, generate VPS too.
+    if [ "$want_vps" = 1 ] && [ -z "$vps" ]; then
+        mkdir -p "$wd/vps" || { printf '\n'; return 1; }
+        awk '
+            /^[[:space:]]*calc\.type/             { print "calc.type             VPS"; next }
+            /^[[:space:]]*System\.UseRestartfile/ { print "System.UseRestartfile  no"; next }
+            { print }
+        ' "$wd/$base" > "$wd/vps/$base"
+        ( cd "$wd/vps" && OMP_NUM_THREADS=1 timeout "${ADPACK_TIMEOUT:-1800}" \
+            "$bin" "$base" -nt 1 ) >> "$log" 2>&1
+        vps=$(ls "$wd"/vps/*.vps 2>/dev/null | head -1)
+        if [ -z "$vps" ]; then
+            EXEC_MESSAGE="ADPACK wrote .pao but could not produce .vps for the requested openmx format"
+            printf '\n'; return 1
+        fi
+    fi
 
-    EXEC_WARNING="ADPACK writes OpenMX .vps, not UPF. Quantum ESPRESSO cannot read this file; OpenMX can."
+    # If openmx-pao was requested alongside openmx from a VPS deck, run a matching PAO pass.
+    if [ "$want_pao" = 1 ] && [ -z "$pao" ]; then
+        mkdir -p "$wd/pao" || { printf '\n'; return 1; }
+        awk '
+            /^[[:space:]]*calc\.type/             { print "calc.type             PAO"; next }
+            /^[[:space:]]*System\.UseRestartfile/ { print "System.UseRestartfile  no"; next }
+            /^[[:space:]]*log\.deri\.RadF\.calc/  { print "log.deri.RadF.calc      off"; next }
+            /^[[:space:]]*ghost\.check/           { print "ghost.check             off"; next }
+            { print }
+        ' "$wd/$base" > "$wd/pao/$base"
+        ( cd "$wd/pao" && OMP_NUM_THREADS=1 timeout "${ADPACK_TIMEOUT:-1800}" \
+            "$bin" "$base" -nt 1 ) > "$wd/pao/pao.log" 2>&1
+        cat "$wd/pao/pao.log" >> "$log" 2>/dev/null
+        pao=$(ls "$wd"/pao/*.pao 2>/dev/null | head -1)
+        if [ -z "$pao" ]; then
+            EXEC_MESSAGE="ADPACK wrote .vps but failed to produce the requested .pao basis"
+            printf '\n'; return 1
+        fi
+    fi
+
+    EXEC_WARNING="ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO cannot read this file; OpenMX can."
     [ -n "${EXEC_WARNING_EXTRA:-}" ] && EXEC_WARNING="$EXEC_WARNING $EXEC_WARNING_EXTRA"
     [ -n "${EXEC_AUTOFIX:-}" ] && EXEC_NOTE="${EXEC_NOTE:+$EXEC_NOTE; }$EXEC_AUTOFIX"
-    [ "$n" = 1 ] && EXEC_NOTE="pseudo-atomic orbital basis written alongside"
-    printf '%s\n' "$out"
+
+    if [ "$want_vps" = 1 ]; then
+        out=$wd/$stem.vps
+        mv -f "$vps" "$out" 2>/dev/null || out=$vps
+        EXEC_NATIVE=$out
+        if [ "$want_pao" = 1 ] && [ -n "$pao" ]; then
+            local pdest=$PROJECT_DIR/pseudos/$stem.pao pcheck
+            mkdir -p "$PROJECT_DIR/pseudos" 2>/dev/null
+            cp -f "$pao" "$pdest" 2>/dev/null || { EXEC_MESSAGE="could not install .pao file"; printf '\n'; return 1; }
+            if ! pcheck=$(upf_validate_any "$pdest" 2>&1); then
+                rm -f "$pdest"
+                EXEC_MESSAGE="generated .pao failed validation: $(printf '%s' "$pcheck" | head -1)"
+                printf '\n'; return 1
+            fi
+            EXEC_NOTE="${EXEC_NOTE:+$EXEC_NOTE; }pseudo-atomic orbital basis written alongside ($(basename "$pdest"))"
+        fi
+        printf '%s\n' "$out"
+    else
+        out=$wd/$stem.pao
+        mv -f "$pao" "$out" 2>/dev/null || out=$pao
+        EXEC_NATIVE=$out
+        EXEC_NOTE="${EXEC_NOTE:+$EXEC_NOTE; }pseudo-atomic orbital basis (.pao)"
+        printf '%s\n' "$out"
+    fi
 }
 
 exec_opium_message() {

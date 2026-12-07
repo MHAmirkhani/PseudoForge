@@ -82,7 +82,7 @@ element.
 | `teter` (Teter) | opium |
 | `qso` (QSO / Qbox XML) | opium |
 | `ncpp` (NCPP) | opium |
-| `xml` (UPF XML schema) | ld1 oncvpsp uspp fhi98pp opium |
+| `xml` (UPF XML schema) | ld1 oncvpsp uspp opium |
 | `cpi` (cpi (FHI/abinit)) | fhi98pp |
 | `uspp` (Vanderbilt .uspp) | uspp |
 | `van` (Vanderbilt .van (ASCII)) | uspp |
