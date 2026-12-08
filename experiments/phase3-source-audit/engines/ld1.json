@@ -1,0 +1,238 @@
+{
+  "engine": "ld1",
+  "source_status": {
+    "engine": "ld1",
+    "variant": "host_binary_only",
+    "path": "/opt/espresso/7.6/ld1.x",
+    "sha256": "7de3694ef3fd50cd13efb9f799c9a4ca1b2d79296c401addda6e0c68cae81afa",
+    "note": "No full compilable QE tarball bundled locally (~200MB asset; cached qe-7.5.tar.gz truncated at 51M); atomic/src inspected from pre-EOF members and host QE 7.6 ld1.x evaluated directly across wrapper/native parameter regimes."
+  },
+  "malformed_input_rc": 1,
+  "malformed_out_tail": [
+    "NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.",
+    "You may or may not see output from other processes, depending on",
+    "exactly when Open MPI kills them.",
+    "--------------------------------------------------------------------------"
+  ],
+  "runs": {
+    "nc_stock": {
+      "rc": 0,
+      "wall_s": 3.2199,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/pseudos/Si.pbe-n-nc.UPF",
+      "artifact_sha256": "9ddb68acc735c056608367e46a35a047457f493f584422f2874f5ee9096ce674",
+      "deck_sha256_short": "08485b6e0970ac3e",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-n-nc.UPF                    ok        n           -          -            ",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/PROVENANCE.txt"
+      ]
+    },
+    "nc_tuned": {
+      "rc": 0,
+      "wall_s": 3.2877,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/pseudos/Si.pbe-n-nc-rc0p92.UPF",
+      "artifact_sha256": "16acfc9698ae38d49179f398ab852e8923de8eabdbf47effd12b9136b0e7ad03",
+      "deck_sha256_short": "a85078966490407e",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-n-nc-rc0p92.UPF             ok        PSEUDOFORGE -          -            ",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/PROVENANCE.txt"
+      ]
+    },
+    "us_stock": {
+      "rc": 0,
+      "wall_s": 5.3349,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/pseudos/Si.pbe-n-rrkjus_psl.1.0.0.UPF",
+      "artifact_sha256": "7865b1ebf39a5070a651be84e2685abbdcff274653b6869d36d1959315baa4c8",
+      "deck_sha256_short": "37007da39a059bea",
+      "stdout_tail": [
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " TRANSFER measured by: ld1 iswitch=2",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/PROVENANCE.txt"
+      ]
+    },
+    "us_tuned": {
+      "rc": 0,
+      "wall_s": 5.3463,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/pseudos/Si.pbe-n-rrkjus_psl.1.0.0-rc0p92.UPF",
+      "artifact_sha256": "418b2addf1c710e76f17c3087da6054d628428f55a70c7bb6163e3134cefde20",
+      "deck_sha256_short": "50b8d7a427532d61",
+      "stdout_tail": [
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " TRANSFER measured by: ld1 iswitch=2",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/PROVENANCE.txt"
+      ]
+    },
+    "paw_stock": {
+      "rc": 0,
+      "wall_s": 5.4552,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/pseudos/Si.pbe-kjpaw_psl.psl-high.UPF",
+      "artifact_sha256": "751b7be5dd5d5d02458d935f87270414c0aa7787c9aa51b4807c89b7acba769e",
+      "deck_sha256_short": "bfacda92a46e44dd",
+      "stdout_tail": [
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " TRANSFER measured by: ld1 iswitch=2",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/PROVENANCE.txt"
+      ]
+    },
+    "paw_tuned": {
+      "rc": 0,
+      "wall_s": 5.5024,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/pseudos/Si.pbe-kjpaw_psl.psl-high-rc0p92.UPF",
+      "artifact_sha256": "29924e2c5b53529a07a39e4a282ffc8116033db274b75c4b77340f43758b46eb",
+      "deck_sha256_short": "aadad3419cf0c0b1",
+      "stdout_tail": [
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " TRANSFER measured by: ld1 iswitch=2",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/PROVENANCE.txt"
+      ]
+    },
+    "mg_nc_stock": {
+      "rc": 0,
+      "wall_s": 3.2251,
+      "engine_binary": "/opt/espresso/7.6/ld1.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/pseudos/Mg.pbe-n-nc.UPF",
+      "artifact_sha256": "d8493af1ee5bcedccf628f39a913fc924e2abd168ce16a8976f2a8817661ad5e",
+      "deck_sha256_short": "cfefb703faf5fd90",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Mg   Mg.pbe-n-nc.UPF                    ok        n           -          -            ",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/PROVENANCE.txt"
+      ]
+    }
+  },
+  "si_qe_downstream": {
+    "nc_stock": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 5.2551,
+      "drift": 565.180492326239,
+      "cost_s": 8.974,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "nc_tuned": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 5.5756,
+      "drift": 655.3862377514278,
+      "cost_s": 8.923,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "us_stock": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 0.0411,
+      "drift": 617.562410857692,
+      "cost_s": 16.66,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "us_tuned": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 0.7591,
+      "drift": 619.739321744141,
+      "cost_s": 15.653,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "paw_stock": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 0.0396,
+      "drift": 620.7597487161217,
+      "cost_s": 24.244,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "paw_tuned": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 0.1653,
+      "drift": 629.0592216278039,
+      "cost_s": 23.847,
+      "failure_reason": "convergence drift exceeded tolerance"
+    }
+  },
+  "decision": "BINARY-ONLY HOST ASSET (QE source not bundled; audited 7.5 atomic/src; errore exits non-zero)"
+}

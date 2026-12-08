@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "phase": "phase3-source-audit",
+  "builds_expected": 25,
+  "builds_succeeded": 25,
+  "adpack_stock_strict_c99_failed": true,
+  "engines": [
+    {
+      "engine": "oncvpsp",
+      "license": "GPL-3.0",
+      "archive": "oncvpsp-master.zip",
+      "archive_sha256": "89978fbdb0cf457fe4e25038b21c3692d855f58ec1d61a87264a553a0cfdacdb",
+      "patches": [
+        "lib/patches/oncvpsp/0001-nonzero-stop-and-error-index.patch"
+      ],
+      "defect_before_after": "badxc rc=0 (raw binary garbage) -> rc=1 (-106012 printed cleanly); debl=0 rc=2 (SIGFPE/backtrace) -> rc=1 (clean STOP 1)",
+      "compiler_tuning": "-O2 -ffast-math (3.3856s) vs -O3 -fno-fast-math (3.8589s) on Fe; Si UPF max_abs_diff=7.10e-08; Si QE err=2.0756 meV/atom identical",
+      "downstream_si": "QE PBE Si error 2.0756 meV/atom (stock == patched == o3_ieee; aggressive tuned_deck rcut=0.94/qcut=8.0 failed pspot rc=1)",
+      "decision": "ADOPTED 0001; retain upstream -O2 -ffast-math with Libxc; rebuilt host oncvpsp.x/nr/r",
+      "host_sha256": {
+        "oncvpsp.x": "16857d8a4978b1a89fe42b857f57b12e0a00d909a5ea544e905f4b9a72367cff"
+      }
+    },
+    {
+      "engine": "uspp",
+      "license": "GPL-2.0-or-later",
+      "archive": "uspp-734-3.tgz",
+      "archive_sha256": "32f595e73e6d1b71fbfed1d090e5c077a873105de850f81efecc19d695cef5a4",
+      "patches": [
+        "lib/patches/uspp/0001-nonzero-exit-on-errors.patch",
+        "lib/build.sh (build_uspp compiles/installs Utils/reform.x beside runatom.x)"
+      ],
+      "defect_before_after": "Missing Utils/reform.x in build_uspp prevented UPF conversion in clean prefixes; pssubs.f 6 internal exit(0) guards converted to exit(1) (front-end rinner/rcmax bounds hit readin/scpgef rc=1 first)",
+      "compiler_tuning": "-O2 (2.7119s) vs -O3 (2.6612s, ratio=1.019); upf_max_diff=0.0",
+      "downstream_si": "QE PBE Si error 0.7147 meV/atom (stock == patched == o3); tuned rcut-scale 0.90 degraded error to 158.9341 meV/atom",
+      "decision": "ADOPTED 0001 + build_uspp reform.x fix; retain -O2; rebuilt host runatom.x + reform.x",
+      "host_sha256": {
+        "runatom.x": "bd839fe50c1f7928f1adcb19efa08ca3feaf5e140751feb8b35b17b352b19e0e",
+        "reform.x": "44c975cb16861a6da0d95b48b3ad46683f4586a23ca3ef4a144c3b5fee59415f"
+      }
+    },
+    {
+      "engine": "fhi98pp",
+      "license": "Restricted upstream license (not redistributed in repo)",
+      "archive": "/home/mammadzi/Pseudo Maker/fhi98PP.zip",
+      "archive_sha256": "e65b3cd7e6defcf1083eec01dc13ab790898d347f3bce5b701cd3523b0ebff47",
+      "patches": [
+        "lib/patches/fhi98pp/0001-nonzero-stop-on-errors.patch",
+        "lib/build.sh (propagate LDFLAGS=${build_opt_flag:--O2})"
+      ],
+      "defect_before_after": "Invalid fort.22 pseudotype: stock rc=0 -> patched rc=1",
+      "compiler_tuning": "-O2 (1.4012s) vs -O3 (1.4002s, ratio=1.001); cpi_max_diff=0.0",
+      "downstream_si": "ABINIT Si CPI error 2.0963 meV/atom (stock == patched == o3); Al CPI control identical (92b633af41a2)",
+      "decision": "ADOPTED 0001 + LDFLAGS; retain -O2; keep local restricted build instructions; rebuilt host fhipp.x/pslp.x",
+      "host_sha256": {
+        "fhipp.x": "6c9fadfebfacf424bf96db11d8a6618e8b8c927d0b9996679929088455fd928c",
+        "pslp.x": "6fd4ff7642c6aa7efa9d3014f2e00785a7c8f4551165ba47f94db1729156c28c"
+      }
+    },
+    {
+      "engine": "opium",
+      "license": "GPL-2.0",
+      "archive": "opium-4.1.0.tar.gz",
+      "archive_sha256": "d256d0cf0eca8a945b2558fabeb43e3f97e1687381ab52876640150aaf6145ce",
+      "patches": [
+        "lib/patches/opium/ (existing 0001 script + xc strings)",
+        "lib/patches/opium/0002-nonzero-stop-on-errors.patch"
+      ],
+      "defect_before_after": "Fe FHI d-shell gap: stock rc=1 -> patched rc=0; Broken BESSEL scratch: stock rc=0 -> patched rc=1",
+      "compiler_tuning": "Isolated Fe timing (-O2,mix=0.9,maxit=1000 1.8482s vs -O3,mix=0.3,maxit=15000 1.8631s, ratio=0.992)",
+      "downstream_si": "QE PBE Si error 36.2054 meV/atom (stock == patched == o3_mix); rcut-scale 0.94/qcut=7.5 gave 36.5743 meV/atom",
+      "decision": "ADOPTED 0001+0002; REJECTED -O3+mix=0.3+maxit=15000 hardcoded change (no gain); rebuilt host opium",
+      "host_sha256": {
+        "opium": "e6662624e54f0aad21586cf35d7d159fffe7ee8a63b818a4a768cb797740ec0d"
+      }
+    },
+    {
+      "engine": "gth",
+      "license": "GPL-2.0-or-later",
+      "archive": "cp2k-data.tar.gz",
+      "archive_sha256": "aaa5fefa1f75f6f7522b9acb05c5c87e70edafa56f752307cef4018d4ae81ff5",
+      "patches": [
+        "lib/patches/gth/0001-reproducible-refit-seed.patch",
+        "lib/patches/gth/0002-nonzero-stop-on-errors.patch",
+        "lib/build.sh (-cpp on atom.f unless PF_BUILD_UNPATCHED=1)"
+      ],
+      "defect_before_after": "Warnings 22->10; atom.ae max_diff(-cpp)=2.02e-05; --refit-seed stock=False -> patched=True; missing atom.ae rc=0 -> rc=1",
+      "compiler_tuning": "-O2 (18.0061s) vs -O3 (17.8962s, ratio=1.006); bit-identical refit SHA at seed=73",
+      "downstream_si": "CP2K 5x5x5 Si error improved 0.335 -> 0.3034 -> 0.296 meV/atom; ABINIT 3.7148 -> 3.6685 meV/atom",
+      "decision": "ADOPTED -cpp + 0001 + 0002; retain -O2; rebuilt host atom.x + pseudo.x",
+      "host_sha256": {
+        "pseudo.x": "8b2590e75d6359507d1b5da87666c1993b9b7a1f93d572ab05fb4c6154de5c4e",
+        "atom.x": "5240df1a66ac61e91bc2b1315ac6d2118bc8c019eab2756365c518c78043b56c"
+      }
+    },
+    {
+      "engine": "atompaw",
+      "license": "GPL-3.0",
+      "archive": "atompaw.tar.gz",
+      "archive_sha256": "06507a0eea25213830ae2d9298abd127b130632e8b604c41040a2c5965c595c8",
+      "patches": [
+        "lib/patches/atompaw/0001-nonzero-error-exits.patch"
+      ],
+      "defect_before_after": "Unrecognized BADCMD rc=0 -> rc=1; unsupported UPFOUT rc=0 -> rc=1",
+      "compiler_tuning": "Upstream -O3 (3.3136s) vs -O2 (3.7805s, -O3 12.4% faster); identical Si QE accuracy",
+      "downstream_si": "QE PBE Si error 1.8872 meV/atom (stock == patched == o2); tuned rcut-scale 0.92 gave 2.3725 meV/atom; Li r2SCAN nonrel control rc=0 on stock & patched",
+      "decision": "ADOPTED 0001; retain upstream -O3; rebuilt host atompaw + atompaw_aeonly",
+      "host_sha256": {
+        "atompaw": "8599ec6f07c0cfbad3f263a99a6b25a8b8d7cd7d69c09c51d9cff85546434ebe",
+        "atompaw_aeonly": "3f85427ce0e6eb351f08bfb0b453d34a66e59331514bedc63e49b1d6a91de8c5"
+      }
+    },
+    {
+      "engine": "ape",
+      "license": "GPL-2.0-or-later",
+      "archive": "ape.tar.gz",
+      "archive_sha256": "29d1980b0150f61142abc8eca6848f9ae186d9c3d215774f56d47c5bacf18339",
+      "patches": [
+        "lib/patches/ape/0001-nonzero-fatal-exit.patch"
+      ],
+      "defect_before_after": "EigenSolverTolerance=-1.0 fatal error: stock rc=0 -> patched rc=1; atom_ps_inc.F90 added missing write_fatal(1) check",
+      "compiler_tuning": "Upstream -O3 (2.7632s) vs -O2 (2.741s, ratio=1.008)",
+      "downstream_si": "Stock pseudoforge-auto Si hit 3s ghost state (rc=1); tuned rcut-scale 0.92 cleared ghost (rc=0, QE err=77.5405 meV/atom); unaffected C control identical (621fd7342861)",
+      "decision": "ADOPTED 0001; retain upstream -O3; rebuilt host ape",
+      "host_sha256": {
+        "ape": "838b538a540d08b3b146e9f515f90a2b64cda813a6de43086663c21055fea862"
+      }
+    },
+    {
+      "engine": "adpack",
+      "license": "GPL-2.0-or-later",
+      "archive": "adpack2.2.tar.gz",
+      "archive_sha256": "904943098304e8735e94535b3080e5e89197a4abb79f33aa12639f34d9e2a368",
+      "patches": [
+        "lib/patches/adpack/0001-check-radial-grid-and-scf-bounds.patch",
+        "lib/patches/adpack/0002-validate-radial-interval-and-native-invocation.patch",
+        "lib/patches/adpack/0003-optimize-hartree-logderif-and-fix-gl-exit.patch"
+      ],
+      "defect_before_after": "Upstream strict -std=c99 build fails without 0001 (True); BHS multistate exit: stock_compat rc=0 -> patched rc=1; host Oct-28 build lacked 0003 algorithmic optimization & exit(EXIT_FAILURE) fixes",
+      "compiler_tuning": "Be (Grid_Num=10000) VPS: pre0003 22.679s -> 0003 5.5167s (4.111x speedup); Be PAO 80.72s -> 37.28s; Ge VPS 127.25s -> 46.52s",
+      "downstream_si": "Be VPS max_abs_diff=1.03e-08, PAO=7.20e-12; Ge Pseudo.Potentials max_diff=4.38e-09 (log.deri pole rel_diff=8.7e-09); Ge OpenMX convergence drift 0.0016955371997084967 matched to 16 digits",
+      "decision": "ADOPTED 0001+0002+0003; rebuilt host adpack",
+      "host_sha256": {
+        "adpack": "41c65f61d44a6f7badce448af9a2dac23a91a427cbda9a189b2d45b9268064cf"
+      }
+    },
+    {
+      "engine": "ld1",
+      "license": "GPL-2.0-or-later",
+      "archive": "Host QE 7.6 binary /opt/espresso/7.6/ld1.x (no full QE source tarball bundled; inspected 7.5 atomic/src)",
+      "archive_sha256": "7de3694ef3fd50cd13efb9f799c9a4ca1b2d79296c401addda6e0c68cae81afa",
+      "patches": [
+        "None (host binary-only asset; malformed input already aborts rc=1 via errore)"
+      ],
+      "defect_before_after": "Malformed namelist &input badkey=1 exits rc=1 cleanly; cached qe-7.5.tar.gz is truncated at 51M so source recompilation is intentionally blocked/infeasible locally",
+      "compiler_tuning": "N/A (prebuilt host /opt/espresso/7.6/ld1.x)",
+      "downstream_si": "QE PBE Si errors: nc_stock=5.2551, us_stock=0.0411, paw_stock=0.0396 meV/atom; note all eval_qe runs flagged drift from fixed [6,6,6]->[10,10,10] k-mesh step vs 0.001 meV/atom check (addressed in Phase 4 DEF-010)",
+      "decision": "BINARY-ONLY HOST ASSET; no wrapper/source hacks; parameter tuning evaluated via native CLI controls",
+      "host_sha256": {
+        "ld1.x": "7de3694ef3fd50cd13efb9f799c9a4ca1b2d79296c401addda6e0c68cae81afa"
+      }
+    }
+  ],
+  "regression_suite": "tests/test_engine_patches.sh (25 passed, 0 failed, 0 skipped)"
+}

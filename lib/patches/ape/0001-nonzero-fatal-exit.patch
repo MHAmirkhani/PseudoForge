@@ -1,0 +1,21 @@
+--- a/src/messages.F90
++++ b/src/messages.F90
+@@ -89,7 +89,7 @@
+       write(stderr,'(2X, A)') trim(message(i))
+     end do
+     write(stderr,*)
+-    stop
++    stop 1
+ 
+   end subroutine write_fatal
+ 
+--- a/src/atom_ps_inc.F90
++++ b/src/atom_ps_inc.F90
+@@ -859,6 +859,7 @@
+     de = oct_parse_f90_double("LogDerivativeEnergyStep", M_ZERO)
+     if (de < M_ZERO) then
+       message(1) = "LogDerivativeEnergyStep must be greater then zero"
++      call write_fatal(1)
+     end if
+     de = de*units_in%energy%factor
+ 

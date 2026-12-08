@@ -1,0 +1,262 @@
+{
+  "engine": "atompaw",
+  "defect_err_exit": {
+    "stock": {
+      "badcmd_rc": 0,
+      "badcmd_tail": [
+        " Enter 6 or SOCORROOUT  to run atompaw2socorro",
+        " Enter 10 or EXPLORE to run exploreparms",
+        "Option not recognized BADCMD -- pgm terminating!"
+      ],
+      "unsupported_upf_rc": 0,
+      "unsupported_upf_tail": [
+        " Enter 5 or PWPAWOUT  to run atompaw2pwpaw",
+        " Enter 6 or SOCORROOUT  to run atompaw2socorro",
+        " Enter 10 or EXPLORE to run exploreparms",
+        " End atompaw."
+      ]
+    },
+    "patched": {
+      "badcmd_rc": 1,
+      "badcmd_tail": [
+        "Option not recognized BADCMD -- pgm terminating!",
+        "Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL",
+        "STOP 1"
+      ],
+      "unsupported_upf_rc": 1,
+      "unsupported_upf_tail": [
+        "  Please contact natalie@wfu.edu",
+        "  UPF file not created!",
+        "Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL",
+        "STOP 1"
+      ]
+    }
+  },
+  "si_2x2": {
+    "stock__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.3438,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+      "artifact_sha256": "abd477c5b19b2b2ed926629833f32453431de6fa7ca8cbb1d0bf55ec31ee67c2",
+      "deck_sha256_short": "892e2e5931da87dd",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.3419,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+      "artifact_sha256": "0f7c01ef6135decc884ddab6a11083312d7a299b427156e9748de4ffc6bd1ab9",
+      "deck_sha256_short": "f63ed6d79547f917",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.2868,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+      "artifact_sha256": "47d9abc8977bfb3d236e860f62c969cfa12ca82aa980c65ff017b30ccdeedd5b",
+      "deck_sha256_short": "892e2e5931da87dd",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.3256,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+      "artifact_sha256": "990e342055faff0e62ea736cbe2104850f42301f83945a59fbb9f34b63f82e51",
+      "deck_sha256_short": "f63ed6d79547f917",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o2__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.7641,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+      "artifact_sha256": "53a38296fd6971ebee76581b02993ff0792631d04d699b352be7d0ee9e0b8846",
+      "deck_sha256_short": "892e2e5931da87dd",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o2__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.7745,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+      "artifact_sha256": "0863852f12790d298546fc32df531844737eb9156e4c1cf060874adc605170f3",
+      "deck_sha256_short": "f63ed6d79547f917",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "timing_o3_vs_o2": {
+    "repeats": 3,
+    "a_times_s": [
+      3.3136,
+      3.3303,
+      3.3109
+    ],
+    "b_times_s": [
+      3.7805,
+      3.7578,
+      3.812
+    ],
+    "a_median_s": 3.3136,
+    "b_median_s": 3.7805,
+    "speedup_a_over_b": 0.876
+  },
+  "si_qe_downstream": {
+    "stock__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 1.8872,
+      "drift": 587.8339713410645,
+      "cost_s": 14.147,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 1.8872,
+      "drift": 587.8339713410645,
+      "cost_s": 13.991,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched__tuned_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 2.3725,
+      "drift": 589.1265122463572,
+      "cost_s": 14.547,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched_o2__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 1.8872,
+      "drift": 587.8339713410645,
+      "cost_s": 14.102,
+      "failure_reason": "convergence drift exceeded tolerance"
+    }
+  },
+  "li_r2scan_control": {
+    "stock": {
+      "rc": 1,
+      "wall_s": 0.2143,
+      "engine_binary": null,
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": null,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "ERROR AtomPAW cannot generate meta-GGA with a relativistic solver.",
+        "  Its r2SCAN path is non-relativistic only.",
+        "  Re-run with -r nonrel, or choose a GGA functional to keep scalar relativity."
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "wall_s": 0.2124,
+      "engine_binary": null,
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": null,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "ERROR AtomPAW cannot generate meta-GGA with a relativistic solver.",
+        "  Its r2SCAN path is non-relativistic only.",
+        "  Re-run with -r nonrel, or choose a GGA functional to keep scalar relativity."
+      ]
+    }
+  },
+  "decision": "ADOPTED (0001; retain -O3 default)"
+}

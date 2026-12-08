@@ -1,0 +1,522 @@
+--- a/source/Hartree.c
++++ b/source/Hartree.c
+@@ -17,45 +17,21 @@
+ 
+ void Hartree(double rh[ASIZE1], double h[ASIZE1])
+ {
+-  static int i,j,k;
+-  static double r,rp,Inside,Outside;
+-  static double dum;
++  int i;
++  double r, dx_local, prefix, suffix;
+ 
++  dx_local = (Grid_Xmax - Grid_Xmin)/(double)(Grid_Num - 1);
++  prefix = 0.0;
+   for (i=0; i<Grid_Num; i++){
+     r = MRV[i];
+-
+-    /****************************************************
+-                          Inside
+-    ****************************************************/
+-
+-    Inside = 0.0;
+-    for (j=0; j<=i; j++){
+-      rp = MRV[j];
+-      Inside = Inside + rh[j]*rp*rp*rp*dx;
+-    }     
+-    Inside = 4.0*PI*Inside/r;
+-
+-    /****************************************************
+-                          Outside
+-    ****************************************************/
+-
+-    Outside = 0.0;
+-    for (j=(i+1); j<Grid_Num; j++){
+-      rp = MRV[j];
+-      Outside = Outside + rh[j]*rp*rp*dx;
+-    }     
+-    Outside = 4.0*PI*Outside;
+-    h[i] = Inside + Outside;
++    prefix += rh[i]*r*r*r*dx_local;
++    h[i] = 4.0*PI*prefix/r;
+   }
+ 
+-  if (Check_switch==1){ 
+-    dum = 0.0;
+-    for (j=0; j<Grid_Num; j++){
+-      rp = MRV[j];
+-      dum = dum + 4.0*PI*rh[j]*rp*rp*rp*dx; 
+-    }     
+-    printf("<ALL>  total_electron=%15.12f  Calcd total_electron=%15.12f\n",
+-            total_electron,dum);
++  suffix = 0.0;
++  for (i=Grid_Num-1; i>=0; i--){
++    r = MRV[i];
++    h[i] += 4.0*PI*suffix;
++    suffix += rh[i]*r*r*dx_local;
+   }
+-
+ }
+--- a/source/Gauss_Legendre.c
++++ b/source/Gauss_Legendre.c
+@@ -26,59 +26,49 @@
+ 
+ void Gauss_Legendre(int n, double x[], double w[], int *ncof, int *flag)
+ {
+-  int i; 
+-const int NLISTMAX=20;
+-static int firstmessage=1;
+-static int nlistmax=0;
+-static int nvalue=0;
+-static int *nlist=NULL;
+-static double *xlist=NULL, *wlist=NULL;
++  int i;
++  const int NLISTMAX=20;
++  static int firstmessage=1;
++  static int nlistmax=0;
++  static int nlist[20];
++  static double *xlist[20], *wlist[20];
+ 
+   /*
+   Gauss_Legendre1(n,x,w,&ncof,&flag);
+   */
+ 
+-  if ( nlist==NULL ) {
+-	 xlist = (double*)malloc(sizeof(double)*n*NLISTMAX);
+-	 wlist = (double*)malloc(sizeof(double)*n*NLISTMAX);
+-         nlist = (int*)malloc(sizeof(int)*n*NLISTMAX);
+-         nlistmax=0; 
+-	 nvalue=n;
+-  }
+-  if (n!=nvalue) {
+-	  printf("Gauss_Legendre: new mesh(%d)!=old mesh(%d), reset them \n",n,nvalue);
+-	  if (xlist) free(xlist);
+-          if (wlist) free(wlist);
+-          if (nlist) free(nlist);
+-	  xlist = (double*)malloc(sizeof(double)*n*NLISTMAX);
+-	  wlist = (double*)malloc(sizeof(double)*n*NLISTMAX);
+-	  nlist = (int*)malloc(sizeof(int)*n*NLISTMAX);
+-          nlistmax=0;
+-          nvalue=n;
+-  }
+-  for (i=0;i<nlistmax;i++) {
+-	  if (nlist[i]==n) {
+-		  memcpy(x,&x[n*i],n);
+-		  memcpy(w,&w[n*i],n);
+-		  return;
+-	  }
++  for (i=0; i<nlistmax; i++) {
++    if (nlist[i]==n) {
++      memcpy(x, xlist[i], (size_t)n*sizeof(double));
++      memcpy(w, wlist[i], (size_t)n*sizeof(double));
++      return;
++    }
+   }
+ 
+   Gauss_Legendre2(-1.0,1.0,x,w,n);
+ 
+-  nlistmax++;
+   if (nlistmax>=NLISTMAX) {
+-	  nlistmax=NLISTMAX-1;
+-	  if (firstmessage) {
+-	  printf("better increasing NLISTMAX in Gauss_Legendre, but continue...\n");
+-	  firstmessage=0;
+-	  }
+-     return;
++    if (firstmessage) {
++      printf("better increasing NLISTMAX in Gauss_Legendre, but continue...\n");
++      firstmessage=0;
++    }
++    return;
++  }
++  {
++    double *xs = (double*)malloc((size_t)n*sizeof(double));
++    double *ws = (double*)malloc((size_t)n*sizeof(double));
++    if (xs!=NULL && ws!=NULL) {
++      memcpy(xs, x, (size_t)n*sizeof(double));
++      memcpy(ws, w, (size_t)n*sizeof(double));
++      nlist[nlistmax]=n;
++      xlist[nlistmax]=xs;
++      wlist[nlistmax]=ws;
++      nlistmax++;
++    } else {
++      free(xs);
++      free(ws);
++    }
+   }
+-  i=nlistmax-1;
+-  nlist[i]=n;
+-  memcpy(&x[n*i],x,n);
+-  memcpy(&w[n*i],w,n);
+ }
+ 
+ 
+--- a/source/Log_DeriF.c
++++ b/source/Log_DeriF.c
+@@ -90,7 +90,81 @@
+ 
+ 	dif0 = 0.0;
+ 	dif1 = 0.0;   
+-       
++
++        {
++          static double Vsl_semi[ASIZE1], Vsl_loc[ASIZE1], r_pow[ASIZE1];
++          static double vnl_proj[ASIZE4][ASIZE1], gl_w_phi0[ASIZE4][96];
++          double gl_r[96], gl_c[96][4];
++          int gl_m[96], gl_n=96, gl_nf=96, gl_fg=1, k, max_nz=0;
++          int last_nz[ASIZE4];
++
++          Gauss_Legendre(gl_n, x, w, &gl_nf, &gl_fg);
++          {
++            double rmin = MRV[0], Sr = Vlocal_maxcut + rmin, Dr = Vlocal_maxcut - rmin;
++            for (k=0; k<gl_n; k++){
++              double R = 0.50*(Dr*x[k] + Sr);
++              gl_r[k] = R;
++              if (MRV[Grid_Num-1] < R){
++                gl_m[k] = -1;
++                gl_c[k][0]=gl_c[k][1]=gl_c[k][2]=gl_c[k][3]=0.0;
++              } else if (R < MRV[0]){
++                int mk = 4;
++                double rm = MRV[mk];
++                double h1 = MRV[mk-1]-MRV[mk-2], h2 = MRV[mk]-MRV[mk-1], h3 = MRV[mk+1]-MRV[mk];
++                double x1 = rm-MRV[mk-1], x2 = rm-MRV[mk], y1 = x1/h2, y2 = x2/h2;
++                double y12 = y1*y1, y22 = y2*y2;
++                double d = 1.0 - (R*R)/(rm*rm);
++                /* Exact match via Int_RadF fallback if ever triggered */
++                (void)d;
++                gl_m[k] = -2;
++              } else {
++                int mp_min = 0, mp_max = Grid_Num - 1, mk;
++                while ((mp_max - mp_min) != 1){
++                  mk = (mp_min + mp_max)/2;
++                  if (MRV[mk] < R) mp_min = mk; else mp_max = mk;
++                }
++                mk = mp_max;
++                double h1 = MRV[mk-1]-MRV[mk-2], h2 = MRV[mk]-MRV[mk-1], h3 = MRV[mk+1]-MRV[mk];
++                if (mk == 1) h1 = -(h2 + h3);
++                if (mk == Grid_Num - 1) h3 = -(h1 + h2);
++                double x1 = R - MRV[mk-1], x2 = R - MRV[mk], y1 = x1/h2, y2 = x2/h2;
++                double A = y2*y2*(2.0*y2 + 3.0), B = y2*y2*(1.0 + y2)*h2;
++                double C = y1*y1*(3.0 - 2.0*y1), D = -y1*y1*(1.0 - y1)*h2;
++                double inv1 = 1.0/(h1+h2), inv2 = 1.0/(h2+h3);
++                double w_f1 = -B*(h2/h1)*inv1;
++                double w_f2 = A + B*(h2/h1 - h1/h2)*inv1 - D*(h3/h2)*inv2;
++                double w_f3 = C + B*(h1/h2)*inv1 + D*(h3/h2 - h2/h3)*inv2;
++                double w_f4 = D*(h2/h3)*inv2;
++                if (mk == 1){ w_f4 += w_f1; w_f1 = 0.0; }
++                if (mk == Grid_Num - 1){ w_f1 += w_f4; w_f4 = 0.0; }
++                gl_m[k] = mk;
++                gl_c[k][0] = w_f1; gl_c[k][1] = w_f2; gl_c[k][2] = w_f3; gl_c[k][3] = w_f4;
++              }
++            }
++            m = GI_VPS[L][0];
++            for (i=0; i<Grid_Num; i++){
++              Vsl_semi[i] = VPS[0][so][m][i] + Vh_V[i] + Vxc_V[i];
++              Vsl_loc[i]  = Vlocal[i] + Vh_V[i] + Vxc_V[i];
++              Uo[i] = 0.0;
++              VNLp[i] = 0.0;
++            }
++            for (i=0; i<i_r; i++){
++              r_pow[i] = pow(MRV[i], (double)L+1.0);
++            }
++            for (p=0; p<projector_num[L]; p++){
++              for (k=0; k<gl_n; k++){
++                gl_w_phi0[p][k] = 0.5*Dr*w[k]*Int_RadF(gl_r[k], VNL_W2[so][L][p]);
++              }
++              last_nz[p] = -1;
++              for (i=0; i<Grid_Num; i++){
++                vnl_proj[p][i] = VNL_W2[so][L][p][i]/MRV[i]*proj_ene[0][so][L][p];
++                if (vnl_proj[p][i]!=0.0) last_nz[p] = i;
++              }
++              if (last_nz[p] >= max_nz) max_nz = last_nz[p] + 1;
++            }
++            if (max_nz > Grid_Num) max_nz = Grid_Num;
++          }
++
+ 	for (loop=0; loop<num_steps; loop++){
+ 
+ 	  ene = min_ene + dene*(double)loop;
+@@ -131,12 +205,7 @@
+     	         semi-local pseudo potentials
+ 	  ****************************************/
+ 
+-	  m = GI_VPS[L][0];
+-	  for (i=0; i<Grid_Num; i++){
+-	    Vsl[i] = VPS[0][so][m][i] + Vh_V[i] + Vxc_V[i];
+-	  }
+-
+-	  Hamming_O(0,L,ene,kappa,Mo,Lo,DMo,Vsl,Vsl,Reduce_Num_grid);
++	  Hamming_O(0,L,ene,kappa,Mo,Lo,DMo,Vsl_semi,Vsl_semi,Reduce_Num_grid);
+ 
+ 	  sign_Lo = sgn(Lo[i_r]); 
+ 	  logd1 = ((double)L + Mo[i_r]/(Lo[i_r]+sign_Lo*geta))/r_i;
+@@ -145,10 +214,7 @@
+ 	      fully separable pseudo potentials
+ 	  ****************************************/
+ 
+-	  /* screened Vlocal */
+-	  for (i=0; i<Grid_Num; i++){
+-	    Vsl[i] = Vlocal[i] + Vh_V[i] + Vxc_V[i];
+-	  }
++	  for (i=0; i<Grid_Num; i++) Vsl[i] = Vsl_loc[i];
+ 
+ 	  dif_c = 1.0e+5;
+ 	  sum_c = 0.0;
+@@ -167,15 +233,13 @@
+ 	    /* calc Uo, its initlal value is calculated by Lo generated
+                for the semi-local pseudopotential. */
+ 
+-	    for (i=0; i<Grid_Num; i++) Uo[i] = 0.0;
+ 	    for (i=0; i<i_r; i++){
+-	      r = MRV[i];
+-	      Uo[i] = pow(r,(double)L+1.0)*Lo[i];
++	      Uo[i] = r_pow[i]*Lo[i];
+ 	    }
+ 
+ 	    /* sum over projectors */
+ 
+-	    for (i=0; i<Grid_Num; i++) VNLp[i] = 0.0;
++	    for (i=0; i<max_nz; i++) VNLp[i] = 0.0;
+ 
+ 	    sum_p = sum_c;
+ 	    sum_c = 0.0; 
+@@ -183,13 +247,18 @@
+ 	    for (p=0; p<projector_num[L]; p++){
+ 
+ 	      /* <v|phi_i> */
+-	      tmp0 = phi0_phi1(VNL_W2[so][L][p],Uo,Vlocal_maxcut);
++	      tmp0 = 0.0;
++	      for (k=0; k<gl_n; k++){
++		int mk = gl_m[k];
++		double val = (mk >= 1) ? (gl_c[k][0]*Uo[mk-2] + gl_c[k][1]*Uo[mk-1] + gl_c[k][2]*Uo[mk] + gl_c[k][3]*Uo[mk+1])
++		                       : ((mk == -2) ? Int_RadF(gl_r[k], Uo) : 0.0);
++		tmp0 += gl_w_phi0[p][k]*val;
++	      }
+ 	      sum_c = sum_c + tmp0;
+ 
+ 	      /* |v>*c*<v|phi_i> */
+-	      for (i=0; i<Grid_Num; i++){
+-		r = MRV[i];
+-		VNLp[i] = VNLp[i] + VNL_W2[so][L][p][i]/r*proj_ene[0][so][L][p]*tmp0;
++	      for (i=0; i<=last_nz[p]; i++){
++		VNLp[i] = VNLp[i] + vnl_proj[p][i]*tmp0;
+ 	      }
+ 	    }
+ 
+@@ -254,6 +323,7 @@
+ 	  dif1 = dif1 + (logd2 - logd1)*(logd2 - logd1)*dene;
+ 
+ 	} /* for (loop=0; ... ) */
++        } /* precomputed Log_DeriF tables */
+ 
+ 	LogD_dif[so][L][0] = dif0; 
+ 	LogD_dif[so][L][1] = dif1;
+--- a/source/Hamming_O.c
++++ b/source/Hamming_O.c
+@@ -41,6 +41,18 @@
+                         double VNLp[ASIZE1]);
+ 
+ static double dVF(double R, double VPL[ASIZE1]);
++static inline double dVF_at(int cp, const double VPL[ASIZE1])
++{
++  if (cp <= 0) return dVF(MRV[0], (double*)VPL);
++  int m = cp;
++  double h1 = MRV[m-1] - MRV[m-2];
++  double h2 = MRV[m]   - MRV[m-1];
++  double h3 = (m == Grid_Num - 1) ? -(h1 + h2) : (MRV[m+1] - MRV[m]);
++  double f2 = VPL[m-1];
++  double f3 = VPL[m];
++  double f4 = (m == Grid_Num - 1) ? VPL[m-2] : VPL[m+1];
++  return ((f4-f3)*h2/h3 + (f3-f2)*h3/h2)/(h2+h3);
++}
+ 
+ void Hamming_O(int eq_type,
+                int NL, double ep, double kappa,
+@@ -255,12 +267,22 @@
+ 
+       /* evolve L, M, and DM */
+ 
+-      Lp = 32.0*Lo[i]-31.0*Lo[i-1] - dx*(16.0*Mo[i]+14.0*Mo[i-1]) + dx*dx*(4.0*DM[i]-2.0*DM[i-1]);
+-      Mp = -4.0*Mo[i]+5.0*Mo[i-1] + dx*(4.0*DM[i]+2.0*DM[i-1]);
+-      DMp = DMF_Func2(i+1,ep,NL,Mp,Lp,VPL,VNLp);
+-      Mo[i+1] = Mo[i] + dx/12.0*(8.0*DM[i]-DM[i-1]+5.0*DMp);
+-      Lo[i+1] = Lo[i] + dx/12.0*(8.0*Mo[i]-Mo[i-1]+5.0*Mo[i+1]);
+-      DM[i+1] = DMF_Func2(i+1,ep,NL,Mo[i+1],Lo[i+1],VPL,VNLp);
++      {
++        int cp = i + 1;
++        double tmp0 = 0.0000266241225967150;
++        double r = MRV[cp];
++        double dvp = ep - VPL[cp];
++        double MQ = 1.0 + tmp0*dvp;
++        double d3 = tmp0*r/MQ*dVF_at(cp, VPL);
++        double cm = -(2.0*(double)NL + 1.0 + d3);
++        double cl = 2.0*r*r*MQ*(-dvp) - d3*(double)NL;
++        Lp = 32.0*Lo[i]-31.0*Lo[i-1] - dx*(16.0*Mo[i]+14.0*Mo[i-1]) + dx*dx*(4.0*DM[i]-2.0*DM[i-1]);
++        Mp = -4.0*Mo[i]+5.0*Mo[i-1] + dx*(4.0*DM[i]+2.0*DM[i-1]);
++        DMp = cm*Mp + cl*Lp;
++        Mo[i+1] = Mo[i] + dx/12.0*(8.0*DM[i]-DM[i-1]+5.0*DMp);
++        Lo[i+1] = Lo[i] + dx/12.0*(8.0*Mo[i]-Mo[i-1]+5.0*Mo[i+1]);
++        DM[i+1] = cm*Mo[i+1] + cl*Lo[i+1];
++      }
+ 
+       /* count the number of nodes */
+ 
+@@ -301,12 +323,22 @@
+ 
+       /* evolve L, M, and DM */
+ 
+-      Lp = 32.0*Lo[i]-31.0*Lo[i-1] - dx*(16.0*Mo[i]+14.0*Mo[i-1]) + dx*dx*(4.0*DM[i]-2.0*DM[i-1]);
+-      Mp = -4.0*Mo[i]+5.0*Mo[i-1] + dx*(4.0*DM[i]+2.0*DM[i-1]);
+-      DMp = DMF_Func3(i+1,ep,NL,kappa,Mp,Lp,VPL,VNLp);
+-      Mo[i+1] = Mo[i] + dx/12.0*(8.0*DM[i]-DM[i-1]+5.0*DMp);
+-      Lo[i+1] = Lo[i] + dx/12.0*(8.0*Mo[i]-Mo[i-1]+5.0*Mo[i+1]);
+-      DM[i+1] = DMF_Func3(i+1,ep,NL,kappa,Mo[i+1],Lo[i+1],VPL,VNLp);
++      {
++        int cp = i + 1;
++        double tmp0 = 0.0000266241225967150;
++        double r = MRV[cp];
++        double dvp = ep - VPL[cp];
++        double MQ = 1.0 + tmp0*dvp;
++        double d3 = tmp0*r/MQ*dVF_at(cp, VPL);
++        double cm = -(2.0*(double)NL + 1.0 + d3);
++        double cl = 2.0*r*r*MQ*(-dvp) - d3*((double)NL + 1.0 + kappa);
++        Lp = 32.0*Lo[i]-31.0*Lo[i-1] - dx*(16.0*Mo[i]+14.0*Mo[i-1]) + dx*dx*(4.0*DM[i]-2.0*DM[i-1]);
++        Mp = -4.0*Mo[i]+5.0*Mo[i-1] + dx*(4.0*DM[i]+2.0*DM[i-1]);
++        DMp = cm*Mp + cl*Lp;
++        Mo[i+1] = Mo[i] + dx/12.0*(8.0*DM[i]-DM[i-1]+5.0*DMp);
++        Lo[i+1] = Lo[i] + dx/12.0*(8.0*Mo[i]-Mo[i-1]+5.0*Mo[i+1]);
++        DM[i+1] = cm*Mo[i+1] + cl*Lo[i+1];
++      }
+ 
+       /* count the number of nodes */
+ 
+--- a/source/Hamming_I.c
++++ b/source/Hamming_I.c
+@@ -32,6 +32,18 @@
+                         double VPL[ASIZE1], double VNLp[ASIZE1]);
+ 
+ static double dVF(double R, double VPL[ASIZE1]);
++static inline double dVF_at(int cp, const double VPL[ASIZE1])
++{
++  if (cp <= 0) return dVF(MRV[0], (double*)VPL);
++  int m = cp;
++  double h1 = MRV[m-1] - MRV[m-2];
++  double h2 = MRV[m]   - MRV[m-1];
++  double h3 = (m == Grid_Num - 1) ? -(h1 + h2) : (MRV[m+1] - MRV[m]);
++  double f2 = VPL[m-1];
++  double f3 = VPL[m];
++  double f4 = (m == Grid_Num - 1) ? VPL[m-2] : VPL[m+1];
++  return ((f4-f3)*h2/h3 + (f3-f2)*h3/h2)/(h2+h3);
++}
+ 
+ void Hamming_I(int eq_type, int NL, double ep, double kappa,
+                double Mi[ASIZE1],  double Li[ASIZE1], double DM[ASIZE1],
+@@ -205,12 +217,22 @@
+ 
+     for (i=(Grid_Num1-2); 2<=i; i--){
+ 
+-      Lp = 32.0*Li[i]-31.0*Li[i+1] + dx*(16.0*Mi[i]+14.0*Mi[i+1]) + dx*dx*(4.0*DM[i]-2.0*DM[i+1]);
+-      Mp = -4.0*Mi[i]+5.0*Mi[i+1] - dx*(4.0*DM[i]+2.0*DM[i+1]);
+-      DMp = DMF_Func2(i-1,ep,NL,Mp,Lp,VPL,VNLp);
+-      Mi[i-1] = Mi[i] - dx/12.0*(8.0*DM[i]-DM[i+1]+5.0*DMp);
+-      Li[i-1] = Li[i] - dx/12.0*(8.0*Mi[i]-Mi[i+1]+5.0*Mi[i-1]);
+-      DM[i-1] = DMF_Func2(i-1,ep,NL,Mi[i-1],Li[i-1],VPL,VNLp);
++      {
++        int cp = i - 1;
++        double tmp0 = 0.0000266241225967150;
++        double r = MRV[cp];
++        double dvp = ep - VPL[cp];
++        double MQ = 1.0 + tmp0*dvp;
++        double d3 = tmp0*r/MQ*dVF_at(cp, VPL);
++        double cm = -(2.0*(double)NL + 1.0 + d3);
++        double cl = 2.0*r*r*MQ*(-dvp) - d3*(double)NL;
++        Lp = 32.0*Li[i]-31.0*Li[i+1] + dx*(16.0*Mi[i]+14.0*Mi[i+1]) + dx*dx*(4.0*DM[i]-2.0*DM[i+1]);
++        Mp = -4.0*Mi[i]+5.0*Mi[i+1] - dx*(4.0*DM[i]+2.0*DM[i+1]);
++        DMp = cm*Mp + cl*Lp;
++        Mi[i-1] = Mi[i] - dx/12.0*(8.0*DM[i]-DM[i+1]+5.0*DMp);
++        Li[i-1] = Li[i] - dx/12.0*(8.0*Mi[i]-Mi[i+1]+5.0*Mi[i-1]);
++        DM[i-1] = cm*Mi[i-1] + cl*Li[i-1];
++      }
+ 
+       if (LimitE<fabs(Mi[i-1]) ||
+ 	  LimitE<fabs(Li[i-1]) ||
+@@ -240,12 +262,22 @@
+ 
+     for (i=(Grid_Num1-2); 2<=i; i--){
+ 
+-      Lp = 32.0*Li[i]-31.0*Li[i+1] + dx*(16.0*Mi[i]+14.0*Mi[i+1]) + dx*dx*(4.0*DM[i]-2.0*DM[i+1]);
+-      Mp = -4.0*Mi[i]+5.0*Mi[i+1] - dx*(4.0*DM[i]+2.0*DM[i+1]);
+-      DMp = DMF_Func3(i-1,ep,NL,kappa,Mp,Lp,VPL,VNLp);
+-      Mi[i-1] = Mi[i] - dx/12.0*(8.0*DM[i]-DM[i+1]+5.0*DMp);
+-      Li[i-1] = Li[i] - dx/12.0*(8.0*Mi[i]-Mi[i+1]+5.0*Mi[i-1]);
+-      DM[i-1] = DMF_Func3(i-1,ep,NL,kappa,Mi[i-1],Li[i-1],VPL,VNLp);
++      {
++        int cp = i - 1;
++        double tmp0 = 0.0000266241225967150;
++        double r = MRV[cp];
++        double dvp = ep - VPL[cp];
++        double MQ = 1.0 + tmp0*dvp;
++        double d3 = tmp0*r/MQ*dVF_at(cp, VPL);
++        double cm = -(2.0*(double)NL + 1.0 + d3);
++        double cl = 2.0*r*r*MQ*(-dvp) - d3*((double)NL + 1.0 + kappa);
++        Lp = 32.0*Li[i]-31.0*Li[i+1] + dx*(16.0*Mi[i]+14.0*Mi[i+1]) + dx*dx*(4.0*DM[i]-2.0*DM[i+1]);
++        Mp = -4.0*Mi[i]+5.0*Mi[i+1] - dx*(4.0*DM[i]+2.0*DM[i+1]);
++        DMp = cm*Mp + cl*Lp;
++        Mi[i-1] = Mi[i] - dx/12.0*(8.0*DM[i]-DM[i+1]+5.0*DMp);
++        Li[i-1] = Li[i] - dx/12.0*(8.0*Mi[i]-Mi[i+1]+5.0*Mi[i-1]);
++        DM[i-1] = cm*Mi[i-1] + cl*Li[i-1];
++      }
+ 
+       if (LimitE<fabs(Mi[i-1]) ||
+ 	  LimitE<fabs(Li[i-1]) ||
+--- a/source/All_Electron.c
++++ b/source/All_Electron.c
+@@ -598,7 +598,7 @@
+       }
+       else{
+         printf("Mixing_switch=%i is not available\n",Mixing_switch);  
+-        exit(0);
++        exit(EXIT_FAILURE);
+       }
+ 
+       /* Check the total number of electrons */
+@@ -612,7 +612,7 @@
+                Check_Sum);
+         printf("Please use a larger value for grid.num\n");
+         printf("Please check both grid.xmin and grid.xmax\n\n");
+-        exit(0);
++        exit(EXIT_FAILURE);
+       }
+ 
+       /* Converge ? */
+--- a/source/Init_VPS.c
++++ b/source/Init_VPS.c
+@@ -38,7 +38,7 @@
+ 
+   if (ASIZE2<(ASIZE14+1)){
+     printf("ASIZE2 should be larger than (ASIZE14+1).\n");
+-    exit(0);    
++    exit(EXIT_FAILURE);    
+   }
+ 
+   for (i=0; i<Number_VPS; i++){
+@@ -151,7 +151,7 @@
+ 	printf("In VPS, you specified multiple states for the same L-component.\n");
+ 	printf("In BHS-type, the multiple states are not supported.\n");
+ 	printf("Please use TM-type for the generation of VPS.\n");
+-	exit(0);
++	exit(EXIT_FAILURE);
+       }
+     }
+ 
+--- a/source/TM.c
++++ b/source/TM.c
+@@ -72,7 +72,7 @@
+     i = Restart_load(state_num);
+     if (i==0){
+       printf("Could not find a file which stores informations of AE calculation.\n");
+-      exit(0);
++      exit(EXIT_FAILURE);
+     }  
+   }
+ 

@@ -1,0 +1,51 @@
+--- a/src/pseudo/optsolve.F
++++ b/src/pseudo/optsolve.F
+@@ -106,7 +106,8 @@
+         call fnset(numfn,numgr,pttbl,iptb,indm,xguess,7,1,icntyp,confun)
+         write(7,*) 'Using Bessel file'
+         goto 912
+- 911    stop'Bessel file broken!'
++ 911    write(0,*) 'Bessel file broken!'
++        stop 1
+       endif
+ 
+       if (meth.eq.0) then
+@@ -170,7 +171,7 @@
+       enddo
+       if (inode.gt.0) then
+         write (7,*) 'Ang momemtum',ll,' has a node at r=',r(inode)
+-        stop
++        stop 1
+       endif
+ 
+       tch = float(ll+ll+2)
+--- a/src/atom/dfsolve.F
++++ b/src/atom/dfsolve.F
+@@ -251,12 +251,14 @@
+  451  continue
+ 
+       if (nter.le.netir) goto 101
+-      stop "out of its"
++      write(0,*) 'out of its'
++      stop 1
+       
+  999  continue
+       if (numerr.eq.0) then         
+          if (jfail.ne.0) then
+-            stop 'lower component not matched'
++            write(0,*) 'lower component not matched'
++            stop 1
+          endif
+          
+       endif
+--- a/src/atom/excorr.F
++++ b/src/atom/excorr.F
+@@ -60,7 +60,7 @@
+       if ((ixc.gt.7)) then
+          write(7,*) 'ixc out of range - stop'
+          write(6,*) 'ixc out of range - stop'
+-         stop
++         stop 1
+       endif
+ 
+       iset=0

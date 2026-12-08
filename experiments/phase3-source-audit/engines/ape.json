@@ -1,0 +1,274 @@
+{
+  "engine": "ape",
+  "defect_err_exit": {
+    "stock": {
+      "fatal_rc": 0,
+      "fatal_err": [
+        "",
+        "",
+        "Fatal Error (description follows)",
+        "  EigenSolverTolerance must be positive."
+      ],
+      "neg_de_rc": 0,
+      "neg_de_err": []
+    },
+    "patched": {
+      "fatal_rc": 1,
+      "fatal_err": [
+        "",
+        "",
+        "Fatal Error (description follows)",
+        "  EigenSolverTolerance must be positive."
+      ],
+      "neg_de_rc": 0,
+      "neg_de_err": []
+    }
+  },
+  "si_2x2": {
+    "stock__stock_deck": {
+      "rc": 1,
+      "wall_s": 2.7184,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "f69c9fd6f15eab2c",
+      "stdout_tail": [
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/logs/.",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.3359,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+      "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+      "deck_sha256_short": "c6223aedfb39a836",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 1,
+      "wall_s": 2.736,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "f69c9fd6f15eab2c",
+      "stdout_tail": [
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/logs/.",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.348,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+      "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+      "deck_sha256_short": "c6223aedfb39a836",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o2__stock_deck": {
+      "rc": 1,
+      "wall_s": 2.706,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "f69c9fd6f15eab2c",
+      "stdout_tail": [
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/logs/.",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o2__tuned_deck": {
+      "rc": 0,
+      "wall_s": 3.4116,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+      "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+      "deck_sha256_short": "c6223aedfb39a836",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tol_1e10": {
+      "rc": 1,
+      "wall_s": 3.1032,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "afe5daea03f50b83",
+      "stdout_tail": [
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/logs/.",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/PROVENANCE.txt"
+      ]
+    }
+  },
+  "timing_o3_vs_o2": {
+    "repeats": 3,
+    "a_times_s": [
+      2.7632,
+      2.7515,
+      2.779
+    ],
+    "b_times_s": [
+      2.7227,
+      2.773,
+      2.741
+    ],
+    "a_median_s": 2.7632,
+    "b_median_s": 2.741,
+    "speedup_a_over_b": 1.008
+  },
+  "si_qe_downstream": {
+    "patched__tuned_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 77.5405,
+      "drift": 214.49375207948125,
+      "cost_s": 8.823,
+      "failure_reason": "convergence drift exceeded tolerance"
+    }
+  },
+  "c_control": {
+    "stock": {
+      "rc": 0,
+      "wall_s": 2.4664,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/pseudos/C.pbe-ape.UPF",
+      "artifact_sha256": "621fd7342861846de032a4432725a8c0991efac5a242968f0bc435f8ded47612",
+      "deck_sha256_short": "cde24d377ee0d226",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/PROVENANCE.txt"
+      ]
+    },
+    "patched": {
+      "rc": 0,
+      "wall_s": 2.52,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/pseudos/C.pbe-ape.UPF",
+      "artifact_sha256": "621fd7342861846de032a4432725a8c0991efac5a242968f0bc435f8ded47612",
+      "deck_sha256_short": "cde24d377ee0d226",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/PROVENANCE.txt"
+      ]
+    }
+  },
+  "decision": "ADOPTED (0001; retain -O3 default)"
+}

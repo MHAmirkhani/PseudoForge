@@ -1,0 +1,275 @@
+{
+  "engine": "fhi98pp",
+  "defect_err_exit": {
+    "stock": {
+      "rc": 0,
+      "combined_tail": [
+        "  ... 1st derivative test 1 =            1.00000",
+        "  ... 2nd derivative test 1 =            1.00000",
+        "",
+        " fhipp - all-electron atom done"
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "combined_tail": [
+        "  ... 1st derivative test 1 =            1.00000",
+        "  ... 2nd derivative test 1 =            1.00000",
+        "",
+        " fhipp - all-electron atom done"
+      ]
+    }
+  },
+  "si_2x2": {
+    "stock__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.3417,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/pseudos/Si.cpi",
+      "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+      "deck_sha256_short": "7bcf59b16f67e6df",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.4331,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/pseudos/Si.cpi",
+      "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+      "deck_sha256_short": "7e399b2ec262ec31",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.3921,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/pseudos/Si.cpi",
+      "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+      "deck_sha256_short": "7bcf59b16f67e6df",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.4551,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/pseudos/Si.cpi",
+      "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+      "deck_sha256_short": "7e399b2ec262ec31",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.4025,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/pseudos/Si.cpi",
+      "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+      "deck_sha256_short": "7bcf59b16f67e6df",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.4461,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/pseudos/Si.cpi",
+      "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+      "deck_sha256_short": "7e399b2ec262ec31",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "timing_o2_vs_o3": {
+    "repeats": 3,
+    "a_times_s": [
+      1.4058,
+      1.4012,
+      1.3814
+    ],
+    "b_times_s": [
+      1.3708,
+      1.422,
+      1.4002
+    ],
+    "a_median_s": 1.4012,
+    "b_median_s": 1.4002,
+    "speedup_a_over_b": 1.001
+  },
+  "cpi_max_diff_o2_vs_o3": 0.0,
+  "al_control": {
+    "stock": {
+      "rc": 0,
+      "wall_s": 1.3763,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/pseudos/Al.cpi",
+      "artifact_sha256": "92b633af41a212e10a0039659f46fa3dee644bd4ce2f5baa24302b85b44b904e",
+      "deck_sha256_short": "a85d44141a5d160c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/PROVENANCE.txt"
+      ]
+    },
+    "patched": {
+      "rc": 0,
+      "wall_s": 1.3647,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/pseudos/Al.cpi",
+      "artifact_sha256": "92b633af41a212e10a0039659f46fa3dee644bd4ce2f5baa24302b85b44b904e",
+      "deck_sha256_short": "a85d44141a5d160c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/PROVENANCE.txt"
+      ]
+    }
+  },
+  "si_abinit_downstream": {
+    "stock__stock_deck": {
+      "consumer": "abinit",
+      "format": "cpi",
+      "passes": false,
+      "err_meV_atom": 2.0963,
+      "drift": 113.51610731725657,
+      "cost_s": 7.689,
+      "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "abinit",
+      "format": "cpi",
+      "passes": false,
+      "err_meV_atom": 2.0963,
+      "drift": 113.51610731725657,
+      "cost_s": 7.564,
+      "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+    },
+    "patched__tuned_deck": {
+      "consumer": "abinit",
+      "format": "cpi",
+      "passes": false,
+      "err_meV_atom": 2.1647,
+      "drift": 113.4034521785445,
+      "cost_s": 7.476,
+      "failure_reason": "ABINIT convergence drift 567.0173 exceeded tolerance"
+    },
+    "patched_o3__stock_deck": {
+      "consumer": "abinit",
+      "format": "cpi",
+      "passes": false,
+      "err_meV_atom": 2.0963,
+      "drift": 113.51610731725657,
+      "cost_s": 7.456,
+      "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+    }
+  },
+  "decision": "ADOPTED (0001; retain -O2 or -O3 parity)"
+}

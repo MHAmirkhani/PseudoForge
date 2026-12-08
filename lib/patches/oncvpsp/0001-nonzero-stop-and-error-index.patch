@@ -1,0 +1,147 @@
+--- a/src/oncvpsp.F90
++++ b/src/oncvpsp.F90
+@@ -202,7 +202,7 @@
+ 
+  if(ios /= 0) then
+     write(6,'(a)') 'oncvpsp: ERROR reading input file'
+-    stop
++    stop 1
+  end if
+ 
+  nvcnf(1)=nv
+@@ -359,7 +359,7 @@
+  write(6,'(a,i6)') '  iterations',it
+  if(it .ge. 100) then
+   write(6,'(a)') 'oncvpsp: ERROR all-electron reference atom not converged'
+-  stop
++  stop 1
+  end if
+  write(6,'(a,1p,d18.8)') '  all-electron total energy (Ha)',etot
+ 
+@@ -411,8 +411,8 @@
+ &                      rr,vfull,uu,up,zz,mmax,mch,srel)
+          if(ierr /= 0) then
+            write(6,'(/a,3i4)') 'oncvpsp-387: lschfb convergence ERROR n,l,iter=', &
+-&           na(ii),la(ii),it
+-           stop
++&           na(kk),la(kk),it
++           stop 1
+          end if
+          epa(iprj,l1)=ea(kk)
+          npa(iprj,l1)=na(kk)
+@@ -431,10 +431,10 @@
+      do kk=1,nproj(l1)-iprj
+        iprj=iprj+1
+        if(iprj>1 .and. debl(l1)<=0.0d0) then
+-         write(6,'(a,f8.3,a/a)') 'oncvpsp: ERROR debl =',debl, 'for l=', &
++         write(6,'(a,f8.3,a,i2/a/a)') 'oncvpsp: ERROR debl =',debl(l1),' for l=',ll, &
+ &              ' ERROR not allowed with 2 or more scattering states', &
+ &              'program will stop'
+-         stop
++         stop 1
+        end if
+        if(iprj>1) then
+          epa(iprj,l1)=epa(iprj-1,l1)+debl(l1)
+@@ -505,8 +505,8 @@
+ &                rr,vfull,uu,up,zz,mmax,mch,srel)
+    if(ierr /= 0) then
+      write(6,'(/a,3i4)') 'oncvpsp-461: lschfb convergence ERROR n,l,iter=', &
+-&     na(ii),la(ii),it
+-     stop
++&     na(nc+kk),la(nc+kk),it
++     stop 1
+    end if
+ 
+    rhoae(:,kk)=(uu(:)/rr(:))**2
+@@ -523,7 +523,7 @@
+    if(ierr/=0) then
+      write(6,'(a,3i4)') 'oncvpsp: lschvkbb ERROR',ll+nodes(l1)+1,ll,ierr
+      flush(6)
+-     stop
++     stop 1
+    end if
+ 
+ ! save valence pseudo wave functions for upfout
+--- a/src/optimize.f90
++++ b/src/optimize.f90
+@@ -87,7 +87,7 @@
+  call dsyev( 'V', 'U', nnull, wmat, nnull, wev, work, 5*nnull, info )
+  if(info .ne. 0) then
+   write(6,'(a,i4)') 'optimize: residual-energy eigenvalue ERROR, info=',info
+-  stop
++  stop 1
+  end if
+ 
+ !convert <ps0| E_resid |psnull> vector from the null-space representation
+@@ -149,7 +149,7 @@
+  rtsgn=-sign(1.0d0, eresiddot_ev(1))
+  if(ps0norm>uunorm) then
+    write(6,'(/a)') 'optimize: ERROR ps0norm > uunorm, code will stop'
+-   stop
++   stop 1
+  end if
+  yy=sqrt((uunorm-ps0norm))
+ 
+@@ -183,7 +183,7 @@
+ 
+  if(converged .eqv. .false.) then
+   write(6,'(/a)') 'optimize: ERROR interval-halving search not converged'
+-  stop
++  stop 1
+  end if
+ 
+  emin=eresid0(1)
+--- a/src/upfout.f90
++++ b/src/upfout.f90
+@@ -321,9 +321,9 @@
+ &        'functional="WC"'
+ 
+    else
+-     write(6,'(t8,a)') &
++     write(6,'(t8,a,i0,a)') &
+ &        'upfout: ERROR iexc = ',iexc,' is presently unsupported for UPF output'
+-     stop
++     stop 1
+    end if
+ 
+    write(6,'(t8,a,f8.2,a)') &
+--- a/src/run_ghosts.f90
++++ b/src/run_ghosts.f90
+@@ -142,7 +142,7 @@
+          write(6,'(a,3i4,3f12.6)')  &
+ &              'run_ghosts 143: lschpsbar ERROR ierr,nn,ll,ee,emin,emax', &
+ &              ierr,nn,ll,ee,emin,emax
+-         stop
++         stop 1
+          end if
+        nbas=jj-1
+        exit
+@@ -180,7 +180,7 @@
+      if(info .ne. 0) then
+       write(6,'(a,i4)') 'run_ghosts: hamiltonian matrix eigenvalue ERROR, &
+ &          info=',info
+-      stop
++      stop 1
+      end if
+ !treat valence states for this l
+      nn=ll
+--- a/src/modcore.f90
++++ b/src/modcore.f90
+@@ -90,7 +90,7 @@
+  if(ircc .eq. 0) then
+    write(6,'(/a)') 'rhomod: ERROR ircc (core-valence charge crossover) &
+ &        not found'
+-   stop
++   stop 1
+  end if
+ 
+ !set limit for d2Exc calculation to radius beyond which rhomod=rhoc
+@@ -201,7 +201,7 @@
+ &      'modcore:ERROR stop - singular polym matrix',kk
+      if(kk<0) write(6,'(a,i4)') &
+ &      'modcore:ERROR stop - dgesv input error',kk
+-     stop
++     stop 1
+    end if
+ 
+ ! find maximum derivative

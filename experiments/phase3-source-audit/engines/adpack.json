@@ -1,0 +1,342 @@
+{
+  "engine": "adpack",
+  "upstream_strict_c99_build_failed": true,
+  "defect_no_nt": {
+    "host_oct28": {
+      "rc": 0,
+      "wall_s": 23.008,
+      "wrote_vps": true,
+      "msg": [
+        "The number of threads in each node for OpenMP parallelization is 1.",
+        "",
+        ""
+      ]
+    },
+    "stock_compat": {
+      "rc": 0,
+      "wall_s": 22.627,
+      "wrote_vps": true,
+      "msg": [
+        "The number of threads in each node for OpenMP parallelization is 1.",
+        "",
+        ""
+      ]
+    },
+    "patched": {
+      "rc": 0,
+      "wall_s": 5.516,
+      "wrote_vps": true,
+      "msg": [
+        "The number of threads in each node for OpenMP parallelization is 1.",
+        "",
+        ""
+      ]
+    }
+  },
+  "defect_err_exit": {
+    "stock_compat": {
+      "rc": 0,
+      "msg_tail": [
+        "**** Error message in the inputfile ****",
+        "Invalid values are specified in your inputfile.",
+        "Therefore, the execution is terminated.",
+        "Please check your input file."
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "msg_tail": [
+        "**** Error message in the inputfile ****",
+        "Invalid values are specified in your inputfile.",
+        "Therefore, the execution is terminated.",
+        "Please check your input file."
+      ]
+    }
+  },
+  "be_timing_pre0003_vs_0003": {
+    "repeats": 3,
+    "a_times_s": [
+      22.679,
+      22.4986,
+      22.8962
+    ],
+    "b_times_s": [
+      5.5167,
+      5.4243,
+      5.674
+    ],
+    "a_median_s": 22.679,
+    "b_median_s": 5.5167,
+    "speedup_a_over_b": 4.111
+  },
+  "be_vps_max_abs_diff": 1.0299999075868982e-08,
+  "be_pao_max_abs_diff": 7.197992202279124e-12,
+  "be_2x2": {
+    "stock_compat__stock_deck": {
+      "rc": 0,
+      "wall_s": 23.8454,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/pseudos/Be.rel-pz-adpack.vps",
+      "artifact_sha256": "2047277535f3ce0147799f9ee5e27a3c4a7ebf798e5eeeb5171263fbdbfb65db",
+      "deck_sha256_short": "f6ab7b5270fd4ff0",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock_compat__tuned_deck": {
+      "rc": 0,
+      "wall_s": 23.38,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/pseudos/Be.rel-pz-adpack-rc0p90.vps",
+      "artifact_sha256": "c08be6e915e7844080508755bd965b582130729834118de4187ca20d72e2ec4f",
+      "deck_sha256_short": "f81a7757a3364676",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack-rc0p90.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 6.6864,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/pseudos/Be.rel-pz-adpack.vps",
+      "artifact_sha256": "a2255c43dafb2e1c3950c7bbdefbe64ec20da06121b98a0142ebc02da5e5a127",
+      "deck_sha256_short": "f6ab7b5270fd4ff0",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 6.4564,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/pseudos/Be.rel-pz-adpack-rc0p90.vps",
+      "artifact_sha256": "a19620613cd1fed4ba337f870ed9179189c9ee5bb755977c359ec831badad7f1",
+      "deck_sha256_short": "f81a7757a3364676",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack-rc0p90.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "be_pao_parity": {
+    "stock_compat": {
+      "rc": 0,
+      "wall_s": 80.7151,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/pseudos/Be.rel-pz-adpack.vps",
+      "artifact_sha256": "2047277535f3ce0147799f9ee5e27a3c4a7ebf798e5eeeb5171263fbdbfb65db",
+      "deck_sha256_short": "f6ab7b5270fd4ff0",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/PROVENANCE.txt"
+      ]
+    },
+    "patched": {
+      "rc": 0,
+      "wall_s": 37.275,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/pseudos/Be.rel-pz-adpack.vps",
+      "artifact_sha256": "a2255c43dafb2e1c3950c7bbdefbe64ec20da06121b98a0142ebc02da5e5a127",
+      "deck_sha256_short": "f6ab7b5270fd4ff0",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/PROVENANCE.txt"
+      ]
+    }
+  },
+  "ge_2x2": {
+    "stock_compat__stock_deck": {
+      "rc": 0,
+      "wall_s": 127.2487,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/pseudos/Ge.rel-pz-adpack.vps",
+      "artifact_sha256": "1ece12987e7ea42f8931dbf944de35a50af52e268963183474c867cf67e7b535",
+      "deck_sha256_short": "51a5e6897ccd27f7",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Ge   Ge.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock_compat__tuned_deck": {
+      "rc": 0,
+      "wall_s": 200.2179,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/pseudos/Ge.rel-pz-adpack-rc0p92.vps",
+      "artifact_sha256": "5d2ddd7dbcf7c0f7b780cdf2380c1bd7c0a5e565a2bdc9c960224608bd77fea6",
+      "deck_sha256_short": "28c8c8c28b6ac13c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Ge   Ge.rel-pz-adpack-rc0p92.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 46.523,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/pseudos/Ge.rel-pz-adpack.vps",
+      "artifact_sha256": "fa50b235a5ab8116fff5c048ad322f530d636f79b41bdb1c4777246bf32d9689",
+      "deck_sha256_short": "51a5e6897ccd27f7",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Ge   Ge.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 99.5881,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/pseudos/Ge.rel-pz-adpack-rc0p92.vps",
+      "artifact_sha256": "be05fd6a9874f623a6cf13cc8f0195f6f49abfd16b1bf22a6ac4d9e53674f1e7",
+      "deck_sha256_short": "28c8c8c28b6ac13c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Ge   Ge.rel-pz-adpack-rc0p92.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "ge_vps_max_abs_diff_stock_vs_patched": 0.007068284205161035,
+  "ge_openmx_downstream": {
+    "stock_compat__stock_deck": {
+      "resolved": true,
+      "c94_deltaE_meV_atom": null,
+      "drift": 0.0016955371997084967,
+      "cost_s": 160.107
+    },
+    "patched__stock_deck": {
+      "resolved": true,
+      "c94_deltaE_meV_atom": null,
+      "drift": 0.0016955371997084967,
+      "cost_s": 163.552
+    },
+    "patched__tuned_deck": {
+      "resolved": true,
+      "c94_deltaE_meV_atom": null,
+      "drift": 0.00178252719997829,
+      "cost_s": 158.33
+    }
+  },
+  "decision": "ADOPTED (0001+0002+0003)"
+}

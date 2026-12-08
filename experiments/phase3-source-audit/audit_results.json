@@ -1,0 +1,2613 @@
+{
+  "schema_version": 1,
+  "si_elk_diamond_c94_ry_2atom": 0.0033112599999185477,
+  "engines": {
+    "adpack": {
+      "engine": "adpack",
+      "upstream_strict_c99_build_failed": true,
+      "defect_no_nt": {
+        "host_oct28": {
+          "rc": 0,
+          "wall_s": 23.008,
+          "wrote_vps": true,
+          "msg": [
+            "The number of threads in each node for OpenMP parallelization is 1.",
+            "",
+            ""
+          ]
+        },
+        "stock_compat": {
+          "rc": 0,
+          "wall_s": 22.627,
+          "wrote_vps": true,
+          "msg": [
+            "The number of threads in each node for OpenMP parallelization is 1.",
+            "",
+            ""
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 5.516,
+          "wrote_vps": true,
+          "msg": [
+            "The number of threads in each node for OpenMP parallelization is 1.",
+            "",
+            ""
+          ]
+        }
+      },
+      "defect_err_exit": {
+        "stock_compat": {
+          "rc": 0,
+          "msg_tail": [
+            "**** Error message in the inputfile ****",
+            "Invalid values are specified in your inputfile.",
+            "Therefore, the execution is terminated.",
+            "Please check your input file."
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "msg_tail": [
+            "**** Error message in the inputfile ****",
+            "Invalid values are specified in your inputfile.",
+            "Therefore, the execution is terminated.",
+            "Please check your input file."
+          ]
+        }
+      },
+      "be_timing_pre0003_vs_0003": {
+        "repeats": 3,
+        "a_times_s": [
+          22.679,
+          22.4986,
+          22.8962
+        ],
+        "b_times_s": [
+          5.5167,
+          5.4243,
+          5.674
+        ],
+        "a_median_s": 22.679,
+        "b_median_s": 5.5167,
+        "speedup_a_over_b": 4.111
+      },
+      "be_vps_max_abs_diff": 1.0299999075868982e-08,
+      "be_pao_max_abs_diff": 7.197992202279124e-12,
+      "be_2x2": {
+        "stock_compat__stock_deck": {
+          "rc": 0,
+          "wall_s": 23.8454,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/pseudos/Be.rel-pz-adpack.vps",
+          "artifact_sha256": "2047277535f3ce0147799f9ee5e27a3c4a7ebf798e5eeeb5171263fbdbfb65db",
+          "deck_sha256_short": "f6ab7b5270fd4ff0",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock_compat__tuned_deck": {
+          "rc": 0,
+          "wall_s": 23.38,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/pseudos/Be.rel-pz-adpack-rc0p90.vps",
+          "artifact_sha256": "c08be6e915e7844080508755bd965b582130729834118de4187ca20d72e2ec4f",
+          "deck_sha256_short": "f81a7757a3364676",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack-rc0p90.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_stock_compat__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 6.6864,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/pseudos/Be.rel-pz-adpack.vps",
+          "artifact_sha256": "a2255c43dafb2e1c3950c7bbdefbe64ec20da06121b98a0142ebc02da5e5a127",
+          "deck_sha256_short": "f6ab7b5270fd4ff0",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 6.4564,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/pseudos/Be.rel-pz-adpack-rc0p90.vps",
+          "artifact_sha256": "a19620613cd1fed4ba337f870ed9179189c9ee5bb755977c359ec831badad7f1",
+          "deck_sha256_short": "f81a7757a3364676",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack-rc0p90.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "be_pao_parity": {
+        "stock_compat": {
+          "rc": 0,
+          "wall_s": 80.7151,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/pseudos/Be.rel-pz-adpack.vps",
+          "artifact_sha256": "2047277535f3ce0147799f9ee5e27a3c4a7ebf798e5eeeb5171263fbdbfb65db",
+          "deck_sha256_short": "f6ab7b5270fd4ff0",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_stock_compat/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 37.275,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/pseudos/Be.rel-pz-adpack.vps",
+          "artifact_sha256": "a2255c43dafb2e1c3950c7bbdefbe64ec20da06121b98a0142ebc02da5e5a127",
+          "deck_sha256_short": "f6ab7b5270fd4ff0",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Be   Be.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/be_pao_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "ge_2x2": {
+        "stock_compat__stock_deck": {
+          "rc": 0,
+          "wall_s": 127.2487,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/pseudos/Ge.rel-pz-adpack.vps",
+          "artifact_sha256": "1ece12987e7ea42f8931dbf944de35a50af52e268963183474c867cf67e7b535",
+          "deck_sha256_short": "51a5e6897ccd27f7",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Ge   Ge.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock_compat__tuned_deck": {
+          "rc": 0,
+          "wall_s": 200.2179,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/pseudos/Ge.rel-pz-adpack-rc0p92.vps",
+          "artifact_sha256": "5d2ddd7dbcf7c0f7b780cdf2380c1bd7c0a5e565a2bdc9c960224608bd77fea6",
+          "deck_sha256_short": "28c8c8c28b6ac13c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Ge   Ge.rel-pz-adpack-rc0p92.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_stock_compat__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 46.523,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/pseudos/Ge.rel-pz-adpack.vps",
+          "artifact_sha256": "fa50b235a5ab8116fff5c048ad322f530d636f79b41bdb1c4777246bf32d9689",
+          "deck_sha256_short": "51a5e6897ccd27f7",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Ge   Ge.rel-pz-adpack.vps               ok-warn   library     -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 99.5881,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/pseudos/Ge.rel-pz-adpack-rc0p92.vps",
+          "artifact_sha256": "be05fd6a9874f623a6cf13cc8f0195f6f49abfd16b1bf22a6ac4d9e53674f1e7",
+          "deck_sha256_short": "28c8c8c28b6ac13c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Ge   Ge.rel-pz-adpack-rc0p92.vps        ok-warn   PSEUDOFORGE -          -            ADPACK writes OpenMX .vps/.pao, not UPF. Quantum ESPRESSO ca",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/adpack/ge_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "ge_vps_max_abs_diff_stock_vs_patched": 0.007068284205161035,
+      "ge_openmx_downstream": {
+        "stock_compat__stock_deck": {
+          "resolved": true,
+          "c94_deltaE_meV_atom": null,
+          "drift": 0.0016955371997084967,
+          "cost_s": 160.107
+        },
+        "patched__stock_deck": {
+          "resolved": true,
+          "c94_deltaE_meV_atom": null,
+          "drift": 0.0016955371997084967,
+          "cost_s": 163.552
+        },
+        "patched__tuned_deck": {
+          "resolved": true,
+          "c94_deltaE_meV_atom": null,
+          "drift": 0.00178252719997829,
+          "cost_s": 158.33
+        }
+      },
+      "decision": "ADOPTED (0001+0002+0003)"
+    },
+    "gth": {
+      "engine": "gth",
+      "warnings_stock_vs_patched": [
+        22,
+        10
+      ],
+      "seed_support": {
+        "stock": {
+          "rc": 2,
+          "supported": false
+        },
+        "patched": {
+          "rc": 0,
+          "supported": true
+        },
+        "patched_o3": {
+          "rc": 0,
+          "supported": true
+        }
+      },
+      "defect_err_exit": {
+        "stock": {
+          "rc": 0,
+          "out_tail": [
+            " No fitting.",
+            " ***        Reading data from atom.ae      *** ",
+            " error during reading atom.ae"
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "out_tail": [
+            " ***        Reading data from atom.ae      *** ",
+            " error during reading atom.ae",
+            "STOP 1"
+          ]
+        }
+      },
+      "atom_ae_max_diff_nocpp_vs_cpp": 2.016926373471506e-05,
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 23.5036,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/pseudos/Si.pbe-gth.gth",
+          "artifact_sha256": "431a152689b4a725079f87cd3d8dc0be0848d657abd55fc07202fa4304ad3818",
+          "deck_sha256_short": "7b0735e80507e08f",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 31.191,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+          "artifact_sha256": "4b524a47095ce551ccd89079546f6fb096c19da6b388b3f7ada3f3db0878b2c2",
+          "deck_sha256_short": "ada57cc417b3e18d",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 22.3504,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/pseudos/Si.pbe-gth.gth",
+          "artifact_sha256": "853e2f2db28be727baa88e1629026fdc8f575b501adbdcf5109d971b048dcde4",
+          "deck_sha256_short": "7b0735e80507e08f",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 36.6759,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+          "artifact_sha256": "096ea228cf942e1d3379f01ad2f736499a256839eaafe5669f12d645b3a580e1",
+          "deck_sha256_short": "ada57cc417b3e18d",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__stock_deck": {
+          "rc": 0,
+          "wall_s": 22.1763,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/pseudos/Si.pbe-gth.gth",
+          "artifact_sha256": "853e2f2db28be727baa88e1629026fdc8f575b501adbdcf5109d971b048dcde4",
+          "deck_sha256_short": "7b0735e80507e08f",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__tuned_deck": {
+          "rc": 0,
+          "wall_s": 36.6048,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+          "artifact_sha256": "096ea228cf942e1d3379f01ad2f736499a256839eaafe5669f12d645b3a580e1",
+          "deck_sha256_short": "ada57cc417b3e18d",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "timing_o2_vs_o3": {
+        "repeats": 3,
+        "a_times_s": [
+          18.0943,
+          17.9504,
+          18.0061
+        ],
+        "b_times_s": [
+          17.8962,
+          17.8568,
+          18.0693
+        ],
+        "a_median_s": 18.0061,
+        "b_median_s": 17.8962,
+        "speedup_a_over_b": 1.006
+      },
+      "si_abinit_downstream": {
+        "stock__stock_deck": {
+          "consumer": "abinit",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 3.7148,
+          "drift": 125.67578737582288,
+          "cost_s": 7.481,
+          "failure_reason": "ABINIT convergence drift 628.3789 exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "abinit",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 3.6773,
+          "drift": 125.57864272855434,
+          "cost_s": 7.448,
+          "failure_reason": "ABINIT convergence drift 627.8932 exceeded tolerance"
+        },
+        "stock__tuned_deck": {
+          "consumer": "abinit",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 3.6175,
+          "drift": 125.50299507336508,
+          "cost_s": 7.436,
+          "failure_reason": "ABINIT convergence drift 627.5150 exceeded tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "abinit",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 3.6685,
+          "drift": 125.63469818402541,
+          "cost_s": 7.451,
+          "failure_reason": "ABINIT convergence drift 628.1735 exceeded tolerance"
+        },
+        "patched_o3__stock_deck": {
+          "consumer": "abinit",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 3.6773,
+          "drift": 125.57864272855434,
+          "cost_s": 7.396,
+          "failure_reason": "ABINIT convergence drift 627.8932 exceeded tolerance"
+        }
+      },
+      "si_cp2k_5x5x5_downstream": {
+        "stock__stock_deck": {
+          "consumer": "cp2k",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 0.335,
+          "drift": 0.00738558750429129,
+          "cost_s": 83.935,
+          "failure_reason": "CP2K error 67.0061 exceeded reference tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "cp2k",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 0.3034,
+          "drift": 0.007214544145613403,
+          "cost_s": 90.09,
+          "failure_reason": "CP2K error 60.6741 exceeded reference tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "cp2k",
+          "format": "gth",
+          "passes": false,
+          "err_meV_atom": 0.296,
+          "drift": 0.007183221684033583,
+          "cost_s": 83.93,
+          "failure_reason": "CP2K error 59.1993 exceeded reference tolerance"
+        }
+      },
+      "c_control": {
+        "stock": {
+          "rc": 1,
+          "wall_s": 1.4596,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "01cf885f149aec47",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   C    invalid prepared GTH inputs",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "wall_s": 1.4539,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "01cf885f149aec47",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   C    invalid prepared GTH inputs",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "decision": "ADOPTED (-cpp + 0001 + 0002; test -O3 effect on fitness)"
+    },
+    "uspp": {
+      "engine": "uspp",
+      "defect_bounds_error_exit": {
+        "stock": {
+          "rc": 1,
+          "ae_rc": 0,
+          "found_illegal": false,
+          "tail": [
+            " besrmax = 10.00    besemin = 30.00    besemax = 50.00    besde=  5.00",
+            " keyps =    3   ifpcor =    1   rinner = 999.00000   rpcor = 999.00000",
+            " ***error in subroutine readin",
+            " rinner =   999.00000000000000       but rlogd =   2.0000000000000000     "
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "ae_rc": 0,
+          "found_illegal": false,
+          "tail": [
+            " besrmax = 10.00    besemin = 30.00    besemax = 50.00    besde=  5.00",
+            " keyps =    3   ifpcor =    1   rinner = 999.00000   rpcor = 999.00000",
+            " ***error in subroutine readin",
+            " rinner =   999.00000000000000       but rlogd =   2.0000000000000000     "
+          ]
+        }
+      },
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 2.6751,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/pseudos/Si.pbe-uspp.UPF",
+          "artifact_sha256": "4a4a05e161bb791a938a0ddc0f2f5e5a5c8035085786e7e29f974dc98d190382",
+          "deck_sha256_short": "418c332742a0d844",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp.UPF                    ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 2.733,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/pseudos/Si.pbe-uspp-rc0p90.UPF",
+          "artifact_sha256": "9ada8c6b255a6a850777ff650f54b4be067b5a065a8c97fcce9c54bf4bb1130e",
+          "deck_sha256_short": "c90877abf5b828e1",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp-rc0p90.UPF             ok        PSEUDOFORGE -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 2.7006,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/pseudos/Si.pbe-uspp.UPF",
+          "artifact_sha256": "4a4a05e161bb791a938a0ddc0f2f5e5a5c8035085786e7e29f974dc98d190382",
+          "deck_sha256_short": "418c332742a0d844",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp.UPF                    ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 2.7446,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/pseudos/Si.pbe-uspp-rc0p90.UPF",
+          "artifact_sha256": "9ada8c6b255a6a850777ff650f54b4be067b5a065a8c97fcce9c54bf4bb1130e",
+          "deck_sha256_short": "c90877abf5b828e1",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp-rc0p90.UPF             ok        PSEUDOFORGE -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__stock_deck": {
+          "rc": 0,
+          "wall_s": 2.7703,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/pseudos/Si.pbe-uspp.UPF",
+          "artifact_sha256": "4a4a05e161bb791a938a0ddc0f2f5e5a5c8035085786e7e29f974dc98d190382",
+          "deck_sha256_short": "418c332742a0d844",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp.UPF                    ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__tuned_deck": {
+          "rc": 0,
+          "wall_s": 2.8294,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/pseudos/Si.pbe-uspp-rc0p90.UPF",
+          "artifact_sha256": "9ada8c6b255a6a850777ff650f54b4be067b5a065a8c97fcce9c54bf4bb1130e",
+          "deck_sha256_short": "c90877abf5b828e1",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-uspp-rc0p90.UPF             ok        PSEUDOFORGE -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/si_patched_o3__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "timing_o2_vs_o3": {
+        "repeats": 3,
+        "a_times_s": [
+          2.689,
+          2.7119,
+          2.7254
+        ],
+        "b_times_s": [
+          2.7437,
+          2.6439,
+          2.6612
+        ],
+        "a_median_s": 2.7119,
+        "b_median_s": 2.6612,
+        "speedup_a_over_b": 1.019
+      },
+      "upf_max_diff_o2_vs_o3": 0.0,
+      "si_qe_downstream": {
+        "stock__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.7147,
+          "drift": 596.8817573155843,
+          "cost_s": 15.556,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.7147,
+          "drift": 596.8817573155843,
+          "cost_s": 15.504,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 158.9341,
+          "drift": 2221.265459270552,
+          "cost_s": 60.221,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched_o3__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.7147,
+          "drift": 596.8817573155843,
+          "cost_s": 15.555,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "mg_control": {
+        "stock": {
+          "rc": 0,
+          "wall_s": 2.7605,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/pseudos/Mg.pbe-uspp.UPF",
+          "artifact_sha256": "2c7b7e7e3267c593c9b76aa3a52258e197913a090844ed08b07f120d3423f12d",
+          "deck_sha256_short": "3f8a7d4e8bcce204",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Mg   Mg.pbe-uspp.UPF                    ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 2.74,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/runatom.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/pseudos/Mg.pbe-uspp.UPF",
+          "artifact_sha256": "2c7b7e7e3267c593c9b76aa3a52258e197913a090844ed08b07f120d3423f12d",
+          "deck_sha256_short": "3f8a7d4e8bcce204",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Mg   Mg.pbe-uspp.UPF                    ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/uspp/mg_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "decision": "ADOPTED (0001; retain -O2 per upstream safety)"
+    },
+    "fhi98pp": {
+      "engine": "fhi98pp",
+      "defect_err_exit": {
+        "stock": {
+          "rc": 0,
+          "combined_tail": [
+            "  ... 1st derivative test 1 =            1.00000",
+            "  ... 2nd derivative test 1 =            1.00000",
+            "",
+            " fhipp - all-electron atom done"
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "combined_tail": [
+            "  ... 1st derivative test 1 =            1.00000",
+            "  ... 2nd derivative test 1 =            1.00000",
+            "",
+            " fhipp - all-electron atom done"
+          ]
+        }
+      },
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.3417,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/pseudos/Si.cpi",
+          "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+          "deck_sha256_short": "7bcf59b16f67e6df",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.4331,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/pseudos/Si.cpi",
+          "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+          "deck_sha256_short": "7e399b2ec262ec31",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.3921,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/pseudos/Si.cpi",
+          "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+          "deck_sha256_short": "7bcf59b16f67e6df",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.4551,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/pseudos/Si.cpi",
+          "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+          "deck_sha256_short": "7e399b2ec262ec31",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.4025,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/pseudos/Si.cpi",
+          "artifact_sha256": "c82367bc0d79490ecda446a3afb5db5ddefddda471bda1cd8965451fd4d853b9",
+          "deck_sha256_short": "7bcf59b16f67e6df",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.4461,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/pseudos/Si.cpi",
+          "artifact_sha256": "f2f6d40d0af51776292b30fe120ef2b987bf2f610759bcfaeb2c963c9f0fcbfe",
+          "deck_sha256_short": "7e399b2ec262ec31",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/si_patched_o3__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "timing_o2_vs_o3": {
+        "repeats": 3,
+        "a_times_s": [
+          1.4058,
+          1.4012,
+          1.3814
+        ],
+        "b_times_s": [
+          1.3708,
+          1.422,
+          1.4002
+        ],
+        "a_median_s": 1.4012,
+        "b_median_s": 1.4002,
+        "speedup_a_over_b": 1.001
+      },
+      "cpi_max_diff_o2_vs_o3": 0.0,
+      "al_control": {
+        "stock": {
+          "rc": 0,
+          "wall_s": 1.3763,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/pseudos/Al.cpi",
+          "artifact_sha256": "92b633af41a212e10a0039659f46fa3dee644bd4ce2f5baa24302b85b44b904e",
+          "deck_sha256_short": "a85d44141a5d160c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 1.3647,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/pseudos/Al.cpi",
+          "artifact_sha256": "92b633af41a212e10a0039659f46fa3dee644bd4ce2f5baa24302b85b44b904e",
+          "deck_sha256_short": "a85d44141a5d160c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/fhi98pp/al_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "si_abinit_downstream": {
+        "stock__stock_deck": {
+          "consumer": "abinit",
+          "format": "cpi",
+          "passes": false,
+          "err_meV_atom": 2.0963,
+          "drift": 113.51610731725657,
+          "cost_s": 7.689,
+          "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "abinit",
+          "format": "cpi",
+          "passes": false,
+          "err_meV_atom": 2.0963,
+          "drift": 113.51610731725657,
+          "cost_s": 7.564,
+          "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "abinit",
+          "format": "cpi",
+          "passes": false,
+          "err_meV_atom": 2.1647,
+          "drift": 113.4034521785445,
+          "cost_s": 7.476,
+          "failure_reason": "ABINIT convergence drift 567.0173 exceeded tolerance"
+        },
+        "patched_o3__stock_deck": {
+          "consumer": "abinit",
+          "format": "cpi",
+          "passes": false,
+          "err_meV_atom": 2.0963,
+          "drift": 113.51610731725657,
+          "cost_s": 7.456,
+          "failure_reason": "ABINIT convergence drift 567.5805 exceeded tolerance"
+        }
+      },
+      "decision": "ADOPTED (0001; retain -O2 or -O3 parity)"
+    },
+    "oncvpsp": {
+      "engine": "oncvpsp",
+      "defect_err_exit": {
+        "stock": {
+          "badxc_rc": 0,
+          "badxc_tail": [
+            "       upfout: ERROR iexc = ",
+            "       \ufffda\ufffd\ufffd",
+            "        is presently unsupported for UPF output"
+          ],
+          "debl0_rc": 2,
+          "debl0_tail": [
+            "#9  0x771e46c2a717 in __libc_start_main_impl",
+            "\tat ../csu/libc-start.c:360",
+            "#10  0x6534cd36b564 in ???",
+            "#11  0xffffffffffffffff in ???"
+          ]
+        },
+        "patched": {
+          "badxc_rc": 1,
+          "badxc_tail": [
+            "       core_correction=\"F\"",
+            "       upfout: ERROR iexc = -106012 is presently unsupported for UPF output",
+            "STOP 1"
+          ],
+          "debl0_rc": 1,
+          "debl0_tail": [
+            "oncvpsp: ERROR debl =   0.000 for l= 0",
+            " ERROR not allowed with 2 or more scattering states",
+            "program will stop",
+            "STOP 1"
+          ]
+        }
+      },
+      "si_4x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.3233,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/pseudos/Si.pbe-oncv.UPF",
+          "artifact_sha256": "8497d3705f000a38de4e8122bc1d85b11f95aac166cac98c700b76bbcddcd77f",
+          "deck_sha256_short": "e266a09010abcc4c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 1,
+          "wall_s": 1.6452,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "bd947bd82943836f",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   Si   ERROR pspot: try changing psp parameters for this l",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.2943,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/pseudos/Si.pbe-oncv.UPF",
+          "artifact_sha256": "8497d3705f000a38de4e8122bc1d85b11f95aac166cac98c700b76bbcddcd77f",
+          "deck_sha256_short": "e266a09010abcc4c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 1,
+          "wall_s": 1.5951,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "bd947bd82943836f",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   Si   ERROR pspot: try changing psp parameters for this l",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "o2_ieee__stock_deck": {
+          "rc": 0,
+          "wall_s": 4.0554,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/pseudos/Si.pbe-oncv.UPF",
+          "artifact_sha256": "641f553c339e48091904e82da6f1a01c420731d75eecb1a8003b91d2fb988bfa",
+          "deck_sha256_short": "e266a09010abcc4c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "o2_ieee__tuned_deck": {
+          "rc": 1,
+          "wall_s": 1.8945,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "bd947bd82943836f",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   Si   ERROR pspot: try changing psp parameters for this l",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "o3_ieee__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.9749,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/pseudos/Si.pbe-oncv.UPF",
+          "artifact_sha256": "641f553c339e48091904e82da6f1a01c420731d75eecb1a8003b91d2fb988bfa",
+          "deck_sha256_short": "e266a09010abcc4c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "o3_ieee__tuned_deck": {
+          "rc": 1,
+          "wall_s": 1.7956,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "bd947bd82943836f",
+          "stdout_tail": [
+            "",
+            " FAILED ELEMENTS",
+            "   Si   ERROR pspot: try changing psp parameters for this l",
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/logs/.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "fe_timing_fastmath_vs_o3ieee": {
+        "repeats": 3,
+        "a_times_s": [
+          3.4341,
+          3.3856,
+          3.3375
+        ],
+        "b_times_s": [
+          3.8589,
+          3.8814,
+          3.7028
+        ],
+        "a_median_s": 3.3856,
+        "b_median_s": 3.8589,
+        "speedup_a_over_b": 0.877
+      },
+      "upf_max_diff_fastmath_vs_o3ieee": 7.100000054549582e-08,
+      "si_qe_downstream": {
+        "stock__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 2.0756,
+          "drift": 633.6851572010864,
+          "cost_s": 9.276,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 2.0756,
+          "drift": 633.6851572010864,
+          "cost_s": 9.226,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "o3_ieee__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 2.0756,
+          "drift": 633.6851572010864,
+          "cost_s": 9.171,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "c_control": {
+        "stock": {
+          "rc": 0,
+          "wall_s": 2.8897,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/pseudos/C.pbe-oncv.UPF",
+          "artifact_sha256": "e9a0988d8529e39c20d819226eeb66d594feca69d4091c5c7b7839e1b5e6e75d",
+          "deck_sha256_short": "1289193e0d31c981",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " C    C.pbe-oncv.UPF                     ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3_ieee": {
+          "rc": 0,
+          "wall_s": 3.3358,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/pseudos/C.pbe-oncv.UPF",
+          "artifact_sha256": "d66e2e59598c7805d77cc58c2ae6f7594fd0177b08deb71197af31c700c134ad",
+          "deck_sha256_short": "1289193e0d31c981",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " C    C.pbe-oncv.UPF                     ok        library     -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "decision": "ADOPTED (0001; compare -ffast-math vs -fno-fast-math precision/speed)"
+    },
+    "opium": {
+      "engine": "opium",
+      "defect_fe_dshell_fhi": {
+        "stock": {
+          "rc": 1,
+          "wall_s": 1.5313,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "d4211ca1bc4d7fcb",
+          "stdout_tail": [
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/logs/.",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 1.9026,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/pseudos/Fe.pbe-opium.fhi",
+          "artifact_sha256": "24dea51ba7d3c4cb944ad785fb961c5c03a41b74482f57e3477bc4edfad6def5",
+          "deck_sha256_short": "d4211ca1bc4d7fcb",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3_mix": {
+          "rc": 0,
+          "wall_s": 1.903,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/pseudos/Fe.pbe-opium.fhi",
+          "artifact_sha256": "012f64d9bfecfe62dad959095483c6f355cbceb29028292e8e17a20ce45872f2",
+          "deck_sha256_short": "d4211ca1bc4d7fcb",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/PROVENANCE.txt"
+          ]
+        }
+      },
+      "defect_err_exit": {
+        "stock": {
+          "rc": 0,
+          "out_tail": [
+            "STOP Bessel file broken!"
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "out_tail": [
+            " Bessel file broken!",
+            "STOP 1"
+          ]
+        }
+      },
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.7391,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/pseudos/Si.pbe-opium.UPF",
+          "artifact_sha256": "90e39f739dd2972b1b59fa1869ad09c5943ed2a1d44e545c21d5766465cab3b3",
+          "deck_sha256_short": "07ac69e450c163bc",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.9227,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+          "artifact_sha256": "51abf9015d001d1fc94a2ec2ddb9ed6d9bf9b266ad7dc74360ff915a9d7a092a",
+          "deck_sha256_short": "731522442055c09c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.7558,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/pseudos/Si.pbe-opium.UPF",
+          "artifact_sha256": "64b046a038438143ba824eeab37888b26eaf0d073a2f8b07644a1634800873e0",
+          "deck_sha256_short": "07ac69e450c163bc",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.9223,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+          "artifact_sha256": "4db6de77b09927d18303b91718ef0e87226635c0d66dd695114a905b6edfef5b",
+          "deck_sha256_short": "731522442055c09c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3_mix__stock_deck": {
+          "rc": 0,
+          "wall_s": 1.8256,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/pseudos/Si.pbe-opium.UPF",
+          "artifact_sha256": "fa25f0aa0d6a6973d233a77fc1a6525ef2461f9e719344145acce18c56783910",
+          "deck_sha256_short": "07ac69e450c163bc",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o3_mix__tuned_deck": {
+          "rc": 0,
+          "wall_s": 1.9157,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+          "artifact_sha256": "26000773399fb46d0d5a9e6ad8e2471b4fc5491285dc68df92f61e3bb4ab080d",
+          "deck_sha256_short": "731522442055c09c",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "fe_timing_o2_vs_o3_mix": {
+        "repeats": 3,
+        "a_times_s": [
+          1.8793,
+          1.8356,
+          1.8482
+        ],
+        "b_times_s": [
+          1.855,
+          1.8631,
+          1.8643
+        ],
+        "a_median_s": 1.8482,
+        "b_median_s": 1.8631,
+        "speedup_a_over_b": 0.992
+      },
+      "si_qe_downstream": {
+        "stock__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 36.2054,
+          "drift": 357.8977576185413,
+          "cost_s": 9.376,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 36.2054,
+          "drift": 357.8977576185413,
+          "cost_s": 9.425,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 36.5743,
+          "drift": 368.3741413079139,
+          "cost_s": 8.923,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched_o3_mix__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 36.2054,
+          "drift": 357.8977576185413,
+          "cost_s": 9.375,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "decision": "ADOPTED (0001+0002; report -O3 + maxit=15000 + mixing=0.3 isolated ablation)"
+    },
+    "atompaw": {
+      "engine": "atompaw",
+      "defect_err_exit": {
+        "stock": {
+          "badcmd_rc": 0,
+          "badcmd_tail": [
+            " Enter 6 or SOCORROOUT  to run atompaw2socorro",
+            " Enter 10 or EXPLORE to run exploreparms",
+            "Option not recognized BADCMD -- pgm terminating!"
+          ],
+          "unsupported_upf_rc": 0,
+          "unsupported_upf_tail": [
+            " Enter 5 or PWPAWOUT  to run atompaw2pwpaw",
+            " Enter 6 or SOCORROOUT  to run atompaw2socorro",
+            " Enter 10 or EXPLORE to run exploreparms",
+            " End atompaw."
+          ]
+        },
+        "patched": {
+          "badcmd_rc": 1,
+          "badcmd_tail": [
+            "Option not recognized BADCMD -- pgm terminating!",
+            "Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL",
+            "STOP 1"
+          ],
+          "unsupported_upf_rc": 1,
+          "unsupported_upf_tail": [
+            "  Please contact natalie@wfu.edu",
+            "  UPF file not created!",
+            "Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL",
+            "STOP 1"
+          ]
+        }
+      },
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.3438,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+          "artifact_sha256": "abd477c5b19b2b2ed926629833f32453431de6fa7ca8cbb1d0bf55ec31ee67c2",
+          "deck_sha256_short": "892e2e5931da87dd",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.3419,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+          "artifact_sha256": "0f7c01ef6135decc884ddab6a11083312d7a299b427156e9748de4ffc6bd1ab9",
+          "deck_sha256_short": "f63ed6d79547f917",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.2868,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+          "artifact_sha256": "47d9abc8977bfb3d236e860f62c969cfa12ca82aa980c65ff017b30ccdeedd5b",
+          "deck_sha256_short": "892e2e5931da87dd",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.3256,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+          "artifact_sha256": "990e342055faff0e62ea736cbe2104850f42301f83945a59fbb9f34b63f82e51",
+          "deck_sha256_short": "f63ed6d79547f917",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o2__stock_deck": {
+          "rc": 0,
+          "wall_s": 3.7641,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/pseudos/Si.pbe-atompaw.UPF",
+          "artifact_sha256": "53a38296fd6971ebee76581b02993ff0792631d04d699b352be7d0ee9e0b8846",
+          "deck_sha256_short": "892e2e5931da87dd",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw.UPF                 ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o2__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.7745,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/pseudos/Si.pbe-atompaw-rc0p92.UPF",
+          "artifact_sha256": "0863852f12790d298546fc32df531844737eb9156e4c1cf060874adc605170f3",
+          "deck_sha256_short": "f63ed6d79547f917",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-atompaw-rc0p92.UPF          ok-warn   PSEUDOFORGE -          -            no convergence in boundsr           2           1   1.268514",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/atompaw/si_patched_o2__tuned_deck/PROVENANCE.txt"
+          ]
+        }
+      },
+      "timing_o3_vs_o2": {
+        "repeats": 3,
+        "a_times_s": [
+          3.3136,
+          3.3303,
+          3.3109
+        ],
+        "b_times_s": [
+          3.7805,
+          3.7578,
+          3.812
+        ],
+        "a_median_s": 3.3136,
+        "b_median_s": 3.7805,
+        "speedup_a_over_b": 0.876
+      },
+      "si_qe_downstream": {
+        "stock__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 1.8872,
+          "drift": 587.8339713410645,
+          "cost_s": 14.147,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 1.8872,
+          "drift": 587.8339713410645,
+          "cost_s": 13.991,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched__tuned_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 2.3725,
+          "drift": 589.1265122463572,
+          "cost_s": 14.547,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "patched_o2__stock_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 1.8872,
+          "drift": 587.8339713410645,
+          "cost_s": 14.102,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "li_r2scan_control": {
+        "stock": {
+          "rc": 1,
+          "wall_s": 0.2143,
+          "engine_binary": null,
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": null,
+          "stdout_tail": [],
+          "stderr_tail": [
+            "ERROR AtomPAW cannot generate meta-GGA with a relativistic solver.",
+            "  Its r2SCAN path is non-relativistic only.",
+            "  Re-run with -r nonrel, or choose a GGA functional to keep scalar relativity."
+          ]
+        },
+        "patched": {
+          "rc": 1,
+          "wall_s": 0.2124,
+          "engine_binary": null,
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": null,
+          "stdout_tail": [],
+          "stderr_tail": [
+            "ERROR AtomPAW cannot generate meta-GGA with a relativistic solver.",
+            "  Its r2SCAN path is non-relativistic only.",
+            "  Re-run with -r nonrel, or choose a GGA functional to keep scalar relativity."
+          ]
+        }
+      },
+      "decision": "ADOPTED (0001; retain -O3 default)"
+    },
+    "ape": {
+      "engine": "ape",
+      "defect_err_exit": {
+        "stock": {
+          "fatal_rc": 0,
+          "fatal_err": [
+            "",
+            "",
+            "Fatal Error (description follows)",
+            "  EigenSolverTolerance must be positive."
+          ],
+          "neg_de_rc": 0,
+          "neg_de_err": []
+        },
+        "patched": {
+          "fatal_rc": 1,
+          "fatal_err": [
+            "",
+            "",
+            "Fatal Error (description follows)",
+            "  EigenSolverTolerance must be positive."
+          ],
+          "neg_de_rc": 0,
+          "neg_de_err": []
+        }
+      },
+      "si_2x2": {
+        "stock__stock_deck": {
+          "rc": 1,
+          "wall_s": 2.7184,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "f69c9fd6f15eab2c",
+          "stdout_tail": [
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/logs/.",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "stock__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.3359,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+          "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+          "deck_sha256_short": "c6223aedfb39a836",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_stock__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__stock_deck": {
+          "rc": 1,
+          "wall_s": 2.736,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "f69c9fd6f15eab2c",
+          "stdout_tail": [
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/logs/.",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.348,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+          "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+          "deck_sha256_short": "c6223aedfb39a836",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o2__stock_deck": {
+          "rc": 1,
+          "wall_s": 2.706,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "f69c9fd6f15eab2c",
+          "stdout_tail": [
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/logs/.",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__stock_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched_o2__tuned_deck": {
+          "rc": 0,
+          "wall_s": 3.4116,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/pseudos/Si.pbe-ape-rc0p92.UPF",
+          "artifact_sha256": "0e47a2496f2747543a4fbf2f159f0d0fcbfc0da446cb8e52ecdf4eadde91b4be",
+          "deck_sha256_short": "c6223aedfb39a836",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_o2__tuned_deck/PROVENANCE.txt"
+          ]
+        },
+        "patched__tol_1e10": {
+          "rc": 1,
+          "wall_s": 3.1032,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+          "artifact": null,
+          "artifact_sha256": null,
+          "deck_sha256_short": "afe5daea03f50b83",
+          "stdout_tail": [
+            "",
+            " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/logs/.",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/si_patched_tol1e10/PROVENANCE.txt"
+          ]
+        }
+      },
+      "timing_o3_vs_o2": {
+        "repeats": 3,
+        "a_times_s": [
+          2.7632,
+          2.7515,
+          2.779
+        ],
+        "b_times_s": [
+          2.7227,
+          2.773,
+          2.741
+        ],
+        "a_median_s": 2.7632,
+        "b_median_s": 2.741,
+        "speedup_a_over_b": 1.008
+      },
+      "si_qe_downstream": {
+        "patched__tuned_deck": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 77.5405,
+          "drift": 214.49375207948125,
+          "cost_s": 8.823,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "c_control": {
+        "stock": {
+          "rc": 0,
+          "wall_s": 2.4664,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/pseudos/C.pbe-ape.UPF",
+          "artifact_sha256": "621fd7342861846de032a4432725a8c0991efac5a242968f0bc435f8ded47612",
+          "deck_sha256_short": "cde24d377ee0d226",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_stock/PROVENANCE.txt"
+          ]
+        },
+        "patched": {
+          "rc": 0,
+          "wall_s": 2.52,
+          "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/pseudos/C.pbe-ape.UPF",
+          "artifact_sha256": "621fd7342861846de032a4432725a8c0991efac5a242968f0bc435f8ded47612",
+          "deck_sha256_short": "cde24d377ee0d226",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " NOTE ON THE PROFILE",
+            "   This is PseudoForge's own construction, not a reproduction of any published library. It is a starting point that must be validated (transferability + cutoff scan are enabled by default for this profile), not a drop-in replacement for a curated set.",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ape/c_patched/PROVENANCE.txt"
+          ]
+        }
+      },
+      "decision": "ADOPTED (0001; retain -O3 default)"
+    },
+    "ld1": {
+      "engine": "ld1",
+      "source_status": {
+        "engine": "ld1",
+        "variant": "host_binary_only",
+        "path": "/opt/espresso/7.6/ld1.x",
+        "sha256": "7de3694ef3fd50cd13efb9f799c9a4ca1b2d79296c401addda6e0c68cae81afa",
+        "note": "No full compilable QE tarball bundled locally (~200MB asset; cached qe-7.5.tar.gz truncated at 51M); atomic/src inspected from pre-EOF members and host QE 7.6 ld1.x evaluated directly across wrapper/native parameter regimes."
+      },
+      "malformed_input_rc": 1,
+      "malformed_out_tail": [
+        "NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.",
+        "You may or may not see output from other processes, depending on",
+        "exactly when Open MPI kills them.",
+        "--------------------------------------------------------------------------"
+      ],
+      "runs": {
+        "nc_stock": {
+          "rc": 0,
+          "wall_s": 3.2199,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/pseudos/Si.pbe-n-nc.UPF",
+          "artifact_sha256": "9ddb68acc735c056608367e46a35a047457f493f584422f2874f5ee9096ce674",
+          "deck_sha256_short": "08485b6e0970ac3e",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-n-nc.UPF                    ok        n           -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_stock/PROVENANCE.txt"
+          ]
+        },
+        "nc_tuned": {
+          "rc": 0,
+          "wall_s": 3.2877,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/pseudos/Si.pbe-n-nc-rc0p92.UPF",
+          "artifact_sha256": "16acfc9698ae38d49179f398ab852e8923de8eabdbf47effd12b9136b0e7ad03",
+          "deck_sha256_short": "a85078966490407e",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Si   Si.pbe-n-nc-rc0p92.UPF             ok        PSEUDOFORGE -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_nc_tuned/PROVENANCE.txt"
+          ]
+        },
+        "us_stock": {
+          "rc": 0,
+          "wall_s": 5.3349,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/pseudos/Si.pbe-n-rrkjus_psl.1.0.0.UPF",
+          "artifact_sha256": "7865b1ebf39a5070a651be84e2685abbdcff274653b6869d36d1959315baa4c8",
+          "deck_sha256_short": "37007da39a059bea",
+          "stdout_tail": [
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " TRANSFER measured by: ld1 iswitch=2",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_stock/PROVENANCE.txt"
+          ]
+        },
+        "us_tuned": {
+          "rc": 0,
+          "wall_s": 5.3463,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/pseudos/Si.pbe-n-rrkjus_psl.1.0.0-rc0p92.UPF",
+          "artifact_sha256": "418b2addf1c710e76f17c3087da6054d628428f55a70c7bb6163e3134cefde20",
+          "deck_sha256_short": "50b8d7a427532d61",
+          "stdout_tail": [
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " TRANSFER measured by: ld1 iswitch=2",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_us_tuned/PROVENANCE.txt"
+          ]
+        },
+        "paw_stock": {
+          "rc": 0,
+          "wall_s": 5.4552,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/pseudos/Si.pbe-kjpaw_psl.psl-high.UPF",
+          "artifact_sha256": "751b7be5dd5d5d02458d935f87270414c0aa7787c9aa51b4807c89b7acba769e",
+          "deck_sha256_short": "bfacda92a46e44dd",
+          "stdout_tail": [
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " TRANSFER measured by: ld1 iswitch=2",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_stock/PROVENANCE.txt"
+          ]
+        },
+        "paw_tuned": {
+          "rc": 0,
+          "wall_s": 5.5024,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/pseudos/Si.pbe-kjpaw_psl.psl-high-rc0p92.UPF",
+          "artifact_sha256": "29924e2c5b53529a07a39e4a282ffc8116033db274b75c4b77340f43758b46eb",
+          "deck_sha256_short": "aadad3419cf0c0b1",
+          "stdout_tail": [
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            "",
+            " TRANSFER measured by: ld1 iswitch=2",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_paw_tuned/PROVENANCE.txt"
+          ]
+        },
+        "mg_nc_stock": {
+          "rc": 0,
+          "wall_s": 3.2251,
+          "engine_binary": "/opt/espresso/7.6/ld1.x",
+          "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/pseudos/Mg.pbe-n-nc.UPF",
+          "artifact_sha256": "d8493af1ee5bcedccf628f39a913fc924e2abd168ce16a8976f2a8817661ad5e",
+          "deck_sha256_short": "cfefb703faf5fd90",
+          "stdout_tail": [
+            " ----------------------------------------------------------------------------------------------------",
+            " Mg   Mg.pbe-n-nc.UPF                    ok        n           -          -            ",
+            "",
+            " ----------------------------------------------------------------------------------------------------",
+            " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+            ""
+          ],
+          "stderr_tail": [
+            "== Reports ==",
+            "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.txt",
+            "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.csv",
+            "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.json",
+            "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/reports/summary.html",
+            "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/ld1/gen_mg_nc_stock/PROVENANCE.txt"
+          ]
+        }
+      },
+      "si_qe_downstream": {
+        "nc_stock": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 5.2551,
+          "drift": 565.180492326239,
+          "cost_s": 8.974,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "nc_tuned": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 5.5756,
+          "drift": 655.3862377514278,
+          "cost_s": 8.923,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "us_stock": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.0411,
+          "drift": 617.562410857692,
+          "cost_s": 16.66,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "us_tuned": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.7591,
+          "drift": 619.739321744141,
+          "cost_s": 15.653,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "paw_stock": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.0396,
+          "drift": 620.7597487161217,
+          "cost_s": 24.244,
+          "failure_reason": "convergence drift exceeded tolerance"
+        },
+        "paw_tuned": {
+          "consumer": "qe",
+          "passes": false,
+          "err_meV_atom": 0.1653,
+          "drift": 629.0592216278039,
+          "cost_s": 23.847,
+          "failure_reason": "convergence drift exceeded tolerance"
+        }
+      },
+      "decision": "BINARY-ONLY HOST ASSET (QE source not bundled; audited 7.5 atomic/src; errore exits non-zero)"
+    }
+  }
+}

@@ -1,0 +1,999 @@
+{
+  "builds": [
+    {
+      "engine": "adpack",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 1,
+      "elapsed_s": 4.329,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock/build/adpack-build.log",
+      "warning_count": 88,
+      "sample_warnings": [
+        "Inputtools.c:98:18: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:98:25: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:126:17: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 2 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "Inputtools.c:126:20: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 3 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "Inputtools.c:518:3: warning: ignoring return value of \u2018fgets\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {},
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building ADPACK (Ozaki) ==",
+        "INFO  compiling adpack",
+        "ERROR adpack build failed -- see /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock/build/adpack-build.log"
+      ]
+    },
+    {
+      "engine": "adpack",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 6.225,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/build/adpack-build.log",
+      "warning_count": 88,
+      "sample_warnings": [
+        "Inputtools.c:98:18: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:98:25: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:126:17: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 2 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "Inputtools.c:126:20: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 3 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "readfile.c:141:7: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "adpack": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+          "sha256": "41c65f61d44a6f7badce448af9a2dac23a91a427cbda9a189b2d45b9268064cf",
+          "size": 822184
+        }
+      },
+      "stdout_tail": [
+        "patching file source/Hartree.c",
+        "patching file source/Gauss_Legendre.c",
+        "patching file source/Log_DeriF.c",
+        "patching file source/Hamming_O.c",
+        "patching file source/Hamming_I.c",
+        "patching file source/All_Electron.c",
+        "patching file source/Init_VPS.c",
+        "patching file source/TM.c"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building ADPACK (Ozaki) ==",
+        "INFO  compiling adpack",
+        "OK    ADPACK (Ozaki): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack runs",
+        "OK    adpack installed at /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack",
+        "OK    ADPACK (Ozaki): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-patched/bin/adpack runs"
+      ]
+    },
+    {
+      "engine": "gth",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 9.647,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/build/gth-build.log",
+      "warning_count": 22,
+      "sample_warnings": [
+        "Warning: Illegal preprocessor directive",
+        "Warning: Illegal preprocessor directive",
+        "Warning: Illegal preprocessor directive",
+        "Warning: Illegal preprocessor directive",
+        "Warning: Illegal preprocessor directive"
+      ],
+      "binaries": {
+        "atom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/atom.x",
+          "sha256": "69c81f7b2f8912f45453aea95e6f17ed315cf3c0027800033739662e18be1a85",
+          "size": 142880
+        },
+        "pseudo.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+          "sha256": "aa3c8fe080e5b2bc5551138ec95a8414dc69e0957acc7e882e866a2f4604513d",
+          "size": 29610528
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building GTH (Goedecker/Hartwigsen, CP2K) ==",
+        "OK    verified cp2k-data.tar.gz against MANIFEST.txt",
+        "INFO  unpacking cp2k-data.tar.gz",
+        "INFO  compiling the GTH all-electron atom code (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/build/gth-build.log)",
+        "INFO  compiling the GTH fitting code",
+        "OK    GTH built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin   (atom.x + pseudo.x)",
+        "OK    GTH (Goedecker/Hartwigsen, CP2K): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x runs"
+      ]
+    },
+    {
+      "engine": "gth",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 9.498,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/build/gth-build.log",
+      "warning_count": 10,
+      "sample_warnings": [
+        "Warning: Rank mismatch in argument \u2018xup\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018xup\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)"
+      ],
+      "binaries": {
+        "atom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/atom.x",
+          "sha256": "5240df1a66ac61e91bc2b1315ac6d2118bc8c019eab2756365c518c78043b56c",
+          "size": 142880
+        },
+        "pseudo.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+          "sha256": "8b2590e75d6359507d1b5da87666c1993b9b7a1f93d572ab05fb4c6154de5c4e",
+          "size": 29611032
+        }
+      },
+      "stdout_tail": [
+        "patching file potentials/Goedecker/pseudo/v2.2/pseudo.f",
+        "patching file potentials/Goedecker/pseudo/v2.2/pseudo.f"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building GTH (Goedecker/Hartwigsen, CP2K) ==",
+        "OK    verified cp2k-data.tar.gz against MANIFEST.txt",
+        "INFO  unpacking cp2k-data.tar.gz",
+        "INFO  compiling the GTH all-electron atom code (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/build/gth-build.log)",
+        "INFO  compiling the GTH fitting code",
+        "OK    GTH built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin   (atom.x + pseudo.x)",
+        "OK    GTH (Goedecker/Hartwigsen, CP2K): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x runs"
+      ]
+    },
+    {
+      "engine": "gth",
+      "variant": "patched_o3",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "3"
+      },
+      "returncode": 0,
+      "elapsed_s": 11.127,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/build/gth-build.log",
+      "warning_count": 10,
+      "sample_warnings": [
+        "Warning: Rank mismatch in argument \u2018xup\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018xup\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)",
+        "Warning: Rank mismatch in argument \u2018ans\u2019 at (1) (rank-1 and scalar)"
+      ],
+      "binaries": {
+        "atom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/atom.x",
+          "sha256": "a64416b861b16a00370fffac44f57bb2f81c16c7f41350410589ab065cf42b05",
+          "size": 167504
+        },
+        "pseudo.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x",
+          "sha256": "a21892da3f4920069574ce7be2fbc605d0a5c35276cec104c0c5af547533d570",
+          "size": 29643800
+        }
+      },
+      "stdout_tail": [
+        "patching file potentials/Goedecker/pseudo/v2.2/pseudo.f",
+        "patching file potentials/Goedecker/pseudo/v2.2/pseudo.f"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building GTH (Goedecker/Hartwigsen, CP2K) ==",
+        "OK    verified cp2k-data.tar.gz against MANIFEST.txt",
+        "INFO  unpacking cp2k-data.tar.gz",
+        "INFO  compiling the GTH all-electron atom code (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/build/gth-build.log)",
+        "INFO  compiling the GTH fitting code",
+        "OK    GTH built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin   (atom.x + pseudo.x)",
+        "OK    GTH (Goedecker/Hartwigsen, CP2K): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x runs"
+      ]
+    },
+    {
+      "engine": "uspp",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 3.479,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/build/uspp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "runatom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/runatom.x",
+          "sha256": "22317efc6104e3d31b670dea2925adbe647e159b904587c9770f97584f67cb0c",
+          "size": 348824
+        },
+        "reform.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/reform.x",
+          "sha256": "44c975cb16861a6da0d95b48b3ad46683f4586a23ca3ef4a144c3b5fee59415f",
+          "size": 41624
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building USPP (Vanderbilt) ==",
+        "OK    verified uspp-734-3.tgz against MANIFEST.txt",
+        "INFO  unpacking uspp-734-3.tgz",
+        "INFO  compiling USPP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/build/uspp-build.log)",
+        "OK    USPP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/build/uspp/pf-archive.nWIZH3/uspp-734/Work)",
+        "OK    USPP (Vanderbilt): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-stock/bin/runatom.x runs"
+      ]
+    },
+    {
+      "engine": "uspp",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 3.471,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/build/uspp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "runatom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/runatom.x",
+          "sha256": "bd839fe50c1f7928f1adcb19efa08ca3feaf5e140751feb8b35b17b352b19e0e",
+          "size": 348824
+        },
+        "reform.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/reform.x",
+          "sha256": "44c975cb16861a6da0d95b48b3ad46683f4586a23ca3ef4a144c3b5fee59415f",
+          "size": 41624
+        }
+      },
+      "stdout_tail": [
+        "patching file Source/pssubs.f"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building USPP (Vanderbilt) ==",
+        "OK    verified uspp-734-3.tgz against MANIFEST.txt",
+        "INFO  unpacking uspp-734-3.tgz",
+        "INFO  compiling USPP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/build/uspp-build.log)",
+        "OK    USPP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/build/uspp/pf-archive.5e6Isd/uspp-734/Work)",
+        "OK    USPP (Vanderbilt): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched/bin/runatom.x runs"
+      ]
+    },
+    {
+      "engine": "uspp",
+      "variant": "patched_o3",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "3"
+      },
+      "returncode": 0,
+      "elapsed_s": 3.995,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/build/uspp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "runatom.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin/runatom.x",
+          "sha256": "f6b07af2f37be9d82f169e170335430652ca5cde6b12cb4fb0e366dde0b3b92c",
+          "size": 389952
+        },
+        "reform.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin/reform.x",
+          "sha256": "6c2d817f42300761ba7b3f6b97dd37eec290177312b44606808d39966da0678a",
+          "size": 41624
+        }
+      },
+      "stdout_tail": [
+        "patching file Source/pssubs.f"
+      ],
+      "stderr_tail": [
+        "INFO  isolated compiler optimization: -O3",
+        "",
+        "== Building USPP (Vanderbilt) ==",
+        "OK    verified uspp-734-3.tgz against MANIFEST.txt",
+        "INFO  unpacking uspp-734-3.tgz",
+        "INFO  compiling USPP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/build/uspp-build.log)",
+        "OK    USPP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/build/uspp/pf-archive.bV6PhC/uspp-734/Work)",
+        "OK    USPP (Vanderbilt): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/uspp-patched_o3/bin/runatom.x runs"
+      ]
+    },
+    {
+      "engine": "fhi98pp",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 14.558,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/build/fhi98pp-build.log",
+      "warning_count": 3,
+      "sample_warnings": [
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Extraneous characters in format at (1)"
+      ],
+      "binaries": {
+        "fhipp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x",
+          "sha256": "06190087c51d82361dbfd278aa682157e5301412d8dd0f614b7dc4ebc24bf346",
+          "size": 205960
+        },
+        "pslp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/pslp.x",
+          "sha256": "6fd4ff7642c6aa7efa9d3014f2e00785a7c8f4551165ba47f94db1729156c28c",
+          "size": 271816
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building fhi98PP (Fuchs/Scheffler) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "INFO  unpacking fhi98PP.zip",
+        "INFO  building the bundled LAPACK excerpt (libFREE)",
+        "INFO  compiling fhi98PP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/build/fhi98pp-build.log)",
+        "OK    fhi98PP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/build/fhi98pp/pf-archive.suDUUg/fhi98PP/bin/Elements)",
+        "OK    fhi98PP (Fuchs/Scheffler): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-stock/bin/fhipp.x runs"
+      ]
+    },
+    {
+      "engine": "fhi98pp",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 14.47,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/build/fhi98pp-build.log",
+      "warning_count": 3,
+      "sample_warnings": [
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Extraneous characters in format at (1)"
+      ],
+      "binaries": {
+        "fhipp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x",
+          "sha256": "6c9fadfebfacf424bf96db11d8a6618e8b8c927d0b9996679929088455fd928c",
+          "size": 210120
+        },
+        "pslp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/pslp.x",
+          "sha256": "6fd4ff7642c6aa7efa9d3014f2e00785a7c8f4551165ba47f94db1729156c28c",
+          "size": 271816
+        }
+      },
+      "stdout_tail": [
+        "patching file src/fhipp.f"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building fhi98PP (Fuchs/Scheffler) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "INFO  unpacking fhi98PP.zip",
+        "INFO  building the bundled LAPACK excerpt (libFREE)",
+        "INFO  compiling fhi98PP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/build/fhi98pp-build.log)",
+        "OK    fhi98PP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/build/fhi98pp/pf-archive.cPEa32/fhi98PP/bin/Elements)",
+        "OK    fhi98PP (Fuchs/Scheffler): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched/bin/fhipp.x runs"
+      ]
+    },
+    {
+      "engine": "fhi98pp",
+      "variant": "patched_o3",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "3"
+      },
+      "returncode": 0,
+      "elapsed_s": 16.242,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/build/fhi98pp-build.log",
+      "warning_count": 3,
+      "sample_warnings": [
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Rank mismatch between actual argument at (1) and actual argument at (2) (rank-1 and scalar)",
+        "Warning: Extraneous characters in format at (1)"
+      ],
+      "binaries": {
+        "fhipp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x",
+          "sha256": "fc6e610df41b9fe531163d6ed993424e8ecb5e46de770ae6eaa721b2edb93d04",
+          "size": 226472
+        },
+        "pslp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/pslp.x",
+          "sha256": "ae12afd871d78899ed30f50ed8e78debe25b9e66b0b0f64df3a56cd504b97c9a",
+          "size": 300472
+        }
+      },
+      "stdout_tail": [
+        "patching file src/fhipp.f"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building fhi98PP (Fuchs/Scheffler) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "INFO  unpacking fhi98PP.zip",
+        "INFO  building the bundled LAPACK excerpt (libFREE)",
+        "INFO  compiling fhi98PP (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/build/fhi98pp-build.log)",
+        "OK    fhi98PP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin   (element decks: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/build/fhi98pp/pf-archive.iFmVGB/fhi98PP/bin/Elements)",
+        "OK    fhi98PP (Fuchs/Scheffler): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/fhi98pp-patched_o3/bin/fhipp.x runs"
+      ]
+    },
+    {
+      "engine": "oncvpsp",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 17.713,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/build/oncvpsp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "oncvpsp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+          "sha256": "1db46f955f20400c909f3cafcb8f9e59951e234e4c8c52dc97af947533bf587f",
+          "size": 617480
+        },
+        "oncvpspnr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpspnr.x",
+          "sha256": "1db46f955f20400c909f3cafcb8f9e59951e234e4c8c52dc97af947533bf587f",
+          "size": 617480
+        },
+        "oncvpspr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpspr.x",
+          "sha256": "9fce52d573893bed9dedf0af551fce8d7cc9fad8253072e916049288394ca4c7",
+          "size": 666904
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building ONCVPSP (Hamann) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "OK    verified oncvpsp-master.zip against MANIFEST.txt",
+        "INFO  unpacking oncvpsp-master.zip",
+        "INFO  ONCVPSP: linking libxc from /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/build/oncvpsp-build.log)",
+        "OK    ONCVPSP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin",
+        "OK    ONCVPSP (Hamann): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x runs"
+      ]
+    },
+    {
+      "engine": "oncvpsp",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 17.502,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/build/oncvpsp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "oncvpsp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x",
+          "sha256": "8af5613d047aa446b1d6b23bf0a2e5d39495b038d4096fd08b8fbddbeef43ec4",
+          "size": 613384
+        },
+        "oncvpspnr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpspnr.x",
+          "sha256": "8af5613d047aa446b1d6b23bf0a2e5d39495b038d4096fd08b8fbddbeef43ec4",
+          "size": 613384
+        },
+        "oncvpspr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpspr.x",
+          "sha256": "12c36968ffd56c446557b3abe7f970b16d5a8c8597581946e6d68856c3d40e9c",
+          "size": 666904
+        }
+      },
+      "stdout_tail": [
+        "patching file src/oncvpsp.F90",
+        "patching file src/optimize.f90",
+        "patching file src/upfout.f90",
+        "patching file src/run_ghosts.f90",
+        "patching file src/modcore.f90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building ONCVPSP (Hamann) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "OK    verified oncvpsp-master.zip against MANIFEST.txt",
+        "INFO  unpacking oncvpsp-master.zip",
+        "INFO  ONCVPSP: linking libxc from /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/build/oncvpsp-build.log)",
+        "OK    ONCVPSP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin",
+        "OK    ONCVPSP (Hamann): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x runs"
+      ]
+    },
+    {
+      "engine": "oncvpsp",
+      "variant": "patched_o2_ieee",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "2"
+      },
+      "returncode": 0,
+      "elapsed_s": 17.678,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/build/oncvpsp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "oncvpsp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x",
+          "sha256": "66a6dbf0ab68c86c71c9ce1e2f0b2c7308c98249e304e646c4903c95c9ed68b7",
+          "size": 411120
+        },
+        "oncvpspnr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpspnr.x",
+          "sha256": "66a6dbf0ab68c86c71c9ce1e2f0b2c7308c98249e304e646c4903c95c9ed68b7",
+          "size": 411120
+        },
+        "oncvpspr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpspr.x",
+          "sha256": "4e903223ad53b2c26513d133cb2fc2d79a30549578a39e71a9acd55dc2046ac4",
+          "size": 448256
+        }
+      },
+      "stdout_tail": [
+        "patching file src/oncvpsp.F90",
+        "patching file src/optimize.f90",
+        "patching file src/upfout.f90",
+        "patching file src/run_ghosts.f90",
+        "patching file src/modcore.f90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building ONCVPSP (Hamann) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "OK    verified oncvpsp-master.zip against MANIFEST.txt",
+        "INFO  unpacking oncvpsp-master.zip",
+        "INFO  ONCVPSP: linking libxc from /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/build/oncvpsp-build.log)",
+        "OK    ONCVPSP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin",
+        "OK    ONCVPSP (Hamann): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x runs"
+      ]
+    },
+    {
+      "engine": "oncvpsp",
+      "variant": "patched_o3_ieee",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "3"
+      },
+      "returncode": 0,
+      "elapsed_s": 16.598,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/build/oncvpsp-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "oncvpsp.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+          "sha256": "cbfa9dac3d506b4f4864f5a4411e2e26630d748d827d4854dffaa271c5c044fd",
+          "size": 452280
+        },
+        "oncvpspnr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpspnr.x",
+          "sha256": "cbfa9dac3d506b4f4864f5a4411e2e26630d748d827d4854dffaa271c5c044fd",
+          "size": 452280
+        },
+        "oncvpspr.x": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpspr.x",
+          "sha256": "ece68b0b02511869e3b350ad5431e21e7cf7d51cad1413400d993dc27b1a1814",
+          "size": 493520
+        }
+      },
+      "stdout_tail": [
+        "patching file src/oncvpsp.F90",
+        "patching file src/optimize.f90",
+        "patching file src/upfout.f90",
+        "patching file src/run_ghosts.f90",
+        "patching file src/modcore.f90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building ONCVPSP (Hamann) ==",
+        "INFO  using python3 zipfile extractor (unzip not installed)",
+        "OK    verified oncvpsp-master.zip against MANIFEST.txt",
+        "INFO  unpacking oncvpsp-master.zip",
+        "INFO  ONCVPSP: linking libxc from /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/build/oncvpsp-build.log)",
+        "OK    ONCVPSP built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin",
+        "OK    ONCVPSP (Hamann): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x runs"
+      ]
+    },
+    {
+      "engine": "opium",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 27.416,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/build/opium-build.log",
+      "warning_count": 107,
+      "sample_warnings": [
+        "do_nl.c:334:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:347:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:348:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:359:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:360:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "opium": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+          "sha256": "b515bb9bd7deba3e52ec0a1e8842974e08e3f7ea13db7050dec55cf3c699cb05",
+          "size": 2400840
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building OPIUM (Rappe group) ==",
+        "OK    verified opium-4.1.0.tar.gz against MANIFEST.txt",
+        "INFO  unpacking opium-4.1.0.tar.gz",
+        "INFO  configuring OPIUM (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/build/opium-build.log)",
+        "INFO  compiling OPIUM",
+        "OK    OPIUM built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin   (test parameter files: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/build/opium/pf-archive.5SirWp/opium-4.1.0/tests)",
+        "OK    OPIUM (Rappe group): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium runs"
+      ]
+    },
+    {
+      "engine": "opium",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 27.69,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/build/opium-build.log",
+      "warning_count": 107,
+      "sample_warnings": [
+        "do_nl.c:334:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:347:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:348:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:359:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:360:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "opium": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+          "sha256": "7a5697fddaa344d9441fdf9e31df56bfee632093c482b6710523152a88ceca26",
+          "size": 2406872
+        }
+      },
+      "stdout_tail": [
+        "opium-patch: applied to do_casino.c, do_champ.c, do_cpmd.c, do_fhi.c, do_ncpp.c, do_siesta.c, do_fhi.c (include), do_ncpp.c (include), do_qeupf.c (xc strings)",
+        "patching file src/pseudo/optsolve.F",
+        "patching file src/atom/dfsolve.F",
+        "patching file src/atom/excorr.F"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building OPIUM (Rappe group) ==",
+        "OK    verified opium-4.1.0.tar.gz against MANIFEST.txt",
+        "INFO  unpacking opium-4.1.0.tar.gz",
+        "INFO  configuring OPIUM (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/build/opium-build.log)",
+        "INFO  compiling OPIUM",
+        "OK    OPIUM built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin   (test parameter files: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/build/opium/pf-archive.T0hg2h/opium-4.1.0/tests)",
+        "OK    OPIUM (Rappe group): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium runs"
+      ]
+    },
+    {
+      "engine": "opium",
+      "variant": "patched_o3_mix",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "3",
+        "PF_OPIUM_MAXIT": "15000",
+        "PF_OPIUM_PSEUDO_MIXING": "0.3"
+      },
+      "returncode": 0,
+      "elapsed_s": 29.352,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/build/opium-build.log",
+      "warning_count": 107,
+      "sample_warnings": [
+        "do_nl.c:334:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:347:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:348:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:359:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "do_nl.c:360:5: warning: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "opium": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+          "sha256": "b5e57568b041af90f1cf6e3f484b847a1b3a8cbb51f1f79cd262d9ad42cb4459",
+          "size": 885440
+        }
+      },
+      "stdout_tail": [
+        "opium-patch: applied to do_casino.c, do_champ.c, do_cpmd.c, do_fhi.c, do_ncpp.c, do_siesta.c, do_fhi.c (include), do_ncpp.c (include), do_qeupf.c (xc strings)",
+        "patching file src/pseudo/optsolve.F",
+        "patching file src/atom/dfsolve.F",
+        "patching file src/atom/excorr.F"
+      ],
+      "stderr_tail": [
+        "OK    verified opium-4.1.0.tar.gz against MANIFEST.txt",
+        "INFO  unpacking opium-4.1.0.tar.gz",
+        "INFO  OPIUM isolated build uses an iteration limit of 15000",
+        "INFO  OPIUM isolated build uses pseudoatom potential mixing of 0.3",
+        "INFO  configuring OPIUM (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/build/opium-build.log)",
+        "INFO  compiling OPIUM",
+        "OK    OPIUM built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin   (test parameter files: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/build/opium/pf-archive.7aI82X/opium-4.1.0/tests)",
+        "OK    OPIUM (Rappe group): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium runs"
+      ]
+    },
+    {
+      "engine": "atompaw",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 51.122,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/build/atompaw-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "atompaw": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw",
+          "sha256": "7953b9701ccaa7ea53c9a202f0078d63ab3e16d5810809fbd332988d0b635c87",
+          "size": 2201976
+        },
+        "atompaw_aeonly": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw_aeonly",
+          "sha256": "50cfc1f69f1936ede22b8ff92642f0f26251db2bc00180ebbe8403f21689fd9e",
+          "size": 1280832
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building AtomPAW (Holzwarth) ==",
+        "OK    verified atompaw.tar.gz against MANIFEST.txt",
+        "INFO  unpacking atompaw.tar.gz",
+        "INFO  configuring AtomPAW (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/build/atompaw-build.log)",
+        "INFO  compiling AtomPAW",
+        "OK    AtomPAW built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin   (examples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/build/atompaw/pf-archive.3Ur5Fk/atompaw/example)",
+        "OK    AtomPAW (Holzwarth): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-stock/bin/atompaw runs"
+      ]
+    },
+    {
+      "engine": "atompaw",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 51.084,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/build/atompaw-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "atompaw": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw",
+          "sha256": "8e1cd797e539cbd660f9832164bd9cc97dde4903f658f4295d8fd90fa17170d0",
+          "size": 2202032
+        },
+        "atompaw_aeonly": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw_aeonly",
+          "sha256": "76bcf256bcab6b75cbe0a0623cd0fa464644ec67d83d9f826564612898a0c406",
+          "size": 1280832
+        }
+      },
+      "stdout_tail": [
+        "patching file src/atompaw_prog.F90",
+        "patching file src/pwscfinterface.F90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building AtomPAW (Holzwarth) ==",
+        "OK    verified atompaw.tar.gz against MANIFEST.txt",
+        "INFO  unpacking atompaw.tar.gz",
+        "INFO  configuring AtomPAW (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/build/atompaw-build.log)",
+        "INFO  compiling AtomPAW",
+        "OK    AtomPAW built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin   (examples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/build/atompaw/pf-archive.diSEEw/atompaw/example)",
+        "OK    AtomPAW (Holzwarth): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched/bin/atompaw runs"
+      ]
+    },
+    {
+      "engine": "atompaw",
+      "variant": "patched_o2",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "2"
+      },
+      "returncode": 0,
+      "elapsed_s": 42.262,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/build/atompaw-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "atompaw": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw",
+          "sha256": "bdfc6c79d8ebdefbc7ab376fd1659dbcea7110f04224aa55bbe5283ce4b17065",
+          "size": 1751304
+        },
+        "atompaw_aeonly": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw_aeonly",
+          "sha256": "f00dc3a197321763ea45c400d6ed391a0d64b54f5d91dcf41edb2bbfc6cf471a",
+          "size": 985680
+        }
+      },
+      "stdout_tail": [
+        "patching file src/atompaw_prog.F90",
+        "patching file src/pwscfinterface.F90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building AtomPAW (Holzwarth) ==",
+        "OK    verified atompaw.tar.gz against MANIFEST.txt",
+        "INFO  unpacking atompaw.tar.gz",
+        "INFO  configuring AtomPAW (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/build/atompaw-build.log)",
+        "INFO  compiling AtomPAW",
+        "OK    AtomPAW built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin   (examples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/build/atompaw/pf-archive.Stm8I5/atompaw/example)",
+        "OK    AtomPAW (Holzwarth): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/atompaw-patched_o2/bin/atompaw runs"
+      ]
+    },
+    {
+      "engine": "ape",
+      "variant": "stock",
+      "env": {
+        "PF_BUILD_UNPATCHED": "1"
+      },
+      "returncode": 0,
+      "elapsed_s": 17.839,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/build/ape-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "ape": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape",
+          "sha256": "87663695ae968c9f3bbb1b26182231b5865801ebd22dec14a65ab7a7250aa235",
+          "size": 926912
+        }
+      },
+      "stdout_tail": [],
+      "stderr_tail": [
+        "",
+        "== Building APE (Atomic Pseudopotential Engine) ==",
+        "INFO  configuring APE (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/build/ape-build.log)",
+        "INFO  compiling APE",
+        "OK    APE built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin   (samples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/build/ape/pf-archive.ZdreBy/ape/sample)",
+        "OK    APE (Atomic Pseudopotential Engine): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-stock/bin/ape runs"
+      ]
+    },
+    {
+      "engine": "ape",
+      "variant": "patched",
+      "env": {},
+      "returncode": 0,
+      "elapsed_s": 17.776,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/build/ape-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "ape": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape",
+          "sha256": "4a96780690fc9daa19e481f4e523b068bb6fca93bfb96aad56ce193502405e82",
+          "size": 926912
+        }
+      },
+      "stdout_tail": [
+        "patching file src/messages.F90",
+        "patching file src/atom_ps_inc.F90"
+      ],
+      "stderr_tail": [
+        "",
+        "== Building APE (Atomic Pseudopotential Engine) ==",
+        "INFO  configuring APE (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/build/ape-build.log)",
+        "INFO  compiling APE",
+        "OK    APE built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin   (samples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/build/ape/pf-archive.XWeyJX/ape/sample)",
+        "OK    APE (Atomic Pseudopotential Engine): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched/bin/ape runs"
+      ]
+    },
+    {
+      "engine": "ape",
+      "variant": "patched_o2",
+      "env": {
+        "PF_BUILD_OPT_LEVEL": "2"
+      },
+      "returncode": 0,
+      "elapsed_s": 14.046,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/build/ape-build.log",
+      "warning_count": 0,
+      "sample_warnings": [],
+      "binaries": {
+        "ape": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape",
+          "sha256": "07180a1b5f731a868ff0ffa1d5591d28b253ba581b2f33d4c2dd6e7bcc2ad811",
+          "size": 772104
+        }
+      },
+      "stdout_tail": [
+        "patching file src/messages.F90",
+        "patching file src/atom_ps_inc.F90"
+      ],
+      "stderr_tail": [
+        "INFO  isolated compiler optimization: -O2",
+        "",
+        "== Building APE (Atomic Pseudopotential Engine) ==",
+        "INFO  configuring APE (log: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/build/ape-build.log)",
+        "INFO  compiling APE",
+        "OK    APE built -> /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin   (samples: /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/build/ape/pf-archive.PbX9bS/ape/sample)",
+        "OK    APE (Atomic Pseudopotential Engine): /home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/ape-patched_o2/bin/ape runs"
+      ]
+    },
+    {
+      "engine": "adpack",
+      "variant": "stock_compat",
+      "env": {
+        "apply_0001_0002": "False"
+      },
+      "returncode": 0,
+      "elapsed_s": 7.672,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/build/adpack-build.log",
+      "warning_count": 88,
+      "sample_warnings": [
+        "Inputtools.c:98:18: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:98:25: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]",
+        "Inputtools.c:126:17: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 2 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "Inputtools.c:126:20: warning: format \u2018%d\u2019 expects argument of type \u2018int\u2019, but argument 3 has type \u2018size_t\u2019 {aka \u2018long unsigned int\u2019} [-Wformat=]",
+        "readfile.c:141:7: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "adpack": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-stock_compat/bin/adpack",
+          "sha256": "db69e8db5df56909141acfbd655a1233ab048b79b14ac15ef81bfa5e61d57ce3",
+          "size": 818616
+        }
+      },
+      "stdout_tail": [
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -Wno-implicit-function-declaration -c FEMLDA_All_Electron.c",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -Wno-implicit-function-declaration -c FEMHF_All_Electron.c ",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -Wno-implicit-function-declaration -c FEMHF_ERI.c",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -Wno-implicit-function-declaration -c FEMHF_JKLM.c ",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -Wno-implicit-function-declaration adpack.o Inputtools.o readfile.o Set_Init.o addfunc.o All_Electron.o Total_Energy.o Density.o Density_V.o Density_PCC.o Core.o Hartree.o HokanF.o XC_Xa.o XC_CA.o XC_VWN.o XC4atom_PBE.o VP.o Hamming_O.o Hamming_I.o XC_PBE.o XC_PW91C.o XC_EX.o Gauss_LEQ.o Gauss_Legendre.o BHS.o TM.o MBK.o MR.o PAO_RadialF.o MPAO_RadialF.o Frho_V.o VNLF.o Output.o Initial_Density.o GR_Pulay.o Simple_Mixing.o Multiple_PAO.o Calc_Vlocal.o Init_VPS.o Generate_VNL.o Log_DeriF.o ghost.o Restart.o Make_EDPP.o Find_LESP.o Empty_VPS.o QuickSort.o mimic_omp.o FEM_All_Electron.o FEMLDA_All_Electron.o FEMHF_All_Electron.o FEMHF_ERI.o FEMHF_JKLM.o  -lblas -llapack -o adpack -lm"
+      ],
+      "stderr_tail": [
+        "  492 |     printf(\"SCF=%4d Uele=%20.20Lf NormRD=%40.30Lf\\n\",SCF_iter,Uele,NormRD);",
+        "      |                 ~~^                                  ~~~~~~~~",
+        "      |                   |                                  |",
+        "      |                   int                                long int",
+        "      |                 %4ld"
+      ]
+    },
+    {
+      "engine": "adpack",
+      "variant": "pre0003",
+      "env": {
+        "apply_0001_0002": "True"
+      },
+      "returncode": 0,
+      "elapsed_s": 7.743,
+      "log_path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-pre0003/build/adpack-build.log",
+      "warning_count": 88,
+      "sample_warnings": [
+        "readfile.c:141:7: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "readfile.c:149:9: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "readfile.c:194:9: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "readfile.c:201:11: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]",
+        "readfile.c:233:9: warning: ignoring return value of \u2018fscanf\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Wunused-result]"
+      ],
+      "binaries": {
+        "adpack": {
+          "path": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/adpack-pre0003/bin/adpack",
+          "sha256": "2166eb0f34fd43c328bc3242f9bb333a1f6224debc7cd18a8526410fb13d65c5",
+          "size": 818672
+        }
+      },
+      "stdout_tail": [
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -c FEMLDA_All_Electron.c",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -c FEMHF_All_Electron.c ",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -c FEMHF_ERI.c",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon -c FEMHF_JKLM.c ",
+        "gcc -Dnoomp -std=c99 -O3 -fcommon adpack.o Inputtools.o readfile.o Set_Init.o addfunc.o All_Electron.o Total_Energy.o Density.o Density_V.o Density_PCC.o Core.o Hartree.o HokanF.o XC_Xa.o XC_CA.o XC_VWN.o XC4atom_PBE.o VP.o Hamming_O.o Hamming_I.o XC_PBE.o XC_PW91C.o XC_EX.o Gauss_LEQ.o Gauss_Legendre.o BHS.o TM.o MBK.o MR.o PAO_RadialF.o MPAO_RadialF.o Frho_V.o VNLF.o Output.o Initial_Density.o GR_Pulay.o Simple_Mixing.o Multiple_PAO.o Calc_Vlocal.o Init_VPS.o Generate_VNL.o Log_DeriF.o ghost.o Restart.o Make_EDPP.o Find_LESP.o Empty_VPS.o QuickSort.o mimic_omp.o FEM_All_Electron.o FEMLDA_All_Electron.o FEMHF_All_Electron.o FEMHF_ERI.o FEMHF_JKLM.o  -lblas -llapack -o adpack -lm"
+      ],
+      "stderr_tail": [
+        "  497 |     printf(\"SCF=%4d Uele=%20.20Lf NormRD=%40.30Lf\\n\",SCF_iter,Uele,NormRD);",
+        "      |                 ~~^                                  ~~~~~~~~",
+        "      |                   |                                  |",
+        "      |                   int                                long int",
+        "      |                 %4ld"
+      ]
+    }
+  ],
+  "ld1": {
+    "engine": "ld1",
+    "variant": "host_binary_only",
+    "path": "/opt/espresso/7.6/ld1.x",
+    "sha256": "7de3694ef3fd50cd13efb9f799c9a4ca1b2d79296c401addda6e0c68cae81afa",
+    "note": "No full compilable QE tarball bundled locally (~200MB asset; cached qe-7.5.tar.gz truncated at 51M); atomic/src inspected from pre-EOF members and host QE 7.6 ld1.x evaluated directly across wrapper/native parameter regimes."
+  }
+}

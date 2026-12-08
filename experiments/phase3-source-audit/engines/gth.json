@@ -1,0 +1,329 @@
+{
+  "engine": "gth",
+  "warnings_stock_vs_patched": [
+    22,
+    10
+  ],
+  "seed_support": {
+    "stock": {
+      "rc": 2,
+      "supported": false
+    },
+    "patched": {
+      "rc": 0,
+      "supported": true
+    },
+    "patched_o3": {
+      "rc": 0,
+      "supported": true
+    }
+  },
+  "defect_err_exit": {
+    "stock": {
+      "rc": 0,
+      "out_tail": [
+        " No fitting.",
+        " ***        Reading data from atom.ae      *** ",
+        " error during reading atom.ae"
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "out_tail": [
+        " ***        Reading data from atom.ae      *** ",
+        " error during reading atom.ae",
+        "STOP 1"
+      ]
+    }
+  },
+  "atom_ae_max_diff_nocpp_vs_cpp": 2.016926373471506e-05,
+  "si_2x2": {
+    "stock__stock_deck": {
+      "rc": 0,
+      "wall_s": 23.5036,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/pseudos/Si.pbe-gth.gth",
+      "artifact_sha256": "431a152689b4a725079f87cd3d8dc0be0848d657abd55fc07202fa4304ad3818",
+      "deck_sha256_short": "7b0735e80507e08f",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 0,
+      "wall_s": 31.191,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+      "artifact_sha256": "4b524a47095ce551ccd89079546f6fb096c19da6b388b3f7ada3f3db0878b2c2",
+      "deck_sha256_short": "ada57cc417b3e18d",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 22.3504,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/pseudos/Si.pbe-gth.gth",
+      "artifact_sha256": "853e2f2db28be727baa88e1629026fdc8f575b501adbdcf5109d971b048dcde4",
+      "deck_sha256_short": "7b0735e80507e08f",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 36.6759,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+      "artifact_sha256": "096ea228cf942e1d3379f01ad2f736499a256839eaafe5669f12d645b3a580e1",
+      "deck_sha256_short": "ada57cc417b3e18d",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3__stock_deck": {
+      "rc": 0,
+      "wall_s": 22.1763,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/pseudos/Si.pbe-gth.gth",
+      "artifact_sha256": "853e2f2db28be727baa88e1629026fdc8f575b501adbdcf5109d971b048dcde4",
+      "deck_sha256_short": "7b0735e80507e08f",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth.gth                     ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3__tuned_deck": {
+      "rc": 0,
+      "wall_s": 36.6048,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched_o3/bin/pseudo.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/pseudos/Si.pbe-gth-phys72185292.gth",
+      "artifact_sha256": "096ea228cf942e1d3379f01ad2f736499a256839eaafe5669f12d645b3a580e1",
+      "deck_sha256_short": "ada57cc417b3e18d",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-gth-phys72185292.gth        ok-warn   PSEUDOFORGE -          -            GTH coefficients are not UPF; Quantum ESPRESSO cannot read t",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 0 succeeded, 1 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/si_patched_o3__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "timing_o2_vs_o3": {
+    "repeats": 3,
+    "a_times_s": [
+      18.0943,
+      17.9504,
+      18.0061
+    ],
+    "b_times_s": [
+      17.8962,
+      17.8568,
+      18.0693
+    ],
+    "a_median_s": 18.0061,
+    "b_median_s": 17.8962,
+    "speedup_a_over_b": 1.006
+  },
+  "si_abinit_downstream": {
+    "stock__stock_deck": {
+      "consumer": "abinit",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 3.7148,
+      "drift": 125.67578737582288,
+      "cost_s": 7.481,
+      "failure_reason": "ABINIT convergence drift 628.3789 exceeded tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "abinit",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 3.6773,
+      "drift": 125.57864272855434,
+      "cost_s": 7.448,
+      "failure_reason": "ABINIT convergence drift 627.8932 exceeded tolerance"
+    },
+    "stock__tuned_deck": {
+      "consumer": "abinit",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 3.6175,
+      "drift": 125.50299507336508,
+      "cost_s": 7.436,
+      "failure_reason": "ABINIT convergence drift 627.5150 exceeded tolerance"
+    },
+    "patched__tuned_deck": {
+      "consumer": "abinit",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 3.6685,
+      "drift": 125.63469818402541,
+      "cost_s": 7.451,
+      "failure_reason": "ABINIT convergence drift 628.1735 exceeded tolerance"
+    },
+    "patched_o3__stock_deck": {
+      "consumer": "abinit",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 3.6773,
+      "drift": 125.57864272855434,
+      "cost_s": 7.396,
+      "failure_reason": "ABINIT convergence drift 627.8932 exceeded tolerance"
+    }
+  },
+  "si_cp2k_5x5x5_downstream": {
+    "stock__stock_deck": {
+      "consumer": "cp2k",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 0.335,
+      "drift": 0.00738558750429129,
+      "cost_s": 83.935,
+      "failure_reason": "CP2K error 67.0061 exceeded reference tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "cp2k",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 0.3034,
+      "drift": 0.007214544145613403,
+      "cost_s": 90.09,
+      "failure_reason": "CP2K error 60.6741 exceeded reference tolerance"
+    },
+    "patched__tuned_deck": {
+      "consumer": "cp2k",
+      "format": "gth",
+      "passes": false,
+      "err_meV_atom": 0.296,
+      "drift": 0.007183221684033583,
+      "cost_s": 83.93,
+      "failure_reason": "CP2K error 59.1993 exceeded reference tolerance"
+    }
+  },
+  "c_control": {
+    "stock": {
+      "rc": 1,
+      "wall_s": 1.4596,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-stock/bin/pseudo.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "01cf885f149aec47",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   C    invalid prepared GTH inputs",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_stock/PROVENANCE.txt"
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "wall_s": 1.4539,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/gth-patched/bin/pseudo.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "01cf885f149aec47",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   C    invalid prepared GTH inputs",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/gth/c_patched/PROVENANCE.txt"
+      ]
+    }
+  },
+  "decision": "ADOPTED (-cpp + 0001 + 0002; test -O3 effect on fitness)"
+}

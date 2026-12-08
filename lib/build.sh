@@ -171,6 +171,7 @@ build_extract() {   # build_extract <archive> <destdir>
         *.zip)
             if have unzip; then unzip -q -o "$ar" -d "$dest"
             elif have bsdtar; then bsdtar xf "$ar" -C "$dest"
+            elif have python3; then python3 -m zipfile -e "$ar" "$dest"
             else
                 error "cannot unpack $ar -- neither unzip nor bsdtar is installed"
                 error "  Debian/Ubuntu: sudo apt-get install unzip"
@@ -206,7 +207,7 @@ build_install_binaries() {   # build_install_binaries <srcdir> <binaries...>
     mkdir -p "$bindir" || return 1
     for b in "$@"; do
         if [ -x "$src/$b" ]; then
-            cp -f "$src/$b" "$bindir/$b" && found=$((found + 1))
+            rm -f "$bindir/$b" && cp -f "$src/$b" "$bindir/$b" && found=$((found + 1))
         fi
     done
     [ "$found" -gt 0 ] || { error "no binaries were produced in $src"; return 1; }
@@ -300,6 +301,10 @@ build_source_tree() {
 build_prepare_src() {
     local eng=$1 marker=${2:-}
     local build var cand d ar src base file url
+    if [ "${PF_BUILD_UNPATCHED:-0}" = 1 ] && [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+        error "PF_BUILD_UNPATCHED requires an isolated source comparison"
+        return 1
+    fi
     build=$(eng_builddir)/$eng
     var=$(upper "$eng")_SRC_DIR
     var=${var//-/_}
@@ -310,22 +315,24 @@ build_prepare_src() {
         build_source_tree "$cand" "$build"; return $?
     fi
 
-    # 1. search local paths (unpacked source trees)
-    if [ -n "$marker" ]; then
-        for d in "$build" "${PF_SRC_DIR:-}" "$PF_ROOT/../.src" "$PF_ROOT/.src" "$PF_ROOT/.."; do
-            [ -n "$d" ] || continue
-            [ -d "$d" ] || continue
-            if src=$(build_find_srcdir "$d" "$marker" 2>/dev/null); then
-                debug "$eng: found an unpacked source tree at $src"
-                if [ "$d" = "$build" ]; then
-                    printf '%s\n' "$src"
-                    return 0
+    # 1. search local paths (unpacked source trees) unless building clean from archive
+    if [ "${PF_BUILD_UNPATCHED:-0}" != 1 ] && [ "${PF_BUILD_PREFER_ARCHIVE:-0}" != 1 ]; then
+        if [ -n "$marker" ]; then
+            for d in "$build" "${PF_SRC_DIR:-}" "$PF_ROOT/../.src" "$PF_ROOT/.src" "$PF_ROOT/.."; do
+                [ -n "$d" ] || continue
+                [ -d "$d" ] || continue
+                if src=$(build_find_srcdir "$d" "$marker" 2>/dev/null); then
+                    debug "$eng: found an unpacked source tree at $src"
+                    if [ "$d" = "$build" ] && [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+                        printf '%s\n' "$src"
+                        return 0
+                    fi
+                    build_source_tree "$src" "$build"; return $?
                 fi
-                build_source_tree "$src" "$build"; return $?
-            fi
-        done
-    elif [ -d "$build" ]; then
-        printf '%s\n' "$build"; return 0
+            done
+        elif [ -d "$build" ] && [ "${PF_BUILD_ISOLATED:-0}" != 1 ]; then
+            printf '%s\n' "$build"; return 0
+        fi
     fi
 
     # 1b. search local source archives
@@ -360,6 +367,9 @@ build_prepare_src() {
     build_verify_archive "$ar" || return 1
     info "unpacking $(basename "$ar")"
     mkdir -p "$build"
+    if [ "${PF_BUILD_ISOLATED:-0}" = 1 ]; then
+        build=$(mktemp -d "$build/pf-archive.XXXXXX") || return 1
+    fi
     build_extract "$ar" "$build" || return 1
     if [ -n "$marker" ]; then
         build_find_srcdir "$build" "$marker" || {
@@ -370,6 +380,29 @@ build_prepare_src() {
         done
         printf '%s\n' "$build"
     fi
+}
+
+build_apply_patches() {   # build_apply_patches <engine> <srcdir>
+    local eng=$1 src=$2 pdir fix
+    [ "${PF_BUILD_UNPATCHED:-0}" = 1 ] && return 0
+    pdir=${PF_ROOT:-$ROOT}/lib/patches/$eng
+    [ -d "$pdir" ] || return 0
+    local -a patches=()
+    local f
+    for f in "$pdir"/000*.patch; do
+        [ -f "$f" ] && patches+=("$f")
+    done
+    [ "${#patches[@]}" -gt 0 ] || return 0
+    have patch || { error "$eng: install patch to apply source fixes"; return 1; }
+    for fix in "${patches[@]}"; do
+        if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
+            patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
+        elif ! patch -d "$src" -p1 -F0 --batch --reverse --forward --dry-run < "$fix" >/dev/null 2>&1; then
+            error "$eng: cannot verify ${fix##*/} against $src"
+            return 1
+        fi
+    done
+    return 0
 }
 
 # ---------------------------------------------------------------------------
@@ -391,6 +424,7 @@ build_oncvpsp() {
     mkdir -p "$build" "$(eng_builddir)"
 
     src=$(build_prepare_src oncvpsp "src/oncvpsp.F90") || return 1
+    build_apply_patches oncvpsp "$src" || return 1
 
     # Link libxc when it is installed in our prefix.  The difference is real:
     # with the stub, ONCVPSP has four functionals; with libxc it has every LDA
@@ -495,6 +529,7 @@ build_uspp() {
     mkdir -p "$build" "$(eng_builddir)"
 
     src=$(build_prepare_src uspp "Source/runatom.f") || return 1
+    build_apply_patches uspp "$src" || return 1
 
     n=$(build_jobs)
 
@@ -514,8 +549,14 @@ MAKE
     if [ $rc -ne 0 ] || [ ! -x "$src/Source/runatom.x" ]; then
         error "USPP build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1
     fi
+    ( cd "$src/Utils" && gfortran $flags reform.f -o reform.x ) >> "$log" 2>&1
+    rc=$?
+    if [ $rc -ne 0 ] || [ ! -x "$src/Utils/reform.x" ]; then
+        error "USPP reform.x build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1
+    fi
 
     build_install_binaries "$src/Source" runatom.x >/dev/null || return 1
+    build_install_binaries "$src/Utils" reform.x >/dev/null || return 1
     # keep the tree: Work/ holds Vanderbilt's own per-element input decks, and
     # PseudoForge reads them as a legitimate parameter source
     pf_config_set USPP_BIN "$(eng_bindir)/runatom.x"
@@ -567,6 +608,7 @@ build_fhi98pp() {
     mkdir -p "$build" "$(eng_builddir)"
 
     src=$(build_prepare_src fhi98pp "src/fhipp.f") || return 1
+    build_apply_patches fhi98pp "$src" || return 1
 
     # fhi98PP keeps its debug statements as "D" in column 1, the old DEC/g77
     # conditional-compilation convention.  Modern gfortran reads that as a
@@ -581,7 +623,7 @@ build_fhi98pp() {
 
     info "compiling fhi98PP (log: $log)"
     ( cd "$src/src" && make -B FC=gfortran \
-        FFLAGS="$fhi_fflags" LDFLAGS="-O2" ) >> "$log" 2>&1
+        FFLAGS="$fhi_fflags" LDFLAGS="${build_opt_flag:--O2}" ) >> "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] || { error "fhi98PP build failed -- see $log"; tail -20 "$log" | pf_emit_stream debug; return 1; }
 
@@ -639,9 +681,12 @@ build_opium() {
 
     # Local patch: fix the d-shell writers (see lib/patches/opium/README.md).
     # Applied to the working tree only, after prepare_src and before make.
-    local patcher="${PF_ROOT:-$ROOT}/lib/patches/opium/apply.sh"
-    if [ -x "$patcher" ]; then
-        "$patcher" "$src" || { error "OPIUM source patch failed"; return 1; }
+    if [ "${PF_BUILD_UNPATCHED:-0}" != 1 ]; then
+        local patcher="${PF_ROOT:-$ROOT}/lib/patches/opium/apply.sh"
+        if [ -x "$patcher" ]; then
+            "$patcher" "$src" || { error "OPIUM source patch failed"; return 1; }
+        fi
+        build_apply_patches opium "$src" || return 1
     fi
     if [ -n "$iteration_limit" ]; then
         "$PF_ROOT/lib/patches/opium/set-maxit.sh" "$src" "$iteration_limit" || return 1
@@ -701,17 +746,14 @@ build_gth() {
     mkdir -p "$build" "$(eng_builddir)"
 
     src=$(build_prepare_src gth "potentials/Goedecker/atom/atom.f") || return 1
-    fix=$PF_ROOT/lib/patches/gth/0001-allow-repeatable-native-refits.patch
-    if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
-        patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
-    elif ! patch -d "$src" -p1 -F0 --batch --reverse --forward --dry-run < "$fix" >/dev/null 2>&1; then
-        error "GTH: cannot verify the reproducible seed patch against $src"
-        return 1
-    fi
+    build_apply_patches gth "$src" || return 1
+
+    local -a gth_cpp=()
+    [ "${PF_BUILD_UNPATCHED:-0}" = 1 ] || gth_cpp=(-cpp)
 
     info "compiling the GTH all-electron atom code (log: $log)"
     ( cd "$src/potentials/Goedecker/atom" &&
-      gfortran "${build_opt_flag:--O2}" -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon \
+      gfortran "${build_opt_flag:--O2}" "${gth_cpp[@]}" -fno-automatic -std=legacy -fallow-argument-mismatch -fcommon \
                hcth.f90 xc_b97.f90 atom.f -o atom.x ) > "$log" 2>&1
     rc=$?
     [ $rc -eq 0 ] && [ -x "$src/potentials/Goedecker/atom/atom.x" ] || {
@@ -840,6 +882,7 @@ build_atompaw() {
     fi
 
     src=$(build_prepare_src atompaw "src/atompaw_prog.F90") || return 1
+    build_apply_patches atompaw "$src" || return 1
     [ "${PF_BUILD_ISOLATED:-0}" != 1 ] || cm_build=pf-cmake-build
 
     info "configuring AtomPAW (log: $log)"
@@ -910,6 +953,7 @@ build_ape() {
 
     src=$(build_prepare_src ape "src/ape.F90" 2>/dev/null) || \
     src=$(build_prepare_src ape "CMakeLists.txt") || return 1
+    build_apply_patches ape "$src" || return 1
     [ "${PF_BUILD_ISOLATED:-0}" != 1 ] || cm_build=pf-cmake-build
 
     info "configuring APE (log: $log)"
@@ -1059,19 +1103,7 @@ build_adpack() {
         return 0
     fi
 
-    if ! have patch; then
-        error "adpack: install patch to apply the native input fixes"
-        return 1
-    fi
-    local fix
-    for fix in "$PF_ROOT/lib/patches/adpack"/000{1,2}-*.patch; do
-        if patch -d "$src" -p1 -F0 --batch --forward --dry-run < "$fix" >/dev/null 2>&1; then
-            patch -d "$src" -p1 -F0 --batch --forward < "$fix" || return 1
-        elif ! patch -d "$src" -p1 -F0 --batch --reverse --forward --dry-run < "$fix" >/dev/null 2>&1; then
-            error "adpack: cannot verify ${fix##*/} against $src"
-            return 1
-        fi
-    done
+    build_apply_patches adpack "$src" || return 1
 
     info "compiling adpack"
     # The upstream tarball contains object files and an executable. Build
@@ -1230,7 +1262,13 @@ build_engine() {
     eng_exists "$eng" || { error "unknown engine '$eng'"; return 1; }
 
     banner "Building ${ENG_LABEL[$eng]}"
-    if [ -n "$(build_missing_tools "$eng")" ]; then
+    local missing_tools
+    missing_tools=$(build_missing_tools "$eng")
+    if [ "$missing_tools" = unzip ] && have python3; then
+        info "using python3 zipfile extractor (unzip not installed)"
+        missing_tools=""
+    fi
+    if [ -n "$missing_tools" ]; then
         build_install_deps "$assume_yes" "$eng" || return 1
     fi
 

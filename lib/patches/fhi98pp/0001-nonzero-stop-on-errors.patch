@@ -1,0 +1,99 @@
+--- a/src/fhipp.f
++++ b/src/fhipp.f
+@@ -251,8 +251,14 @@
+         l(i)=abs(l(i))
+         m(i)=1
+         f(i)=abs(f(i))
+-        if(n(i) .le. l(i)) stop 'fhipp - data: l .le. n'
+-        if(l(i) .gt. 4)    stop 'fhipp - data: l out of range (0 ... 4)'
++        if(n(i) .le. l(i)) then
++          write(0,*) 'fhipp - data: l .le. n'
++          stop 1
++        endif
++        if(l(i) .gt. 4) then
++          write(0,*) 'fhipp - data: l out of range (0 ... 4)'
++          stop 1
++        endif
+       enddo
+       if(nspinmx.gt.1) then
+         do i=1,norb
+@@ -314,7 +320,7 @@
+           write(ie,'(a/,a,i3,a)')
+      1      '%fhipp - ERROR: spin polarized calculation not implemented'
+      1     ,' for input iexc=',iexc,'. ACTION: set iexc=3,4,5,6,8.'
+-          stop
++          stop 1
+         endif
+       endif
+       rnlc=abs(rnlc)
+@@ -323,7 +329,7 @@
+      1    '%fhipp - ERROR: SIC not implemented for iexc=',-iexc,' or',
+      1    ' spin-polarized calculations. ACTION: set iexc=-8 and',
+      1    ' spin-unpolarized mode.'
+-        stop
++        stop 1
+       endif
+ c
+ c open files
+@@ -364,7 +370,7 @@
+      1      ' non self-consistent calculation. This is not implemented',
+      1      ' for the attempted spin-polarized calculation.', 
+      1      ' ACTION: modify task and/or input.'
+-          stop
++          stop 1
+         endif
+         write(iu,'(a/,a)') 
+      1    '%fhipp - WARNING: non self-consistent calculation,',
+@@ -780,7 +786,7 @@
+         i_pp_type(1)=2
+       else
+         write(ie,*) '& fhipp - stop: bad pseudopotential type',spptype
+-        stop
++        stop 1
+       endif
+       i_pp_type_def=i_pp_type(1)
+ 
+@@ -862,8 +868,10 @@
+ 
+ c unoccupied valence states & default assignment 
+       lmax=max(ltmx,lmax)
+-      if(lmax .lt. 0 .or. lmax .gt. 4) 
+-     1  stop 'fhipp - lmax out of range (0 ... 4)'
++      if(lmax .lt. 0 .or. lmax .gt. 4) then
++        write(0,*) 'fhipp - lmax out of range (0 ... 4)'
++        stop 1
++      endif
+       do l1=1,lmax+1
+         t_pp_mode(l1)=.false.
+         i_pp_type(l1)=i_pp_type(1)
+@@ -920,8 +928,10 @@
+      &    '& fhipp - warning: optional input not applied: lmax < lt',lt
+         if(lt .gt. lmax) goto 50
+         l1=lt+1
+-        if(lt .lt. 0 .or. lt .gt. 4) 
+-     &    stop 'fhipp - optional data: l out of range (0 ... 4)'
++        if(lt .lt. 0 .or. lt .gt. 4) then
++          write(0,*) 'fhipp - optional data: l out of range (0 ... 4)'
++          stop 1
++        endif
+         if(spptype(1:1) .eq. 'h' .or. spptype(1:1) .eq. 'H') then
+           i_pp_type(l1)=1
+         else 
+@@ -959,7 +969,7 @@
+       do l1=1,lmax+1
+         if( rc(l1) .lt. r(1) .or. rc(l1) .lt. r(inode(l1)) ) then
+           write(ie,*) '& fhipp - stop: cutoff radius too small l',l1-1
+-          stop
++          stop 1
+         endif
+       enddo
+ 
+@@ -1018,6 +1028,7 @@
+       if(tkli) close(80)
+       close(iu)
+       stop
+-  65  stop 'fhipp - verify input data file fort.22'
++  65  write(0,*) 'fhipp - verify input data file fort.22'
++      stop 1
+       end
+ c

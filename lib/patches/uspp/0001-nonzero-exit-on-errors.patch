@@ -1,0 +1,56 @@
+--- a/Source/pssubs.f
++++ b/Source/pssubs.f
+@@ -63,7 +63,7 @@
+         write(iout,*) '***error in subroutine psrv'
+         write(iout,*) 'rcut =',rcut,' generated i2 =',i2,
+      +  ' which is illegal with mesh =',mesh
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 1
+@@ -445,7 +445,7 @@
+         write(iout,*) '***error in subroutine pswf'
+         write(iout,*) 'rcut =',rcut,' generated i2 =',i2,
+      +  ' which is illegal with mesh =',mesh
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 1
+@@ -636,7 +636,7 @@
+         write(iout,*) '***error in subroutine psqf'
+         write(iout,*) 'rinner =',rinner,' generated i2 =',i2,
+      +  ' which is illegal with kkbeta =',kkbeta
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 1
+@@ -895,7 +895,7 @@
+         write(iout,*) '***error in subroutine psqf1'
+         write(iout,*) 'rinner =',rinner,' generated i2 =',i2,
+      +  ' which is illegal with kkbeta =',kkbeta
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 1
+@@ -2641,7 +2641,7 @@
+         write(iout,*) '***error in subroutine pswf1'
+         write(iout,*) 'rcut =',rcut,' generated i2 =',i2,
+      +  ' which is illegal with mesh =',mesh
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 1
+@@ -2880,7 +2880,7 @@
+         write(iout,*) '***error in subroutine pswf2'
+         write(iout,*) 'rcut =',rcut,' generated i2 =',i2,
+      +  ' which is illegal with mesh =',mesh
+-        call exit(0)
++        call exit(1)
+       endif
+ c
+       i1 = i2 - 5

@@ -652,6 +652,7 @@ run_subsuite "unified search and pareto policy" python3 "$HERE/test_search_polic
 run_subsuite "nine-engine constraints and Optimizer v2" python3 "$HERE/test_joint_controls_all_engines.py"
 run_subsuite "paired numerical resolution" python3 "$HERE/test_paired_resolution.py"
 run_subsuite "defect repair outcomes" bash "$HERE/test_repair.sh"
+run_subsuite "engine source patch regressions" env PF_ENGINE_BIN_DIR="${PF_ENGINE_BIN_DIR:-$ORIG_HOME/.pseudoforge/engines/bin}" bash "$HERE/test_engine_patches.sh"
 
 section "REST interface"
 run_subsuite "the website REST API contract" env http_proxy="" https_proxy="" no_proxy="*" bash "$HERE/test_http.sh"

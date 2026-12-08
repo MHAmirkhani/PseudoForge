@@ -1,0 +1,98 @@
+--- a/src/atompaw_prog.F90
++++ b/src/atompaw_prog.F90
+@@ -59,10 +59,13 @@
+       call GetArg(2,inputfile)
+       write(std_out,*) 'AEATOM results will be loaded from file ',TRIM(inputfile)
+       Inquire(file=TRIM(inputfile),exist=OK)
+-      If (.not.OK) stop 'Load file does not exist -- program will stop'
++      If (.not.OK) then
++        write(std_out,*) 'Load file does not exist -- program will stop'
++        stop 1
++      endif
+     else
+       write(std_out,*) 'Argument form not recognized: ', token
+-      stop
++      stop 1
+     endif
+   else
+     write(std_out,*) 'Input/output not saved/dumped in this run'
+@@ -75,7 +78,10 @@
+   else
+     call input_dataset_read(echofile='tmp')
+     OK=compare_files('tmp','dummy',line_count=3+input_dataset%norbit_mod+input_dataset%norbit)
+-    if (.not.OK) stop 'Program terminated!'
++    if (.not.OK) then
++      write(std_out,*) 'Program terminated!'
++      stop 1
++    endif
+     CALL copy_file('tmp','dummy')
+   endif
+ 
+@@ -111,7 +117,10 @@
+     If (TRIM(FCorbit%exctype)=='HF'.or.TRIM(FCorbit%exctype)=='EXXKLI') PAW%tcore=0
+     If (TRIM(FCorbit%exctype)=='EXXKLI') Call fixtcorewfn(Grid,PAW)
+     Call SetPAWOptions2(ifen,Grid,FCOrbit,FCPot,OK)
+-    If (.not.OK) stop 'Stopping due to options failure'
++    If (.not.OK) then
++      write(std_out,*) 'Stopping due to options failure'
++      stop 1
++    endif
+     Call Report_Pseudobasis(Grid,PAW,ifen)
+ 
+     Call Set_PAW_MatrixElements(Grid,PAW,ifen)
+@@ -167,7 +176,7 @@
+      if (scfpaw_done) then
+        WRITE(STD_OUT,'(2a)') trim(token),&
+  &       ' cannot be executed after SCFPAW -- pgm terminating!'
+-       EXIT
++       stop 1
+      else
+        if (checkline2(token,"2","ABINITOUT")) then
+          CALL Atompaw2Abinit(FCOrbit,FCPot,FCSCF,PAW,FC,Grid)
+@@ -185,7 +194,7 @@
+          WRITE(STD_OUT,'(3a)') 'Option not recognized ',&
+  &             trim(token),' -- pgm terminating!'
+          CALL flush_unit(std_out)
+-         EXIT
++         stop 1
+        endif
+      endif
+    endif
+--- a/src/pwscfinterface.F90
++++ b/src/pwscfinterface.F90
+@@ -67,7 +67,7 @@
+ 	 if (diracrelativistic) then
+ 	   write(std_out,'(/,2x,a)') 'UPF dataset output not compatible with Dirac relativistic approach!'
+ 	   write(std_out,'(2x,a)')   'UPF dataset file will not be created.'
+-       print_upffile=.false.;return
++       print_upffile=.false.;stop 1
+ 	 end if
+ 
+      !!! test for positive  pseudo core + nhat
+@@ -77,7 +77,7 @@
+        write(std_out,'(2x,a)')   '   of Quantum Espresso.'
+        write(std_out,'(2x,a)')   'Please try reducing rc_core.'
+        write(std_out,'(2x,a)')   'UPF file not created!'
+-       print_upffile=.false.;return
++       print_upffile=.false.;stop 1
+      endif      
+    
+      testing=.false.
+@@ -103,7 +103,7 @@
+               write(std_out,'(2x,a,a)') "  tmplabel = ", tmplabel
+               write(std_out,'(2x,a)')   "Please contact natalie@wfu.edu"
+               write(std_out,'(2x,a)')   "UPF file not created!"
+-              print_upffile=.false.;return 
++              print_upffile=.false.;stop 1 
+            endif   
+      else      
+            write(std_out,'(/,2x,a)') "Error in Atompaw2PWscf:"
+@@ -111,7 +111,7 @@
+            write(std_out,'(2x,a)')   "  Limited functionals supported for UPF output!"
+            write(std_out,'(2x,a)')   "Please contact natalie@wfu.edu"
+            write(std_out,'(2x,a)')   "UPF file not created!"
+-           print_upffile=.false.;return
++           print_upffile=.false.;stop 1
+      end if
+ 
+      !upfmesh=1+(LOG(upfzmesh*Grid%r(Grid%n))-upfxmin)/upfdx

@@ -1,0 +1,289 @@
+{
+  "engine": "opium",
+  "defect_fe_dshell_fhi": {
+    "stock": {
+      "rc": 1,
+      "wall_s": 1.5313,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "d4211ca1bc4d7fcb",
+      "stdout_tail": [
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/logs/.",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_stock/PROVENANCE.txt"
+      ]
+    },
+    "patched": {
+      "rc": 0,
+      "wall_s": 1.9026,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/pseudos/Fe.pbe-opium.fhi",
+      "artifact_sha256": "24dea51ba7d3c4cb944ad785fb961c5c03a41b74482f57e3477bc4edfad6def5",
+      "deck_sha256_short": "d4211ca1bc4d7fcb",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3_mix": {
+      "rc": 0,
+      "wall_s": 1.903,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/pseudos/Fe.pbe-opium.fhi",
+      "artifact_sha256": "012f64d9bfecfe62dad959095483c6f355cbceb29028292e8e17a20ce45872f2",
+      "deck_sha256_short": "d4211ca1bc4d7fcb",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/fe_fhi_patched_o3_mix/PROVENANCE.txt"
+      ]
+    }
+  },
+  "defect_err_exit": {
+    "stock": {
+      "rc": 0,
+      "out_tail": [
+        "STOP Bessel file broken!"
+      ]
+    },
+    "patched": {
+      "rc": 1,
+      "out_tail": [
+        " Bessel file broken!",
+        "STOP 1"
+      ]
+    }
+  },
+  "si_2x2": {
+    "stock__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.7391,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/pseudos/Si.pbe-opium.UPF",
+      "artifact_sha256": "90e39f739dd2972b1b59fa1869ad09c5943ed2a1d44e545c21d5766465cab3b3",
+      "deck_sha256_short": "07ac69e450c163bc",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.9227,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-stock/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+      "artifact_sha256": "51abf9015d001d1fc94a2ec2ddb9ed6d9bf9b266ad7dc74360ff915a9d7a092a",
+      "deck_sha256_short": "731522442055c09c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.7558,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/pseudos/Si.pbe-opium.UPF",
+      "artifact_sha256": "64b046a038438143ba824eeab37888b26eaf0d073a2f8b07644a1634800873e0",
+      "deck_sha256_short": "07ac69e450c163bc",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.9223,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+      "artifact_sha256": "4db6de77b09927d18303b91718ef0e87226635c0d66dd695114a905b6edfef5b",
+      "deck_sha256_short": "731522442055c09c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3_mix__stock_deck": {
+      "rc": 0,
+      "wall_s": 1.8256,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/pseudos/Si.pbe-opium.UPF",
+      "artifact_sha256": "fa25f0aa0d6a6973d233a77fc1a6525ef2461f9e719344145acce18c56783910",
+      "deck_sha256_short": "07ac69e450c163bc",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3_mix__tuned_deck": {
+      "rc": 0,
+      "wall_s": 1.9157,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/opium-patched_o3_mix/bin/opium",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/pseudos/Si.pbe-opium-rc0p94-phys3311710670.UPF",
+      "artifact_sha256": "26000773399fb46d0d5a9e6ad8e2471b4fc5491285dc68df92f61e3bb4ab080d",
+      "deck_sha256_short": "731522442055c09c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        "",
+        " NOTE ON THE PROFILE",
+        "   This profile runs OPIUM on a deck PseudoForge builds from the element's ground-state configuration and a cut-off-radius heuristic -- NOT an OPIUM-published reference deck. The physics is verified: Si PBE produces a norm-conserving pseudopotential with transferability 'excellent' by OPIUM's own tc measure (max |dE| = 2e-6 Ry). If you need a reproduction of a specific published OPIUM parameter set, supply it with --params <dir>. By default this profile writes every format OPIUM 4.1.0 can produce for the chosen relativity. Scalar/non-relativistic: UPF, fhi, recpot, siesta, cpmd, casino, champ, qso, ncpp. Fully relativistic: UPF and teter. The other eight writers refuse fully relativistic potentials with their own error message -- that is OPIUM's behaviour, not PseudoForge's; the executor silently drops the formats the chosen mode cannot produce. Six writers also had to be patched: OPIUM 4.1.0 builds the *.pot.ps.l=N scratch filenames from the loop index instead of the real angular momentum, so they crashed on any element with a gap in its l-shells (Fe, Cu, Zn, Au, and every other 3d/5d metal). PseudoForge applies this patch at build time -- see lib/patches/opium/README.md for the details.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/opium/si_patched_o3_mix__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "fe_timing_o2_vs_o3_mix": {
+    "repeats": 3,
+    "a_times_s": [
+      1.8793,
+      1.8356,
+      1.8482
+    ],
+    "b_times_s": [
+      1.855,
+      1.8631,
+      1.8643
+    ],
+    "a_median_s": 1.8482,
+    "b_median_s": 1.8631,
+    "speedup_a_over_b": 0.992
+  },
+  "si_qe_downstream": {
+    "stock__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 36.2054,
+      "drift": 357.8977576185413,
+      "cost_s": 9.376,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 36.2054,
+      "drift": 357.8977576185413,
+      "cost_s": 9.425,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched__tuned_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 36.5743,
+      "drift": 368.3741413079139,
+      "cost_s": 8.923,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched_o3_mix__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 36.2054,
+      "drift": 357.8977576185413,
+      "cost_s": 9.375,
+      "failure_reason": "convergence drift exceeded tolerance"
+    }
+  },
+  "decision": "ADOPTED (0001+0002; report -O3 + maxit=15000 + mixing=0.3 isolated ablation)"
+}

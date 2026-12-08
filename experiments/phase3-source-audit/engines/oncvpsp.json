@@ -1,0 +1,323 @@
+{
+  "engine": "oncvpsp",
+  "defect_err_exit": {
+    "stock": {
+      "badxc_rc": 0,
+      "badxc_tail": [
+        "       upfout: ERROR iexc = ",
+        "       \ufffda\ufffd\ufffd",
+        "        is presently unsupported for UPF output"
+      ],
+      "debl0_rc": 2,
+      "debl0_tail": [
+        "#9  0x771e46c2a717 in __libc_start_main_impl",
+        "\tat ../csu/libc-start.c:360",
+        "#10  0x6534cd36b564 in ???",
+        "#11  0xffffffffffffffff in ???"
+      ]
+    },
+    "patched": {
+      "badxc_rc": 1,
+      "badxc_tail": [
+        "       core_correction=\"F\"",
+        "       upfout: ERROR iexc = -106012 is presently unsupported for UPF output",
+        "STOP 1"
+      ],
+      "debl0_rc": 1,
+      "debl0_tail": [
+        "oncvpsp: ERROR debl =   0.000 for l= 0",
+        " ERROR not allowed with 2 or more scattering states",
+        "program will stop",
+        "STOP 1"
+      ]
+    }
+  },
+  "si_4x2": {
+    "stock__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.3233,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/pseudos/Si.pbe-oncv.UPF",
+      "artifact_sha256": "8497d3705f000a38de4e8122bc1d85b11f95aac166cac98c700b76bbcddcd77f",
+      "deck_sha256_short": "e266a09010abcc4c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "stock__tuned_deck": {
+      "rc": 1,
+      "wall_s": 1.6452,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "bd947bd82943836f",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   Si   ERROR pspot: try changing psp parameters for this l",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_stock__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.2943,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/pseudos/Si.pbe-oncv.UPF",
+      "artifact_sha256": "8497d3705f000a38de4e8122bc1d85b11f95aac166cac98c700b76bbcddcd77f",
+      "deck_sha256_short": "e266a09010abcc4c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "patched__tuned_deck": {
+      "rc": 1,
+      "wall_s": 1.5951,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched/bin/oncvpsp.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "bd947bd82943836f",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   Si   ERROR pspot: try changing psp parameters for this l",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_patched__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "o2_ieee__stock_deck": {
+      "rc": 0,
+      "wall_s": 4.0554,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/pseudos/Si.pbe-oncv.UPF",
+      "artifact_sha256": "641f553c339e48091904e82da6f1a01c420731d75eecb1a8003b91d2fb988bfa",
+      "deck_sha256_short": "e266a09010abcc4c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "o2_ieee__tuned_deck": {
+      "rc": 1,
+      "wall_s": 1.8945,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o2_ieee/bin/oncvpsp.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "bd947bd82943836f",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   Si   ERROR pspot: try changing psp parameters for this l",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o2_ieee__tuned_deck/PROVENANCE.txt"
+      ]
+    },
+    "o3_ieee__stock_deck": {
+      "rc": 0,
+      "wall_s": 3.9749,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/pseudos/Si.pbe-oncv.UPF",
+      "artifact_sha256": "641f553c339e48091904e82da6f1a01c420731d75eecb1a8003b91d2fb988bfa",
+      "deck_sha256_short": "e266a09010abcc4c",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " Si   Si.pbe-oncv.UPF                    ok        library     -          -            positive-energy ghost above ~45.00 Ry (informational; common",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__stock_deck/PROVENANCE.txt"
+      ]
+    },
+    "o3_ieee__tuned_deck": {
+      "rc": 1,
+      "wall_s": 1.7956,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+      "artifact": null,
+      "artifact_sha256": null,
+      "deck_sha256_short": "bd947bd82943836f",
+      "stdout_tail": [
+        "",
+        " FAILED ELEMENTS",
+        "   Si   ERROR pspot: try changing psp parameters for this l",
+        "",
+        " Logs for the failures are in /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/logs/.",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/si_o3_ieee__tuned_deck/PROVENANCE.txt"
+      ]
+    }
+  },
+  "fe_timing_fastmath_vs_o3ieee": {
+    "repeats": 3,
+    "a_times_s": [
+      3.4341,
+      3.3856,
+      3.3375
+    ],
+    "b_times_s": [
+      3.8589,
+      3.8814,
+      3.7028
+    ],
+    "a_median_s": 3.3856,
+    "b_median_s": 3.8589,
+    "speedup_a_over_b": 0.877
+  },
+  "upf_max_diff_fastmath_vs_o3ieee": 7.100000054549582e-08,
+  "si_qe_downstream": {
+    "stock__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 2.0756,
+      "drift": 633.6851572010864,
+      "cost_s": 9.276,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "patched__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 2.0756,
+      "drift": 633.6851572010864,
+      "cost_s": 9.226,
+      "failure_reason": "convergence drift exceeded tolerance"
+    },
+    "o3_ieee__stock_deck": {
+      "consumer": "qe",
+      "passes": false,
+      "err_meV_atom": 2.0756,
+      "drift": 633.6851572010864,
+      "cost_s": 9.171,
+      "failure_reason": "convergence drift exceeded tolerance"
+    }
+  },
+  "c_control": {
+    "stock": {
+      "rc": 0,
+      "wall_s": 2.8897,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-stock/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/pseudos/C.pbe-oncv.UPF",
+      "artifact_sha256": "e9a0988d8529e39c20d819226eeb66d594feca69d4091c5c7b7839e1b5e6e75d",
+      "deck_sha256_short": "1289193e0d31c981",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " C    C.pbe-oncv.UPF                     ok        library     -          -            ",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_stock/PROVENANCE.txt"
+      ]
+    },
+    "patched_o3_ieee": {
+      "rc": 0,
+      "wall_s": 3.3358,
+      "engine_binary": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/builds/oncvpsp-patched_o3_ieee/bin/oncvpsp.x",
+      "artifact": "/home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/pseudos/C.pbe-oncv.UPF",
+      "artifact_sha256": "d66e2e59598c7805d77cc58c2ae6f7594fd0177b08deb71197af31c700c134ad",
+      "deck_sha256_short": "1289193e0d31c981",
+      "stdout_tail": [
+        " ----------------------------------------------------------------------------------------------------",
+        " C    C.pbe-oncv.UPF                     ok        library     -          -            ",
+        "",
+        " ----------------------------------------------------------------------------------------------------",
+        " 1 succeeded, 0 succeeded with warnings, 0 failed, 0 skipped (1 total)",
+        ""
+      ],
+      "stderr_tail": [
+        "== Reports ==",
+        "INFO  text : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.txt",
+        "INFO  csv  : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.csv",
+        "INFO  json : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.json",
+        "INFO  html : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/reports/summary.html",
+        "INFO  prov : /home/mammadzi/.cache/pseudoforge/phase3-source-audit/runs/oncvpsp/c_patched/PROVENANCE.txt"
+      ]
+    }
+  },
+  "decision": "ADOPTED (0001; compare -ffast-math vs -fno-fast-math precision/speed)"
+}

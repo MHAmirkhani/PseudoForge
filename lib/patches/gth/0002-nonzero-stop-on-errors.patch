@@ -1,0 +1,132 @@
+--- a/potentials/Goedecker/pseudo/v2.2/pseudo.f
++++ b/potentials/Goedecker/pseudo/v2.2/pseudo.f
+@@ -259,7 +259,7 @@
+ 
+       if (ortprj .and. litprj ) then
+          write(6,*) 'use only one option -orth or -lith!'
+-         stop
++         stop 1
+       endif
+ c
+ c     ----------------- read data from AE calculation -----------------
+@@ -291,7 +291,7 @@
+       if (ngrid .gt. nrmax ) then
+          write(6,*) 'array dimension problem: ngrid,nrmax:',
+      :        ngrid,nrmax
+-         stop
++         stop 1
+       endif
+       write(6,*)'pseudo states = ', norb
+       write(6,*)'znuc          = ', znucp
+@@ -331,7 +331,7 @@
+       enddo
+       goto 457
+  456  write(6,*) 'error during reading atom.ae'
+-      stop
++      stop 1
+  457  continue
+       lmax=0
+       lcx=0
+@@ -344,7 +344,7 @@
+       if (lmax.gt.lmx+1) then
+          write(6,*) 'array dimension problem:lmax,;lmx+1:',
+      1        lmax,lmx+1
+-         stop
++         stop 1
+       endif
+ c     compute corresponding n-quantum numbers of the pseudostates
+ c     no()   will contain n quantum numbers of the pseudostates afterwards
+@@ -425,9 +425,12 @@
+             elseif (ng .gt. ngmx ) then
+                write(6,*) 'gaussians:',ng
+                write(6,*) 'max is   :',ngmx
+-               stop
++               stop 1
++            endif
++            if (noccmax.gt.ng+1) then
++               write(6,*) 'noccmax>ng+1'
++               stop 1
+             endif
+-            if (noccmax.gt.ng+1) stop 'noccmax>ng+1'
+             read(23,*) rcov,rprb
+             if (rcov.ne.rcovp) then
+                write(6,*) 'rcov from atom.ae and psp.par not identical'
+@@ -438,7 +441,7 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+             if (rprb.ne.rprbp) then
+@@ -450,7 +453,7 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+ c            read(23,'(t2,a,t10,a)') ispp,icorr
+@@ -469,7 +472,7 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+ 
+@@ -501,7 +504,7 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+ c     set the parameter/variables for the xc-functional(s)
+@@ -635,7 +638,7 @@
+               mgcc = mgcx
+             ELSE
+               WRITE (6,*) 'Unknown functional(s): ',icorr
+-              STOP
++              STOP 1
+             END IF
+             read(23,*) znuc, zion, rloc, gpot(1),gpot(2),gpot(3),gpot(4)
+             if (znucp.ne.znuc) then
+@@ -647,7 +650,7 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+             if (zionp.ne.zion) then
+@@ -659,13 +662,13 @@
+      :                 ' from psp.par'
+                else
+                   write(6,*) 'option ''-ignore'' ignores this warning'
+-                  stop
++                  stop 1
+                endif
+             endif
+             read(23,*) lpx
+             if (lpx .gt. lmx ) then
+                write(6,*) 'array dimension problem: lpx,lpmx',lpx,lpmx
+-               stop
++               stop 1
+             endif
+             do l=0,lpx
+                read(23,*) r_l(l+1),(hsep(i,l+1,1),i=1,6)
+@@ -724,7 +727,7 @@
+                write(6,*) 'need weights for n,l,s:',
+      :              noae(iorb),l,so(iorb)
+                write(6,*) 'found            n,l,s:',nw,lw,sw
+-               stop
++               stop 1
+             endif
+          enddo
+          close(24)
