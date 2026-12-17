@@ -282,6 +282,12 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
             eff_radii = _eff_radii({**values, **{f"radius:{c}": v[0] for c, v in radii.items()}}, axes, fixed)
             min_r = min(eff_radii.values()) if eff_radii else None
             max_r = max(eff_radii.values()) if eff_radii else None
+        if settings.get("nlcc") == "on" or _eff("nlcc", values, axes, fixed) == "on":
+            eff_rcore = settings.get("rcore", _eff("rcore", values, axes, fixed))
+            if eff_rcore is None or float(eff_rcore) <= 0:
+                if "rcore" in fixed or "rcore" in settings:
+                    raise ValueError("fhi98pp NLCC=on requires a positive --rcore")
+                settings["rcore"] = 0.5
 
     if engine == "ld1":
         # Preserve existing US/PAW augmentation radius when only radius:l is varied (recipe.sh copies r onto aug if omitted).

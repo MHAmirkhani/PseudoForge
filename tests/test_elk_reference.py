@@ -61,6 +61,9 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
             self.assertIn("elk/diamond/k12-rgk9-c94/INFO.OUT", meta["input_hashes"])
             archive = self.root / name / "material-inputs"
             self.assertIn("lspinorb=.true.", (archive / "diamond-eq.in").read_text())
+            elk_src = (archive / "elk/diamond/k12-rgk9-c94/elk.in").read_text()
+            self.assertIn("highq", elk_src)
+            self.assertLess(elk_src.index("highq"), elk_src.index("ngridk"))
             evidence = json.loads((archive / "elk/metadata.json").read_text())
             self.assertEqual(set(evidence["results"]), {"diamond", "fcc", "bcc"})
             self.assertEqual(self.count.read_text().count("called"), 18)
@@ -96,6 +99,12 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
         protocol = json.loads((archive / "protocol.json").read_text())
         self.assertEqual(protocol["convergence"]["base_k_mesh"], [10, 10, 10])
         self.assertEqual(protocol["convergence"]["max_refinements"], 2)
+
+    def test_pz_full_spinorbit_refusal(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import pf_elk_reference as elk_ref
+        with self.assertRaisesRegex(ValueError, "spin-unpolarised"):
+            elk_ref.elk_input("Ge", "pz", "full", "diamond", 40.0, 8, 7.5)
 
 
 if __name__ == "__main__":

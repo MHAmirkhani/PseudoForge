@@ -414,6 +414,13 @@ Path("Si.out").write_text(f"  Utot.   {e:.10f}\\n")
             picked_si = consumer.find_pao_basis(pao_dir, "Si")
             self.assertEqual(picked_si.name, "Si8.0.pao")
 
+            for name in ("Zr7.0.pao", "Zr9.0.pao", "Zr11.0.pao"):
+                (pao_dir / name).write_text("valence.electron 12.0\nmaxL.pao 3\nnum.pao 15\n", encoding="utf-8")
+            picked_zr = consumer.find_pao_basis(pao_dir, "Zr")
+            self.assertEqual(picked_zr.name, "Zr9.0.pao")
+            self.assertEqual(consumer.parse_pao_orbitals(picked_zr), "s3p2d2f1")
+            self.assertEqual(consumer._level_setting({"candidates": [{"ecutrho": 480.0}]}, "ecutrho", 240.0), 480.0)
+
             inp_dir = root / "inputs"
             inp_dir.mkdir()
             (inp_dir / "eq.in").write_text(SI_QE_DIAMOND_EQ, encoding="utf-8")

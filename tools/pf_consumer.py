@@ -597,10 +597,13 @@ def parse_qe_geometry(template_text: str, *, primary_element: str | None = None)
 
 
 def _level_setting(protocol: dict, key: str, default):
-    if key in protocol:
+    if protocol.get(key) is not None:
         return protocol[key]
+    cands = protocol.get("candidates")
+    if isinstance(cands, list) and cands and isinstance(cands[0], dict) and cands[0].get(key) is not None:
+        return cands[0][key]
     conv = protocol.get("convergence")
-    if isinstance(conv, dict) and key in conv:
+    if isinstance(conv, dict) and conv.get(key) is not None:
         return conv[key]
     return default
 
@@ -1001,14 +1004,18 @@ def find_pao_basis(pao_dir: Path, symbol: str, basis_name: str | None = None) ->
         if cand.is_file():
             return cand
         raise ConsumerFailure("conversion_failed", f"requested OpenMX basis {basis_name}.pao missing in {pao_dir}")
-    all_matches = sorted(pao_dir.glob(f"{symbol}*.pao"))
+    def _radius_key(path: Path) -> tuple[float, str]:
+        m_num = re.search(rf"^{re.escape(symbol)}([0-9]+(?:\.[0-9]+)?)", path.stem)
+        return (float(m_num.group(1)) if m_num else float("inf"), path.name)
+
+    all_matches = sorted(pao_dir.glob(f"{symbol}*.pao"), key=_radius_key)
     # Prefer standard single-species numerical radii (e.g. Si8.0.pao) over alloys (C5Si5.pao) or core-hole/H variants.
     pure = [p for p in all_matches if re.fullmatch(rf"{re.escape(symbol)}[1-9][0-9]*(?:\.[0-9]+)?", p.stem)]
     if not pure:
         pure = [p for p in all_matches if re.fullmatch(rf"{re.escape(symbol)}[1-9][0-9]*(?:\.[0-9]+)?[SHMp]", p.stem)]
     if not pure:
         pure = [p for p in all_matches if "_CH" not in p.stem and "_1s" not in p.stem and "_2p" not in p.stem]
-    matches = pure or sorted(pao_dir.glob(f"{symbol}[0-9]*.pao")) or all_matches
+    matches = pure or sorted(pao_dir.glob(f"{symbol}[0-9]*.pao"), key=_radius_key) or all_matches
     if not matches:
         raise ConsumerFailure("conversion_failed", f"no OpenMX PAO basis found for {symbol} in {pao_dir}")
     return matches[len(matches) // 2]
@@ -1018,10 +1025,15 @@ def parse_pao_orbitals(pao_path: Path) -> str:
     text = pao_path.read_text(encoding="utf-8", errors="replace")
     m = re.search(r"maxL\.pao\s+(\d+)", text) or re.search(r"PAO\.Lmax\s+(\d+)", text)
     n_mul = re.search(r"num\.pao\s+(\d+)", text) or re.search(r"PAO\.Mul\s+(\d+)", text)
+    m_val = re.search(r"valence\.electron\s+([0-9]+(?:\.[0-9]+)?)", text)
+    semicore_d = m_val is not None and float(m_val.group(1)) > 8.0
     if m and n_mul:
         max_l, count = int(m.group(1)), int(n_mul.group(1))
         labels = ["s", "p", "d", "f", "g"]
-        parts = [f"{labels[l]}{max(1, min(count, 2 if l <= 1 else 1))}" for l in range(min(max_l + 1, len(labels)))]
+        parts = [
+            f"{labels[l]}{max(1, min(count, (3 if l == 0 else 2 if l <= 2 else 1) if semicore_d else (2 if l <= 1 else 1)))}"
+            for l in range(min(max_l + 1, len(labels)))
+        ]
         if parts:
             return "".join(parts)
     return "s2p1" if pao_path.stem.startswith(("H", "He")) else "s2p2d1"

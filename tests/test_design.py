@@ -319,7 +319,8 @@ class JointSearchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch("pf_material_search.assess", side_effect=assess):
             qualify(design, {"valence_electrons": 4}, Path(folder), arms, report, "pw", {}, None, .01)
         self.assertEqual([row["engine"] for row in report["verified_material_finalists"]], ["ape", "oncvpsp"])
-        self.assertEqual(report["overall_material_recommendation"]["engine"], "ape")
+        self.assertNotIn("overall_material_recommendation", report)
+        self.assertEqual(report["overall_selection_status"], "locked_winner_failed_audit")
         self.assertEqual([row["engine"] for row in report["material_recommendations"]], ["ape"])
 
     def test_qualification_checks_all_feasible_fallbacks_before_locking_audit(self):

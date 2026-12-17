@@ -102,6 +102,11 @@ def geometry(args, target):
 
 
 def elk_input(element, xc, rel, phase, volume, mesh, basis):
+    if xc == "pz" and rel == "full":
+        raise ValueError(
+            "Elk spin-orbit coupling requires a spin-polarised XC functional; "
+            "pz (xctype=2) is spin-unpolarised in Elk (use pbe or pbesol for full relativity, or scalar relativity for pz)"
+        )
     _, bravais, multiplicity, positions = CUBIC[phase]
     vectors = "\n".join(" ".join(map(str, vector)) for vector in LATTICES[bravais])
     # CUBIC's only non-origin position is the diamond displacement: its
@@ -109,7 +114,10 @@ def elk_input(element, xc, rel, phase, volume, mesh, basis):
     atoms = "\n".join(" ".join(map(str, position)) + " 0 0 0" for position in positions)
     scale = (multiplicity * volume)**(1 / 3) / BOHR_ANG
     spin = ".true." if rel == "full" else ".false."
-    return f"""tasks
+    return f"""highq
+ .true.
+
+tasks
 0
 
 xctype
@@ -149,7 +157,7 @@ rgkmax
 {basis}
 
 gmaxvr
-16
+17
 
 lradstp
 1
@@ -205,6 +213,7 @@ def point(design, cache, source, binary, species, species_hash, provenance, chec
             if design.digest(work / species.name) != species_hash:
                 raise ValueError("Elk species data changed since reference planning")
             env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+            env.setdefault("OMPI_MCA_btl", "^uct")
             lib_dir = binary.parent.parent / "lib" / "x86_64-linux-gnu"
             if lib_dir.is_dir():
                 cur = env.get("LD_LIBRARY_PATH", "")

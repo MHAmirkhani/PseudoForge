@@ -87,6 +87,11 @@ def stock_values(engine, element, project):
                              f"native:ref.energy.{channel}": numeric(energy)})
             a, _, r, v = rows[local][:4]
             base.update(lloc=int(a), rcloc=numeric(r), **{"native:dvloc0": numeric(v)})
+            if len(rows) > local + count + 1 and rows[local + count + 1]:
+                icmod = int(float(rows[local + count + 1][0]))
+                base["nlcc"] = "on" if icmod > 0 else "off"
+                if icmod > 0 and len(rows[local + count + 1]) >= 3:
+                    base["rcore"] = numeric(rows[local + count + 1][2])
             if len(rows) > local + count + 3:
                 extent, spacing = rows[local + count + 3][:2]
                 base.update({"native:grid.rlmax": numeric(extent), "native:grid.drl": numeric(spacing)})
@@ -112,12 +117,19 @@ def stock_values(engine, element, project):
             base["projector_orbital"] = first
     elif engine == "ape":
         text = read(f"{element}.inp.ape")
+        cc_match = re.search(r"(?im)^\s*CoreCorrection\s*=\s*(\d+)", text)
+        base["nlcc"] = "on" if cc_match and int(cc_match[1]) != 0 else "off"
+        rc_match = re.search(r"(?im)^\s*CoreCorrectionCutoff\s*=\s*(" + NUMBER + ")", text)
+        if rc_match:
+            base["rcore"] = numeric(rc_match[1])
         charge = re.search(r"(?im)^\s*NuclearCharge\s*=\s*(" + NUMBER + ")", text)
         if charge and numeric(charge[1]) > 0:
             z = math.sqrt(numeric(charge[1]))
             base.update({"native:MeshNumberOfPoints": int(z * 200),
                          "native:MeshStartingPoint": z * 1e-5, "native:MeshOutmostPoint": z * 30})
             for key in tuple(base):
+                if not key.startswith("native:"):
+                    continue
                 field = re.search(r"(?im)^\s*" + key.split(":", 1)[1] + r"\s*=\s*(" + NUMBER + ")", text)
                 if field:
                     base[key] = numeric(field[1])
@@ -137,7 +149,12 @@ def stock_values(engine, element, project):
         rows = [line.split() for line in text.splitlines() if line.strip() and not line.lstrip().startswith(("#", "!"))]
         if rows:
             core, valence = map(int, rows[0][1:3])
+            rnlc = numeric(rows[0][4]) if len(rows[0]) >= 5 else 0.0
+            base["nlcc"] = "on" if rnlc > 0 else "off"
+            base["rcore"] = rnlc
             channels = rows[core + valence + 1:]
+            if channels and len(channels[0]) >= 2 and channels[0][1].lower() in ("t", "h"):
+                base["native:scheme"] = "tm" if channels[0][1].lower() == "t" else "ham"
             occupied = {int(row[1]) for row in rows[core + 1:core + valence + 1]
                         if numeric(row[2]) > 0 or (len(row) >= 4 and numeric(row[3]) > 0 and numeric(row[2]) >= 0)}
             lmax = int(channels[0][0])
@@ -186,12 +203,14 @@ def stock_values(engine, element, project):
             if iteration_field.isdigit() and int(iteration_field):
                 base["native:maxit"] = int(iteration_field)
         labels = {"thresh,tol.damp": ("native:thresh", "native:tol", "native:damp"),
-                  "keyps,ifpcor,rinner": (None, None, "native:rinner", "rcore"),
+                  "keyps,ifpcor,rinner": (None, "_ifpcor", "native:rinner", "rcore"),
                   "nbeta,rcloc": (None, "rcloc")}
         for label, keys in labels.items():
             line = next((line.split(label)[0] for line in text.splitlines() if label in line), "")
             for key, value in zip(keys, line.split()):
-                if key:
+                if key == "_ifpcor":
+                    base["nlcc"] = "on" if int(numeric(value)) > 0 else "off"
+                elif key:
                     base[key] = numeric(value)
         for line in text.splitlines():
             if re.search(r"\brc\s*\(", line):
@@ -199,6 +218,8 @@ def stock_values(engine, element, project):
                     base[f"radius:{channel}"] = numeric(value)
     elif engine == "adpack":
         text = read(f"{element}.adpack.inp")
+        pcc = re.search(r"(?im)^\s*charge\.pcc\.calc\s+(on|off)\b", text)
+        base["nlcc"] = pcc[1].lower() if pcc else "off"
         for key, native, default in (("rcloc", "local.cutoff", None), ("beta", "scf.Init.Mixing.Weight", .3),
                                      ("tr2", "scf.criterion", 1e-9)):
             value = re.search(r"(?im)^\s*" + re.escape(native) + r"[ \t]+(" + NUMBER + ")", text)
@@ -1355,7 +1376,12 @@ def next_trial(arm, arms, spaces, *, transfer=True, tolerance=.01, patience=1, s
     binary = anchor["binary_variant"] if anchor else None
     fixed = arm.get("fixed_options")
     observed = {record_key(trial["options"]) for trial in old if trial["binary_variant"] == binary}
-    diagnosed = [row for row in old if row.get("ghost_check", {}).get("status") in REJECTED_GHOSTS]
+    active_profile = arm.get("active_profile") or arm.get("profile")
+    diagnosed = [
+        row for row in old
+        if row.get("ghost_check", {}).get("status") in REJECTED_GHOSTS
+        and (not active_profile or (row.get("profile") or active_profile) == active_profile)
+    ]
     generated = [row for row in old if row["status"] == "generated"]
     material_search = any("material_training" in row for row in old)
     if diagnosed and (not generated or (material_search and not any(

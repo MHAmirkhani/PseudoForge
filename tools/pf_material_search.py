@@ -385,8 +385,9 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
     for row in verified:
         cohorts.setdefault(row["family"], row)
     report["material_recommendations"] = list(cohorts.values())
-    if verified:
-        top = verified[0]
+    # Never replace a pre-audit overall winner using audit outcomes without an untouched set.
+    if ranked_finalists and ranked_finalists[0]["audit"]["passes"]:
+        top = ranked_finalists[0]
         consumers = sorted({r["training"].get("consumer") or "qe" for r in ranked_finalists})
         families = sorted({r["family"] for r in ranked_finalists})
         report["overall_material_recommendation"] = {
@@ -399,10 +400,15 @@ def qualify(design, protocol, output, arms, report, pw, env, check_stop, toleran
                 "comparator": "shared all-electron material reference",
                 "note": (
                     "One finalist per engine and formulation was locked before its audit. "
-                    "Audits determine eligibility. Training error and configured consumer cost "
-                    "determine the order of eligible finalists."
+                    "The overall recommendation requires the pre-audit top finalist to pass "
+                    "its independent audit."
                 ),
             },
         }
+        report.pop("overall_selection_status", None)
     else:
         report.pop("overall_material_recommendation", None)
+        if ranked_finalists:
+            report["overall_selection_status"] = "locked_winner_failed_audit"
+        else:
+            report.pop("overall_selection_status", None)

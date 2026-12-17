@@ -223,5 +223,16 @@ if (
 ) > "$tmp/native-resume.log" 2>&1; then
     ok 'native resume keeps unchanged inputs and refuses changed physics'
 else bad 'native resume accepted a changed deck'; fi
+spec_init; SPEC[engine]=oncvpsp; SPEC[family]=nc; SPEC[profile]=pseudoforge-auto; SPEC[xc]=pbe; SPEC[rel]=full; PARAMS_DIR=
+if line=$(ib_build oncvpsp Si "$tmp/oncv-auto-prov"); then
+    IFS=$'\x1f' read -r _oncv_deck _oncv_expected _oncv_prov _oncv_src <<< "$line"
+    if [ "$_oncv_prov" = pseudoforge ] && [ -s "$_oncv_deck" ]; then
+        ok 'ONCVPSP pseudoforge-auto synthesizes native input with pseudoforge provenance'
+    else
+        bad "ONCVPSP pseudoforge-auto provenance=$_oncv_prov"
+    fi
+else
+    bad 'ONCVPSP pseudoforge-auto synthesis failed'
+fi
 printf '%d passed, %d failed, 0 skipped\n' "$pass" "$fail"
 [ "$fail" = 0 ]

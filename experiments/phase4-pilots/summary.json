@@ -1,0 +1,1424 @@
+{
+  "schema_version": 1,
+  "phase": "phase4-closeout",
+  "pilots": {
+    "pilot1_si_pbe_full": {
+      "directory": "/home/mammadzi/.cache/pseudoforge/phase4-pilots/si-nc-pbe-full",
+      "phase": "complete",
+      "outcome": "no_verified_candidate",
+      "stop_reason": "time budget reached",
+      "consumers": {
+        "upf": {
+          "consumer": "qe",
+          "available": true,
+          "path": "/opt/espresso/7.6/pw.x",
+          "sha256": "483eb204afdd88b15e08b70dc2376e1d83c1497c22b2aba82ca7b81842746ed4"
+        }
+      },
+      "arms": [
+        {
+          "engine": "ape",
+          "family": "nc",
+          "active_profile": "pseudoforge-auto",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "atomic_precheck_failed",
+              "failure_reason": "APE reported a ghost state; output rejected and automatic physics changes are disabled (command exited 1; see /home/mammadzi/.cache/pseudoforge/phase4-pilots/si-nc-pbe-full/ape-nc/stock.log)",
+              "valence_electrons": null,
+              "options": {},
+              "sha256": null
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 61.7544,
+              "drift": 0.160629,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "lloc": 0
+              },
+              "sha256": "970f2f58781d5511a0eaef498e3ec218176b81016cf37988b5aea2e24fb0b571"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 92.6434,
+              "drift": 0.146588,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "lloc": 1
+              },
+              "sha256": "c69662bd3c1b5e277b25c61706f611885d27cac61ee9e554296e2a1135438cfd"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "active_profile": "psl-high",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 5.6882,
+              "drift": 0.099049,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {},
+              "sha256": "79406188110a91217ee80305b9435dc210ff3724e10e45a46d731cf4fad52571"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 7.3945,
+              "drift": 0.081117,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "channel_radii": [
+                  "d:1.44"
+                ]
+              },
+              "sha256": "1724c13737dda2b8eaaf92e38759c63be4c79a18805f6ddbc861e37a94f62962"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 5.819,
+              "drift": 0.098288,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "channel_radii": [
+                  "d:1.76"
+                ]
+              },
+              "sha256": "66e72fc2f9a16c01f46f813eef9dc65394263c1007c0b94019f36ff64c74513e"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "active_profile": "pseudoforge-auto",
+          "outcome_tier": "qualified",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "atomic_precheck_failed",
+              "failure_reason": "positive-energy ghost above ~45.00 Ry (informational; common in published tables) (ONCVPSP native positive-energy analysis detected a ghost state; candidate excluded from comparison)",
+              "valence_electrons": null,
+              "options": {},
+              "sha256": null
+            },
+            {
+              "id": "auto-start",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 4.2943,
+              "drift": 0.099539,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 4.0,
+              "options": {},
+              "sha256": "745f09c8e3c6d5b4fc6fe4878af3b6f936c0331ae3193457cf0c381a81df4e2e"
+            },
+            {
+              "id": "probe-02",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "atomic_precheck_failed",
+              "failure_reason": "positive-energy ghost above ~72.33 Ry (informational; common in published tables) (ONCVPSP native positive-energy analysis detected a ghost state; candidate excluded from comparison)",
+              "valence_electrons": null,
+              "options": {
+                "rcloc": 1.63296,
+                "channel_radii": [
+                  "d:1.701"
+                ]
+              },
+              "sha256": null
+            },
+            {
+              "id": "probe-03",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 4.0006,
+              "drift": 0.031402,
+              "failure_stage": "consumer_failed",
+              "failure_reason": "training wall budget exhausted; see /home/mammadzi/.cache/pseudoforge/phase4-pilots/si-nc-pbe-full/oncvpsp-nc/probe-03/material-train/convergence-2/diamond-c94/1/output.out",
+              "valence_electrons": 4.0,
+              "options": {
+                "channel_radii": [
+                  "d:2.079"
+                ]
+              },
+              "sha256": "3691d01f43adfbd40b0117227117c066b0328933e1b548de04ffa79548047542"
+            }
+          ],
+          "selection": {
+            "id": "auto-start",
+            "sha256": "745f09c8e3c6d5b4fc6fe4878af3b6f936c0331ae3193457cf0c381a81df4e2e",
+            "train_meV_atom": 4.2943,
+            "test_meV_atom": 4.0752,
+            "audit_meV_atom": 5.9395,
+            "audit_passes": false,
+            "outcome_tier": "qualified"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "opium",
+          "family": "nc",
+          "active_profile": "opium",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 91.6042,
+              "drift": 0.152384,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {},
+              "sha256": "4a2d3cc628444ede9c626bee6b5b990f0ee95dc9c0fe28961610821d4d93235a"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 91.5494,
+              "drift": 0.153663,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "channel_radii": [
+                  "p:1.701"
+                ]
+              },
+              "sha256": "e9869fdff233b52197607ba0faf66f2a2c7659f6a7cc91c191d8bd82decdf825"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 91.671,
+              "drift": 0.152846,
+              "failure_stage": "reference_failed",
+              "failure_reason": "reference tolerance exceeded",
+              "valence_electrons": 4.0,
+              "options": {
+                "channel_radii": [
+                  "p:2.079"
+                ]
+              },
+              "sha256": "6916c4a412461bd55d00a6c9085eb840cd57a6f233cc4a18c9058faf06430ee9"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        }
+      ]
+    },
+    "pilot2_al_pbe_scalar": {
+      "directory": "/home/mammadzi/.cache/pseudoforge/phase4-pilots/al-multi-family-consumer",
+      "phase": "complete",
+      "outcome": "selected_qualified",
+      "stop_reason": "time budget reached",
+      "consumers": {
+        "cpi": {
+          "consumer": "abinit",
+          "available": true,
+          "path": "/home/mammadzi/.pseudoforge/bin/abinit",
+          "sha256": "7a3188a4bee01fb79fbaf86dc6781a604aed9a8e12a0a243fe1e608224d862f4"
+        },
+        "gth": {
+          "consumer": "cp2k",
+          "available": true,
+          "path": "/home/mammadzi/.pseudoforge/bin/cp2k.psmp",
+          "sha256": "29567dde9f88632d005d5c283c39a3a1bc97bbf883dd53e60e918a9954e78296",
+          "basis": "/home/mammadzi/.cache/pseudoforge/cp2k-test/root/usr/share/cp2k/BASIS_MOLOPT",
+          "basis_sha256": "686dd72e7601ee41d4a173e4c7c3946f1e750f03095090f44d3821c180a81a61"
+        },
+        "upf": {
+          "consumer": "qe",
+          "available": true,
+          "path": "/opt/espresso/7.6/pw.x",
+          "sha256": "483eb204afdd88b15e08b70dc2376e1d83c1497c22b2aba82ca7b81842746ed4"
+        }
+      },
+      "arms": [
+        {
+          "engine": "atompaw",
+          "family": "paw",
+          "active_profile": "atompaw",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 1.7076,
+              "drift": 0.045906,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {},
+              "sha256": "05e61de9de2bce4902ae89c58ed36e0c5552811359e2a1dc4af11d94b5a4b697"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 1.2116,
+              "drift": 0.044382,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {
+                "engine_options": [
+                  "paw.rc=1.9982"
+                ],
+                "channel_radii": [
+                  "p:1.746"
+                ]
+              },
+              "sha256": "768acb20f6eff402c648085ac5aedda21d7d764421516296cbb6138683c19a5f"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 1.9712,
+              "drift": 0.04381,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {
+                "engine_options": [
+                  "paw.rc=1.9982"
+                ],
+                "channel_radii": [
+                  "p:1.552"
+                ]
+              },
+              "sha256": "941d0cd41477b30394d9eac0cb8e182b182f55fa673f20582901047a221f020b"
+            }
+          ],
+          "selection": {
+            "id": "probe-01",
+            "sha256": "768acb20f6eff402c648085ac5aedda21d7d764421516296cbb6138683c19a5f",
+            "train_meV_atom": 1.2116,
+            "test_meV_atom": 1.3847,
+            "audit_meV_atom": 1.685,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "fhi98pp",
+          "family": "nc",
+          "active_profile": "pseudoforge-auto",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 2.5015,
+              "drift": 0.273338,
+              "failure_stage": "unconverged_numerical_drift",
+              "failure_reason": "ABINIT convergence drift 1.3667 exceeded tolerance",
+              "valence_electrons": 3.0,
+              "options": {},
+              "sha256": "92b633af41a212e10a0039659f46fa3dee644bd4ce2f5baa24302b85b44b904e"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 2.5842,
+              "drift": 0.286377,
+              "failure_stage": "unconverged_numerical_drift",
+              "failure_reason": "ABINIT convergence drift 1.4319 exceeded tolerance",
+              "valence_electrons": 3.0,
+              "options": {
+                "channel_radii": [
+                  "p:1.8"
+                ]
+              },
+              "sha256": "f04c9437b146750e2c14b875e16e6f4b7c740228d31ebda0b479e24b9c02f90e"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": 2.4211,
+              "drift": 0.272473,
+              "failure_stage": "unconverged_numerical_drift",
+              "failure_reason": "ABINIT convergence drift 1.3624 exceeded tolerance",
+              "valence_electrons": 3.0,
+              "options": {
+                "channel_radii": [
+                  "p:2.2"
+                ]
+              },
+              "sha256": "d28aa7a00ed152cd88545cdf04f6d33eae308308bf7ba30f23fdf8d1fc6e7990"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "gth",
+          "family": "nc",
+          "active_profile": "cp2k-gth",
+          "outcome_tier": "incomplete",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 2.2594,
+              "drift": 0.075086,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3,
+              "options": {},
+              "sha256": "6d9eac4005524eb1c385c3be762ce8726f627553e4f2584734e1ee82fe31d53b"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.6014,
+              "drift": 0.071356,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3,
+              "options": {
+                "engine_options": [
+                  "fit.radius_free=0"
+                ],
+                "channel_radii": [
+                  "p:0.50597054"
+                ]
+              },
+              "sha256": "a22e6155a2918ca9f4d66896d6218b61427d51323c3b2a9b7ef48e2172834e0e"
+            },
+            {
+              "id": "probe-02",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.6017,
+              "drift": 0.071356,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3,
+              "options": {
+                "engine_options": [
+                  "fit.radius_free=0"
+                ],
+                "channel_radii": [
+                  "p:0.5059705"
+                ]
+              },
+              "sha256": "d6603bd119691ac8e3687124a81537198a81cb0e1699cbe146c914c46b08e206"
+            }
+          ],
+          "selection": {
+            "state": "no finalist passed qualification"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "active_profile": "psl-high",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 4.2991,
+              "drift": 0.039729,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {},
+              "sha256": "d43ed8aa45123f46d331f80b777715530b6c02d1c23987e8b83a3a85cea349b9"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 4.3258,
+              "drift": 0.039783,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {
+                "channel_radii": [
+                  "p:2.34"
+                ]
+              },
+              "sha256": "d292ea60210f38144c01ca454beb046aff0803c1c62e398504d9e239bb95888e"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "d43ed8aa45123f46d331f80b777715530b6c02d1c23987e8b83a3a85cea349b9",
+            "train_meV_atom": 4.2991,
+            "test_meV_atom": 3.6852,
+            "audit_meV_atom": 3.9234,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "active_profile": "psl-high",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.6058,
+              "drift": 0.058124,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {},
+              "sha256": "d03c402571ece5371067d6e91e88bbc4d11023ac2e89d489bbacd919833f5cd7"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.6646,
+              "drift": 0.057688,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {
+                "channel_radii": [
+                  "p:1.53:2.0"
+                ]
+              },
+              "sha256": "2a0df05a726ca4f00fcbff280467ce583aa08db38e89248f3339cd6b6e202916"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "d03c402571ece5371067d6e91e88bbc4d11023ac2e89d489bbacd919833f5cd7",
+            "train_meV_atom": 0.6058,
+            "test_meV_atom": 0.6551,
+            "audit_meV_atom": 1.2586,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "active_profile": "psl-high",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.2887,
+              "drift": 0.058423,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {},
+              "sha256": "39d9d51cc7c2ab22fb2497a4d0cc1d9a391b9b7073a79b49bd0b68773530ac0d"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 0.2809,
+              "drift": 0.058341,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 3.0,
+              "options": {
+                "channel_radii": [
+                  "p:1.53:2.0"
+                ]
+              },
+              "sha256": "759a667528827be2af21912cb7f184c20360c1f3df9bb7c4d5776a1430a28304"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "39d9d51cc7c2ab22fb2497a4d0cc1d9a391b9b7073a79b49bd0b68773530ac0d",
+            "train_meV_atom": 0.2887,
+            "test_meV_atom": 0.4078,
+            "audit_meV_atom": 0.7899,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "active_profile": "sg15",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "valence_mismatch",
+              "failure_reason": "valence 11.0 differs from protocol 3",
+              "valence_electrons": 11.0,
+              "options": {},
+              "sha256": "0d122242f1bc5a6344f291669960ee533a7892cb8dd1c1e38658d5eee91e7b10"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "valence_mismatch",
+              "failure_reason": "valence 11.0 differs from protocol 3",
+              "valence_electrons": 11.0,
+              "options": {
+                "channel_radii": [
+                  "p:2.165877"
+                ]
+              },
+              "sha256": "ad091e1a1fb6ed68348069109f6177c2156449c2b116c4c807b95c44eb8c1f26"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "uspp",
+          "family": "us",
+          "active_profile": "gbrv",
+          "outcome_tier": "incomplete",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "generator_failed",
+              "failure_reason": null,
+              "valence_electrons": null,
+              "options": {},
+              "sha256": null
+            },
+            {
+              "id": "auto-start",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "generator_failed",
+              "failure_reason": null,
+              "valence_electrons": null,
+              "options": {},
+              "sha256": null
+            },
+            {
+              "id": "probe-02",
+              "status": "failed",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "generator_failed",
+              "failure_reason": null,
+              "valence_electrons": null,
+              "options": {
+                "channel_radii": [
+                  "p:1.53"
+                ]
+              },
+              "sha256": null
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        }
+      ]
+    },
+    "pilot3_zr_pbe_full": {
+      "directory": "/home/mammadzi/.cache/pseudoforge/phase4-pilots/zr-pbe-full-openmx",
+      "phase": "complete",
+      "outcome": "selected_qualified",
+      "stop_reason": "trial limit reached",
+      "consumers": {
+        "openmx": {
+          "consumer": "openmx",
+          "available": true,
+          "path": "/home/mammadzi/.pseudoforge/bin/openmx",
+          "sha256": "4629d8a453004dcd04a8291162d582fa97a0a43289306ca015760c5d1a52f883",
+          "pao_dir": "/home/mammadzi/.cache/pseudoforge/cpc-qualification.zTdZrw/runtime/openmx/pkg/opt/openmx4.0/DFT_DATA19/PAO"
+        },
+        "upf": {
+          "consumer": "qe",
+          "available": true,
+          "path": "/home/mammadzi/.pseudoforge/bin/pw.x",
+          "sha256": "2898d74916f07180a6e904026de03c6136d1dfdcba1fc14969f1256186bfe8e8"
+        }
+      },
+      "arms": [
+        {
+          "engine": "adpack",
+          "family": "nc",
+          "active_profile": "adpack",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "atomic_precheck_failed",
+              "failure_reason": "atomic log-derivative non-convergence before DFT",
+              "valence_electrons": 12.0,
+              "options": {},
+              "sha256": "50d06bb9dd09d597272ca76a7ee2c06db6a415f24b5f73bee0bb49efaf2ffe61"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "atomic_precheck_failed",
+              "failure_reason": "atomic log-derivative non-convergence before DFT",
+              "valence_electrons": 12.0,
+              "options": {
+                "channel_radii": [
+                  "d:1.26"
+                ]
+              },
+              "sha256": "f4f50010d636ffdfbbab8c7428b15fa62079921b7d78847f69724ec92e729853"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "active_profile": "pseudoforge-auto",
+          "outcome_tier": "generated",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "valence_mismatch",
+              "failure_reason": "valence 4.0 differs from protocol 12",
+              "valence_electrons": 4.0,
+              "options": {},
+              "sha256": "06de1fbd0001cd03411924fb0a9d75efde1573e1a94c30c5ca3e8c5ca96fbe9e"
+            },
+            {
+              "id": "auto-start",
+              "status": "generated",
+              "passes": false,
+              "train_error_meV_atom": null,
+              "drift": null,
+              "failure_stage": "valence_mismatch",
+              "failure_reason": "valence 4.0 differs from protocol 12",
+              "valence_electrons": 4.0,
+              "options": {},
+              "sha256": "e5ec249ea3b082015310afa40d15b430e9e6dc179f83312c3b5dbcfb07889cd5"
+            }
+          ],
+          "selection": null,
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "active_profile": "psl-high",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 3.4447,
+              "drift": 0.197473,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 12.0,
+              "options": {},
+              "sha256": "7d37fdebb6e1b94391171dafea898d76dc2598e55e37dd1899b377a597373e45"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 3.4433,
+              "drift": 0.197745,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 12.0,
+              "options": {
+                "channel_radii": [
+                  "d:1.08:1.6"
+                ]
+              },
+              "sha256": "cdb6e8dfd0276411823794cf815888c4f5371e8678439e14e00cf73f5cf1374d"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "7d37fdebb6e1b94391171dafea898d76dc2598e55e37dd1899b377a597373e45",
+            "train_meV_atom": 3.4447,
+            "test_meV_atom": 1.6848,
+            "audit_meV_atom": 3.9331,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "active_profile": "psl-high",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 2.6716,
+              "drift": 0.197636,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 12.0,
+              "options": {},
+              "sha256": "aad39974502945ab7781800287d8ffe57264f688f01f8255b40f2e6d556dfeaa"
+            },
+            {
+              "id": "probe-01",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 2.6727,
+              "drift": 0.1978,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 12.0,
+              "options": {
+                "channel_radii": [
+                  "d:1.08:1.6"
+                ]
+              },
+              "sha256": "5da07a13298de3002d14fc9702d78d7123109eb94022383ab3f592a47919aec1"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "aad39974502945ab7781800287d8ffe57264f688f01f8255b40f2e6d556dfeaa",
+            "train_meV_atom": 2.6716,
+            "test_meV_atom": 0.886,
+            "audit_meV_atom": 3.4281,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "active_profile": "sg15",
+          "outcome_tier": "independently_audited",
+          "trials": [
+            {
+              "id": "stock",
+              "status": "generated",
+              "passes": true,
+              "train_error_meV_atom": 2.7248,
+              "drift": 0.169309,
+              "failure_stage": null,
+              "failure_reason": null,
+              "valence_electrons": 12.0,
+              "options": {},
+              "sha256": "bc2518ba1355f8fa88025b61ed7b9a753871e647d3480e7eb54bd19bfb0ca12d"
+            }
+          ],
+          "selection": {
+            "id": "stock",
+            "sha256": "bc2518ba1355f8fa88025b61ed7b9a753871e647d3480e7eb54bd19bfb0ca12d",
+            "train_meV_atom": 2.7248,
+            "test_meV_atom": 1.0935,
+            "audit_meV_atom": 3.5548,
+            "audit_passes": true,
+            "outcome_tier": "independently_audited"
+          },
+          "stop_reason": null
+        }
+      ]
+    }
+  },
+  "adpack_zr_logderif": {
+    "log_path": "/home/mammadzi/.cache/pseudoforge/phase4-pilots/zr-pbe-full-openmx/adpack-nc/stock/logs/Zr.log",
+    "nonconvergence_warning_count": 30,
+    "i0_all_electron_diffs": [
+      {
+        "so": 0,
+        "l": 0,
+        "dif": 0.0384989185
+      },
+      {
+        "so": 0,
+        "l": 1,
+        "dif": 23171.3858235078
+      },
+      {
+        "so": 0,
+        "l": 2,
+        "dif": 0.0765595692
+      },
+      {
+        "so": 0,
+        "l": 3,
+        "dif": 3.9552011138
+      },
+      {
+        "so": 1,
+        "l": 0,
+        "dif": 0.0384989185
+      },
+      {
+        "so": 1,
+        "l": 1,
+        "dif": 286162.1965318273
+      },
+      {
+        "so": 1,
+        "l": 2,
+        "dif": 0.0579799771
+      },
+      {
+        "so": 1,
+        "l": 3,
+        "dif": 3.963176136
+      }
+    ]
+  },
+  "openmx_zr_pao_comparison": {
+    "Zr7.0": {
+      "passes": false,
+      "error_norm": 1.312833182947404,
+      "meV_atom": 6.5642,
+      "cost_seconds": 97.49024670299877,
+      "failure_reason": "OPENMX error 1.3128 exceeded reference tolerance",
+      "orbital": "s3p2d2f1"
+    },
+    "Zr9.0": {
+      "passes": true,
+      "error_norm": 0.6458194981012074,
+      "meV_atom": 3.2291,
+      "cost_seconds": 289.8270611879998,
+      "failure_reason": null,
+      "orbital": "s3p2d2f1"
+    },
+    "Zr11.0": {
+      "passes": false,
+      "error_norm": null,
+      "meV_atom": null,
+      "cost_seconds": null,
+      "failure_reason": "openmx timed out after 120s (120.2s)",
+      "orbital": "s3p2d2f1"
+    }
+  },
+  "replays": {
+    "pilot2_al": {
+      "atompaw/paw/probe-01": {
+        "recorded_sha256": "768acb20f6eff402c648085ac5aedda21d7d764421516296cbb6138683c19a5f",
+        "orig_file_sha256": "768acb20f6eff402c648085ac5aedda21d7d764421516296cbb6138683c19a5f",
+        "rebuilt_upf_sha256": "d503eb3bf9838ba6e613c8a2fe3e0c7f6839aee3efe39608a1b242a2d8c08d9c",
+        "exact_sha_match": false,
+        "replayed": {
+          "train": {
+            "passes": true,
+            "err": 0.24231195230001695,
+            "meV_atom": 1.2115597615000848
+          },
+          "test": {
+            "passes": true,
+            "err": 0.2769302778656029,
+            "meV_atom": 1.3846513893280146
+          },
+          "audit": {
+            "passes": true,
+            "err": 0.33700213418222624,
+            "meV_atom": 1.6850106709111312
+          }
+        },
+        "recorded_err": {
+          "train": 0.24231195230001695,
+          "test": 0.2769302778656029,
+          "audit": 0.33700213418222624
+        },
+        "max_err_diff": 0.0
+      },
+      "ld1/paw/stock": {
+        "recorded_sha256": "39d9d51cc7c2ab22fb2497a4d0cc1d9a391b9b7073a79b49bd0b68773530ac0d",
+        "orig_file_sha256": "39d9d51cc7c2ab22fb2497a4d0cc1d9a391b9b7073a79b49bd0b68773530ac0d",
+        "rebuilt_upf_sha256": "35873c225d7b3dbea33933d11de9bed8e9e1df59e029ae25102d5f1f3d817d1b",
+        "exact_sha_match": false,
+        "replayed": {
+          "train": {
+            "passes": true,
+            "err": 0.057737119396223925,
+            "meV_atom": 0.2886855969811196
+          },
+          "test": {
+            "passes": true,
+            "err": 0.08155252461771824,
+            "meV_atom": 0.4077626230885912
+          },
+          "audit": {
+            "passes": true,
+            "err": 0.15797842406788024,
+            "meV_atom": 0.7898921203394011
+          }
+        },
+        "recorded_err": {
+          "train": 0.057737119396223925,
+          "test": 0.08155252461771824,
+          "audit": 0.15797842406788024
+        },
+        "max_err_diff": 0.0
+      }
+    },
+    "pilot3_zr": {
+      "ld1/us/stock": {
+        "recorded_sha256": "7d37fdebb6e1b94391171dafea898d76dc2598e55e37dd1899b377a597373e45",
+        "orig_file_sha256": "7d37fdebb6e1b94391171dafea898d76dc2598e55e37dd1899b377a597373e45",
+        "rebuilt_upf_sha256": "4761af8dd3f6159ca59b42d760701b52222e8c07174969ec25e3354e04230a8c",
+        "exact_sha_match": false,
+        "semantic_upf_match_ignoring_date": false,
+        "replayed": {
+          "train": {
+            "passes": true,
+            "err": 0.6889378770957627,
+            "meV_atom": 3.4446893854788136,
+            "drift": 0.19747303002684574
+          },
+          "test": {
+            "passes": true,
+            "err": 0.33695859768143216,
+            "meV_atom": 1.6847929884071609,
+            "drift": 0.05559286207929769
+          },
+          "audit": {
+            "passes": true,
+            "err": 0.7866267546864477,
+            "meV_atom": 3.9331337734322385,
+            "drift": 0.025660337206943842
+          }
+        },
+        "recorded_err": {
+          "train": 0.6889378770957627,
+          "test": 0.33695859768143216,
+          "audit": 0.7866267546864477
+        },
+        "max_err_diff": 0.0
+      },
+      "ld1/paw/stock": {
+        "recorded_sha256": "aad39974502945ab7781800287d8ffe57264f688f01f8255b40f2e6d556dfeaa",
+        "orig_file_sha256": "aad39974502945ab7781800287d8ffe57264f688f01f8255b40f2e6d556dfeaa",
+        "rebuilt_upf_sha256": "46261a107bb963b303efc494064d0f3552f1628018346308de3d57d80b60e3ac",
+        "exact_sha_match": false,
+        "semantic_upf_match_ignoring_date": false,
+        "replayed": {
+          "train": {
+            "passes": true,
+            "err": 0.5343227803754815,
+            "meV_atom": 2.6716139018774077,
+            "drift": 0.19763629824182144
+          },
+          "test": {
+            "passes": true,
+            "err": 0.1772005490571706,
+            "meV_atom": 0.886002745285853,
+            "drift": 0.055592862117967407
+          },
+          "audit": {
+            "passes": true,
+            "err": 0.6856180889751718,
+            "meV_atom": 3.4280904448758593,
+            "drift": 0.025741971391771104
+          }
+        },
+        "recorded_err": {
+          "train": 0.5343227803754815,
+          "test": 0.1772005490571706,
+          "audit": 0.6856180889751718
+        },
+        "max_err_diff": 0.0
+      },
+      "oncvpsp/nc/stock": {
+        "recorded_sha256": "bc2518ba1355f8fa88025b61ed7b9a753871e647d3480e7eb54bd19bfb0ca12d",
+        "orig_file_sha256": "bc2518ba1355f8fa88025b61ed7b9a753871e647d3480e7eb54bd19bfb0ca12d",
+        "rebuilt_upf_sha256": "35d793f4565382a9bd59163315de817308668e93d31a3a9e886094b6422dd55d",
+        "exact_sha_match": false,
+        "semantic_upf_match_ignoring_date": false,
+        "replayed": {
+          "train": {
+            "passes": true,
+            "err": 0.5449624324465929,
+            "meV_atom": 2.724812162232965,
+            "drift": 0.16930924519414395
+          },
+          "test": {
+            "passes": true,
+            "err": 0.21869791305487093,
+            "meV_atom": 1.0934895652743546,
+            "drift": 0.05553843934097246
+          },
+          "audit": {
+            "passes": true,
+            "err": 0.7109518895588158,
+            "meV_atom": 3.554759447794079,
+            "drift": 0.026231776384725528
+          }
+        },
+        "recorded_err": {
+          "train": 0.5449624324465929,
+          "test": 0.21869791305487093,
+          "audit": 0.7109518895588158
+        },
+        "max_err_diff": 0.0
+      }
+    }
+  },
+  "delta_factor_results": {
+    "pilot1_si_pbe_full": {
+      "element": "Si",
+      "phase": "diamond",
+      "xc": "pbe",
+      "relativity": "full",
+      "v0_elk_fine_ang3_atom": 20.470722366321155,
+      "v0_acwf_ang3_atom": 20.457473454747568,
+      "elk_reference_uncertainty_meV_atom": 0.024358642159081526,
+      "elk_reference_max_rel_drift_meV_atom": 0.06883120113343466,
+      "acwf_code_spread_meV_atom": 0.0730283353371242,
+      "candidates": [
+        {
+          "label": "si/oncvpsp/nc/auto-start",
+          "internal_errors_meV_atom": {
+            "train_diamond_fcc": 4.2943,
+            "test_bcc": 4.0752,
+            "audit_sc": 5.9395
+          },
+          "v0_ang3_atom": 20.51474625445162,
+          "b0_gpa": 87.1084344984953,
+          "b1": 4.258441011713569,
+          "rms_residual_meV_atom": 0.0021456044534282075,
+          "delta_vs_elk_highq_meV_atom": 0.8154,
+          "delta_vs_acwf_scalar_meV_atom": 1.0717
+        }
+      ]
+    },
+    "pilot2_al_pbe_scalar": {
+      "element": "Al",
+      "phase": "fcc",
+      "xc": "pbe",
+      "relativity": "scalar",
+      "v0_elk_fine_ang3_atom": 16.490878638840616,
+      "v0_acwf_ang3_atom": 16.49535905981626,
+      "elk_reference_uncertainty_meV_atom": 0.13487579450291529,
+      "elk_reference_max_rel_drift_meV_atom": 0.3237338614781038,
+      "acwf_code_spread_meV_atom": 0.03447956686006108,
+      "candidates": [
+        {
+          "label": "al/atompaw/paw/probe-01",
+          "internal_errors_meV_atom": {
+            "train_fcc": 1.2116,
+            "test_bcc": 1.3847,
+            "audit_sc": 1.685
+          },
+          "v0_ang3_atom": 16.446239455901633,
+          "b0_gpa": 78.90852713686651,
+          "b1": 4.709216849042865,
+          "rms_residual_meV_atom": 0.002380359994109067,
+          "delta_vs_elk_highq_meV_atom": 0.7599,
+          "delta_vs_acwf_scalar_meV_atom": 0.8231
+        },
+        {
+          "label": "al/atompaw/paw/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 1.7076,
+            "test_bcc": null,
+            "audit_sc": null
+          },
+          "v0_ang3_atom": 16.43014629813377,
+          "b0_gpa": 79.19243565252916,
+          "b1": 4.719833925892859,
+          "rms_residual_meV_atom": 0.0024181883067874465,
+          "delta_vs_elk_highq_meV_atom": 1.0322,
+          "delta_vs_acwf_scalar_meV_atom": 1.0979
+        },
+        {
+          "label": "al/ld1/nc/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 4.2991,
+            "test_bcc": 3.6852,
+            "audit_sc": 3.9234
+          },
+          "v0_ang3_atom": 16.360020506419417,
+          "b0_gpa": 77.3764344604822,
+          "b1": 4.723953341296858,
+          "rms_residual_meV_atom": 0.003659111777407868,
+          "delta_vs_elk_highq_meV_atom": 2.1715,
+          "delta_vs_acwf_scalar_meV_atom": 2.2461
+        },
+        {
+          "label": "al/ld1/us/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 0.6058,
+            "test_bcc": 0.6551,
+            "audit_sc": 1.2586
+          },
+          "v0_ang3_atom": 16.47047390586171,
+          "b0_gpa": 78.19382694852324,
+          "b1": 4.692996752216855,
+          "rms_residual_meV_atom": 0.002462477692910176,
+          "delta_vs_elk_highq_meV_atom": 0.3551,
+          "delta_vs_acwf_scalar_meV_atom": 0.4113
+        },
+        {
+          "label": "al/ld1/paw/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 0.2887,
+            "test_bcc": 0.4078,
+            "audit_sc": 0.7899
+          },
+          "v0_ang3_atom": 16.477454201523827,
+          "b0_gpa": 78.57283047397982,
+          "b1": 4.716481646649936,
+          "rms_residual_meV_atom": 0.002493216972455602,
+          "delta_vs_elk_highq_meV_atom": 0.266,
+          "delta_vs_acwf_scalar_meV_atom": 0.295
+        }
+      ]
+    },
+    "pilot3_zr_pbe_full": {
+      "element": "Zr",
+      "phase": "fcc",
+      "xc": "pbe",
+      "relativity": "full",
+      "v0_elk_fine_ang3_atom": 23.192587970903553,
+      "v0_acwf_ang3_atom": 23.213378511600922,
+      "elk_reference_uncertainty_meV_atom": 0.12689711997885939,
+      "elk_reference_max_rel_drift_meV_atom": 0.32272703538183123,
+      "acwf_code_spread_meV_atom": 0.012679653818526667,
+      "candidates": [
+        {
+          "label": "zr/ld1/us/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 3.4447,
+            "test_bcc": 1.6848,
+            "audit_sc": 3.9331
+          },
+          "v0_ang3_atom": 23.25591603160417,
+          "b0_gpa": 90.62402339813464,
+          "b1": 3.3038025078175073,
+          "rms_residual_meV_atom": 0.0015234214845899657,
+          "delta_vs_elk_highq_meV_atom": 1.2619,
+          "delta_vs_acwf_scalar_meV_atom": 0.8563
+        },
+        {
+          "label": "zr/ld1/paw/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 2.6716,
+            "test_bcc": 0.886,
+            "audit_sc": 3.4281
+          },
+          "v0_ang3_atom": 23.234370506147087,
+          "b0_gpa": 90.74794173416777,
+          "b1": 3.305210361551712,
+          "rms_residual_meV_atom": 0.001551048973517574,
+          "delta_vs_elk_highq_meV_atom": 0.8367,
+          "delta_vs_acwf_scalar_meV_atom": 0.4353
+        },
+        {
+          "label": "zr/oncvpsp/nc/stock",
+          "internal_errors_meV_atom": {
+            "train_fcc": 2.7248,
+            "test_bcc": 1.0935,
+            "audit_sc": 3.5548
+          },
+          "v0_ang3_atom": 23.239815268874015,
+          "b0_gpa": 90.66839080458956,
+          "b1": 3.3224829247705268,
+          "rms_residual_meV_atom": 0.001670857324697665,
+          "delta_vs_elk_highq_meV_atom": 0.9454,
+          "delta_vs_acwf_scalar_meV_atom": 0.5422
+        }
+      ]
+    }
+  },
+  "parameter_completeness_2c": {
+    "totals": {
+      "searchable": 146,
+      "lockable": 30,
+      "invariant": 13,
+      "unsupported": 145,
+      "hardcoded": 9
+    },
+    "per_engine": {
+      "adpack": {
+        "searchable": 21,
+        "lockable": 3,
+        "invariant": 1,
+        "unsupported": 17,
+        "hardcoded": 1
+      },
+      "ape": {
+        "searchable": 15,
+        "lockable": 3,
+        "invariant": 1,
+        "unsupported": 17,
+        "hardcoded": 1
+      },
+      "atompaw": {
+        "searchable": 10,
+        "lockable": 5,
+        "invariant": 1,
+        "unsupported": 20,
+        "hardcoded": 1
+      },
+      "fhi98pp": {
+        "searchable": 9,
+        "lockable": 2,
+        "invariant": 1,
+        "unsupported": 18,
+        "hardcoded": 1
+      },
+      "gth": {
+        "searchable": 13,
+        "lockable": 3,
+        "invariant": 1,
+        "unsupported": 19,
+        "hardcoded": 1
+      },
+      "ld1": {
+        "searchable": 22,
+        "lockable": 5,
+        "invariant": 5,
+        "unsupported": 0,
+        "hardcoded": 1
+      },
+      "oncvpsp": {
+        "searchable": 32,
+        "lockable": 4,
+        "invariant": 1,
+        "unsupported": 17,
+        "hardcoded": 1
+      },
+      "opium": {
+        "searchable": 14,
+        "lockable": 3,
+        "invariant": 1,
+        "unsupported": 19,
+        "hardcoded": 1
+      },
+      "uspp": {
+        "searchable": 10,
+        "lockable": 2,
+        "invariant": 1,
+        "unsupported": 18,
+        "hardcoded": 1
+      }
+    }
+  },
+  "transfer_mapping_2d": {
+    "eligible_directed_arm_pairs": 96,
+    "executed_count": 96,
+    "executed_verified": 96,
+    "executed_failed": 0,
+    "untested_eligible": [],
+    "cross_engine_pairs_covered": 64,
+    "engine_pairs_eligible": 64
+  },
+  "configurability_checklist_2e": {
+    "all_passed": true,
+    "per_engine": {
+      "ld1": true,
+      "oncvpsp": true,
+      "uspp": true,
+      "fhi98pp": true,
+      "opium": true,
+      "gth": true,
+      "atompaw": true,
+      "ape": true,
+      "adpack": true
+    }
+  },
+  "artifact_checksums_sha256": {
+    "experiments/phase4-pilots/parameter_completeness.json": "b4f145034a12737debcc102ab997e3b622bd6d13827487a9a936e3589b53721c",
+    "experiments/phase4-pilots/parameter_completeness.md": "cb64d574083c7deb360f6e4ff867c9c8147675c0db1a42488ec8549564ac0dff",
+    "experiments/phase4-pilots/transfer_mapping.json": "279d0cd8c7d1879fa3ae2e933df45e138b5f62d43fda21cc877269c3b9a9af28",
+    "experiments/phase4-pilots/transfer_mapping.md": "4128c92f85706b50c30620845e2695a04669a2df023ca460bd01e8cb867dceee",
+    "experiments/phase4-pilots/configurability_checklist.json": "2554f6b4582bac4e4d765add97c7a429fefc9d066ff67cb1aefa1ff970eedcc2",
+    "experiments/phase4-pilots/configurability_checklist.md": "e88061c832703c5754bee99f21e608d77e4330cf5acf89c5be4aa8378b620b8f",
+    "data/transfer-mappings.json": "dfdd5a4bdcd86a85c6ea97b6a4d136ab5f008aba77dc0033327e165e7c6eeea5",
+    "/home/mammadzi/.cache/pseudoforge/phase4-pilots/al_replay_verified.json": "0781259ac794153f61711a08e65054da138a7df72a1b63b9c01270d03b5e5306",
+    "/home/mammadzi/.cache/pseudoforge/phase4-pilots/zr_replay_verified.json": "49ef218016473d2551d99cf72db566f0caab79c720b7d7c564d6beae06c51754",
+    "/home/mammadzi/.cache/pseudoforge/phase4-pilots/delta_factor_verified.json": "f8c1783a725bfbc33932fd0d722ddc57c8c9d60710105f64dc117f9fd57b086e",
+    "/home/mammadzi/.cache/pseudoforge/phase4-pilots/zr_openmx_pao_comparison.json": "8f53a457639fffced00a3a5096dda14c5bcae5142cd608bbdb35fffa10081045"
+  }
+}

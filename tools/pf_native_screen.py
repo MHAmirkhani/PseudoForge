@@ -954,13 +954,16 @@ def run(design, args, output, settings, check_stop):
             next_id = len(arm["trials"])
             manual = variant.get("manual_input", False)
             seed = variant.get("starting_recipe", False)
+            alt_profile = variant.get("alternative_profile")
+            active_profile = alt_profile or arm.get("active_profile") or arm["profile"]
             default_comparator = next_id == 0 and bool(
                 joint and (arm.get("fixed_options") or arm.get("params")))
-            row_id = ("stock" if next_id == 0 else "manual" if manual else f"binary-{binary_label}" if binary_label and not choice
+            row_id = ("stock" if next_id == 0 else "auto-start" if alt_profile else "manual" if manual
+                      else f"binary-{binary_label}" if binary_label and not choice
                       else "seed" if seed else f"probe-{next_id:02d}")
             if default_comparator or manual:
                 variant_to_run = {}
-            elif seed:
+            elif seed or alt_profile:
                 variant_to_run = arm.get("fixed_options", {})
             else:
                 variant_to_run = {**arm.get("fixed_options", {}), **variant} if not choice else variant
@@ -992,7 +995,8 @@ def run(design, args, output, settings, check_stop):
             save_checkpoint(touch_training_clock=True)
             state = saved_state_cur
 
-            row = {"id": row_id, "options": variant_to_run, "binary_variant": binary_label, "project": str(rel_dir)}
+            row = {"id": row_id, "profile": active_profile, "options": variant_to_run,
+                   "binary_variant": binary_label, "project": str(rel_dir)}
             if protocol and _arm_consumer_ready(arm, consumers):
                 row["material_training"] = {
                     "resolved": False,
@@ -1003,12 +1007,13 @@ def run(design, args, output, settings, check_stop):
                 }
             if choice:
                 row.update(search_values=values, decision=decision)
-            recipe = arm
-            if default_comparator:
-                recipe = {key: value for key, value in arm.items() if key != "params"}
-                row["baseline_only"] = True
+            recipe = {**arm, "profile": active_profile}
+            if default_comparator or alt_profile:
+                recipe = {key: value for key, value in recipe.items() if key != "params"}
+                if default_comparator:
+                    row["baseline_only"] = True
             if manual:
-                recipe = {**arm, "params": str(output / manual_inputs[arm["engine"]]["directory"]),
+                recipe = {**recipe, "params": str(output / manual_inputs[arm["engine"]]["directory"]),
                           "exact_native": True}
                 row["native_input"] = manual_inputs[arm["engine"]]["directory"]
             command = native_args(design.ROOT, target, recipe, project, design.option_args(variant_to_run))
@@ -1142,12 +1147,18 @@ def run(design, args, output, settings, check_stop):
                     finally:
                         mat_wall += time.monotonic() - mat_t0
                         mat_cpu += max(0.0, design.child_cpu_seconds() - mat_c0)
-                if joint and (seed or (next_id == 0 and not default_comparator)) and engine == "fhi98pp":
+                if joint and ((seed or (next_id == 0 and not default_comparator)) and engine == "fhi98pp" or alt_profile):
                     key = engine, arm["family"]
-                    axes, held = arm_catalogue(arm, registered[engine], target, project)
+                    if alt_profile:
+                        arm["active_profile"] = alt_profile
+                        arm.pop("search_space_error", None)
+                        arm["optimization"] = {"state": "searching", "sweeps": [], "level": 0, "center": row["id"]}
+                    axes, held = arm_catalogue(recipe, registered[engine], target, project)
                     spaces[key] = axes
                     arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
                     arm["held_controls"] = held
+                    if alt_profile:
+                        report["transfer_paths"] = transfer_paths(spaces)
                 if not joint and not stocks_only and next_id == 0:
                     try:
                         measured = measured_probes(engine, target["element"], project)
@@ -1230,6 +1241,18 @@ def run(design, args, output, settings, check_stop):
             if not joint and not stocks_only and "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
                 arm["radius_refinement"] = refinement
                 options.appendleft((refinement["options"], None))
+            if (joint and not stocks_only and next_id == 0
+                    and (row.get("status") != "generated"
+                         or (row.get("material_training") or {}).get("failure_stage") == "valence_mismatch")
+                    and not arm.get("params") and arm["profile"] != "pseudoforge-auto"
+                    and not arm.get("tried_auto_start")):
+                auto_cmd = native_args(
+                    design.ROOT, target, {**arm, "profile": "pseudoforge-auto"},
+                    output / "unused", design.option_args(arm.get("fixed_options", {})),
+                )
+                if design.command_refusal(auto_cmd) is None:
+                    arm["tried_auto_start"] = True
+                    options.appendleft(({"alternative_profile": "pseudoforge-auto"}, None))
             if options or (joint and not stocks_only):
                 state.append((arm, options))
             if parked:
@@ -1310,6 +1333,8 @@ def run(design, args, output, settings, check_stop):
                 print(f"Recommended after independent material audit: {output / candidate['output']}")
             if overall := report.get("overall_material_recommendation"):
                 print(f"Overall material selection ({selection}): {overall['engine']}/{overall['family']} {output / overall['output']}")
+            elif report.get("overall_selection_status") == "locked_winner_failed_audit":
+                print("Overall material selection withheld: pre-audit top finalist failed audit (verified arm alternatives kept above).")
             if not report["material_recommendations"]:
                 print("No locked candidate passed an independent material audit.")
         selected = report["recommendations"]

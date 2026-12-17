@@ -271,6 +271,46 @@ class SearchPolicyTests(unittest.TestCase):
             self.assertEqual(resolved_cpi["consumer"], "abinit")
             self.assertEqual(resolved_cpi["path"], str(ab_bin))
 
+    def test_active_profile_isolates_prior_stock_ghost_on_fallback(self):
+        axes = {
+            "radius:s": joint_search.Axis(1.89, 1.5, 2.3, 0.1),
+            "radius:p": joint_search.Axis(1.89, 1.5, 2.3, 0.1),
+        }
+        arm = {
+            "engine": "oncvpsp",
+            "family": "nc",
+            "profile": "sg15",
+            "active_profile": "pseudoforge-auto",
+            "optimization": {"state": "searching", "sweeps": [], "level": 0, "center": "auto-start"},
+            "trials": [
+                {
+                    "id": "stock",
+                    "profile": "sg15",
+                    "status": "failed",
+                    "binary_variant": None,
+                    "options": {},
+                    "ghost_check": {"status": "detected", "channels": ["p"], "source": "ONCVPSP"},
+                },
+                {
+                    "id": "auto-start",
+                    "profile": "pseudoforge-auto",
+                    "status": "generated",
+                    "binary_variant": None,
+                    "output": "oncvpsp-nc/auto-start/pseudos/Si.UPF",
+                    "sha256": "auto",
+                    "options": {},
+                    "search_values": {},
+                    "ghost_check": {"status": "clear"},
+                    "material_training": {"resolved": True, "passes": False, "error": 1.2, "drift": 0.01, "cost_seconds": 5.0},
+                },
+            ],
+        }
+        proposal = joint_search.next_trial(arm, [arm], {("oncvpsp", "nc"): axes}, transfer=False, tolerance=0.01)
+        self.assertIsNotNone(proposal)
+        _, _, decision = proposal
+        self.assertNotEqual(decision["kind"], "ghost_repair")
+        self.assertEqual(decision["parent"], "auto-start")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

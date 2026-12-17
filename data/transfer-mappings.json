@@ -1,0 +1,6197 @@
+{
+  "schema_version": 1,
+  "accounting_contract": {
+    "required_fields": [
+      "donor",
+      "recipient",
+      "element",
+      "xc",
+      "relativity",
+      "donor_control",
+      "donor_stock_value",
+      "donor_perturbed_value",
+      "recipient_control",
+      "recipient_stock_value",
+      "recipient_mapped_value",
+      "donor_input_sha256",
+      "recipient_stock_sha256",
+      "recipient_mapped_sha256",
+      "predicted_response",
+      "observed_response",
+      "status"
+    ],
+    "relative_shift_formula": "v_rec = v_rec_stock * (v_don / v_don_stock) clamped within [0.75, 1.25] (or [0.70, 1.45] for qcut)"
+  },
+  "arm_pairs_total": 110,
+  "arm_pairs_eligible": 96,
+  "engine_pairs_total": 72,
+  "engine_pairs_eligible": 64,
+  "engine_pairs": [
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "adpack/nc->ape/nc"
+      ],
+      "mapped_roles": [
+        "native:scheme <- native:vps.type",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "atompaw",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "fhi98pp",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "gth",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "adpack/nc->ld1/nc",
+        "adpack/nc->ld1/paw",
+        "adpack/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps",
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "adpack/nc->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "adpack/nc->opium/nc"
+      ],
+      "mapped_roles": [
+        "native:method <- native:vps.type",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "adpack",
+      "recipient_engine": "uspp",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "adpack",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->adpack/nc"
+      ],
+      "mapped_roles": [
+        "native:vps.type <- native:scheme",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "native:scheme <- native:scheme",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->ld1/nc",
+        "ape/nc->ld1/paw",
+        "ape/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->opium/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "native:method <- native:scheme",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ape",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ape/nc->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "adpack",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->ape/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->ld1/nc",
+        "atompaw/paw->ld1/paw",
+        "atompaw/paw->ld1/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->opium/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "atompaw",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "atompaw/paw->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "adpack",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->ape/nc"
+      ],
+      "mapped_roles": [
+        "native:scheme <- native:scheme",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "requires_gth_refit_with_fit_radius_free_0",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->ld1/nc",
+        "fhi98pp/nc->ld1/paw",
+        "fhi98pp/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->opium/nc"
+      ],
+      "mapped_roles": [
+        "native:method <- native:scheme",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "fhi98pp",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "fhi98pp/nc->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "adpack",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->ape/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->ld1/nc",
+        "gth/nc->ld1/paw",
+        "gth/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->opium/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "gth",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "gth/nc->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "adpack",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->adpack/nc",
+        "ld1/paw->adpack/nc",
+        "ld1/us->adpack/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps",
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->ape/nc",
+        "ld1/paw->ape/nc",
+        "ld1/us->ape/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->atompaw/paw",
+        "ld1/paw->atompaw/paw",
+        "ld1/us->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->fhi98pp/nc",
+        "ld1/paw->fhi98pp/nc",
+        "ld1/us->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->gth/nc",
+        "ld1/paw->gth/nc",
+        "ld1/us->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->oncvpsp/nc",
+        "ld1/paw->oncvpsp/nc",
+        "ld1/us->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->opium/nc",
+        "ld1/paw->opium/nc",
+        "ld1/us->opium/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "ld1",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "ld1/nc->uspp/us",
+        "ld1/paw->uspp/us",
+        "ld1/us->uspp/us"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "adpack",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->adpack/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->ape/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->ld1/nc",
+        "oncvpsp/nc->ld1/paw",
+        "oncvpsp/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "nlcc <- nlcc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->opium/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "native:opt.qcut.p <- native:qcut.p",
+        "native:opt.qcut.s <- native:qcut.s",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "oncvpsp",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "oncvpsp/nc->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "adpack",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->adpack/nc"
+      ],
+      "mapped_roles": [
+        "native:vps.type <- native:method",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->ape/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "native:scheme <- native:method",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "native:scheme <- native:method",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->ld1/nc",
+        "opium/nc->ld1/paw",
+        "opium/nc->ld1/us"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "lloc <- lloc",
+        "native:qcut.p <- native:opt.qcut.p",
+        "native:qcut.s <- native:opt.qcut.s",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "opium",
+      "recipient_engine": "uspp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "opium/nc->uspp/us"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "adpack",
+      "eligible": false,
+      "eligible_arm_pairs": [],
+      "mapped_roles": [],
+      "constraints": [],
+      "impossibility_reasons": [
+        "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+      ]
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "ape",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->ape/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "atompaw",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->atompaw/paw"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "fhi98pp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->fhi98pp/nc"
+      ],
+      "mapped_roles": [
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "gth",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->gth/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "ld1",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->ld1/nc",
+        "uspp/us->ld1/paw",
+        "uspp/us->ld1/us"
+      ],
+      "mapped_roles": [
+        "nlcc <- nlcc",
+        "radius:d <- radius:d",
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcloc <- rcloc",
+        "rcore <- rcore",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "oncvpsp",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->oncvpsp/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    },
+    {
+      "donor_engine": "uspp",
+      "recipient_engine": "opium",
+      "eligible": true,
+      "eligible_arm_pairs": [
+        "uspp/us->opium/nc"
+      ],
+      "mapped_roles": [
+        "radius:p <- radius:p",
+        "radius:s <- radius:s",
+        "rcut_scale <- rcut_scale"
+      ],
+      "constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reasons": []
+    }
+  ],
+  "arm_pairs": [
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:vps.type",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:vps.type",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:vps.type",
+          "recipient_control": "native:method",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:vps.type",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:method",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:vps.type",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:scheme",
+          "recipient_control": "native:method",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": "Intra-engine optimization uses native search; cross-engine transfer requires distinct generators."
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:qcut.s",
+          "recipient_control": "native:opt.qcut.s",
+          "physical_role": "kinetic residual softness wavevector",
+          "units": "bohr^-1 -> bohr^-1",
+          "transform": "relative_ratio_shift [0.70, 1.45] (ONCVPSP<->OPIUM)"
+        },
+        {
+          "donor_control": "native:qcut.p",
+          "recipient_control": "native:opt.qcut.p",
+          "physical_role": "kinetic residual softness wavevector",
+          "units": "bohr^-1 -> bohr^-1",
+          "transform": "relative_ratio_shift [0.70, 1.45] (ONCVPSP<->OPIUM)"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:method",
+          "recipient_control": "native:vps.type",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:method",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:method",
+          "recipient_control": "native:scheme",
+          "physical_role": "pseudization scheme (TM/Hamann)",
+          "units": "enum(tm,ham) -> enum(tm,ham)",
+          "transform": "canonical_scheme_equivalence"
+        }
+      ],
+      "semantic_constraints": [
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "lloc",
+          "recipient_control": "lloc",
+          "physical_role": "local angular channel",
+          "units": "integer l -> integer l",
+          "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:opt.qcut.s",
+          "recipient_control": "native:qcut.s",
+          "physical_role": "kinetic residual softness wavevector",
+          "units": "bohr^-1 -> bohr^-1",
+          "transform": "relative_ratio_shift [0.70, 1.45] (ONCVPSP<->OPIUM)"
+        },
+        {
+          "donor_control": "native:opt.qcut.p",
+          "recipient_control": "native:qcut.p",
+          "physical_role": "kinetic residual softness wavevector",
+          "units": "bohr^-1 -> bohr^-1",
+          "transform": "relative_ratio_shift [0.70, 1.45] (ONCVPSP<->OPIUM)"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "recipient": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "adpack",
+        "family": "nc"
+      },
+      "eligible": false,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "adpack_requires_matching_eq_type_relativity_and_openmx_vps"
+      ],
+      "impossibility_reason": "Disjoint relativity domains: adpack shipped *_VPS.inp requires full (Dirac; switching dirac->sdirac triggers ADPACK 'Format error for log.deri.R'), whereas uspp, fhi98pp, gth, and atompaw have no validated spin-orbit (-r full) output."
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ape",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "atompaw",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "fhi98pp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "virtual_rcut_scale_translated_to_explicit_channel_radii"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "gth",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only",
+        "requires_gth_refit_with_fit_radius_free_0"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "paw"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "ld1",
+        "family": "us"
+      },
+      "eligible": true,
+      "cross_formulation": false,
+      "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
+          "donor_control": "radius:d",
+          "recipient_control": "radius:d",
+          "physical_role": "d-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcloc",
+          "recipient_control": "rcloc",
+          "physical_role": "local potential radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25] (NC->NC / US->US only)"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "oncvpsp",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    },
+    {
+      "donor": {
+        "engine": "uspp",
+        "family": "us"
+      },
+      "recipient": {
+        "engine": "opium",
+        "family": "nc"
+      },
+      "eligible": true,
+      "cross_formulation": true,
+      "mapped_roles": [
+        {
+          "donor_control": "radius:p",
+          "recipient_control": "radius:p",
+          "physical_role": "p-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "radius:s",
+          "recipient_control": "radius:s",
+          "physical_role": "s-channel cutoff radius",
+          "units": "bohr -> bohr",
+          "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcut_scale",
+          "recipient_control": "rcut_scale",
+          "physical_role": "uniform cutoff multiplier",
+          "units": "dimensionless -> dimensionless",
+          "transform": "identity_portable [0.75, 1.25]"
+        }
+      ],
+      "semantic_constraints": [
+        "cross_formulation_radius_core_only"
+      ],
+      "impossibility_reason": ""
+    }
+  ]
+}

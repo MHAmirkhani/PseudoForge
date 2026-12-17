@@ -433,6 +433,74 @@ sys.exit(proc.returncode)
             self.assertEqual(final["outcome"], "selected_qualified")
             self.assertTrue(any(e.get("reason") == "verified_reboot" for e in final["checkpoint"]["interruptions"]))
 
+    def test_valence_mismatch_triggers_pseudoforge_auto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sg15_ex = root / "home" / ".pseudoforge" / "params" / "sg15" / "extracted"
+            sg15_ex.mkdir(parents=True)
+            (sg15_ex / "Si.dat").write_text(
+                "# ATOM AND REFERENCE CONFIGURATION\n"
+                "  Si 14.00 1 3 4 upf\n"
+                "    1 0 2.00\n    2 0 2.00\n    2 1 6.00\n    3 0 2.00\n    3 1 2.00\n"
+                "# PSEUDOPOTENTIAL AND OPTIMIZATION\n    1\n"
+                "    0 2.40 -0.40 5 8 5.10\n    1 3.56 -0.15 5 8 3.50\n"
+                "# LOCAL POTENTIAL\n    4 5 1.28 0.0\n"
+                "# VANDERBILT-KLEINMAN-BYLANDER PROJECTORs\n    0 2 1.0\n    1 2 1.0\n",
+                encoding="utf-8",
+            )
+            refs = root / "refs"
+            refs.mkdir()
+            proto = make_material_reference(refs)
+            data = json.loads(proto.read_text())
+            for case in data["benchmarks"]:
+                case["tolerances"]["relative_energy_Ry_atom"] = 0.0005
+            proto.write_text(json.dumps(data))
+
+            mock_oncv = write_exec(
+                root / "mock_oncvpsp.sh",
+                r"""#!/usr/bin/env bash
+deck=$(cat)
+zval=4.0
+printf '%s\n' "$deck" | grep -qE 'Si[[:space:]]+14(\.0+)?[[:space:]]+1[[:space:]]+3([[:space:]]|$)' && zval=12.0
+cat <<EOF
+PSP_UPF
+<UPF version="2.0.1">
+  <PP_INFO>mock oncvpsp</PP_INFO>
+  <PP_HEADER generated="mock oncvpsp" element="Si" pseudo_type="NC" relativistic="scalar"
+     is_ultrasoft="F" is_paw="F" core_correction="F" functional="PBE"
+     z_valence="$zval" ecutwfc="45.000" ecutrho="360.000" l_max="1" number_of_wfc="2" number_of_proj="2"/>
+  <PP_MESH><PP_R>0.1 0.2</PP_R></PP_MESH>
+  <PP_LOCAL>0.0 0.0</PP_LOCAL>
+  <PP_NONLOCAL></PP_NONLOCAL>
+  <PP_RHOATOM>0.1 0.1</PP_RHOATOM>
+</UPF>
+END_PSP
+EOF
+""",
+            )
+            mock_pw = make_sig_pw(root, root / "never.flag", match_substring="NOPE")
+            env = {**self._isolated_env(root, ROOT / "tests/mock/ld1.x", mock_pw),
+                   "LD1_BIN": "/nonexistent/ld1", "ONCVPSP_BIN": str(mock_oncv), "ONCVPSPR_BIN": str(mock_oncv)}
+            env["PF_RC"] = str(root / "empty.rc")
+            Path(env["PF_RC"]).write_text("# isolated\n", encoding="utf-8")
+
+            run_dir = root / "search"
+            res = subprocess.run(
+                [sys.executable, str(ROOT / "tools/pf_design.py"),
+                 "--target", "Si", "--families", "nc", "--engines", "oncvpsp",
+                 "--material-reference", str(proto), "--max-trials", "3", "--no-time-limit",
+                 "-o", str(run_dir)],
+                env=env, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr + res.stdout)
+            report = json.loads((run_dir / "native-screen.json").read_text())
+            arm = report["arms"][0]
+            trials = {t["id"]: t for t in arm["trials"]}
+            self.assertEqual(trials["stock"]["material_training"]["failure_stage"], "valence_mismatch")
+            self.assertIn("auto-start", trials)
+            self.assertEqual(trials["auto-start"]["profile"], "pseudoforge-auto")
+            self.assertEqual(arm.get("active_profile"), "pseudoforge-auto")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
