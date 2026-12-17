@@ -78,6 +78,27 @@ done
 store_out=$(PF_NATIVE_DIR="$tmp/pf-native" "$ROOT/pseudoforge" capabilities --json)
 grep -Fq '"supported": true, "text": "Browse and download existing files (1 available)"' <<< "$store_out" \
     && ok_ "a populated index advertises its count" || bad_ "a populated index did not advertise its count" "$store_out"
+grep -Fq '"excluded_z_range": "104-118"' <<< "$store_out" \
+    && ok_ "capabilities JSON discloses excluded Z=104..118 superheavy elements" \
+    || bad_ "capabilities JSON missing Z=104..118 disclosure" "$store_out"
+
+unset_out=$(env -u PF_NATIVE_DIR -u PF_VAR_DIR HOME="$tmp" PF_VPS_VAR_DIR="$tmp/no-vps" PF_RC="$tmp/empty.rc" "$ROOT/pseudoforge" capabilities --json)
+grep -Fq '"supported": true, "text": "Browse and download existing files (1 available)"' <<< "$unset_out" \
+    && ok_ "unset PF_NATIVE_DIR falls back cleanly to \$HOME/pf-native" \
+    || bad_ "unset PF_NATIVE_DIR failed fallback to \$HOME/pf-native" "$unset_out"
+
+sibling_fb=$(env -u PF_NATIVE_DIR -u PF_VAR_DIR HOME="$tmp" PF_VPS_VAR_DIR="$tmp/no-vps" PF_RC="$tmp/empty.rc" bash -c '
+    . "$1/lib/core.sh"; . "$1/lib/sink.sh"; . "$1/lib/config.sh"; pf_config_defaults
+    . "$1/lib/capabilities.sh"; . "$1/lib/recent.sh"; . "$1/lib/provenance.sh"
+    . "$1/lib/element.sh"; . "$1/lib/coverage.sh"; . "$1/lib/compare.sh"
+    printf "%s\n%s\n%s\n%s\n%s\n%s\n" \
+        "$(_cap_find_native_dir)" "$(_recent_find_native_dir)" "$(_prov_find_native_dir)" \
+        "$(_el_find_native_dir)" "$(_cov_find_native_dir)" "$(_compare_find_native_dir)"
+' _ "$ROOT")
+bad_sib=$(printf '%s\n' "$sibling_fb" | grep -cvxF "$tmp/pf-native" || true)
+[ "$bad_sib" = 0 ] \
+    && ok_ "all sibling store lookup helpers fall back to \$HOME/pf-native identically" \
+    || bad_ "sibling store helpers disagreed on fallback" "$sibling_fb"
 
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \

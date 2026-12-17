@@ -43,6 +43,14 @@ else
     bad_ "install.sh --deps --dry-run did not print package command" "$pkg_out"
 fi
 
+# 2b. install.sh --dry-run quotes paths safely when workspace path contains spaces (DEF-005)
+dry_default=$("$ROOT/install.sh" --dry-run 2>&1)
+if printf '%s\n' "$dry_default" | grep -Fq "\"$ROOT/pseudoforge\" doctor"; then
+    ok_ "install.sh --dry-run quotes executable path"
+else
+    bad_ "install.sh --dry-run printed unquoted executable path" "$dry_default"
+fi
+
 # 3. install.sh (no flags) creates $HOME/.local/bin/pseudoforge
 inst_out=$("$ROOT/install.sh" 2>&1)
 if [ -L "$HOME/.local/bin/pseudoforge" ] && [ -x "$HOME/.local/bin/pseudoforge" ]; then

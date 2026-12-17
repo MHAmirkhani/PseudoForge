@@ -28,7 +28,7 @@ that the path was worth separating from the location.
 | Total files on disk | 84,181 |
 | Pseudopotential size (gzipped) | 17.6 GB |
 | Total size | 23 GB |
-| Unique elements | 103 (the whole table) |
+| Unique elements | 103 (Z = 1–103 H–Lr; superheavy Z = 104–118 Rf–Og excluded) |
 | Unique profiles | 17 |
 | Unique formats | 17 |
 | Engine × family × functional × relativity combinations | 87 |

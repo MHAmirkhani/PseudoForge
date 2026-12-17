@@ -11,18 +11,7 @@
 declare -gA CAP_COUNT=()
 
 _cap_find_native_dir() {
-    if [ -n "${PF_NATIVE_DIR:-}" ] && [ "$PF_NATIVE_DIR" != /var/lib/pseudoforge/native ]; then
-        printf '%s\n' "$PF_NATIVE_DIR"
-        return 0
-    fi
-    local cand
-    for cand in "/var/lib/pseudoforge/native" "$HOME/pf-native" "$HOME/pf-var/native" "/tmp/pseudoforge-local/native"; do
-        if [ -f "$cand/index.tsv" ]; then
-            printf '%s\n' "$cand"
-            return 0
-        fi
-    done
-    printf '%s\n' "${PF_NATIVE_DIR:-/var/lib/pseudoforge/native}"
+    pf_find_native_dir index
 }
 
 capabilities_for() {
@@ -75,6 +64,7 @@ With PseudoForge and engines installed:
   ✅ Single-engine defect repair (pseudoforge repair)
   ✅ Cross-engine parameter repair (pseudoforge repair --donor-engine)
 
+Elements: Z=1..103 (H..Lr) supported; superheavy Z=104..118 (Rf..Og) excluded.
 Install:  ./install.sh --bootstrap
 Docs:     docs/getting-started/installation.md
 EOF
@@ -125,6 +115,12 @@ capabilities_render_json() {
       { "supported": true, "text": "Single-engine defect repair (pseudoforge repair)" },
       { "supported": true, "text": "Cross-engine parameter repair (pseudoforge repair --donor-engine)" }
     ]
+  },
+  "element_scope": {
+    "supported_z_range": "1-103",
+    "supported_count": 103,
+    "excluded_z_range": "104-118",
+    "excluded_note": "Superheavy elements Z=104..118 (Rf..Og) are outside the periodic table and recipes"
   },
   "install": "./install.sh --bootstrap",
   "docs": "docs/getting-started/installation.md"

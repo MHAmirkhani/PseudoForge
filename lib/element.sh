@@ -35,18 +35,7 @@ declare -ga EL_UNAVAIL_XC=()
 declare -ga EL_UNAVAIL_CMD=()
 
 _el_find_native_dir() {
-    if [ -n "${PF_NATIVE_DIR:-}" ] && [ "$PF_NATIVE_DIR" != /var/lib/pseudoforge/native ]; then
-        printf '%s\n' "$PF_NATIVE_DIR"
-        return 0
-    fi
-    local cand
-    for cand in "${PF_NATIVE_DIR:-}" "/var/lib/pseudoforge/native" "$HOME/pf-native" "$HOME/pf-var/native" "/tmp/pseudoforge-local/native"; do
-        if [ -n "$cand" ] && [ -f "$cand/index.tsv" ]; then
-            printf '%s\n' "$cand"
-            return 0
-        fi
-    done
-    printf '%s\n' "${PF_NATIVE_DIR:-/var/lib/pseudoforge/native}"
+    pf_find_native_dir index
 }
 
 _el_json_esc() {

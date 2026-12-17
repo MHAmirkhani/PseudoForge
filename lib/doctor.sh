@@ -270,10 +270,10 @@ doctor_missing_required() {
         have "$t" || missing="$missing $t"
     done
 
-    # gfortran, gcc, make, unzip (only if no engine is installed — skip if every engine is present)
+    # gfortran, gcc, make, unzip (required unless every engine is already installed)
     n_ok=$(doctor_count "$recs" engine ok)
     n_eng=$(doctor_count "$recs" engine)
-    if [ "$n_ok" -eq 0 ]; then
+    if [ "$n_ok" -lt "$n_eng" ]; then
         for t in gfortran gcc make unzip; do
             have "$t" || missing="$missing $t"
         done

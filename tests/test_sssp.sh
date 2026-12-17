@@ -145,6 +145,13 @@ else
          "this was 87 when the mapping was written; a drop means a label stopped matching"
 fi
 
+upper_marburg=$(find "$ROOT/data/params/marburg" -name '[A-Z]*.in' -print 2>/dev/null || true)
+if [ -z "$upper_marburg" ]; then
+    ok_ "marburg parameter decks use uniform lowercase filenames"
+else
+    bad_ "marburg directory contains non-lowercase input filename(s)" "$upper_marburg"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \

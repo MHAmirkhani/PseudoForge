@@ -18,18 +18,7 @@ declare -g CMP_FMT_CHANGED=false
 declare -ga CMP_WARNINGS=()
 
 _compare_find_native_dir() {
-    if [ -n "${PF_NATIVE_DIR:-}" ] && [ "$PF_NATIVE_DIR" != /var/lib/pseudoforge/native ]; then
-        printf '%s\n' "$PF_NATIVE_DIR"
-        return 0
-    fi
-    local cand
-    for cand in "${PF_NATIVE_DIR:-}" "/var/lib/pseudoforge/native" "$HOME/pf-native" "$HOME/pf-var/native" "/tmp/pseudoforge-local/native"; do
-        if [ -n "$cand" ] && [ -d "$cand" ]; then
-            printf '%s\n' "$cand"
-            return 0
-        fi
-    done
-    printf '%s\n' "${PF_NATIVE_DIR:-/var/lib/pseudoforge/native}"
+    pf_find_native_dir dir
 }
 
 # Resolve one target (id, path, or basename) into metadata fields

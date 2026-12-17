@@ -200,6 +200,24 @@ else
     bad_ "doctor --check did not exit 1 or name missing curl (rc=$sim_rc)" "$missing_sim"
 fi
 
+# Simulated partially installed engine + missing unzip must still exit 1 (DEF-002)
+unzip_sim=$(
+    fake_dir=$(mktemp -d)
+    for c in bash sh awk sed grep sort cut tr find mkdir mktemp date dirname pwd readlink cat head tail wc uname rm ls ps sleep gfortran gcc make curl; do
+        p=$(command -v "$c" 2>/dev/null) && [ -n "$p" ] && ln -sf "$p" "$fake_dir/$c"
+    done
+    out=$(PATH="$fake_dir" LD1_BIN="$ROOT/tests/mock/ld1.x" "$ROOT/pseudoforge" doctor --check 2>&1)
+    rc=$?
+    rm -rf "$fake_dir"
+    printf '%s\n__EXIT_CODE__=%d' "$out" "$rc"
+)
+unzip_rc=$(printf '%s\n' "$unzip_sim" | awk -F'=' '/^__EXIT_CODE__=/ { print $2 }')
+if [ "$unzip_rc" = "1" ] && printf '%s\n' "$unzip_sim" | grep -q 'unzip'; then
+    ok_ "doctor --check exits 1 naming missing unzip even when ld1.x is present"
+else
+    bad_ "doctor --check ignored missing unzip with partial engine install (rc=$unzip_rc)" "$unzip_sim"
+fi
+
 # deps_report offers adpack as buildable
 adpack_rep=$(
     (

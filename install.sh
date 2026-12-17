@@ -120,8 +120,8 @@ if [ "${#solvers[@]}" -gt 0 ]; then
     if [ "$EUID" -ne 0 ]; then apt_command=(sudo "${apt_command[@]}"); fi
     if [ "$assume_yes" = true ]; then apt_command+=(-y); fi
     if [ "$dry_run" = true ]; then
-        printf '%s' "${apt_command[0]}"
-        printf ' %s' "${apt_command[@]:1}" "${packages[@]}"
+        printf '%q' "${apt_command[0]}"
+        printf ' %q' "${apt_command[@]:1}" "${packages[@]}"
         printf '\n'
     else
         for package in "${packages[@]}"; do
@@ -180,7 +180,7 @@ if [ "$do_deps" = true ]; then
     if [ "$dry_run" = true ]; then
         echo "$cmd"
         if [ "$do_bootstrap" = true ]; then
-            echo "$ROOT/pseudoforge engines build all"
+            printf '"%s" engines build all\n' "$ROOT/pseudoforge"
         fi
         exit 0
     fi
@@ -250,9 +250,9 @@ fi
 # Default flow: symlink into DEST and run doctor
 # ---------------------------------------------------------------------------
 if [ "$dry_run" = true ]; then
-    echo "mkdir -p $DEST"
-    echo "ln -sf $ROOT/pseudoforge $DEST/pseudoforge"
-    echo "$ROOT/pseudoforge doctor"
+    printf 'mkdir -p "%s"\n' "$DEST"
+    printf 'ln -sf "%s" "%s"\n' "$ROOT/pseudoforge" "$DEST/pseudoforge"
+    printf '"%s" doctor\n' "$ROOT/pseudoforge"
     exit 0
 fi
 

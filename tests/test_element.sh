@@ -35,7 +35,7 @@ if element_summary_for "Si" >/dev/null 2>&1; then
     [ "$EL_OUT_SYMBOL" = "Si" ] && ok_ "sets symbol Si" || bad_ "wrong symbol: $EL_OUT_SYMBOL"
     [ "$EL_OUT_NAME" = "Silicon" ] && ok_ "sets name Silicon" || bad_ "wrong name: $EL_OUT_NAME"
     [ "$EL_OUT_Z" -eq 14 ] && ok_ "sets Z=14" || bad_ "wrong Z: $EL_OUT_Z"
-    if [ -f "$(_elem_find_native_dir)/index.tsv" ]; then
+    if [ -f "$(_el_find_native_dir)/index.tsv" ]; then
         [ "$EL_OUT_TOTAL" -ge 1 ] && ok_ "found native files for Si ($EL_OUT_TOTAL total)" || bad_ "no files found"
     else
         skip_ "no native index.tsv available to test store file counts"

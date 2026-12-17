@@ -44,6 +44,7 @@ if [ -z "${PF_VAR_DIR:-}" ]; then
     fi
 fi
 : "${PF_NATIVE_DIR:=$PF_VAR_DIR/native}"
+[ "${_PF_NATIVE_EXPLICIT:-0}" = 0 ] && _PF_DEFAULT_NATIVE_DIR=$PF_NATIVE_DIR
 : "${PF_CACHE_DIR:=$PF_VAR_DIR/cache}"
 
 PF_INSTALL_URL=${PF_INSTALL_URL:-https://pseudo.amirkhani.me/docs/getting-started/installation/}
@@ -627,17 +628,7 @@ http_h_capabilities() {
 #      <TAB> format <TAB> path <TAB> size <TAB> sha256 <TAB> provenance
 # ---------------------------------------------------------------------------
 http_native_index() {
-    if [ -n "${PF_NATIVE_DIR:-}" ] && [ "$PF_NATIVE_DIR" != "/var/lib/pseudoforge/native" ]; then
-        printf '%s/index.tsv\n' "$PF_NATIVE_DIR"
-    elif [ -f "$PF_NATIVE_DIR/index.tsv" ]; then
-        printf '%s/index.tsv\n' "$PF_NATIVE_DIR"
-    elif [ -f "$HOME/pf-native/index.tsv" ]; then
-        printf '%s/index.tsv\n' "$HOME/pf-native"
-    elif [ -f "$HOME/pf-var/native/index.tsv" ]; then
-        printf '%s/index.tsv\n' "$HOME/pf-var/native"
-    else
-        printf '%s/index.tsv\n' "$PF_NATIVE_DIR"
-    fi
+    printf '%s/index.tsv\n' "$(pf_find_native_dir index)"
 }
 
 # The index columns, by name.  Five call sites used to reach into an index
@@ -977,7 +968,7 @@ http_h_convert() {
     [ -n "$line" ] || { http_error 404 not_found "No native file with id: $id"; return 0; }
 
     from=$(native_field format "$line")
-    path=$PF_NATIVE_DIR/$(native_field path "$line")
+    path=$(dirname "$idx")/$(native_field path "$line")
 
     # The registry is consulted only to choose a status code -- which is an
     # HTTP concern and belongs here.  Whether the conversion is possible, and
@@ -1062,7 +1053,7 @@ http_h_download() {
     [ -f "$idx" ] || { http_error 503 native_index_unavailable "No native-file index on this server."; return 0; }
     line=$(awk -F'	' -v i="$id" '$1 == i && $10 !~ /(^|\/)\.?rejected\// && $1 !~ /_rejected_/ { print; exit }' "$idx")
     [ -n "$line" ] || { http_error 404 not_found "No file with id: $id"; return 0; }
-    path=$PF_NATIVE_DIR/$(native_field path "$line")
+    path=$(dirname "$idx")/$(native_field path "$line")
     HTTP_STATUS=200
     printf '{"id":%s,"path":%s,"size":%s,"cached":false}
 '         "$(http_json_str "$id")" "$(http_json_str "$path")"         "$(stat -c%s "$path" 2>/dev/null || echo 0)"

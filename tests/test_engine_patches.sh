@@ -11,6 +11,11 @@ BIN_DIR="${PF_ENGINE_BIN_DIR:-$HOME/.pseudoforge/engines/bin}"
 if [ ! -d "$BIN_DIR" ] && [ -n "${ORIG_HOME:-}" ] && [ -d "$ORIG_HOME/.pseudoforge/engines/bin" ]; then
     BIN_DIR="$ORIG_HOME/.pseudoforge/engines/bin"
 fi
+export ENGINE_DIR="${ENGINE_DIR:-$(dirname "$BIN_DIR")}"
+_PF_HOME_BASE=$(dirname "$ENGINE_DIR")
+if [ -z "${PARAMS_CACHE:-}" ] && [ -d "$_PF_HOME_BASE/params" ]; then
+    export PARAMS_CACHE="$_PF_HOME_BASE/params"
+fi
 
 pass=0 fail=0 skip=0
 

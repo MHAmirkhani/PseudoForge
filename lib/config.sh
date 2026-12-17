@@ -8,6 +8,14 @@
 
 PF_RC=${PF_RC:-$HOME/.pseudoforgerc}
 
+if [ -z "${_PF_NATIVE_EXPLICIT+x}" ]; then
+    if [ -n "${PF_NATIVE_DIR:-}" ] || [ -n "${PF_VAR_DIR:-}" ]; then
+        _PF_NATIVE_EXPLICIT=1
+    else
+        _PF_NATIVE_EXPLICIT=0
+    fi
+fi
+
 # ---- defaults -------------------------------------------------------------
 pf_config_defaults() {
     : "${QE_ROOT_DIR:=}"
@@ -64,6 +72,9 @@ pf_config_defaults() {
         fi
     fi
     : "${PF_NATIVE_DIR:=$PF_VAR_DIR/native}"
+    if [ "${_PF_NATIVE_EXPLICIT:-0}" = 0 ]; then
+        _PF_DEFAULT_NATIVE_DIR=$PF_NATIVE_DIR
+    fi
     : "${PF_CACHE_DIR:=$PF_VAR_DIR/cache}"
     : "${PF_VPS_BUDGET_MB:=8192}"
 
@@ -103,6 +114,47 @@ pf_config_defaults() {
     # Open MPI 5 singleton execution: prevent UCT BTL deadlock when MPI-linked
     # binaries (ld1.x, pw.x) are invoked directly without mpirun.
     [ -z "${OMPI_MCA_btl+x}" ] && export OMPI_MCA_btl="^uct"
+}
+
+# Resolve the native store directory for read-only lookups and HTTP routes.
+# Honours explicit PF_NATIVE_DIR/PF_VAR_DIR overrides (including empty/missing
+# test stores) while falling back across standard locations for default configs.
+pf_find_native_dir() {
+    local mode=${1:-index}
+    if [ "${_PF_NATIVE_EXPLICIT:-0}" = 1 ] || {
+        [ -n "${PF_NATIVE_DIR:-}" ] &&
+        [ "$PF_NATIVE_DIR" != "/var/lib/pseudoforge/native" ] &&
+        [ "$PF_NATIVE_DIR" != "${_PF_DEFAULT_NATIVE_DIR:-}" ]
+    }; then
+        printf '%s\n' "${PF_NATIVE_DIR:-/var/lib/pseudoforge/native}"
+        return 0
+    fi
+    local cand
+    local -a cands=(
+        "${PF_NATIVE_DIR:-}"
+        "/var/lib/pseudoforge/native"
+        "$HOME/pf-native"
+        "$HOME/pf-var/native"
+        "${ORIG_HOME:-$HOME}/pf-native"
+        "${ORIG_HOME:-$HOME}/pf-var/native"
+        "/tmp/pseudoforge-local-$UID/native"
+        "/tmp/pseudoforge-local/native"
+    )
+    for cand in "${cands[@]}"; do
+        if [ -n "$cand" ] && [ -f "$cand/index.tsv" ]; then
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    done
+    if [ "$mode" = dir ]; then
+        for cand in "${cands[@]}"; do
+            if [ -n "$cand" ] && [ -d "$cand" ]; then
+                printf '%s\n' "$cand"
+                return 0
+            fi
+        done
+    fi
+    printf '%s\n' "${PF_NATIVE_DIR:-/var/lib/pseudoforge/native}"
 }
 
 # ---- template written on first run ----------------------------------------
@@ -298,14 +350,19 @@ pf_config_load() {
     # Environment variables set explicitly by the caller win over the config file.
     local _v
     declare -A _env_overrides=()
-    for _v in QE_ROOT_DIR LD1_BIN PW_BIN ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN \
+    for _v in QE_ROOT_DIR LD1_BIN PW_BIN ENGINE_DIR PARAMS_CACHE PARAMS_DIR ONCVPSP_SRC_DIR USPP_SRC_DIR FHI98PP_SRC_DIR USPP_ROOT FHI98PP_ROOT \
+              ONCVPSP_BIN USPP_BIN FHI98PP_BIN OPIUM_BIN GTH_BIN ATOMPAW_BIN APE_BIN ADPACK_BIN UPFCONV_BIN \
               ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR; do
         if [ -n "${!_v:-}" ]; then
             _env_overrides[$_v]="${!_v}"
         fi
     done
+    local _pre_nd=${PF_NATIVE_DIR:-} _pre_vd=${PF_VAR_DIR:-}
     # shellcheck disable=SC1090
     . "$PF_RC" || die "failed to read $PF_RC"
+    if [ "${PF_NATIVE_DIR:-}" != "$_pre_nd" ] || [ "${PF_VAR_DIR:-}" != "$_pre_vd" ]; then
+        _PF_NATIVE_EXPLICIT=1
+    fi
     for _v in "${!_env_overrides[@]}"; do
         printf -v "$_v" '%s' "${_env_overrides[$_v]}"
     done
