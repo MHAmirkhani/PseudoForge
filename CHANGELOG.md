@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- Phase 5.5 remediation & Red Line resolution (`experiments/phase5.5/`):
+  - Classified `368` physics-relevant parameters across all 9 engines (`161`
+    searchable) and wired the remaining `13` safe controls across ONCVPSP,
+    OPIUM (including native `[Pcc]` NLCC), USPP, APE, and ADPACK with explicit
+    conflict/range bounds and `native:*` search lock exclusion.
+  - Fixed USPP `rwsubs.f` `4f10.5` fixed-width card parsing for `nang=4` decks
+    (Ba, Au, W, Os, Re, Hf, Ta, La, Sb) and structural `ifqopt` lookup in
+    `tools/awk/native-controls.awk`.
+  - Promoted the full 9-engine transfer mapping catalog
+    (`data/transfer-mappings.json`) covering `96/96` eligible arm pairs, `64/64`
+    engine pairs, and `12/12` live multi-role domain checks (`Ha<->Ry<->eV`
+    reference energies, projector counts, OPIUM NLCC/`rcore`, spin/`j`, local
+    schemes, valence invariance, and 8 blocked spin-orbit pairs).
+  - Fixed OpenMX `CaSe` eggbox grid drift (`2.1089 -> 0.0600 meV/at` at
+    `400->450 Ry`) by raising OpenMX's default real-space cutoff floor to
+    `400/450/500 Ry` in `tools/pf_consumer.py`.
+  - Added Birch-Murnaghan Δ-factor evaluation (`tools/pf_delta_factor.py`) and
+    strict non-averaged separate `Elk highq` / `ACWF` comparison with a
+    `0.5 meV/at` agreement gate (`compare_references_separately`).
+  - Passed `9/9` engines on the 5-pillar configurability checklist and verified
+    open-budget `boron-BAs` optimization beating `B/pseudodojo` on both
+    compound BAs (`0.6319` vs `1.4518 meV/at`) and unary diamond B
+    (`Delta = 0.3895/0.4211` vs `0.760/0.723 meV/at`).
+- Phase 5 confirmatory study & Phase 6 surface fixes (`DEF-002`, `DEF-003`,
+  `DEF-005`, `DEF-006`, `DEF-008`): documented the pre-registered 4-block
+  `NULL_BOUNDARY_METHODOLOGICAL` campaign, fixed explicit `PF_NATIVE_DIR` store
+  fallback isolation across sibling helpers, disclosed `Z=104..118` superheavy
+  exclusions in capabilities JSON, normalized lowercase `marburg` decks, and
+  exported a 10-entry redistributable UPF library.
 - Record the affected state in APE bound-ghost diagnostics and try
   local-channel or radius recovery as separate joint-search trials.
 - Retry QE numerical drift with higher cutoffs and denser k meshes within

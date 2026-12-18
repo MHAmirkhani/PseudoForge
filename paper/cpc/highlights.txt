@@ -1,5 +1,5 @@
-- Nine atomic generators share constraint enforcement, provenance, and checkpointing.
-- Non-UPF consumer adapters connect ABINIT, OpenMX, and CP2K into design search.
-- Multi-axis GP-UCB and OPIUM-AtomPAW transfer cut errors up to 99% across engines.
-- Converged Cu/Sc cohorts qualify end-to-end (down to 0.27 meV/atom held-out bcc).
-- Offline SHA-256 and ladder replay verify all 41 Phase D and 28 Phase R5 runs.
+- Nine atomic generators share 368-param audit, 9/9 configurability, and 96/96 transfer map.
+- Non-UPF adapters connect ABINIT, OpenMX (400–500 Ry floor), and CP2K into search.
+- Pre-registered 4-block study documents a null-boundary gate and open-budget BAs resolution.
+- Open-budget BAs ONCVPSP beats PseudoDojo in compound (0.63 vs 1.45 meV/at) and Delta (0.39 vs 0.76).
+- Separate non-averaged Elk highq / ACWF Delta-factors flag metallic Se k-mesh sensitivity.

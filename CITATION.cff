@@ -34,8 +34,12 @@ abstract: >-
 
   Validation asks each engine for its own analysis rather than forcing one
   engine's test on all of them, and records which analysis produced each
-  verdict. Every run writes a provenance file recording the engine version and
-  a fingerprint of the binary that ran, because two builds of the same engine
+  verdict. Reference-constrained design supports Quantum ESPRESSO (UPF),
+  ABINIT (CPI/GTH), OpenMX (VPS/PAO), and CP2K (GTH), with non-averaged separate
+  Birch-Murnaghan Δ-factor evaluation against converged Elk all-electron and
+  ACWF reference fits and versioned nine-engine parameter/transfer catalogs.
+  Every run writes a provenance file recording the engine version and a
+  fingerprint of the binary that ran, because two builds of the same engine
   version do not produce the same pseudopotential.
 
   Seven generator source archives are bundled under engines-src/ with

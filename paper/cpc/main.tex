@@ -66,6 +66,24 @@ ghost state, ABINIT \texttt{fhi98pp} C and Si by 48.2\% and 46.5\%, and
 Elk GaSb AtomPAW forces/rocksalt errors to 0.000008~Ry/bohr and
 0.58~meV/atom (OPIUM 0.11~meV/atom), while preserving metallic BZ drift and
 atom-scope boundaries transparently.
+Finally, in a pre-registered element-disjoint confirmatory benchmark across
+\texttt{boron-BAs}, \texttt{strontium-SrSe}, \texttt{selenium-CaSe}, and
+\texttt{barium-BaSe} against converged Elk \texttt{highq} EOS, displaced-atom
+forces, and stresses, fixed-budget cross-engine transfer yielded a documented
+\texttt{NULL\_BOUNDARY\_METHODOLOGICAL} outcome (0/4 blocks resolved cross-engine
+gain above uncertainty). Follow-up Phase~5.5 remediation audited 368~parameters
+across all nine engines, wired 13~additional safe controls, live-verified
+96/96 eligible directed arm transfers and 9/9 configurability checklists,
+isolated OpenMX \texttt{CaSe} grid drift (2.1089 to 0.0600~meV/atom after
+raising the real-space cutoff floor to 400--500~Ry), introduced separate
+non-averaged Elk/\textsc{acwf} Birch--Murnaghan \(\Delta\)-factor gates, and
+resolved open-budget \texttt{boron-BAs} optimization: ONCVPSP \texttt{probe-11}
+(\texttt{lloc=0}, \texttt{rcut\_scale=1.05}) reaches 0.6319~meV/atom across
+all compound splits and unary diamond~B \(\Delta = 0.3895/0.4211\)~meV/atom
+(Elk/\textsc{acwf}), outperforming the matched PseudoDojo reference
+(1.4518~meV/atom compound; \(\Delta = 0.7600/0.7230\)~meV/atom unary), while
+preserving \texttt{barium-BaSe} positive-energy ghost exclusions and high-pressure
+PAW/US residuals (5.3543/5.4142~meV/atom) transparently.
 \end{abstract}
 
 \begin{keyword}
@@ -648,6 +666,73 @@ metallic \texttt{C sc} (6.58 normalized drift).
 Offline SHA-256 and ladder/cutoff verification (\texttt{verify\_phase\_r5.py})
 confirmed zero hash or arithmetic mismatches across all 28 completed runs
 (384~potentials and 543~assessments).
+
+\subsection{Pre-registered confirmatory benchmark, separate reference uncertainty, and Phase~5.5 remediation}
+
+Following the 28-run remediation suite, we verified end-to-end solid-state
+Pilots~1--3 on unary Si (\texttt{full}), Al (\texttt{scalar}), and Zr
+(\texttt{full}, bit-exact replay \texttt{max\_err\_diff=0.0} across QE
+\texttt{ld1/paw}, \texttt{ld1/us}, and \texttt{oncvpsp/nc}; OpenMX
+\texttt{Zr9.0} PAO passing at 3.2291~meV/atom) alongside a 7-point
+Birch--Murnaghan \(\Delta\)-factor evaluation path (\texttt{pf\_delta\_factor.py}).
+A pre-registered six-policy confirmatory study (\texttt{phase5-confirmatory})
+across four previously unseen blocks---\texttt{boron-BAs}, \texttt{strontium-SrSe},
+\texttt{selenium-CaSe}, and \texttt{barium-BaSe}---evaluated fixed-budget search
+against converged Elk \texttt{highq} EOS, displaced-atom Hellmann--Feynman forces,
+and hydrostatic stress, exporting a 10-entry redistributable UPF library
+(excluding \texttt{fhi98PP} pending explicit redistribution terms). Under tight
+per-policy wall/trial caps, zero blocks activated cross-engine transfer above
+combined numerical and reference uncertainty, recording an explicit
+\texttt{NULL\_BOUNDARY\_METHODOLOGICAL} boundary: on \texttt{boron-BAs}, fixed-budget
+single-engine Bayesian search stopped at 3.4332~meV/atom behind published
+\texttt{B/pseudodojo} (1.4518~meV/atom), while \texttt{CaSe} OpenMX (\texttt{adpack})
+exhibited 2.1089~meV/atom convergence drift at 180--300~Ry and \texttt{barium-BaSe}
+triggered \texttt{oncvpsp} timeouts or \texttt{sssp-pslhigh-paw} held-out
+miss (6.1437~meV/atom).
+
+Systematic Phase~5.5 root-cause analysis closed all methodological and
+parameter gaps without discarding any negative result:
+\begin{enumerate}
+\item \emph{OpenMX real-space cutoff diagnosis:} An eight-point \texttt{CaSe}
+OpenMX ladder showed that inheriting QE's 180--300~Ry \texttt{ecutrho}
+schedule caused real-space FFT eggbox drift (180\(\to\)240: 1.4264;
+350\(\to\)400: 1.6299~meV/atom); raising the OpenMX cutoff floor to
+400/450/500~Ry reduced 400\(\to\)450~Ry drift 35\(\times\) to 0.0600~meV/atom
+(leaving a 2.7506~meV/atom PAO basis residual vs.\ 0.2641/0.4063~meV/atom in
+QE), while verifying \texttt{ASIZE1=20000} non-saturation and post-generation
+scope of \texttt{Log\_DeriF.c} diagnostics (\texttt{j<500 -> j<2500}).
+\item \emph{Complete nine-engine parameter, cap, and transfer coverage:}
+Auditing all 368 physics-relevant generator controls classified
+161~searchable, 41~lockable, 13~invariant, 143~unsupported, and 10~hardcoded
+entries, wired 13~additional safe controls across ONCVPSP, OPIUM, USPP, APE,
+and ADPACK, corrected USPP \texttt{rwsubs.f} \texttt{4f10.5} fixed-width parsing
+and structural \texttt{ifqopt} offsets, verified 6/6 compile-time boundary
+refusals, passed 9/9 five-pillar configurability checklists, and executed
+96/96 eligible directed arm transfers (64/64 engine pairs and 12/12 live
+multi-role domain checks, while blocking 8 spin-orbit-incompatible pairs).
+\item \emph{Separate Elk/\textsc{acwf} evaluation and open-budget Red Line:}
+Strict non-averaged \texttt{compare\_references\_separately} checks across 4
+confirmatory targets and 3 unary pilots flagged an unconverged \texttt{Se(sc)}
+\texttt{k=10\(\to\)14} Elk uncertainty (\(\pm0.8807\)~meV/atom; follow-up
+\texttt{k=16\(\to\)20} dropped internal uncertainty 5.2\(\times\) to
+\(\pm0.1678\)~meV/atom while preserving the 0.6158~meV/atom inter-code offset).
+On \texttt{boron-BAs}, open-budget \texttt{BAs\_oncvpsp\_open} (\texttt{probe-11}:
+\texttt{lloc=0}, \texttt{rcut\_scale=1.05}) reduced worst compound error to
+0.6319~meV/atom (train 0.2965, test 0.5929, stress 0.5478~kbar, force
+0.000197~Ry/bohr) and unary diamond~B \(\Delta\) to
+0.3895/0.4211~meV/atom (Elk/\textsc{acwf}, \texttt{AGREE}), improving over both
+SG15 stock (2.6137/2.5788~meV/atom) and \texttt{B/pseudodojo} (1.4518~meV/atom
+compound; \(\Delta = 0.7600/0.7230\)~meV/atom unary); \texttt{BAs\_adaptive\_transfer}
+independently qualified five engine/family arms down to 0.5219~meV/atom
+(\texttt{ld1/us probe-02}, \texttt{p:0.8:1.4}). On \texttt{barium-BaSe}, strict
+native screening rejected ONCVPSP SG15/PseudoDojo via positive-energy ghost
+resonances (+30.61/+40.68~Ry), excluded 2-electron NC decks, recorded
+13.13~meV/atom in USPP (\texttt{us}), and documented open-budget \texttt{ld1/paw}
+(\texttt{probe-09}: 6.1437 to 5.3543~meV/atom on \texttt{rs-wide}; unary
+\(\Delta\)(Elk/\textsc{acwf}) = 0.0211/0.2702~meV/atom) and \texttt{ld1/us}
+(\texttt{probe-08}: 6.2251 to 5.4142~meV/atom) boundary behavior just above
+the 5~meV/atom extreme-compression limit.
+\end{enumerate}
 
 \section{Scope and reproducibility}
 

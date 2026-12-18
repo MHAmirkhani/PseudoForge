@@ -7,18 +7,22 @@ as a Computer Programs in Physics article.
 PseudoForge provides a common physical specification and editable native
 inputs for nine atomic generators. Its reference-design workflow searches
 compatible representations across Quantum ESPRESSO (UPF), ABINIT (CPI/GTH),
-OpenMX (VPS), and CP2K (GTH) under local training budgets with tamper-checked
-checkpoint/resume, nine-engine pre-binary constraint enforcement, multi-axis
-GP-UCB search, and cohort-stratified Pareto selection. The manuscript documents
-both historical Optimizer v1 campaigns (41 Phase D runs on Sc, Ag, and Elk GaSb,
-preserving a 49.50% OPIUM-to-AtomPAW transfer gain and convergence-gated
-abstentions) and the 28-run Phase R5 remediation suite across all nine engines
-and QE/ABINIT/OpenMX (six end-to-end selected_qualified outcomes down to
-0.27 meV/atom held-out Cu USPP bcc, -92.1% vs. stock and 4.5x below uniform
-search, 0.84 meV/atom held-out Cu sc, 0.017 meV/atom Si ONCVPSP with APE ghost
-rescue, and 0.58/0.11 meV/atom Elk GaSb held-out rocksalt errors). All source
-archives, protocols, SHA-256 manifests, solver logs, and offline replay scripts
-are included in the review package.
+OpenMX (VPS), and CP2K (GTH) under local budgets with tamper-checked
+checkpoint/resume, 368-parameter nine-engine constraint classification,
+multi-axis GP-UCB search, separate non-averaged Elk highq / ACWF
+Birch-Murnaghan Delta-factor gates, and a live-verified 96-pair cross-engine
+transfer catalog. The manuscript documents both historical Optimizer v1 and
+28-run Phase R5 remediation campaigns (up to 99% error reduction and
+0.27 meV/atom held-out Cu USPP bcc) and our pre-registered four-block
+confirmatory study (NULL_BOUNDARY_METHODOLOGICAL under tight fixed caps)
+followed by Phase 5.5 root-cause closure: fixing OpenMX CaSe eggbox drift
+(2.1089 to 0.0600 meV/atom), resolving open-budget boron-BAs below
+PseudoDojo on both compound (0.6319 vs. 1.4518 meV/atom) and unary diamond B
+Delta-factor (0.3895/0.4211 vs. 0.7600/0.7230 meV/atom), and preserving
+barium-BaSe positive-energy ghost and extreme-compression boundaries
+transparently. All redistributable source archives (with non-redistributable
+fhi98PP excluded), protocols, SHA-256 manifests, solver logs, and offline
+replay scripts are included in the review package.
 
 Thank you for considering the manuscript.
 

@@ -1,7 +1,7 @@
 # PseudoForge Evidence Status and Scientific Ledger
 
-**Document status**: Updated with pre-registered 6-block solid-state campaign (`positive_cpc`, lock `2026-11-27T07:38:33Z`)  
-**Baseline date**: 2026-11-27  
+**Document status**: Updated through Phase 4 (`Pilots 1--3`), Phase 5 (`4-block confirmatory campaign`, `NULL_BOUNDARY_METHODOLOGICAL`), and Phase 5.5 (`remediation, 368-param matrix, 96/96 transfer map, separate Elk/ACWF uncertainty, and open-budget Red Line resolution`)  
+**Baseline date**: 2026-12-18  
 **Baseline reference commit**: `a120dc9a0ec82daf8ff1534bec26ce094fb5ccf0` (historical v1.4.0 root; multi-block evidence archived in `experiments/final-campaign/`)  
 **Evidence locations**: Paths in the historical subsystem table are relative
 to the corresponding evidence archive.
@@ -444,7 +444,38 @@ Under strict pre-registration rules, **any geometry or chemical system evaluated
 5. **Silanone ($H_2SiO$)** (displaced molecular holdout geometry evaluated in pilot and diagnosis).
 
 Ge diamond, the C and Al structures in the frozen policy comparison,
-the Li and Mg phase panels, and the prospective `Sc`, `Ag`, and `GaSb`
-blocks belong to calibration for any subsequent studies.
+the Li and Mg phase panels, the prospective `Sc`, `Ag`, and `GaSb`
+blocks, Phase 4 unary `Si`/`Al`/`Zr` pilots, and the Phase 5/5.5 confirmatory
+blocks (`boron-BAs`, `strontium-SrSe`, `selenium-CaSe`, `barium-BaSe`)
+belong to calibration for any subsequent studies.
 A new L6 claim needs previously unexamined families and phase-matched
 reference data.
+
+---
+
+## 6. Phase 4 Pilots 1--3, Independent Replays, and Birch-Murnaghan Delta-Factors
+
+- **Pilot 1 (`Si` PBE/full, 4 NC arms)**: `oncvpsp/nc/auto-start` passed `train` (`4.2943 meV/at`) and `bcc test` (`4.0752 meV/at`), failing `sc audit` (`5.9395 meV/at`); measured 7-point EOS Delta vs converged Elk `full` `highq` = `0.8154 ± 0.0244 meV/at` (`ACWF scalar` = `1.0717 meV/at`).
+- **Pilot 2 (`Al` PBE/scalar, 8 arms across QE/ABINIT/CP2K)**: 4 QE arms independently audited (`ld1/paw/stock` best `0.2887 / 0.4078 / 0.7899 meV/at`, `Delta(Elk) = 0.2660 ± 0.1349 meV/at`, `Delta(ACWF) = 0.2950 meV/at`; `atompaw/paw/probe-01` `Delta(Elk) = 0.7599` vs `stock` `1.0322`). Real CP2K `gth/nc/probe-01` cut train error 73.4% (`2.2594 -> 0.6014 meV/at`) before `bcc` drift rejection (`1.0900 > 1.0`). Matched replay (`al_replay_verified.json`) gave `max_err_diff = 0.000e+00`.
+- **Pilot 3 (`Zr` PBE/full, 5 arms across QE/OpenMX)**: 3 QE arms independently audited and bit-replayed (`max_err_diff = 0.000e+00`; `ld1/paw/stock` `Delta(Elk full) = 0.8367 ± 0.1269 meV/at`, `oncvpsp/nc/stock` `0.9454`, `ld1/us/stock` `1.2619`). OpenMX `Zr9.0` PAO (`s3p2d2f1`) passed (`3.2291 meV/at`) vs `Zr7.0` (`6.5642 meV/at`). Preserved failures: `ld1/nc` (`valence_mismatch` 4 != 12) and `adpack/nc` (`30` `Log_DeriF.c` warnings).
+
+## 7. Phase 5 Pre-Registered Four-Block Confirmatory Campaign (`experiments/phase5-confirmatory/`)
+
+- **Disjoint Fresh Blocks**: `boron-BAs`, `strontium-SrSe`, `selenium-CaSe`, `barium-BaSe` (zero reuse of 21 prior elements) against converged Elk `highq` EOS + held-out displaced-atom forces (`force_max_Ry_bohr`) and compressed hydrostatic stress (`stress_max_kbar`).
+- **Decision Rule Outcome**: **`NULL_BOUNDARY_METHODOLOGICAL`** (`0/4` blocks resolved cross-engine/transfer superiority beyond combined numerical + reference uncertainty at the frozen budgets).
+- **Selected Outcomes vs External Libraries**:
+  - `boron-BAs`: `published_library` (`B/pseudodojo`) `1.4518 meV/at` (`force 0.000199`, `stress 0.542 kbar`); fixed-budget `single_engine_bayesian` `3.4332 meV/at`; multi-arm `adaptive_with_transfer` `4.2446 meV/at` (all zero cross-engine transfer activations under tight caps).
+  - `strontium-SrSe`: all policies tied on `oncvpsp-nc-sg15-stock` (`0.3848 meV/at`) vs `Sr/pseudodojo` (`0.3703 meV/at`).
+  - `selenium-CaSe`: `oncvpsp-nc-sg15-stock` (`0.9239 meV/at`); OpenMX `adpack/nc` failed `unconverged_numerical_drift` (`2.1089 meV/at` at `180->300 Ry`).
+  - `barium-BaSe`: `1/3` `adaptive_no_transfer` (`2.3277 meV/at`); all other arms timed out or failed (`sssp-pslhigh-matched` failed held-out `6.1437 meV/at`).
+- **Redistributable Library (`experiments/phase5-confirmatory/redistributable_library/`)**: `10` audited UPF entries with `manifest.json`, `SHA256SUMS`, and `REPLAY.sh`; `fhi98PP` excluded unless licensing is explicitly confirmed.
+
+## 8. Phase 5.5 Remediation, Separate Reference Uncertainty, and Red Line Resolution (`experiments/phase5.5/`)
+
+- **Step `2a` (`CaSe` `adpack/openmx` Root Cause)**: Proved OpenMX inherited QE's `ecutrho` (`180/240/300 Ry`), causing real-space FFT grid drift (`2.1089 meV/at`); raising OpenMX default real-space cutoff floor to `400/450/500 Ry` (`tools/pf_consumer.py`) cuts `400->450 Ry` drift 35x to `0.0600 meV/at` (PAO residual `2.7506 meV/at` vs QE `0.2641`/`0.4063`). `ASIZE1=20000` is non-saturating; `Log_DeriF.c` (`j<500 -> j<2500`) is post-generation diagnostic only.
+- **Steps `2b–2c` & `2f–2g`**: `368` unbundled parameter rows across all 9 engines (`161` searchable, `143` unsupported, `41` lockable, `13` invariant, `10` hardcoded); `13` new safe controls wired across 5 engines plus USPP `rwsubs.f` `4f10.5` format fix; `6/6` compiled cap refusals verified; `9/9` engines pass full configurability checklist (`configurability_checklist.md`).
+- **Step `2d` (Nine-Engine Transfer Map)**: `96/96` eligible arm pairs, `64/64` eligible engine pairs (`8` spin-orbit pairs blocked), and `12/12` live multi-role domain checks (`channel_radius`, `spin_j`, `qcut`, `scheme`, OPIUM `nlcc`/`rcore`, `Ha<->Ry<->eV` reference energy shifts, `nproj <-> Blochl.projector.num`, valence invariance) verified live (`data/transfer-mappings.json`).
+- **Step `2e` (Non-Averaged `Elk` / `ACWF`)**: `compare_references_separately(...)` (`averaged: false`) with `0.5 meV/at` agreement gate flagged `Se_sc` `Elk k=10->14` (`±0.8807 meV/at`); follow-up `Elk k=16->20` reduced internal drift 5.2x to `±0.1678 meV/at` and halved `|Elk - ACWF|_Delta` (`1.2491 -> 0.6158 meV/at`, still `FLAGGED_DISAGREEMENT`).
+- **Section 6 Red Line**:
+  - `boron-BAs`: Open-budget `BAs_oncvpsp_open probe-11` (`lloc=0, rcut_scale=1.05`) achieved `0.6319 meV/at` worst error (`stress 0.5478 kbar`, `force 0.000197 Ry/bohr`) and unary `B Delta(Elk/ACWF) = 0.3895 / 0.4211 meV/at` (`AGREE`), beating `B/pseudodojo` (`1.4518 meV/at`; `Delta 0.7600 / 0.7230`); `BAs_adaptive_transfer` qualified 5 arms (`ld1/us probe-02`: `0.5219 meV/at`, `audit 0.1262 meV/at`), diagnosing Phase 5's BAs loss as early budget termination (Cause a).
+  - `barium-BaSe`: Preserved negative/boundary outcomes across `oncvpsp/nc` (`+30.61/+40.68 Ry` positive-energy ghost exclusion), `ld1/nc`/`opium/nc` (`Z=2 != 10`), `uspp/us` (`13.13 meV/at`), and open-budget `ld1/paw` (`probe-09`: `rs-wide 6.1437 -> 5.3543 meV/at`, unary `Ba Delta(Elk/ACWF) = 0.0211 / 0.2702`) and `ld1/us` (`probe-08`: `6.2251 -> 5.4142 meV/at`).
