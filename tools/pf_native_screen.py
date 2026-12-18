@@ -21,6 +21,7 @@ from pf_joint_search import (
 )
 from pf_cutoff_reference import measure, upf_identity
 import pf_consumer as consumer_adapter
+import pf_discover
 import pf_material_search as material
 from pf_search_policy import (
     candidate_cost, pareto_cohorts, rank_tuple, resolution_stop_reason, trial_reward, validate_selection,
@@ -57,8 +58,10 @@ def native_args(root, target, candidate, output, options):
     return [*command, *options, "-o", str(output)]
 
 
-def discover(design, target, families, engines, output, check_stop, overrides=None, native_inputs=None):
+def discover(design, target, families, engines, output, check_stop, overrides=None, native_inputs=None,
+             profile_preference="auto", strict_engines=False):
     registry = design.local_catalog("/api/engines")
+    profiles = design.local_catalog("/api/profiles")
     overrides = overrides or {}
     native_inputs = native_inputs or {}
     requested = overrides.keys() | native_inputs.keys()
@@ -72,11 +75,16 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
         name = engine["id"]
         if engines and name not in engines:
             continue
+        supported_fams = engine["families"].split()
         for family in families:
             check_stop()
-            if family not in engine["families"].split():
-                continue
             arm = {"engine": name, "family": family, "format": FORMATS.get(name, "upf")}
+            if family not in supported_fams:
+                refused.append({
+                    **arm,
+                    "reason": f"does not generate {family} (supports: {', '.join(supported_fams)})",
+                })
+                continue
             if name in native_inputs:
                 arm["params"] = str(output / native_inputs[name]["directory"])
             fixed = overrides.get(name, {}).get("options", {})
@@ -86,19 +94,31 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
                 refused.append({**arm, "reason": "GTH fitting/export route has no validated spin-orbit output"})
                 continue
             reason = "generator executable unavailable"
+            preview = None
             if engine["available"]:
-                for profile in dict.fromkeys((engine["default_profile"], "pseudoforge-auto")):
+                candidates = pf_discover.candidate_profiles(
+                    engine, profiles, family, target["xc"], target["relativity"],
+                    preference=profile_preference,
+                )
+                if not candidates:
+                    reason = (
+                        f"no published library profile for {target['element']}/{family}/{target['xc']}/{target['relativity']}"
+                        if profile_preference == "library"
+                        else f"no matching profile for {family}/{target['xc']}/{target['relativity']}"
+                    )
+                for profile in candidates:
                     arm["profile"] = profile
                     command = native_args(design.ROOT, target, arm, output / "unused", design.option_args(fixed))
                     reason = design.command_refusal(command)
                     if reason is None:
                         preview = output / "preflight" / f"{name}-{family}-{profile}"
-                        preview.parent.mkdir(exist_ok=True)
+                        preview.parent.mkdir(parents=True, exist_ok=True)
                         log = preview.with_name(preview.name + ".log")
                         try:
                             design.execute([*command[:-1], str(preview), "--dry-run"], design.ROOT,
                                            log, dict(os.environ), 90, check_stop=check_stop)
                         except (ValueError, OSError) as error:
+                            preview = None
                             reason = str(error)
                             if log.is_file():
                                 detail = next((line for line in reversed(log.read_text(errors="replace").splitlines())
@@ -109,9 +129,10 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
                             if name == "adpack":
                                 deck = preview / "inputs" / f"{target['element']}.adpack.inp"
                                 native = re.search(r"(?im)^\s*eq\.type\s+(\S+)", deck.read_text()) if deck.is_file() else None
-                                requested = {"full": "dirac", "scalar": "sdirac", "nonrel": "sch"}[target["relativity"]]
-                                if not native or native[1].lower() != requested:
-                                    reason = "ADPACK input solver does not match the requested relativity"
+                                wanted = {"full": "dirac", "scalar": "sdirac", "nonrel": "sch"}[target["relativity"]]
+                                if not native or native[1].lower() != wanted:
+                                    preview = None
+                                    reason = f"ADPACK input solver ({native[1] if native else 'missing'}) does not match requested relativity ({target['relativity']} -> {wanted})"
                                     continue
                             break
             if reason:
@@ -122,9 +143,30 @@ def discover(design, target, families, engines, output, check_stop, overrides=No
                 radius=any(c["key"] == "rcut_scale" and c["mode"] == "native" for c in engine["controls"]))
             if name == "gth":
                 arm["variants"].sort(key=lambda probe: ("engine_options" not in probe, len(probe)))
-            if reason is None:
+            if reason is None and preview is not None:
                 arm["stock_preview"] = str(preview.relative_to(output))
             arms.append(arm)
+    if strict_engines and engines:
+        eligible_engs = {arm["engine"] for arm in arms}
+        bad_req = [e for e in dict.fromkeys(engines) if e not in eligible_engs]
+        if bad_req:
+            alt_info = pf_discover.discover_engines(
+                design, target, families=families, dry_run_checks=False,
+                profile_preference=profile_preference, check_stop=check_stop,
+            )
+            alts = [e for e in alt_info["compatible_engines"] if e not in bad_req]
+            alt_text = ", ".join(alts) if alts else "(none)"
+            details = []
+            for e in bad_req:
+                reasons = [r["reason"] for r in refused if r["engine"] == e and r.get("reason")]
+                details.append(f"{e}: {'; '.join(dict.fromkeys(reasons)) or 'incompatible'}")
+            raise ValueError(
+                "requested engine(s) incompatible with "
+                f"{target['element']}/{target['xc']}/{target['relativity']}/{'+'.join(families)}: "
+                + "; ".join(details)
+                + f". Compatible alternatives: {alt_text}. "
+                + "Run 'pseudoforge design --discover-engines' with the same target to inspect all 9 engines."
+            )
     return arms, refused
 
 
@@ -757,8 +799,19 @@ def run(design, args, output, settings, check_stop):
         design.portfolio_controls(overrides, args.fixed_native, ())
         native_inputs = archive_native_inputs(design, args.native_input, output)
         manual_inputs = archive_native_inputs(design, args.compare_native, output, "manual-inputs")
-        arms, refused = discover(design, target, families, settings.get("engines"), output, check_stop,
-                                 overrides["overrides"], native_inputs)
+        libraries_only = bool(getattr(args, "libraries_only", False))
+        profile_preference = "library" if libraries_only else "auto"
+        arms, refused = discover(
+            design, target, families, settings.get("engines"), output, check_stop,
+            overrides["overrides"], native_inputs,
+            profile_preference=profile_preference,
+            strict_engines=bool(settings.get("engines")),
+        )
+        print(pf_discover.format_selection_summary(
+            target, families, arms, refused,
+            requested_engines=settings.get("engines"),
+            libraries_only=libraries_only,
+        ), flush=True)
         if not arms:
             raise ValueError("no compatible native generator: " + "; ".join(
                 f"{row['engine']}: {row['reason']}" for row in refused))
@@ -853,6 +906,11 @@ def run(design, args, output, settings, check_stop):
                 raise ValueError("material comparison requires an available DFT consumer executable (QE, ABINIT, CP2K, or OpenMX)")
             else:
                 report["material_reference_unavailable"] = "no DFT consumer executable is available"
+            if report.get("material_reference_unavailable"):
+                mr_status = pf_discover.material_reference_status(target, reference_cache=getattr(args, "reference_cache", None))
+                report["material_reference_guidance"] = mr_status["recommended_action"]
+                print(f"Material reference unavailable: {report['material_reference_unavailable']}", flush=True)
+                print(f"Next step: {mr_status['recommended_action']}", flush=True)
             if protocol:
                 non_upf = [fmt for fmt, meta in consumers.items() if fmt != "upf" and meta.get("available")]
                 report["scope"] = (
@@ -861,6 +919,64 @@ def run(design, args, output, settings, check_stop):
                     if non_upf
                     else "shared all-electron material benchmarks for matching UPFs, QE cutoff or matched native diagnostics for other candidates"
                 )
+        if args.plan or getattr(args, "protocol_out", None):
+            mr_status = pf_discover.material_reference_status(target, reference_cache=getattr(args, "reference_cache", None))
+            compat_engs = list(dict.fromkeys(arm["engine"] for arm in arms))
+            incompat_engs = [r["engine"] for r in refused if r["engine"] not in compat_engs]
+            incompat_engs = list(dict.fromkeys(incompat_engs))
+            eng_rows = [
+                {
+                    "engine": arm["engine"],
+                    "eligible": True,
+                    "recommended_family": arm["family"],
+                    "recommended_profile": arm["profile"],
+                    "profile_kind": "auto" if arm["profile"] == "pseudoforge-auto" else "library",
+                    "recommended_format": arm["format"],
+                    "recommended_consumer": consumers.get(arm["format"], {}).get("consumer", pf_discover.DEFAULT_CONSUMER_FOR_FMT.get(arm["format"], "qe")),
+                }
+                for arm in arms
+            ]
+            disc_stub = {
+                "target": target,
+                "families": families,
+                "engines": eng_rows,
+                "compatible_engines": compat_engs,
+                "incompatible_engines": incompat_engs,
+                "selected_engines": compat_engs,
+                "selection_reason": (
+                    f"User requested {', '.join(settings['engines'])}."
+                    if settings.get("engines")
+                    else f"Auto-selected {len(compat_engs)} compatible engine(s)."
+                ),
+                "material_reference_status": mr_status,
+            }
+            guided_mode = (
+                "stock" if stocks_only
+                else "library" if libraries_only
+                else "auto-plan" if args.plan and args.optimize
+                else "native-run" if not args.optimize
+                else "auto-run"
+            )
+            proto_path = Path(args.protocol_out) if getattr(args, "protocol_out", None) else (output / "protocol.json")
+            guided = pf_discover.generate_guided_protocol(
+                disc_stub,
+                mode=guided_mode,
+                selected_engines=compat_engs,
+                budget_core_hours=budget,
+                max_trials=limit,
+                selection=selection,
+                reference_source=getattr(args, "reference_source", None),
+                transfer_native=not no_transfer,
+                ecutwfc=getattr(args, "ecutwfc", None),
+                ecutrho=getattr(args, "ecutrho", None),
+                phases=[s.strip().lower() for s in args.phases.split(",")] if getattr(args, "phases", None) else None,
+                fixed_native=list(getattr(args, "fixed_native", None) or ()),
+                libraries_only=libraries_only,
+                output_dir=str(output),
+            )
+            saved_proto = pf_discover.save_guided_protocol(guided, proto_path)
+            report["generated_protocol"] = str(saved_proto)
+            print(f"Generated protocol: {saved_proto}", flush=True)
         if args.plan:
             _save_report(design, path, report)
             print(f"Planned {len(arms)} native engine/formulation pairs: {path}")

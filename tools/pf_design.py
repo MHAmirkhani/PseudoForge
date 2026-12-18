@@ -250,9 +250,12 @@ def automatic_portfolio(protocol, settings):
     """Build QE candidates from the local generation registry and CLI validator."""
     keys(settings, {"families", "engines", "ecutwfc", "ecutrho", "radius_scales", "overrides",
                     "training_core_hours", "max_trials", "transfer_radii", "transfer_exact", "strategy",
-                    "auto_probes", "transfer_native"}, "portfolio")
+                    "auto_probes", "transfer_native", "libraries_only"}, "portfolio")
     if type(settings.get("auto_probes", False)) is not bool:
         raise ValueError("portfolio auto_probes must be a boolean")
+    libraries_only = settings.get("libraries_only", False)
+    if type(libraries_only) is not bool:
+        raise ValueError("portfolio libraries_only must be a boolean")
     families = settings.get("families")
     if not isinstance(families, list) or not families or any(f not in ("nc", "us", "paw") for f in families):
         raise ValueError("portfolio families must be a list containing nc, us or paw")
@@ -276,12 +279,16 @@ def automatic_portfolio(protocol, settings):
                                   or any(not isinstance(e, str) for e in requested)):
         raise ValueError("portfolio engines must be a nonempty list of engine IDs")
     registered = local_catalog("/api/engines")
+    maybe_profiles = local_catalog("/api/profiles")
+    profiles_catalog = maybe_profiles if (isinstance(maybe_profiles, list) and all(isinstance(p, dict) and "generatable" in p for p in maybe_profiles)) else []
     known = {e["id"] for e in registered}
     unknown = (set(requested or []) | set(overrides)) - known
     if unknown:
         raise ValueError("unknown portfolio engines: " + ", ".join(sorted(unknown)))
 
+    import pf_discover
     candidates, excluded = [], []
+    compat_all = []
     for engine in registered:
         name = engine["id"]
         override = overrides.get(name, {})
@@ -296,14 +303,16 @@ def automatic_portfolio(protocol, settings):
         for family in families:
             arm = f"{name}-{family}"
             reason = None
-            if requested is not None and name not in requested:
-                reason = "outside the requested engine list"
-            elif not engine["available"]:
+            if not engine["available"]:
                 reason = "generator executable unavailable"
             elif family not in engine["families"].split():
                 reason = "unsupported formulation"
             elif "upf" not in engine["formats"]:
                 reason = "no UPF route for the QE consumer"
+            elif requested is not None and name not in requested:
+                compat_all.append(name)
+                excluded.append({"engine": name, "family": family, "reason": "outside the requested engine list"})
+                continue
             if reason:
                 excluded.append({"engine": name, "family": family, "reason": reason})
                 continue
@@ -311,8 +320,20 @@ def automatic_portfolio(protocol, settings):
                      "ecutwfc": wave, "ecutrho": rho, "options": override.get("options", {}), "stock": True}
             if "params" in override:
                 stock["params"] = override["params"]
-            profiles = ([identifier(override["profile"], "portfolio profile")] if "profile" in override
-                        else [engine["default_profile"], "pseudoforge-auto"])
+            if "profile" in override:
+                profiles = [identifier(override["profile"], "portfolio profile")]
+            elif profiles_catalog:
+                profiles = pf_discover.candidate_profiles(
+                    engine, profiles_catalog, family, protocol["xc"], protocol["relativity"],
+                    preference="library" if libraries_only else "auto",
+                )
+            else:
+                profiles = [] if libraries_only and engine["default_profile"] == "pseudoforge-auto" else [engine["default_profile"], "pseudoforge-auto"]
+            if not profiles:
+                excluded.append({"engine": name, "family": family,
+                                 "reason": f"no published library profile for {protocol['element']}/{family}/{protocol['xc']}/{protocol['relativity']}"})
+                continue
+            reason = "no matching profile"
             for profile in dict.fromkeys(profiles):
                 stock["profile"] = identifier(profile, "portfolio profile")
                 reason = command_refusal(generation_args(protocol, stock, ROOT / "unused-design-preview"))
@@ -321,6 +342,7 @@ def automatic_portfolio(protocol, settings):
             if reason is not None:
                 excluded.append({"engine": name, "family": family, "reason": reason})
                 continue
+            compat_all.append(name)
             candidates.append(stock)
             variant = {**stock, "id": arm + "-variant", "stock": False}
             radius_mode = next((c["mode"] for c in engine["controls"] if c["key"] == "rcut_scale"), "unsupported")
@@ -351,6 +373,20 @@ def automatic_portfolio(protocol, settings):
                         excluded.append({"engine": name, "family": family, "reason": f"{probe['id']}: {reason}"})
             elif scales and radius_mode == "native" and "rcut_scale" not in stock["options"]:
                 candidates.append({**variant, "grid": {"rcut_scale": scales}})
+    if requested is not None:
+        eligible_req = {c["engine"] for c in candidates}
+        bad_req = [e for e in dict.fromkeys(requested) if e not in eligible_req]
+        if bad_req:
+            alts = sorted(set(compat_all) - set(bad_req))
+            details = []
+            for e in bad_req:
+                reasons = [x["reason"] for x in excluded if x["engine"] == e and x["reason"] != "outside the requested engine list"]
+                details.append(f"{e}: {'; '.join(dict.fromkeys(reasons)) or 'incompatible'}")
+            raise ValueError(
+                f"requested engine(s) incompatible with {protocol['element']}/{protocol['xc']}/{protocol['relativity']}/{'+'.join(families)}: "
+                + "; ".join(details)
+                + f". Compatible alternatives: {', '.join(alts) if alts else '(none)'}."
+            )
     if not candidates:
         details = "; ".join(f"{e['engine']}/{e['family']}: {e['reason']}" for e in excluded)
         raise ValueError(f"no compatible local QE generation candidates ({details})")
@@ -2217,8 +2253,17 @@ def main(argv=None):
     mode.add_argument("--plan", action="store_true", help="validate inputs without running solvers")
     mode.add_argument("--resume", action="store_true", help="continue a checkpoint from its archived inputs")
     mode.add_argument("--status", action="store_true", help="print checkpoint progress as JSON")
+    mode.add_argument("--discover-engines", dest="discover_engines", action="store_true",
+                      help="inspect all 9 engines for --target compatibility without running solvers")
+    mode.add_argument("--check-compatibility", dest="discover_engines", action="store_true",
+                      help="alias for --discover-engines")
+    mode.add_argument("--safe-controls", action="store_true",
+                      help="list only safe searchable/lockable controls per engine")
     parser.add_argument("protocol", type=Path, nargs="?")
     parser.add_argument("--target", metavar="ELEMENT", help="choose a pinned all-electron ACWF PBE/scalar unary benchmark automatically")
+    parser.add_argument("--json", action="store_true", help="emit machine-readable JSON for --discover-engines or --safe-controls")
+    parser.add_argument("--libraries-only", action="store_true", help="consider only published library recipes (exclude pseudoforge-auto)")
+    parser.add_argument("--protocol-out", type=Path, metavar="PATH", help="save the auto-generated guided protocol JSON to PATH")
     parser.add_argument("--extend-trials", type=int, metavar="N",
                         help="add this many proposals to a budget-limited joint search with --resume")
     parser.add_argument("--extend-hours", type=float, metavar="H",
@@ -2261,7 +2306,8 @@ def main(argv=None):
                         help="refined N x N x N mesh for an automatic material reference (default 8)")
     parser.add_argument("--qe-refinements", type=int, choices=range(4), metavar="N",
                         help="additional QE cutoff and mesh refinements after measured drift (default 2 for an explicit automatic reference)")
-    parser.add_argument("-o", "--output", type=Path, required=True)
+    parser.add_argument("-o", "--output", type=Path, default=None,
+                        help="output directory (auto-generated under cache when omitted with --target)")
     parser.add_argument("--pw", help="QE executable (defaults to PW_BIN or pw.x on new runs)")
     parser.add_argument("--auto", action="store_true", help="discover installed QE-compatible candidates for a reference protocol")
     parser.add_argument("--auto-probes", action="store_true", help="propose additional engine-native and coupled parameter changes")
@@ -2292,6 +2338,117 @@ def main(argv=None):
     parser.add_argument("--cp2k-basis", type=Path, help="CP2K basis file for --consumer cp2k")
     parser.add_argument("--expect", nargs=3, metavar=("ELEMENT", "XC", "RELATIVITY"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    import pf_discover
+    if args.safe_controls:
+        eng_list = [e.strip().lower() for e in args.engines.split(",") if e.strip()] if args.engines else None
+        controls = pf_discover.safe_controls_for_engines(sys.modules[__name__], eng_list)
+        if args.json:
+            print(json.dumps(controls, indent=2))
+        else:
+            for eid, rows in controls.items():
+                print(f"[{eid}] ({len(rows)} safe controls)")
+                for row in rows:
+                    bounds = ""
+                    if row.get("min") != "" or row.get("max") != "":
+                        bounds = f" [{row.get('min', '')}..{row.get('max', '')}]"
+                    unit = f" {row['unit']}" if row.get("unit") else ""
+                    print(f"  {row['spec_key']} ({row['status']}/{row['mode']}){bounds}{unit}: {row.get('description', '')}")
+        return 0
+    if args.discover_engines:
+        if not args.target:
+            parser.error("--discover-engines/--check-compatibility requires --target ELEMENT")
+        fams = [f.strip().lower() for f in args.families.split(",") if f.strip()] if args.families else ["nc", "us", "paw"]
+        req_engs = [e.strip().lower() for e in args.engines.split(",") if e.strip()] if args.engines else None
+        target_dict = {"element": args.target.capitalize(), "xc": (args.xc or "pbe").lower(), "relativity": args.rel or "scalar"}
+        if args.valence is not None:
+            target_dict["valence_electrons"] = finite(args.valence, "valence count", positive=True)
+        fixed_map = {}
+        if args.fixed_native:
+            portfolio_controls(fixed_map, args.fixed_native, ())
+        disc = pf_discover.discover_engines(
+            sys.modules[__name__], target_dict,
+            families=fams,
+            requested_engines=req_engs,
+            consumer_overrides=args.consumer,
+            pw_bin=args.pw,
+            profile_preference="library" if args.libraries_only else "auto",
+            dry_run_checks=True,
+            fixed_overrides=fixed_map.get("overrides"),
+            reference_cache=args.reference_cache,
+        )
+        saved_proto = None
+        if args.protocol_out:
+            proto_mode = "library" if args.libraries_only else ("stock" if args.stocks_only else "auto-plan")
+            guided = pf_discover.generate_guided_protocol(
+                disc, mode=proto_mode,
+                budget_core_hours=args.budget_core_hours,
+                max_trials=args.max_trials,
+                selection=args.selection or "accuracy",
+                reference_source=args.reference_source,
+                fixed_native=args.fixed_native,
+                libraries_only=args.libraries_only,
+                output_dir=str(args.output.resolve()) if args.output else None,
+            )
+            saved_proto = pf_discover.save_guided_protocol(guided, args.protocol_out)
+            disc["generated_protocol"] = str(saved_proto)
+        if args.json:
+            print(json.dumps(disc, indent=2))
+        else:
+            print(pf_discover.format_discovery_table(disc))
+            if saved_proto:
+                print(f"\nGenerated protocol: {saved_proto}")
+        return 1 if disc["requested_refusals"] else 0
+    if args.protocol and not (args.resume or args.status):
+        p_resolved = args.protocol.expanduser()
+        if p_resolved.is_file():
+            try:
+                loaded_proto = json.loads(p_resolved.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                loaded_proto = None
+            if isinstance(loaded_proto, dict) and loaded_proto.get("kind") == "pseudoforge-guided-protocol":
+                t = loaded_proto.get("target") or {}
+                if not args.target and t.get("element"):
+                    args.target = t["element"]
+                if not args.xc and t.get("xc"):
+                    args.xc = t["xc"]
+                if not args.rel and t.get("relativity"):
+                    args.rel = t["relativity"]
+                if args.valence is None and t.get("valence_electrons") is not None:
+                    args.valence = float(t["valence_electrons"])
+                if not args.families and loaded_proto.get("families"):
+                    args.families = ",".join(loaded_proto["families"])
+                if not args.engines and loaded_proto.get("engines"):
+                    args.engines = ",".join(loaded_proto["engines"])
+                if loaded_proto.get("libraries_only"):
+                    args.libraries_only = True
+                srch = loaded_proto.get("search") or {}
+                if args.budget_core_hours is None and srch.get("training_core_hours") is not None:
+                    args.budget_core_hours = srch["training_core_hours"]
+                if args.max_trials is None and srch.get("max_trials") is not None:
+                    args.max_trials = srch["max_trials"]
+                if not args.selection and srch.get("selection"):
+                    args.selection = srch["selection"]
+                if not args.fixed_native and srch.get("fixed_native"):
+                    args.fixed_native = list(srch["fixed_native"])
+                if srch.get("transfer_native") is False:
+                    args.no_native_transfer = True
+                ref = loaded_proto.get("reference") or {}
+                if not args.reference_source and ref.get("source") in ("auto", "acwf", "elk"):
+                    args.reference_source = ref["source"]
+                if not args.phases and ref.get("phases"):
+                    args.phases = ",".join(ref["phases"])
+                if args.ecutwfc is None and ref.get("ecutwfc") is not None:
+                    args.ecutwfc = ref["ecutwfc"]
+                if args.ecutrho is None and ref.get("ecutrho") is not None:
+                    args.ecutrho = ref["ecutrho"]
+                pmode = loaded_proto.get("mode", "")
+                if pmode in ("native-run", "native-screen") and not args.optimize:
+                    args.native_screen = True
+                elif not args.native_screen:
+                    args.optimize = True
+                    if pmode == "stock":
+                        args.stocks_only = True
+                args.protocol = None
     if args.extend_trials is not None or args.extend_hours is not None:
         if not args.resume:
             parser.error("--extend-trials and --extend-hours require --resume")
@@ -2405,6 +2562,8 @@ def main(argv=None):
         auto_settings.setdefault("ecutrho", 4 * auto_settings["ecutwfc"]
                                  if auto_settings["families"] == ["nc"] else 10 * auto_settings["ecutwfc"])
         auto_settings.setdefault("training_core_hours", 0.25)
+    if args.libraries_only:
+        auto_settings["libraries_only"] = True
     if args.auto_probes or args.target:
         auto_settings["auto_probes"] = True
     has_overrides = args.fixed_native or args.vary_native
@@ -2413,7 +2572,15 @@ def main(argv=None):
     if (auto_settings or has_overrides) and not (args.auto or args.native_screen):
         parser.error("automatic discovery options require --auto")
     args.auto_settings = auto_settings if args.auto else None
-    output = args.output.resolve()
+    if args.output is not None:
+        output = args.output.resolve()
+    elif args.target and not (args.resume or args.status or args.reference_only):
+        fams = auto_settings.get("families") or ([f.strip().lower() for f in args.families.split(",") if f.strip()] if args.families else ["nc", "us", "paw"])
+        target_dict = {"element": args.target.capitalize(), "xc": (args.xc or "pbe").lower(), "relativity": args.rel or "scalar"}
+        output = pf_discover.default_design_output_dir(target_dict, fams).resolve()
+        print(f"Output directory: {output}", flush=True)
+    else:
+        parser.error("-o/--output is required for --resume, --status, --reference-only, or custom protocol files")
     if "'" in str(output) or "\n" in str(output) or "\r" in str(output):
         raise ValueError("output path cannot contain apostrophes or newlines because QE consumes it as a Fortran path")
     if args.status:

@@ -520,203 +520,577 @@ tui_design_from_selection() {
     fi
 }
 
-tui_design() {
-    local action protocol dir pw family=${1:-} wave rho budget
-    local target=${2:-} functional=${3:-} relativity=${4:-}
-    local engines strategy scales limit fixed varied control valence tolerance selection mode reference start
-    local -a args=()
-    local -a controls=()
-    UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
-    if [ -n "$target" ]; then
-        if [ "$functional" = pbe ] && [ "$relativity" = scalar ]; then
-            controls=(catalog-plan "Preview an automatic ACWF reference search"
-                      catalog-run "Run an automatic ACWF reference search")
-        fi
-        action=$(ui_menu "Reference design" \
-            "\nSearch compatible generators for $target, $family, $functional, $relativity.\n" 20 7 \
-            "${controls[@]}" \
-            joint-run "Compare defaults, tune or test a manual deck" \
-            native-run "Probe compatible generators with native atomic checks" \
-            auto-plan "Preview compatible candidates" \
-            auto-run "Start a budgeted multi-engine search" \
-            auto-expert-plan "Choose engines and controls, then preview" \
-            auto-expert-run "Choose engines and controls, then run") || return 0
-        if [[ "$action" = auto-* ]]; then
+tui_design_load_protocol() {
+    local family=${1:-} target=${2:-} functional=${3:-} relativity=${4:-}
+    local action protocol dir pw wave rho budget engines strategy scales limit fixed varied control selection
+    local -a args=() controls=()
+    action=$(ui_menu "Load existing protocol" \
+        "\nAdvanced option: open an existing protocol JSON file.\n" 18 6 \
+        plan "Validate a protocol file without running solvers" \
+        run "Run a protocol file in a new project" \
+        auto-plan "Run compatibility discovery with a protocol file" \
+        auto-run "Run a budgeted search with a protocol file" \
+        auto-expert-plan "Choose engines and controls with a protocol file" \
+        auto-expert-run "Choose engines and controls, then run") || return 0
+    protocol=$(ui_input "Protocol JSON" "Path to your existing design protocol JSON file." 9 80 "") || return 0
+    if [ ! -f "$protocol" ]; then
+        ui_msg "Protocol not found" "Choose an existing JSON file." 8 62
+        return 0
+    fi
+    args+=("$protocol")
+    if [[ "$action" = auto-* ]]; then
+        if [ -n "$target" ]; then
             args+=(--expect "$target" "$functional" "$relativity")
         fi
-    else
-        action=$(ui_menu "Reference design" \
-            "\nCompare native recipes or choose an all-electron reference.\n" 25 14 \
-            plan "Check a protocol without running solvers" \
-            run "Run a protocol in a new project" \
-            auto-plan "Discover and preview compatible engines" \
-            auto-run "Discover and compare compatible engines" \
-            auto-expert-plan "Choose engines and controls, then preview" \
-            auto-expert-run "Choose engines and controls, then run" \
-            catalog-plan "Preview an automatic ACWF reference search" \
-            catalog-run "Run an automatic ACWF reference search" \
-            joint-run "Compare defaults, tune or test a manual deck" \
-            native-run "Probe compatible generators with native atomic checks" \
-            status "Read an existing project's status" \
-            resume "Resume an existing project" \
-            extend "Add budget and continue searching" \
-            help "Read protocol, manual controls and examples") || return 0
+        if [ -z "$family" ]; then
+            family=$(ui_input "Formulations" "Choose nc, us or paw. Separate multiple choices with commas." 10 80 nc) || return 0
+        fi
+        wave=$(ui_input "QE cutoff" "Common wavefunction cutoff in Ry for the initial comparison." 9 80 "90") || return 0
+        rho=$(ui_input "QE charge cutoff" "Common charge-density cutoff in Ry for the initial comparison." 9 80 "360") || return 0
+        budget=$(ui_input "Training budget" "Maximum active single-core hours for the search." 9 80 "0.5") || return 0
+        args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget" --qualify-top 3)
+        if [[ "$action" = auto-expert-* ]]; then
+            engines=$(ui_input "Engine list" "Comma-separated generator IDs, or blank to auto-select compatible engines." 10 80 "") || return 0
+            [ -z "$engines" ] || args+=(--engines "$engines")
+            strategy=$(ui_menu "Search strategy" "Choose how to spend the training budget." 15 5 \
+                protocol "Use the protocol or its default" bayesian "Bayesian" adaptive "Adaptive" \
+                uniform "Uniform" random "Seeded random") || return 0
+            [ "$strategy" = protocol ] || args+=(--search-strategy "$strategy")
+            scales=$(ui_input "Radius scales" "Comma-separated scales, stock for no default sweep, or blank for the protocol." 10 80 "") || return 0
+            if [ "$scales" = stock ]; then args+=(--radius-scales ""); elif [ -n "$scales" ]; then args+=(--radius-scales "$scales"); fi
+            limit=$(ui_input "Trial limit" "Maximum number of candidates. Blank uses the protocol." 10 80 "") || return 0
+            [ -z "$limit" ] || args+=(--max-trials "$limit")
+            fixed=$(ui_input "Fixed native controls" "Space-separated assignments, e.g. oncvpsp:qcut.s=5.12. Blank keeps the protocol." 11 80 "") || return 0
+            read -r -a controls <<< "$fixed"
+            for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
+            varied=$(ui_input "Native search grid" "Space-separated axes, e.g. oncvpsp:qcut.p=5.0,5.4. Blank keeps the protocol." 11 80 "") || return 0
+            read -r -a controls <<< "$varied"
+            for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
+            selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 4 \
+                protocol "Use the protocol or default" accuracy "Accuracy (lowest error)" \
+                pareto "Accuracy-cost Pareto tradeoff" cost "Cost (lowest wall time)") || return 0
+            [ "$selection" = protocol ] || args+=(--selection "$selection")
+        fi
+        if [[ ${strategy:-} != uniform && ${strategy:-} != random ]] && ui_yesno "Parameter transfer" "Share mapped controls between compatible generators when benchmarks show a resolved gain?" 11 76; then
+            args+=(--transfer-native)
+        fi
     fi
-
-    case $action in
-        help)
-            tui_help design ;;
-        catalog-plan|catalog-run|native-run|joint-run)
-            if [ -z "$target" ]; then
-                target=$(ui_input "Element" "Enter one chemical symbol." 9 74 Si) || return 0
-            fi
-            [ -n "$target" ] || return 0
-            args+=(--target "$target")
-            if [ -z "$family" ]; then
-                family=$(ui_input "Formulations" "Enter nc, us, paw or a comma-separated list." 9 75 nc,us,paw) || return 0
-            fi
-            [ -z "$family" ] || args+=(--families "$family")
-            if [[ "$action" = native-run || "$action" = joint-run ]]; then
-                if [ -z "$functional" ]; then
-                    functional=$(ui_input "Functional" "Native exchange-correlation identifier." 9 75 pbe) || return 0
-                fi
-                if [ -z "$relativity" ]; then
-                    relativity=$(ui_menu "Relativity" "Choose the atomic treatment." 14 3 \
-                        scalar "Scalar relativistic" full "Fully relativistic" nonrel "Nonrelativistic") || return 0
-                fi
-                args+=(--xc "$functional" --rel "$relativity")
-                if [ "$action" = joint-run ]; then
-                    args+=(--optimize)
-                else
-                    args+=(--native-screen)
-                fi
-            else
-                valence=$(ui_input "Valence partition" "Enter the number of valence electrons, or leave blank to use the catalog default." 10 76 "") || return 0
-                [ -z "$valence" ] || args+=(--valence "$valence")
-            fi
-            [ "$action" != catalog-plan ] || args+=(--plan)
-            if [ "$action" = joint-run ]; then
-                mode=$(ui_menu "Generation mode" "Choose how PseudoForge should search." 18 4 \
-                    joint "Tune eligible engines and share mapped controls" \
-                    separate "Tune eligible engines independently" \
-                    stock "Compare default recipes only" \
-                    manual "Compare an exact native input deck to default recipes") || return 0
-                case $mode in
-                    separate) args+=(--no-native-transfer) ;;
-                    stock|manual) args+=(--stocks-only) ;;
-                esac
-                engines=$(ui_input "Generators" "Leave blank to use all eligible generators, or enter one or more IDs separated by commas." 10 77 "") || return 0
-                [ -z "$engines" ] || args+=(--engines "$engines")
-                if [ "$mode" = manual ]; then
-                    start=$(ui_input "Exact native deck" "Enter ENGINE=/path/to/native/input-directory. The engine's default recipe will also run." 10 77 "") || return 0
-                    [ -n "$start" ] || return 0
-                    args+=(--compare-native "$start")
-                fi
-                reference=$(ui_menu "Material reference" "Choose what the generated potentials will be compared against." 19 5 \
-                    auto "Use the ACWF catalog when it matches, otherwise run local Elk" \
-                    elk "Run local Elk and reuse converged calculations" \
-                    acwf "Use the published scalar PBE ACWF reference" \
-                    import "Use an existing all-electron protocol" \
-                    available "Use the catalog if available, otherwise report numerical checks") || return 0
-                case $reference in
-                    import)
-                        protocol=$(ui_input "All-electron protocol" "Path to an existing protocol JSON file." 10 76 "") || return 0
-                        [ -f "$protocol" ] || { ui_msg "Protocol not found" "Choose an existing JSON file." 8 62; return 0; }
-                        args+=(--material-reference "$protocol") ;;
-                    available) ;;
-                    *) args+=(--reference-source "$reference") ;;
-                esac
-                valence=$(ui_input "Valence partition" "Optional number of valence electrons. Leave blank to use the reference partition or compare matching native partitions." 10 76 "") || return 0
-                [ -z "$valence" ] || args+=(--valence "$valence")
-                if [[ $reference = auto || $reference = elk ]]; then
-                    budget=$(ui_input "Reference budget" "Wall hours for local Elk. Leave blank for 0.5 hours." 9 75 "") || return 0
-                    [ -z "$budget" ] || args+=(--reference-hours "$budget")
-                fi
-                budget=$(ui_input "Training budget" "Enter wall hours, or leave blank for a trial limit with no wall clock." 9 75 "") || return 0
-                [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
-                selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 3 \
-                    accuracy "Accuracy (lowest error)" pareto "Accuracy-cost Pareto tradeoff" cost "Cost (lowest wall time)") || return 0
-                args+=(--selection "$selection")
-                if [[ $mode = joint || $mode = separate ]]; then
-                    limit=$(ui_input "Trial limit" "Maximum attempted candidates across engines. Blank uses 600." 9 75 "") || return 0
-                    [ -z "$limit" ] || args+=(--max-trials "$limit")
-                    tolerance=$(ui_input "Convergence" "Minimum relative score gain for a move. Leave blank for 1%." 9 75 "") || return 0
-                    [ -z "$tolerance" ] || args+=(--plateau-tolerance "$tolerance")
-                    start=$(ui_input "Starting native deck" "Optional ENGINE=/path/to/native/input-directory. Leave blank to start from the generator default." 10 77 "") || return 0
-                    [ -z "$start" ] || args+=(--native-input "$start")
-                    fixed=$(ui_input "Fixed native controls" "Optional assignments, e.g. oncvpsp:qcut.s=5.12. Blank lets the search vary supported controls." 11 76 "") || return 0
-                    read -r -a controls <<< "$fixed"
-                    for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
-                fi
-            else
-                budget=$(ui_input "Training budget" "Hours for the local search. Leave blank for its default." 9 75 "") || return 0
-                [ -z "$budget" ] || args+=(--budget-core-hours "$budget")
-            fi
-            ;;
-        plan|run|auto-*)
-            protocol=$(ui_input "Protocol" "Path to your design protocol JSON." 9 80 "") || return 0
-            if [ ! -f "$protocol" ]; then
-                ui_msg "Protocol not found" "Choose an existing JSON file." 8 62
-                return 0
-            fi
-            args+=("$protocol")
-            if [[ "$action" = auto-* ]]; then
-                if [ -z "$family" ]; then
-                    family=$(ui_input "Formulations" "Choose nc, us or paw. Separate multiple choices with commas." 10 80 nc) || return 0
-                fi
-                wave=$(ui_input "QE cutoff" "Common wavefunction cutoff in Ry for the initial comparison." 9 80 "") || return 0
-                rho=$(ui_input "QE charge cutoff" "Common charge-density cutoff in Ry for the initial comparison." 9 80 "") || return 0
-                budget=$(ui_input "Training budget" "Maximum active single-core hours for the search." 9 80 "") || return 0
-                args+=(--auto --families "$family" --ecutwfc "$wave" --ecutrho "$rho" --budget-core-hours "$budget" --qualify-top 3)
-                if [[ "$action" = auto-expert-* ]]; then
-                    engines=$(ui_input "Engine list" "Comma-separated generator IDs, or blank to use the protocol." 10 80 "") || return 0
-                    [ -z "$engines" ] || args+=(--engines "$engines")
-                    strategy=$(ui_menu "Search strategy" "Choose how to spend the training budget." 15 5 \
-                        protocol "Use the protocol or its default" bayesian "Bayesian" adaptive "Adaptive" \
-                        uniform "Uniform" random "Seeded random") || return 0
-                    [ "$strategy" = protocol ] || args+=(--search-strategy "$strategy")
-                    scales=$(ui_input "Radius scales" "Comma-separated scales, stock for no default sweep, or blank for the protocol." 10 80 "") || return 0
-                    if [ "$scales" = stock ]; then args+=(--radius-scales ""); elif [ -n "$scales" ]; then args+=(--radius-scales "$scales"); fi
-                    limit=$(ui_input "Trial limit" "Maximum number of candidates. Blank uses the protocol." 10 80 "") || return 0
-                    [ -z "$limit" ] || args+=(--max-trials "$limit")
-                    fixed=$(ui_input "Fixed native controls" "Space-separated assignments, e.g. oncvpsp:qcut.s=5.12. Blank keeps the protocol." 11 80 "") || return 0
-                    read -r -a controls <<< "$fixed"
-                    for control in "${controls[@]}"; do args+=(--fixed-native "$control"); done
-                    varied=$(ui_input "Native search grid" "Space-separated axes, e.g. oncvpsp:qcut.p=5.0,5.4. Blank keeps the protocol." 11 80 "") || return 0
-                    read -r -a controls <<< "$varied"
-                    for control in "${controls[@]}"; do args+=(--vary-native "$control"); done
-                    selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 4 \
-                        protocol "Use the protocol or default" accuracy "Accuracy (lowest error)" \
-                        pareto "Accuracy-cost Pareto tradeoff" cost "Cost (lowest wall time)") || return 0
-                    [ "$selection" = protocol ] || args+=(--selection "$selection")
-                fi
-                if [[ ${strategy:-} != uniform && ${strategy:-} != random ]] && ui_yesno "Parameter transfer" "Share mapped controls between compatible generators when benchmarks show a resolved gain? Requires convergence checks and fixed valence." 12 76; then
-                    args+=(--transfer-native)
-                fi
-            fi
-            if [[ "$action" = *plan ]]; then
-                args+=(--plan)
-            else
-                pw=$(ui_input "Quantum ESPRESSO" "Optional path to pw.x. Leave blank to use your local configuration." 10 80 "") || return 0
-                [ -z "$pw" ] || args+=(--pw "$pw")
-            fi
-            ;;
-        status|resume) args+=("--$action") ;;
-        extend)
-            limit=$(ui_input "Additional trials" "Enter the number of trials to add, or leave blank." 9 75 "") || return 0
-            budget=$(ui_input "Additional hours" "Enter training wall hours to add, or leave blank." 9 75 "") || return 0
-            [ -n "${limit}${budget}" ] || return 0
-            args+=(--resume)
-            [ -z "$limit" ] || args+=(--extend-trials "$limit")
-            [ -z "$budget" ] || args+=(--extend-hours "$budget")
-            ;;
-        *) return 0 ;;
-    esac
+    if [[ "$action" = *plan ]]; then
+        args+=(--plan)
+    else
+        pw=$(ui_input "Quantum ESPRESSO" "Optional path to pw.x. Leave blank to use your local configuration." 10 80 "") || return 0
+        [ -z "$pw" ] || args+=(--pw "$pw")
+    fi
     dir=$(ui_input "Design project" "Enter the project directory. A plan and a new run each need a new or empty directory." 11 80 "") || return 0
     [ -n "$dir" ] || return 0
     clear
     "$PF_ROOT/pseudoforge" design "${args[@]}" -o "$dir"
     ui_pause
+}
+
+tui_design_pick_valence() {
+    local target=$1 disc_json=$2 allow_blank=${3:-0} current=${4:-}
+    local tmp_v choice custom
+    local -a v_items=()
+    tmp_v=$(mktemp)
+    python3 -c '
+import json, sys
+d = json.loads(sys.argv[1])
+opts = (d.get("material_reference_status") or {}).get("valence_options") or []
+for o in opts:
+    v = str(o["valence"])
+    lbl = str(o["label"]).replace("\t", " ").replace("\n", " ").lstrip("-")
+    print(f"{v}\t{lbl}")
+' "$disc_json" > "$tmp_v" 2>/dev/null || true
+    while IFS=$'\t' read -r tag lbl; do
+        [ -n "$tag" ] || continue
+        v_items+=("$tag" "$lbl")
+    done < "$tmp_v"
+    rm -f "$tmp_v"
+    if [ "$allow_blank" = 1 ]; then
+        v_items+=(default "Keep reference/engine default valence")
+    fi
+    v_items+=(custom "Enter another valence electron count")
+    local vh=$(( ${#v_items[@]} / 2 + 10 ))
+    local vlh=$(( ${#v_items[@]} / 2 ))
+    choice=$(ui_menu "Valence partition" \
+        "\nChoose the core/valence electron partition for $target.\nAll-electron/Elk comparisons must match this partition.\n" \
+        "$vh" "$vlh" "${v_items[@]}") || return 1
+    case $choice in
+        default)
+            printf '%s\n' "" ;;
+        custom)
+            custom=$(ui_input "Custom valence count" "Enter the number of valence electrons for $target." 9 74 "${current:-}") || return 1
+            printf '%s\n' "$custom" ;;
+        *)
+            printf '%s\n' "$choice" ;;
+    esac
+}
+
+tui_design_pick_safe_locks() {
+    local selected_engines=$1
+    local safe_json tmp_list sel_raw line spec status bounds unit desc val
+    local -a items=() picked=() out_locks=()
+    if ! safe_json=$("$PF_ROOT/pseudoforge" design --safe-controls --json --engines "$selected_engines" 2>/dev/null); then
+        return 0
+    fi
+    tmp_list=$(mktemp)
+    python3 -c '
+import json, sys
+data = json.loads(sys.argv[1])
+shown = 0
+for eng, rows in data.items():
+    for r in rows:
+        if r.get("status") not in ("searchable", "lockable"):
+            continue
+        bounds = ""
+        lo = r.get("min", "")
+        hi = r.get("max", "")
+        if lo != "" or hi != "":
+            bounds = f"[{lo}..{hi}]"
+        desc = (r.get("description") or "").replace("\t", " ").replace("\n", " ")[:40]
+        st = r["status"]
+        label = f"{st} {bounds} {desc}".strip().lstrip("-")
+        print("\t".join([r["spec_key"], label, r.get("status", ""), bounds, r.get("unit", ""), desc]))
+        shown += 1
+        if shown >= 40:
+            break
+    if shown >= 40:
+        break
+' "$safe_json" > "$tmp_list" 2>/dev/null || { rm -f "$tmp_list"; return 0; }
+    while IFS=$'\t' read -r spec label _ _ _ _; do
+        [ -n "$spec" ] || continue
+        items+=("$spec" "$label" off)
+    done < "$tmp_list"
+    if [ "${#items[@]}" -eq 0 ]; then
+        rm -f "$tmp_list"
+        return 0
+    fi
+    if ! sel_raw=$(ui_checklist "Expert safe controls" \
+        "\nSelect safe searchable/lockable controls to lock (unchecked controls stay free).\nInvariant, unsupported, and hardcoded parameters are excluded.\n" \
+        22 10 "${items[@]}"); then
+        rm -f "$tmp_list"
+        return 1
+    fi
+    read -r -a picked <<< "$sel_raw"
+    for line in "${picked[@]}"; do
+        spec=$(ui_unquote "$line")
+        [ -n "$spec" ] || continue
+        IFS=$'\t' read -r _ _ status bounds unit desc < <(awk -F'\t' -v k="$spec" '$1 == k { print; exit }' "$tmp_list")
+        if ! val=$(ui_input "Lock $spec" \
+            "Enter value for $spec ($status${bounds:+, bounds $bounds}${unit:+, unit $unit}).\n${desc:-}" 11 76 ""); then
+            rm -f "$tmp_list"
+            return 1
+        fi
+        [ -z "$val" ] || out_locks+=("${spec}=${val}")
+    done
+    rm -f "$tmp_list"
+    if [ "${#out_locks[@]}" -gt 0 ]; then
+        printf '%s\n' "${out_locks[@]}"
+    fi
+    return 0
+}
+
+tui_design() {
+    local family=${1:-} target=${2:-} functional=${3:-} relativity=${4:-}
+    local action dir limit budget mode strategy selection ref_source valence
+    local families="" disc_json="" compat_count=0 selected_engines="" incompat_text=""
+    local ref_text="" acwf_scope=0 elk_avail=0 val_required=0 manual_eng="" manual_dir=""
+    local run_id="" proto_path="" out_dir="" rev_action="" tmp_file=""
+    local step="start" top_choice="" custom_xc="" fam_raw="" eng_raw=""
+    local lock_lines="" lock_item="" use_transfer=1
+    local -a fam_items=() eng_items=() chosen_engs=() fixed_locks=() run_args=() ref_menu=()
+
+    UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
+
+    # Top-level menu when invoked from the main menu without preselected physics.
+    if [ -z "$target" ]; then
+        top_choice=$(ui_menu "Reference design" \
+            "\nSearch compatible engines with automatic protocol generation (no manual JSON needed).\n" 20 7 \
+            guided "Guided search wizard -- pick element, preview or run" \
+            load-protocol "Load existing protocol JSON (advanced opt-in)" \
+            status "Read an existing project's status" \
+            resume "Resume an existing project" \
+            extend "Add budget and continue searching" \
+            help "Read protocol, manual controls and examples") || return 0
+        case $top_choice in
+            help)
+                tui_help design
+                return 0 ;;
+            load-protocol)
+                tui_design_load_protocol
+                return 0 ;;
+            status|resume)
+                dir=$(ui_input "Design project" "Enter the existing project directory." 9 78 "") || return 0
+                [ -n "$dir" ] || return 0
+                clear
+                "$PF_ROOT/pseudoforge" design "--$top_choice" -o "$dir"
+                ui_pause
+                return 0 ;;
+            extend)
+                limit=$(ui_input "Additional trials" "Enter the number of trials to add, or leave blank." 9 75 "") || return 0
+                budget=$(ui_input "Additional hours" "Enter training wall hours to add, or leave blank." 9 75 "") || return 0
+                [ -n "${limit}${budget}" ] || return 0
+                dir=$(ui_input "Design project" "Enter the existing project directory." 9 78 "") || return 0
+                [ -n "$dir" ] || return 0
+                run_args=(--resume)
+                [ -z "$limit" ] || run_args+=(--extend-trials "$limit")
+                [ -z "$budget" ] || run_args+=(--extend-hours "$budget")
+                clear
+                "$PF_ROOT/pseudoforge" design "${run_args[@]}" -o "$dir"
+                ui_pause
+                return 0 ;;
+        esac
+
+        # Collect target, formulations, XC, and relativity in a Back-navigable loop.
+        step="el"
+        while : ; do
+            case $step in
+                el)
+                    target=$(ui_input "Target element" "Enter one chemical symbol (e.g. Fe, Si, Al)." 9 74 "${target:-Si}") || return 0
+                    [ -n "$target" ] || continue
+                    step="fam" ;;
+                fam)
+                    fam_items=(nc "Norm-conserving (NC)" on us "Ultrasoft (US)" off paw "Projector augmented wave (PAW)" off)
+                    fam_raw=$(ui_checklist "Formulations" \
+                        "\nSelect one or more pseudopotential formulations for $target.\n" 14 3 \
+                        "${fam_items[@]}") || { step="el"; continue; }
+                    families=""
+                    for lock_item in $fam_raw; do
+                        lock_item=$(ui_unquote "$lock_item")
+                        families="${families:+$families,}$lock_item"
+                    done
+                    [ -n "$families" ] || { ui_msg "Select a formulation" "Choose at least one of nc, us, or paw." 8 60; continue; }
+                    step="xc" ;;
+                xc)
+                    functional=$(ui_menu "Exchange-correlation" \
+                        "\nSelect the native XC functional for $target ($families).\n" 17 7 \
+                        pbe "PBE (GGA -- ACWF catalog scope when scalar)" \
+                        pbesol "PBEsol (GGA for solids)" \
+                        pz "Perdew-Zunger LDA" \
+                        pw91 "PW91 (GGA)" \
+                        revpbe "revPBE (GGA)" \
+                        blyp "BLYP (GGA)" \
+                        other "Enter another native functional ID") || { step="fam"; continue; }
+                    if [ "$functional" = other ]; then
+                        custom_xc=$(ui_input "Custom XC ID" "Enter a native XC functional identifier." 9 74 "pbe") || continue
+                        [ -n "$custom_xc" ] || continue
+                        functional=$custom_xc
+                    fi
+                    step="rel" ;;
+                rel)
+                    relativity=$(ui_menu "Relativity" \
+                        "\nSelect the atomic relativistic treatment for $target ($families, $functional).\n" 14 3 \
+                        scalar "Scalar relativistic" \
+                        full "Fully relativistic (spin-orbit)" \
+                        nonrel "Nonrelativistic") || { step="xc"; continue; }
+                    break ;;
+            esac
+        done
+    else
+        families=${family:-nc}
+    fi
+
+    [ -n "$families" ] || families="nc"
+    # Guided wizard loop: Goal -> Engine checklist -> Mode options -> Review & Confirm.
+    step="goal"
+    budget="1.0"
+    limit="60"
+    selection="accuracy"
+    strategy="adaptive"
+    mode="joint"
+    valence=""
+    ref_source="available"
+    while : ; do
+        case $step in
+            goal)
+                action=$(ui_menu "Reference design" \
+                    "\nTarget: $target, $families, $functional, $relativity.\nChoose what you want to do (protocol JSON is generated automatically).\n" 22 10 \
+                    auto-plan "Auto-plan -- preview compatible engines & save protocol" \
+                    auto-run "Auto-run -- budgeted multi-engine search" \
+                    stock "Stock recipes -- compare each engine's default recipe" \
+                    library "Published library -- PseudoDojo/SG15/PSlibrary if present" \
+                    expert-plan "Expert plan -- pick controls, locks & budget, preview" \
+                    expert-run "Expert run -- pick controls, locks & budget, run" \
+                    native-run "Native screen -- atomic checks only (no DFT consumer)" \
+                    manual "Manual deck -- compare exact native deck to defaults" \
+                    load-protocol "Load existing protocol JSON (advanced opt-in)" \
+                    help "Read design help and protocol schema") || return 0
+                case $action in
+                    help) tui_help design; continue ;;
+                    load-protocol) tui_design_load_protocol "$families" "$target" "$functional" "$relativity"; return 0 ;;
+                esac
+                step="engines" ;;
+            engines)
+                local -a disc_cmd=(design --discover-engines --json --target "$target" --xc "$functional" --rel "$relativity" --families "$families")
+                [ "$action" != library ] || disc_cmd+=(--libraries-only)
+                if [ -z "${PF_FORCE_TEXT:-}" ] && [ -n "${DIA:-}" ] && command -v "$DIA" >/dev/null 2>&1; then
+                    "$DIA" --backtitle "$UI_BACKTITLE" --title "Discovering engines" \
+                        --infobox "\nChecking all 9 engines for $target ($families, $functional, $relativity)...\n" 8 70 2>/dev/null || true
+                fi
+                local err_file
+                err_file=$(mktemp)
+                if ! disc_json=$("$PF_ROOT/pseudoforge" "${disc_cmd[@]}" 2>"$err_file"); then
+                    # Non-zero exit should only happen on explicit refused engines; capture JSON if emitted.
+                    if [ -z "$disc_json" ]; then
+                        local derr
+                        derr=$(cat "$err_file" 2>/dev/null || echo "discovery failed")
+                        rm -f "$err_file"
+                        ui_msg "Discovery failed" "$derr" 12 76
+                        step="goal"
+                        continue
+                    fi
+                fi
+                rm -f "$err_file"
+                tmp_file=$(mktemp)
+                python3 -c '
+import json, sys
+d = json.loads(sys.argv[1])
+mr = d.get("material_reference_status") or {}
+reason = (mr.get("reason") or "").replace("\t", " ")
+print("META\t" + str(len(d["compatible_engines"])) + "\t" + ("1" if mr.get("acwf_scope") else "0") + "\t" + ("1" if mr.get("elk_available") else "0") + "\t" + ("1" if mr.get("valence_required") else "0") + "\t" + reason)
+for r in d["engines"]:
+    if r["eligible"]:
+        prof = r["recommended_profile"] + (" [lib]" if r["profile_kind"] == "library" else "")
+        fam = r["recommended_family"]
+        fmt = r["recommended_format"]
+        cons = r["recommended_consumer"]
+        lbl = f"{fam} | {prof} | {fmt}/{cons}".lstrip("-")
+        print("\t".join(["OK", r["engine"], lbl]))
+    else:
+        rsn = (r.get("reason") or r["status"]).replace("\t", " ").replace("\n", " ")[:62]
+        print("\t".join(["NO", r["engine"], r["status"], rsn]))
+' "$disc_json" > "$tmp_file"
+                eng_items=()
+                incompat_text=""
+                compat_count=0
+                while IFS=$'\t' read -r kind col1 col2 col3 col4 col5; do
+                    case $kind in
+                        META)
+                            compat_count=$col1
+                            acwf_scope=$col2
+                            elk_avail=$col3
+                            val_required=$col4
+                            ref_text=$col5 ;;
+                        OK)
+                            eng_items+=("$col1" "$col2" on) ;;
+                        NO)
+                            incompat_text="${incompat_text}\n  ${col1}: ${col3}" ;;
+                    esac
+                done < "$tmp_file"
+                rm -f "$tmp_file"
+                if [ "$compat_count" -eq 0 ] || [ "${#eng_items[@]}" -eq 0 ]; then
+                    ui_msg "No compatible engines" \
+                        "No engine supports $target ($families, $functional, $relativity).\n${incompat_text}\n\nGo back to adjust the formulation, functional, or relativity." \
+                        20 78
+                    step="goal"
+                    continue
+                fi
+                local eng_prompt="\nCompatible engines for $target ($families, $functional, $relativity) — pre-selected:"
+                if [ -n "$incompat_text" ]; then
+                    eng_prompt="${eng_prompt}\nIncompatible (disabled):${incompat_text}\n"
+                fi
+                if ! eng_raw=$(ui_checklist "Compatible engines" "$eng_prompt" 26 7 "${eng_items[@]}"); then
+                    step="goal"
+                    continue
+                fi
+                chosen_engs=()
+                selected_engines=""
+                for lock_item in $eng_raw; do
+                    lock_item=$(ui_unquote "$lock_item")
+                    [ -n "$lock_item" ] || continue
+                    chosen_engs+=("$lock_item")
+                    selected_engines="${selected_engines:+$selected_engines,}$lock_item"
+                done
+                if [ "${#chosen_engs[@]}" -eq 0 ]; then
+                    ui_msg "Select an engine" "Keep at least one compatible engine selected." 8 60
+                    continue
+                fi
+                # Choose sensible reference default automatically.
+                if [ "$action" = native-run ]; then
+                    ref_source="available"
+                elif [ "$acwf_scope" = 1 ]; then
+                    ref_source="acwf"
+                elif [ "$elk_avail" = 1 ]; then
+                    ref_source="elk"
+                else
+                    ref_source="available"
+                fi
+                if [[ "$action" = auto-plan || "$action" = stock || "$action" = library || "$action" = native-run ]]; then
+                    if [[ "$action" = stock || "$action" = library || "$action" = native-run ]]; then
+                        budget="0.5"
+                    else
+                        budget="1.0"
+                    fi
+                    valence=""
+                    if [[ "$action" != native-run && ( "$ref_source" = elk || "$ref_source" = acwf ) && "$val_required" = 1 ]]; then
+                        if ! valence=$(tui_design_pick_valence "$target" "$disc_json" 0 "$valence"); then
+                            step="engines"
+                            continue
+                        fi
+                    fi
+                    fixed_locks=()
+                    manual_eng=""
+                    manual_dir=""
+                    step="review"
+                else
+                    step="options"
+                fi ;;
+            options)
+                fixed_locks=()
+                manual_eng=""
+                manual_dir=""
+                use_transfer=1
+                if [ "$action" = manual ]; then
+                    local -a m_items=()
+                    for lock_item in "${chosen_engs[@]}"; do
+                        m_items+=("$lock_item" "Compare manual deck for $lock_item against default")
+                    done
+                    manual_eng=$(ui_menu "Manual deck engine" "Choose which engine's exact native deck to compare." 16 6 "${m_items[@]}") || { step="engines"; continue; }
+                    manual_dir=$(ui_input "Native deck directory" "Enter the directory containing exact native input files for $manual_eng." 10 78 "") || { step="engines"; continue; }
+                    [ -d "$manual_dir" ] || { ui_msg "Directory not found" "Choose an existing native input directory." 8 64; continue; }
+                    step="review"
+                    continue
+                fi
+                if [[ "$action" = expert-* ]]; then
+                    mode=$(ui_menu "Expert search mode" "Choose how PseudoForge should search across selected engines." 16 3 \
+                        joint "Tune eligible engines and share mapped controls" \
+                        separate "Tune eligible engines independently (no transfer)" \
+                        stock "Compare default/stock recipes only") || { step="engines"; continue; }
+                    [ "$mode" = separate ] && use_transfer=0 || use_transfer=1
+                    strategy=$(ui_menu "Search strategy" "Record strategy preference (used directly by ACWF --auto)." 16 4 \
+                        adaptive "Adaptive cost-aware allocation" \
+                        bayesian "Bayesian (GP-UCB)" \
+                        uniform "Uniform round-robin" \
+                        random "Seeded random") || { step="engines"; continue; }
+                    limit=$(ui_input "Max trials" "Maximum attempted candidates across selected engines." 9 74 "${limit:-60}") || { step="engines"; continue; }
+                    [ -n "$limit" ] || limit="60"
+                fi
+                budget=$(ui_input "Training budget (hours)" "Active wall hours budget (e.g. 0.5, 1.0, 2.0)." 9 74 "${budget:-1.0}") || { step="engines"; continue; }
+                [ -n "$budget" ] || budget="1.0"
+                selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 3 \
+                    accuracy "Accuracy (lowest error)" \
+                    pareto "Accuracy-cost Pareto tradeoff" \
+                    cost "Cost (lowest wall time)") || { step="engines"; continue; }
+                ref_menu=()
+                if [ "$acwf_scope" = 1 ]; then
+                    ref_menu+=(acwf "Pinned ACWF scalar-PBE catalog (recommended)")
+                fi
+                if [ "$elk_avail" = 1 ]; then
+                    ref_menu+=(elk "Local Elk all-electron generation (detected)")
+                else
+                    ref_menu+=(elk "Local Elk all-electron generation (requires ELK_BIN)")
+                fi
+                ref_menu+=(available "Numerical/atomic checks only if no reference matches")
+                ref_source=$(ui_menu "Material reference" "\n${ref_text}\n" 18 5 "${ref_menu[@]}") || { step="engines"; continue; }
+                if [[ "$action" = expert-* ]]; then
+                    local val_allow_blank=1
+                    if [[ ( "$ref_source" = elk || "$ref_source" = acwf ) && "$val_required" = 1 ]]; then
+                        val_allow_blank=0
+                    fi
+                    if ! valence=$(tui_design_pick_valence "$target" "$disc_json" "$val_allow_blank" "${valence:-}"); then
+                        step="engines"
+                        continue
+                    fi
+                    if lock_lines=$(tui_design_pick_safe_locks "$selected_engines"); then
+                        while IFS= read -r lock_item; do
+                            [ -n "$lock_item" ] && fixed_locks+=("$lock_item")
+                        done <<< "$lock_lines"
+                    else
+                        step="engines"
+                        continue
+                    fi
+                elif [[ ( "$ref_source" = elk || "$ref_source" = acwf ) && "$val_required" = 1 ]]; then
+                    if ! valence=$(tui_design_pick_valence "$target" "$disc_json" 0 "${valence:-}"); then
+                        step="engines"
+                        continue
+                    fi
+                fi
+                step="review" ;;
+            review)
+                local stamp cache_home
+                stamp=$(date -u +%Y%m%d-%H%M%S)
+                run_id="$(printf '%s' "$target" | tr '[:upper:]' '[:lower:]')-${families//,/-}-${functional}-${relativity}-${stamp}"
+                cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+                proto_path="$cache_home/pseudoforge/tui-protocols/$run_id/protocol.json"
+                [ -n "$out_dir" ] || out_dir="$cache_home/pseudoforge/design-runs/$run_id"
+                python3 -c '
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]) / "tools"))
+import pf_discover
+disc = json.loads(sys.argv[2])
+mode, run_id, proto_path, out_dir = sys.argv[3:7]
+engines = sys.argv[7].split(",") if sys.argv[7] else []
+budget = float(sys.argv[8]) if sys.argv[8] else None
+max_trials = int(sys.argv[9]) if sys.argv[9] else None
+strategy, selection, ref_src = sys.argv[10:13]
+transfer = sys.argv[13] == "1"
+valence = sys.argv[14]
+fixed = sys.argv[15:]
+if valence:
+    disc["target"] = dict(disc["target"], valence_electrons=float(valence))
+proto = pf_discover.generate_guided_protocol(
+    disc,
+    mode=mode,
+    run_id=run_id,
+    selected_engines=engines,
+    budget_core_hours=budget,
+    max_trials=max_trials,
+    search_strategy=strategy,
+    selection=selection,
+    reference_source=None if ref_src == "available" else ref_src,
+    transfer_native=transfer,
+    fixed_native=fixed,
+    libraries_only=(mode == "library"),
+    output_dir=out_dir,
+)
+pf_discover.save_guided_protocol(proto, Path(proto_path))
+' "$PF_ROOT" "$disc_json" "$action" "$run_id" "$proto_path" "$out_dir" \
+  "$selected_engines" "$budget" "${limit:-}" "$strategy" "$selection" "$ref_source" "$use_transfer" "${valence:-}" "${fixed_locks[@]}"
+                local run_lbl="Run now"
+                [[ "$action" = *plan ]] && run_lbl="Preview now (--plan)"
+                local rev_prompt="\nTarget:   $target ($families, $functional, $relativity, Z_val=${valence:-default})\nMode:     $action | Engines: $selected_engines\nRef:      $ref_source | Budget: ${budget}h | Objective: $selection\nLocks:    ${fixed_locks[*]:-(none)}\nProtocol: $proto_path\nOutput:   $out_dir\n"
+                rev_action=$(ui_menu "Review generated plan" "$rev_prompt" 21 5 \
+                    run "$run_lbl" \
+                    view-proto "Inspect generated protocol JSON" \
+                    change-out "Change output directory" \
+                    back "Back to engine/options step" \
+                    cancel "Cancel and return") || return 0
+                case $rev_action in
+                    view-proto)
+                        ui_text "Generated protocol JSON" "$proto_path" 22 78
+                        continue ;;
+                    change-out)
+                        local new_out
+                        new_out=$(ui_input "Output directory" "Enter a new or empty output directory." 9 78 "$out_dir") || continue
+                        [ -n "$new_out" ] && out_dir=$new_out
+                        continue ;;
+                    back)
+                        if [[ "$action" = auto-plan || "$action" = stock || "$action" = library || "$action" = native-run ]]; then
+                            step="engines"
+                        else
+                            step="options"
+                        fi
+                        continue ;;
+                    cancel)
+                        return 0 ;;
+                    run)
+                        clear
+                        if [ "$action" = manual ]; then
+                            run_args=(--target "$target" --xc "$functional" --rel "$relativity" --families "$families"
+                                      --engines "$selected_engines" --optimize --stocks-only
+                                      --compare-native "${manual_eng}=${manual_dir}" --protocol-out "$proto_path" -o "$out_dir")
+                        else
+                            run_args=("$proto_path" -o "$out_dir")
+                            [[ "$action" = *plan ]] && run_args+=(--plan)
+                        fi
+                        "$PF_ROOT/pseudoforge" design "${run_args[@]}"
+                        ui_pause
+                        return 0 ;;
+                esac ;;
+        esac
+    done
 }
 
 # The doctor panel: the same records the CLI and the JSON endpoint use.

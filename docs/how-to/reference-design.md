@@ -20,15 +20,59 @@ ABINIT, CP2K or OpenMX. The public server does not run these calculations. Its
 reads local reports; [custom generation](https://pseudo.amirkhani.me/customize/)
 shows engine-specific controls and builds commands.
 
-Open **Reference design** from the main terminal menu to plan a protocol,
-start a local run, show its checkpoint, or resume. Select **Discover and
-preview compatible engines** to build the candidate list automatically.
-In guided generation, choose **Search compatible engines with reference data**
-at the **Engine** menu before selecting an individual generator, or at
-**Review**. The action carries the selected element, formulation, functional
-and relativity into the same procedure. The protocol must match those choices.
-Ordinary generation runs the requested recipe. `optimise` runs an atomic
-radius sweep. Design writes its chosen candidates in its own output project.
+Open **Reference design** from the main terminal menu to run the guided search
+wizard without typing a protocol JSON path or guessing engine names. After you
+select the element, formulations, functional, and relativity (or jump directly
+from guided generation's **Engine** / **Review** menu), the wizard inspects
+all 9 engines, pre-selects compatible engines (showing incompatible ones and
+their reasons disabled), prompts for a physically grounded core/valence
+partition when Elk or an all-electron reference requires one (e.g., `16` or
+`8` valence electrons for `Fe`), lets you pick **Auto-plan**, **Auto-run**,
+**Stock recipes**, **Published library**, **Expert plan/run** (with safe
+searchable/lockable controls only), **Native screen**, or **Manual deck**,
+automatically writes a transparent protocol JSON under
+`~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json` (respecting
+`XDG_CACHE_HOME`), and prints the saved path and default output directory
+(`~/.cache/pseudoforge/design-runs/<run-id>/`) before previewing or running.
+**Load existing protocol JSON** remains available as an explicit advanced
+opt-in. Ordinary generation runs the requested recipe. `optimise` runs an
+atomic radius sweep. Design writes its chosen candidates in its own output
+project.
+
+## Discover compatible engines (no manual JSON or engine guessing)
+
+```bash
+pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc
+pseudoforge design --check-compatibility --target Fe --xc pbesol --rel full --families nc --json
+pseudoforge design --safe-controls --engines oncvpsp,ld1 --json
+pseudoforge design --target Fe --xc pbesol --rel full --families nc --optimize --budget-core-hours 2
+pseudoforge design --target Fe --xc pbesol --rel full --families nc --plan --protocol-out ./fe-protocol.json
+pseudoforge design ./fe-protocol.json --plan
+```
+
+| Flag | Purpose |
+| --- | --- |
+| `--discover-engines`, `--check-compatibility` | Inspect all 9 engines (`ld1`, `oncvpsp`, `uspp`, `fhi98pp`, `opium`, `gth`, `atompaw`, `ape`, `adpack`) for availability, family/relativity/XC support, matching published library recipes, and cheap `--dry-run` checks. Prints exact refusal reasons, recommended consumer/format, material-reference guidance, and alternatives. |
+| `--safe-controls` | List only safe `searchable` and `lockable` controls per engine (strictly excluding `invariant`, `unsupported`, and `hardcoded` parameters). |
+| `--json` | Emit machine-readable JSON output for `--discover-engines` / `--check-compatibility` or `--safe-controls`. |
+| `--libraries-only` | Restrict engine selection to published library recipes (e.g., PseudoDojo, SG15, PSlibrary) and exclude `pseudoforge-auto`. |
+| `--protocol-out PATH` | Save the auto-generated guided protocol JSON (`kind: "pseudoforge-guided-protocol"`) to `PATH` (defaults to `<output>/protocol.json` during `--plan`). |
+
+When `--engines` is omitted, PseudoForge auto-selects all compatible engines
+and prints the selection rationale and every excluded engine with its reason.
+When you pass an explicit `--engines` entry that is incompatible with the
+requested target, XC, relativity, or formulation, the command fails immediately
+with the exact refusal reason and compatible alternative engines. When `-o` /
+`--output` is omitted with `--target`, PseudoForge creates a fresh timestamped
+directory under `~/.cache/pseudoforge/design-runs/<run-id>/` (respecting
+`XDG_CACHE_HOME`) and prints its path.
+
+Generated guided protocol JSON files record `schema_version`, `kind`
+(`"pseudoforge-guided-protocol"`), `run_id`, `mode`, `target`, `families`,
+`engines`, `libraries_only`, `engine_recommendations`, `search`, `reference`
+(including ACWF/Elk availability guidance), `discovery`, and the exact
+reproducible `cli_command`. You can pass a saved guided protocol JSON file back
+as the positional `protocol` argument to `pseudoforge design`.
 
 ## Start from an element
 

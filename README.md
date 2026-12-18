@@ -76,7 +76,8 @@ and the [molecular force benchmark](examples/design-forces/README.md).
 | Generate one recipe with selected controls | `pseudoforge generate` or **Generate** in the TUI | The native atomic recipe, output checks, and any enabled atomic test or cutoff scan |
 | Edit the complete native input | `pseudoforge prepare` or **Prepare / edit complete native inputs** | Preparation writes a deck. The printed follow-up command runs your edited input with failure recovery disabled. |
 | Compare radius scales | `pseudoforge optimise` | An atomic radius sweep on a supported engine |
-| Tune a new potential across compatible engines | `pseudoforge design --target Si --reference-source auto` or **Compare defaults, tune or test a manual deck** under **Reference design** | Per-engine refinement, measured parameter transfer and an all-electron comparison using ACWF or local Elk |
+| Tune a new potential across compatible engines | `pseudoforge design --target Fe --xc pbesol --rel full --families nc --optimize --budget-core-hours 2` or **Reference design** (guided wizard) in the TUI | Auto-discovers compatible engines across all 9 generators, writes a transparent guided protocol under `~/.cache/pseudoforge/tui-protocols/` (no manual JSON path needed), and runs or previews against ACWF or local Elk |
+| Check engine compatibility before running | `pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc` | Lists availability, family/relativity support, recommended library recipes, refusals, alternatives, and reference guidance |
 | Search for a potential on supplied material benchmarks | `pseudoforge design` or **Reference design** in the TUI | Native candidate generation and local QE training and held-out checks |
 
 Automatic Design discovers compatible local generators for the reference

@@ -400,15 +400,20 @@ EOF
         ;;
         repair)  cmd_repair --help ;;
         design) cat <<'EOF'
-usage: pseudoforge design <protocol.json> [-o DIR] [--pw /path/to/pw.x]
-       pseudoforge design <protocol.json> --auto --families nc [options] -o DIR
-       pseudoforge design <protocol.json> --plan -o DIR
+usage: pseudoforge design --discover-engines --target EL --xc XC --rel REL --families FAM [--json]
+       pseudoforge design --check-compatibility --target EL [--xc XC] [--rel REL] [--families FAM]
+       pseudoforge design --safe-controls [--engines LIST] [--json]
+       pseudoforge design --target EL [--xc XC] [--rel REL] [--families FAM] --optimize [--budget-core-hours H] [-o DIR]
+       pseudoforge design --target EL [--xc XC] [--rel REL] [--families FAM] --plan [--protocol-out PATH] [-o DIR]
+       pseudoforge design <protocol.json> [-o DIR] [--pw /path/to/pw.x]
        pseudoforge design --status -o DIR
        pseudoforge design --resume -o DIR
 
-Search and evaluate pseudopotential candidates against reference data using
-explicit grid, seeded random, uniform, cost-aware adaptive UCB, or conditional
-Gaussian-process (GP-UCB) strategies with checkpoint/resume and file locking.
+Automatically discovers compatible generators across all 9 engines, recommends
+matching published libraries when present, explains refusals with alternatives,
+and auto-generates a transparent guided protocol JSON when no protocol file is
+supplied.  Omitting --engines selects all compatible engines; omitting -o with
+--target writes to ~/.cache/pseudoforge/design-runs/<run-id>.
 Run 'pseudoforge design --help' for the complete option list.
 
 NOTE: training_core_hours is single-logical-CPU active training wall time

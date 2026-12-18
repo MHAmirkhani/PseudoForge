@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pf_auto_reference import VALENCE, prepare, valence_advisory
+from pf_auto_reference import VALENCE, format_valence_guidance, prepare, valence_advisory
 import pf_elk_reference as elk
 import pf_consumer as consumer_adapter
 from pf_native_diagnostics import REJECTED_GHOSTS
@@ -56,7 +56,10 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
             if source is None and provider in ("elk", "auto"):
                 valence = args.valence if args.valence is not None else VALENCE.get(target["element"])
                 if valence is None:
-                    raise ValueError(f"Elk needs the intended core/valence partition for {target['element']}; use --valence")
+                    raise ValueError(format_valence_guidance(
+                        target["element"],
+                        "Elk needs the intended core/valence partition",
+                    ))
                 source, evidence = elk.prepare(design, args, target, Path(temporary), wave=wave, rho=rho,
                                                valence=valence, check_stop=check_stop)
                 if args.plan:

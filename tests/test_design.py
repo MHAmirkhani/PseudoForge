@@ -1176,6 +1176,208 @@ print('JOB DONE.')
             design.run_cases(protocol, {"id": "v1", "ecutwfc": 30, "ecutrho": 120}, project, [case], str(pw), dict(os.environ))
 
 
+class GuidedDiscoveryUxTests(unittest.TestCase):
+    def _mock_env(self, tmpdir):
+        mock = ROOT / "tests" / "mock"
+        cache = Path(tmpdir) / "cache"
+        rc = Path(tmpdir) / "pseudoforgerc"
+        rc.touch()
+        env = dict(os.environ)
+        env["XDG_CACHE_HOME"] = str(cache)
+        env["PF_RC"] = str(rc)
+        env["ENGINE_DIR"] = str(Path(tmpdir) / "engines")
+        env["LD1_BIN"] = str(mock / "ld1.x")
+        env["ONCVPSP_BIN"] = str(mock / "oncvpsp.x")
+        env["GTH_BIN"] = str(mock / "gth_opt.x")
+        env["USPP_BIN"] = str(mock / "uspp.x")
+        env["ATOMPAW_BIN"] = str(mock / "atompaw.x")
+        return env
+
+    def test_discover_engines_json_and_table_fe_pbesol_full_nc(self):
+        with tempfile.TemporaryDirectory(prefix="pf-ux-disc-") as td:
+            env = self._mock_env(td)
+            res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--discover-engines", "--json",
+                 "--target", "Fe", "--xc", "pbesol", "--rel", "full", "--families", "nc"],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            by_id = {row["engine"]: row for row in data["engines"]}
+            self.assertEqual(len(by_id), 9)
+            self.assertTrue(by_id["ld1"]["eligible"])
+            self.assertEqual(by_id["ld1"]["recommended_profile"], "psl-high")
+            self.assertEqual(by_id["ld1"]["profile_kind"], "library")
+            self.assertTrue(by_id["oncvpsp"]["eligible"])
+            self.assertEqual(by_id["oncvpsp"]["recommended_profile"], "pseudoforge-auto")
+            self.assertFalse(by_id["gth"]["eligible"])
+            self.assertIn("spin-orbit", by_id["gth"]["reason"])
+            self.assertFalse(by_id["uspp"]["eligible"])
+            self.assertIn("does not generate nc", by_id["uspp"]["reason"])
+            self.assertFalse(by_id["atompaw"]["eligible"])
+            self.assertIn("does not generate nc", by_id["atompaw"]["reason"])
+            mr = data["material_reference_status"]
+            self.assertFalse(mr["acwf_scope"])
+            self.assertIn("scalar-relativistic PBE", mr["reason"])
+            # Also verify --check-compatibility table alias with --libraries-only
+            tbl = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--check-compatibility",
+                 "--target", "Fe", "--xc", "pbesol", "--rel", "full", "--families", "nc",
+                 "--libraries-only"],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertEqual(tbl.returncode, 0, tbl.stderr)
+            self.assertIn("psl-high (lib)", tbl.stdout)
+            self.assertNotIn("pseudoforge-auto", tbl.stdout)
+            self.assertIn("Selected:", tbl.stdout)
+            self.assertIn("Reference:", tbl.stdout)
+            # When the local ENGINE_DIR holds PseudoDojo decks, verify it is preferred over pseudoforge-auto.
+            host_engines = Path.home() / ".pseudoforge" / "engines"
+            if any(host_engines.rglob("*pseudodojo*")):
+                host_env = dict(os.environ, XDG_CACHE_HOME=str(Path(td) / "host-cache"))
+                real_res = subprocess.run(
+                    [str(ROOT / "pseudoforge"), "design", "--discover-engines", "--json",
+                     "--target", "Fe", "--xc", "pbesol", "--rel", "full", "--families", "nc",
+                     "--engines", "ld1,oncvpsp"],
+                    capture_output=True, text=True, env=host_env, timeout=120,
+                )
+                self.assertEqual(real_res.returncode, 0, real_res.stderr)
+                real_by_id = {row["engine"]: row for row in json.loads(real_res.stdout)["engines"]}
+                self.assertEqual(real_by_id["oncvpsp"]["recommended_profile"], "pseudodojo")
+                self.assertEqual(real_by_id["oncvpsp"]["profile_kind"], "library")
+
+    def test_incompatible_explicit_engine_refused_with_alternatives(self):
+        with tempfile.TemporaryDirectory(prefix="pf-ux-refuse-") as td:
+            env = self._mock_env(td)
+            res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--discover-engines",
+                 "--target", "Fe", "--xc", "pbesol", "--rel", "full", "--families", "nc",
+                 "--engines", "gth,uspp"],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("Refused:  gth", res.stdout)
+            self.assertIn("Refused:  uspp", res.stdout)
+            self.assertIn("Alternatives:", res.stdout)
+            self.assertIn("oncvpsp", res.stdout)
+            # Also verify execution path refuses incompatible explicit --engines clearly
+            run_res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--target", "Fe", "--xc", "pbesol",
+                 "--rel", "full", "--families", "nc", "--engines", "gth", "--plan",
+                 "-o", str(Path(td) / "out")],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertNotEqual(run_res.returncode, 0)
+            self.assertIn("gth", run_res.stderr)
+            self.assertIn("Compatible alternatives:", run_res.stderr)
+
+    def test_plan_without_output_or_engines_generates_and_replays_guided_protocol(self):
+        with tempfile.TemporaryDirectory(prefix="pf-ux-proto-") as td:
+            env = self._mock_env(td)
+            proto_path = Path(td) / "guided.json"
+            plan_res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--target", "Fe", "--xc", "pbesol",
+                 "--rel", "full", "--families", "nc", "--plan", "--protocol-out", str(proto_path)],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertEqual(plan_res.returncode, 0, plan_res.stderr)
+            self.assertIn("Output directory:", plan_res.stdout)
+            self.assertIn("Generated protocol:", plan_res.stdout)
+            self.assertTrue(proto_path.is_file())
+            proto = json.loads(proto_path.read_text(encoding="utf-8"))
+            self.assertEqual(proto["kind"], "pseudoforge-guided-protocol")
+            self.assertEqual(proto["target"]["element"], "Fe")
+            self.assertIn("oncvpsp", proto["engines"])
+            self.assertIn("ld1", proto["engines"])
+            # Feed the saved guided protocol back as positional arg
+            replay_out = Path(td) / "replay"
+            replay = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", str(proto_path), "--plan", "-o", str(replay_out)],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertEqual(replay.returncode, 0, replay.stderr)
+            self.assertIn("Planned ", replay.stdout)
+
+    def test_safe_controls_exclude_unsafe_parameter_matrix_entries(self):
+        import csv
+        with tempfile.TemporaryDirectory(prefix="pf-ux-safe-") as td:
+            env = self._mock_env(td)
+            res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--safe-controls", "--json"],
+                capture_output=True, text=True, env=env, timeout=60,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            safe = json.loads(res.stdout)
+            self.assertEqual(len(safe), 9)
+            matrix_path = ROOT / "experiments" / "phase5.5" / "parameter_matrix.tsv"
+            if matrix_path.is_file():
+                banned = set()
+                with matrix_path.open(encoding="utf-8") as fh:
+                    for row in csv.DictReader(fh, delimiter="\t"):
+                        if row["status"] in ("invariant", "unsupported", "hardcoded"):
+                            banned.add((row["engine"], row["native_name"]))
+                            if row.get("pseudoforge_alias") and row["pseudoforge_alias"] != "-":
+                                banned.add((row["engine"], row["pseudoforge_alias"]))
+                for eid, rows in safe.items():
+                    for r in rows:
+                        self.assertIn(r["status"], ("searchable", "lockable"))
+                        self.assertNotIn((eid, r["key"]), banned)
+
+    def test_acwf_automatic_portfolio_refuses_incompatible_explicit_engine(self):
+        protocol = self.load() if hasattr(self, "load") else {
+            "element": "Si", "xc": "pbe", "relativity": "scalar", "valence_electrons": 4,
+        }
+        engines = [
+            {"id": "ld1", "available": True, "formats": ["upf"], "families": "nc",
+             "controls": [{"key": "rcut_scale", "mode": "native"}], "default_profile": "psl-high"},
+            {"id": "gth", "available": True, "formats": ["gth"], "families": "nc",
+             "controls": [], "default_profile": "cp2k-gth"},
+        ]
+        with patch.object(design, "local_catalog", return_value=engines), \
+             patch.object(design, "command_refusal", return_value=None):
+            with self.assertRaisesRegex(ValueError, "gth.*Compatible alternatives: ld1"):
+                design.automatic_portfolio(protocol, {
+                    "families": ["nc"], "engines": ["gth"], "ecutwfc": 40, "ecutrho": 160,
+                })
+
+    def test_missing_valence_reports_valid_physical_partitions(self):
+        opts = pf_auto_reference.valence_options("Fe")
+        by_val = {o["valence"]: o for o in opts}
+        self.assertIn(16, by_val)
+        self.assertIn(8, by_val)
+        self.assertEqual(by_val[16]["shells"], "3s2 3p6 3d6 4s2")
+        self.assertEqual(by_val[16]["core_label"], "Ne core")
+        self.assertTrue(by_val[16]["recommended"])
+        self.assertEqual(by_val[8]["shells"], "3d6 4s2")
+        self.assertEqual(by_val[8]["core_label"], "Ar core")
+        msg = pf_auto_reference.format_valence_guidance("Fe", "Elk needs the intended core/valence partition")
+        self.assertIn("--valence 16", msg)
+        self.assertIn("--valence 8", msg)
+        self.assertIn("3s2 3p6 3d6 4s2", msg)
+        self.assertIn("3d6 4s2", msg)
+        # Verify CLI emits this exact guidance instead of an opaque error when Elk needs valence for Fe.
+        with tempfile.TemporaryDirectory(prefix="pf-ux-val-") as td:
+            env = self._mock_env(td)
+            fake_elk = Path(td) / "elk-lapw"
+            fake_elk.write_text("#!/bin/sh\nexit 0\n")
+            fake_elk.chmod(0o755)
+            fake_pw = Path(td) / "pw.x"
+            fake_pw.write_text("#!/bin/sh\nexit 0\n")
+            fake_pw.chmod(0o755)
+            env["ELK_BIN"] = str(fake_elk)
+            env["PW_BIN"] = str(fake_pw)
+            res = subprocess.run(
+                [str(ROOT / "pseudoforge"), "design", "--target", "Fe", "--xc", "pbesol",
+                 "--rel", "full", "--families", "nc", "--engines", "ld1", "--optimize",
+                 "--reference-source", "elk", "--plan", "-o", str(Path(td) / "out")],
+                capture_output=True, text=True, env=env, timeout=120,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("--valence 16", res.stderr)
+            self.assertIn("--valence 8", res.stderr)
+            self.assertIn("3s2 3p6 3d6 4s2", res.stderr)
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))
     result = unittest.TextTestRunner(verbosity=2).run(suite)

@@ -31,6 +31,134 @@ SEMICORE_RECOMMENDED_VALENCE = {
 }
 
 
+_NOBLE_CORES = {"[He]": 2, "[Ne]": 10, "[Ar]": 18, "[Kr]": 36, "[Xe]": 54, "[Rn]": 86}
+_CORE_LABELS = {
+    0: "all-electron",
+    2: "He core",
+    10: "Ne core",
+    18: "Ar core",
+    28: "[Ar] 3d10 core",
+    36: "Kr core",
+    46: "[Kr] 4d10 core",
+    54: "Xe core",
+    68: "[Xe] 4f14 core",
+    78: "[Xe] 4f14 5d10 core",
+    86: "Rn core",
+}
+_AUFBAU_SUBSHELLS = (
+    ("1s", 2), ("2s", 2), ("2p", 6), ("3s", 2), ("3p", 6), ("4s", 2), ("3d", 10),
+    ("4p", 6), ("5s", 2), ("4d", 10), ("5p", 6), ("6s", 2), ("4f", 14), ("5d", 10),
+    ("6p", 6), ("7s", 2), ("5f", 14), ("6d", 10), ("7p", 6),
+)
+_L_ORDER = {"s": 0, "p": 1, "d": 2, "f": 3}
+
+
+def _element_table_row(element):
+    el = element.capitalize()
+    for line in (ROOT / "data/elements/table.tsv").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        row = line.split("\t")
+        if len(row) >= 9 and row[1] == el:
+            return int(row[0]), row[1], row[8].strip()
+    return None
+
+
+def _expand_config(z_num, config_str):
+    import re
+    tokens = config_str.split()
+    occ = {}
+    core_e = 0
+    for tok in tokens:
+        if tok in _NOBLE_CORES:
+            rem = _NOBLE_CORES[tok]
+            for name, cap in _AUFBAU_SUBSHELLS:
+                if rem <= 0:
+                    break
+                take = min(cap, rem)
+                occ[name] = take
+                rem -= take
+            core_e = _NOBLE_CORES[tok]
+        elif m := re.fullmatch(r"([1-7][spdf])(\d+)", tok):
+            occ[m.group(1)] = int(m.group(2))
+    ordered = sorted(occ.items(), key=lambda kv: (int(kv[0][0]), _L_ORDER[kv[0][1]]))
+    total = sum(v for _, v in ordered)
+    if total != z_num:
+        return [], core_e
+    return ordered, core_e
+
+
+def _partition_entry(z_num, ordered, zval, role_note, recommended=False):
+    core_e = z_num - zval
+    rem = core_e
+    val_shells = []
+    for name, count in ordered:
+        if rem >= count:
+            rem -= count
+        elif rem > 0:
+            val_shells.append(f"{name}{count - rem}")
+            rem = 0
+        else:
+            val_shells.append(f"{name}{count}")
+    core_lbl = _CORE_LABELS.get(core_e, f"{core_e}-electron core")
+    shells = " ".join(val_shells) if val_shells else f"{zval} valence e-"
+    return {
+        "valence": zval,
+        "core_electrons": core_e,
+        "core_label": core_lbl,
+        "shells": shells,
+        "recommended": recommended,
+        "note": role_note,
+        "label": f"{shells} ({core_lbl}, {core_e} core e-, {role_note})",
+    }
+
+
+def valence_options(element):
+    """Return physically grounded core/valence partitions derived from data/elements/table.tsv."""
+    row = _element_table_row(element)
+    if row is None:
+        return []
+    z_num, el, cfg = row
+    ordered, noble_core_e = _expand_config(z_num, cfg)
+    if not ordered:
+        return []
+    outer_zval = z_num - noble_core_e
+    semi_zval = SEMICORE_RECOMMENDED_VALENCE.get(el)
+    def_zval = VALENCE.get(el)
+
+    seen = set()
+    options = []
+    if semi_zval is not None and 0 < semi_zval <= z_num:
+        note = "recommended semicore for AE/Elk" if semi_zval != outer_zval else "recommended for AE/Elk"
+        options.append(_partition_entry(z_num, ordered, semi_zval, note, recommended=True))
+        seen.add(semi_zval)
+    if def_zval is not None and def_zval not in seen and 0 < def_zval <= z_num:
+        is_rec = not options
+        note = "catalog default" + (", recommended" if is_rec else "")
+        options.append(_partition_entry(z_num, ordered, def_zval, note, recommended=is_rec))
+        seen.add(def_zval)
+    if outer_zval not in seen and 0 < outer_zval <= z_num:
+        is_rec = not options
+        note = "outer valence" if is_rec else "shallow valence (omits semicore)"
+        options.append(_partition_entry(z_num, ordered, outer_zval, note, recommended=is_rec))
+        seen.add(outer_zval)
+    return options
+
+
+def format_valence_guidance(element, prefix="select the intended core/valence partition"):
+    """Format an actionable CLI error message listing physically valid --valence options."""
+    el = element.capitalize()
+    row = _element_table_row(el)
+    opts = valence_options(el)
+    if not opts or row is None:
+        return f"{prefix} for {el}; pass --valence N"
+    z_num = row[0]
+    lines = [f"{prefix} for {el}; pass --valence N.", f"Valid options for {el} (Z={z_num}):"]
+    for opt in opts:
+        lines.append(f"  --valence {opt['valence']:<3d} {opt['label']}")
+    return "\n".join(lines)
+
+
 def valence_advisory(element, valence):
     """Warn explicitly when shallow non-semicore valence is paired against AE references."""
     el = element.capitalize()
@@ -105,7 +233,7 @@ def prepare(directory, element, phases, valence, *, wave, rho, cache=None, base_
     if valence is None:
         valence = VALENCE.get(element)
     if valence is None:
-        raise ValueError(f"select the intended core/valence partition for {element} with --valence")
+        raise ValueError(format_valence_guidance(element, "select the intended core/valence partition"))
     if len(set(phases)) != 3 or any(phase not in CUBIC for phase in phases):
         raise ValueError("choose three different phases from diamond,fcc,bcc,sc")
     ref = fetch_reference(cache)
