@@ -142,6 +142,49 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
         self.assertGreaterEqual(len(res_flag["agreement_gate"]["flags"]), 2)
         self.assertNotIn("mean", res_flag)
 
+    def test_point_honors_omp_threads_without_blas_oversubscription(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import pf_elk_reference as elk_mod
+        with tempfile.TemporaryDirectory(prefix="pf-elk-omp-") as td:
+            root = Path(td)
+            species = root / "Fe.in"
+            species.write_text("'Fe'\n")
+            binary = root / "elk-lapw"
+            binary.write_text("#!/bin/sh\nexit 0\n")
+            binary.chmod(0o755)
+            cache = root / "cache"
+            cache.mkdir()
+            seen = {}
+
+            class FakeDesign:
+                @staticmethod
+                def digest(p):
+                    return "abc"
+                @staticmethod
+                def execute(cmd, work, log, env, timeout, deadline=None, check_stop=None):
+                    seen["env"] = dict(env)
+                    (work / "INFO.OUT").write_text("Convergence targets achieved\n total energy : -10.0\n")
+                    log.write_text("ok\n")
+                @staticmethod
+                def write_json(path, data):
+                    path.write_text(json.dumps(data))
+                @staticmethod
+                def sync_evidence(files, root):
+                    pass
+                @staticmethod
+                def sync_directory(d):
+                    pass
+
+            val, entry, reused = elk_mod.point(
+                FakeDesign, cache, "tasks\n0\n", binary, species, "abc",
+                {"binary_sha256": "abc", "species_sha256": "abc"}, lambda: None, 1e18, omp_threads=4,
+            )
+            self.assertFalse(reused)
+            self.assertAlmostEqual(val, -20.0)
+            self.assertEqual(seen["env"]["OMP_NUM_THREADS"], "4")
+            self.assertEqual(seen["env"]["OPENBLAS_NUM_THREADS"], "1")
+            self.assertEqual(seen["env"]["MKL_NUM_THREADS"], "1")
+
 
 if __name__ == "__main__":
     unittest.main()

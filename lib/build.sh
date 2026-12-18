@@ -32,10 +32,10 @@ build_detect_os() {
 # compiler and preprocessor, make, and reference BLAS/LAPACK.
 build_packages() {
     case $(build_detect_os) in
-        debian)      echo "gfortran gcc make libblas-dev liblapack-dev unzip curl tar gzip patch python3" ;;
-        rhel|fedora) echo "gcc-gfortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3" ;;
-        arch)        echo "gcc-fortran gcc make blas lapack unzip curl tar gzip patch python" ;;
-        suse)        echo "gcc-fortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3" ;;
+        debian)      echo "gfortran gcc make libblas-dev liblapack-dev unzip curl tar gzip patch python3 whiptail" ;;
+        rhel|fedora) echo "gcc-gfortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3 newt" ;;
+        arch)        echo "gcc-fortran gcc make blas lapack unzip curl tar gzip patch python libnewt" ;;
+        suse)        echo "gcc-fortran gcc make blas-devel lapack-devel unzip curl tar gzip patch python3 newt" ;;
         macos)       echo "gcc make openblas unzip curl python" ;;
         *)           echo "" ;;
     esac

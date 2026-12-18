@@ -1377,6 +1377,26 @@ class GuidedDiscoveryUxTests(unittest.TestCase):
             self.assertIn("--valence 8", res.stderr)
             self.assertIn("3s2 3p6 3d6 4s2", res.stderr)
 
+    def test_resolve_design_cores_and_omp_threads(self):
+        class Args:
+            def __init__(self, cores=None):
+                self.cores = cores
+        with patch.dict(os.environ, {"DESIGN_CORES": "", "OMP_THREADS": ""}, clear=False):
+            os.environ.pop("DESIGN_CORES", None)
+            os.environ.pop("OMP_THREADS", None)
+            self.assertEqual(design.resolve_design_cores(Args(None)), 1)
+            self.assertEqual(design.resolve_omp_threads(1), 1)
+            self.assertGreaterEqual(design.resolve_design_cores(Args("auto")), 1)
+            with self.assertRaises(ValueError):
+                design.resolve_design_cores(Args("0"))
+            with self.assertRaises(ValueError):
+                design.resolve_design_cores(Args("bad"))
+        with patch.dict(os.environ, {"DESIGN_CORES": "2", "OMP_THREADS": "4"}, clear=False):
+            self.assertEqual(design.resolve_design_cores(Args(None)), min(2, max(1, len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else 2)))
+            self.assertEqual(design.resolve_omp_threads(2), 2)
+        with patch.dict(os.environ, {"OMP_THREADS": "auto"}, clear=False):
+            self.assertEqual(design.resolve_omp_threads(3), 3)
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))

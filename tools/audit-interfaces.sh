@@ -76,7 +76,7 @@ repair design
 # `tui` alias, --functional to the functional list filter, --no-plot to
 # the --plot flag's inverse.
 SUB_FLAGS="
---accuracy --all --budget-core-hours --calc --calculation --check --check-compatibility --code --defect --desc --description --dft --diff --discover-engines --donor-engine --dry-run --ecut --element --engines --families --format --formats
+--accuracy --all --budget-core-hours --calc --calculation --check --check-compatibility --code --cores --defect --desc --description --dft --diff --discover-engines --donor-engine --dry-run --ecut --element --engines --families --format --formats
 --functional --help --json --label --license --material --meta --no-cutoff-scan --no-plot --no-prompt
 --note --notes --optimize --path --plan --plot-bands --plot-dir --plot-dos --plot-format
 --plot-rlderiv --project --prompt --protocol-out --proxy --pw --qe --reference --relativity --rho --routes

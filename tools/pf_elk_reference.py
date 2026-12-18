@@ -184,7 +184,7 @@ def energy(path):
     return total
 
 
-def point(design, cache, source, binary, species, species_hash, provenance, check_stop, deadline):
+def point(design, cache, source, binary, species, species_hash, provenance, check_stop, deadline, *, omp_threads=1):
     # Hash the actual calculation independently of output flavor, QE settings,
     # valence partition and split membership.
     identity = hashlib.sha256((json.dumps(provenance, sort_keys=True) + "\n" + source).encode()).hexdigest()
@@ -212,7 +212,8 @@ def point(design, cache, source, binary, species, species_hash, provenance, chec
             shutil.copyfile(species, work / species.name)
             if design.digest(work / species.name) != species_hash:
                 raise ValueError("Elk species data changed since reference planning")
-            env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+            env = dict(os.environ, OMP_NUM_THREADS=str(max(1, int(omp_threads))),
+                       OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
             env.setdefault("OMPI_MCA_btl", "^uct")
             lib_dir = binary.parent.parent / "lib" / "x86_64-linux-gnu"
             if lib_dir.is_dir():
@@ -247,8 +248,11 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
     element, xc, rel = (target[name] for name in ("element", "xc", "relativity"))
     species = species_file(binary, element, args.elk_species_dir)
     species_hash = design.digest(species)
+    cores = design.resolve_design_cores(args) if hasattr(design, "resolve_design_cores") else 1
+    omp_threads = design.resolve_omp_threads(cores) if hasattr(design, "resolve_omp_threads") else cores
     metadata = {"provider": "elk", "binary": str(binary), "binary_sha256": design.digest(binary),
                 "species": str(species), "species_sha256": species_hash,
+                "omp_threads": omp_threads,
                 "geometry": ("user-supplied cell volumes and 94% volume" if args.elk_volume
                              else "ACWF unary equilibrium cell volumes and 94% volume"),
                 "reference_observable": "electronic free energy difference in Ry per atom",
@@ -286,10 +290,11 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
                 for label, factor in (("eq", 1.), ("c94", .94)):
                     source = elk_input(element, xc, rel, phase, factor * volume, mesh, basis)
                     total, entry, reused = point(design, cache, source, binary, species, species_hash,
-                                                 provenance, check_stop, deadline)
+                                                 provenance, check_stop, deadline, omp_threads=omp_threads)
                     shutil.copytree(entry, raw / phase / f"k{mesh}-rgk{basis:g}-{label}")
                     values[label] = total
-                    print(f"Elk reference {phase}/{label} {mesh}³ rgkmax={basis:g} "
+                    tag = f" (OMP={omp_threads})" if (omp_threads > 1 and not reused) else ""
+                    print(f"Elk reference {phase}/{label} {mesh}³ rgkmax={basis:g}{tag} "
                           f"{'cached' if reused else 'calculated'}", flush=True)
                 observed[mesh, basis] = (values["c94"] - values["eq"]) / nat
             accepted = [observed[level] for level in levels]

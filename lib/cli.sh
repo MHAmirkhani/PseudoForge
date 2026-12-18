@@ -403,7 +403,7 @@ EOF
 usage: pseudoforge design --discover-engines --target EL --xc XC --rel REL --families FAM [--json]
        pseudoforge design --check-compatibility --target EL [--xc XC] [--rel REL] [--families FAM]
        pseudoforge design --safe-controls [--engines LIST] [--json]
-       pseudoforge design --target EL [--xc XC] [--rel REL] [--families FAM] --optimize [--budget-core-hours H] [-o DIR]
+       pseudoforge design --target EL [--xc XC] [--rel REL] [--families FAM] --optimize [--cores N|auto] [--budget-core-hours H] [-o DIR]
        pseudoforge design --target EL [--xc XC] [--rel REL] [--families FAM] --plan [--protocol-out PATH] [-o DIR]
        pseudoforge design <protocol.json> [-o DIR] [--pw /path/to/pw.x]
        pseudoforge design --status -o DIR

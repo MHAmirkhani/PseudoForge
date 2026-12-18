@@ -108,7 +108,10 @@ pf_config_defaults() {
     # ---- threading ---------------------------------------------------------
     # Atomic solvers are single-atom problems; a threaded BLAS spends longer
     # spin-waiting than computing, and on a busy machine can hang outright.
+    # DESIGN_CORES/OMP_THREADS apply to multi-core DFT/Elk reference solvers
+    # in `pseudoforge design`; default 1 preserves strict single-core benchmarks.
     : "${OMP_THREADS:=1}"
+    : "${DESIGN_CORES:=1}"
 
     # ---- Open MPI execution ------------------------------------------------
     # Open MPI 5 singleton execution: prevent UCT BTL deadlock when MPI-linked
@@ -203,6 +206,12 @@ SCRATCH_DIR="${TMPDIR:-/tmp}/pseudoforge"
 # --- Execution --------------------------------------------------------------
 # How many elements to process concurrently.
 MAX_PARALLEL_JOBS=4
+
+# CPU cores and OpenMP threads for `pseudoforge design` (Elk and QE pw.x).
+# Use 1 for strict single-core benchmark comparability, a positive integer
+# (e.g. 4), or "auto" to use all available cores.
+DESIGN_CORES=1
+OMP_THREADS=1
 
 # Per-run wall-clock limits in seconds (0 = no limit).
 LD1_TIMEOUT=900
@@ -413,7 +422,7 @@ pf_config_show() {
     local v
     for v in QE_ROOT_DIR LD1_BIN PW_BIN PARA_PREFIX PARA_POSTFIX \
              ELK_BIN ELK_SPECIES_DIR ABINIT_BIN CP2K_BIN CP2K_BASIS OPENMX_BIN OPENMX_PAO_DIR \
-             OUTPUT_BASE_DIR SCRATCH_DIR MAX_PARALLEL_JOBS \
+             OUTPUT_BASE_DIR SCRATCH_DIR MAX_PARALLEL_JOBS DESIGN_CORES OMP_THREADS \
              LD1_TIMEOUT PW_TIMEOUT RESUME \
              DEFAULT_PSEUDOTYPE DEFAULT_XC DEFAULT_RELATIVITY DEFAULT_PROFILE \
              DEFAULT_UPF_VERSION AUTHOR \

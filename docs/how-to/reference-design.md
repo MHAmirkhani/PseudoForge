@@ -57,6 +57,13 @@ pseudoforge design ./fe-protocol.json --plan
 | `--json` | Emit machine-readable JSON output for `--discover-engines` / `--check-compatibility` or `--safe-controls`. |
 | `--libraries-only` | Restrict engine selection to published library recipes (e.g., PseudoDojo, SG15, PSlibrary) and exclude `pseudoforge-auto`. |
 | `--protocol-out PATH` | Save the auto-generated guided protocol JSON (`kind: "pseudoforge-guided-protocol"`) to `PATH` (defaults to `<output>/protocol.json` during `--plan`). |
+| `--cores` | Number of CPU cores / OpenMP threads (`N` or `auto`) for Elk all-electron calculations and QE `pw.x` (defaults to `DESIGN_CORES` or `1` for strict single-core benchmark comparability; atomic generators remain single-threaded). |
+
+In the TUI **Settings** menu, **DESIGN_CORES** and **OMP_THREADS** control
+multi-core Elk and `pw.x` runs, **Generator engines (9 codes)** lets you set
+`<ENGINE>_BIN` paths or build missing engines, and **Reference and DFT
+solvers** supports manual paths, **Auto-detect and save**, apt installation
+with automatic path configuration, and `install.sh --deps`.
 
 When `--engines` is omitted, PseudoForge auto-selects all compatible engines
 and prints the selection rationale and every excluded engine with its reason.

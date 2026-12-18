@@ -716,8 +716,13 @@ def _extend_training(report, extra_trials, extra_hours):
 
 def run(design, args, output, settings, check_stop):
     path = output / "native-screen.json"
+    cores = design.resolve_design_cores(args) if hasattr(design, "resolve_design_cores") else 1
+    omp_threads = design.resolve_omp_threads(cores) if hasattr(design, "resolve_omp_threads") else cores
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
+    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads))
+    if omp_threads > 1 and not getattr(args, "plan", False):
+        print(f"Using {cores} CPU core(s) for Elk/DFT solvers (OMP_NUM_THREADS={omp_threads}; atomic generators stay single-threaded).", flush=True)
     setup_start = time.monotonic()
     setup_cpu = design.child_cpu_seconds()
 
@@ -1018,6 +1023,8 @@ def run(design, args, output, settings, check_stop):
             "reference_cpu_seconds": ref_cpu,
             "setup_wall_seconds": max(0.0, total_setup_wall - ref_wall),
             "setup_cpu_seconds": max(0.0, total_setup_cpu - ref_cpu),
+            "cores": cores,
+            "omp_threads": omp_threads,
         }
         report["checkpoint"] = {
             "version": 1,
@@ -1236,7 +1243,7 @@ def run(design, args, output, settings, check_stop):
                         mat_c0 = design.child_cpu_seconds()
                         try:
                             row["material_training"] = material.assess(
-                                design, protocol, row, output, pw, env, check_stop, "train",
+                                design, protocol, row, output, pw, solver_env, check_stop, "train",
                                 deadline=deadline, arm=arm, consumers=consumers, target=target)
                         finally:
                             mat_wall += time.monotonic() - mat_t0
@@ -1257,7 +1264,7 @@ def run(design, args, output, settings, check_stop):
                     mat_c0 = design.child_cpu_seconds()
                     try:
                         row["cutoff_comparison"] = measure(design, pw, target, arm["family"], potential, project,
-                                                           env, deadline, check_stop)
+                                                           solver_env, deadline, check_stop)
                     except (ValueError, OSError) as error:
                         row["cutoff_error"] = str(error)
                     finally:
@@ -1421,10 +1428,10 @@ def run(design, args, output, settings, check_stop):
 
         if checkpoint["phase"] == "qualifying":
             save_qual = lambda: save_checkpoint(touch_training_clock=False)
-            recommend(design, output, target, arms, report, pw, env, check_stop, save_fn=save_qual, selection=selection)
+            recommend(design, output, target, arms, report, pw, solver_env, check_stop, save_fn=save_qual, selection=selection)
             if protocol:
                 material.qualify(
-                    design, protocol, output, arms, report, pw, env, check_stop, tolerance,
+                    design, protocol, output, arms, report, pw, solver_env, check_stop, tolerance,
                     save_fn=save_qual, selection=selection,
                 )
             report["pareto"] = _pareto_summary(arms, selection)

@@ -113,7 +113,12 @@ if [ "${#solvers[@]}" -gt 0 ]; then
         esac
     done
     if [ "$(pf_detect_os)" != debian ] || ! have apt-get || ! have apt-cache; then
-        echo "Optional solver installation uses apt. Configure an existing executable using PseudoForge Settings or config --set." >&2
+        case $(pf_detect_os) in
+            fedora|rhel) echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On Fedora/RHEL install via dnf or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
+            arch)        echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On Arch install via pacman/AUR or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
+            macos)       echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On macOS install via Homebrew or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
+            *)           echo "Optional solver installation uses apt. Configure an existing executable using PseudoForge Settings or config --set." >&2 ;;
+        esac
         exit 1
     fi
     apt_command=(apt-get install)
@@ -132,6 +137,14 @@ if [ "${#solvers[@]}" -gt 0 ]; then
             fi
         done
         "${apt_command[@]}" "${packages[@]}"
+        # Self-check and auto-save discovered binary and data paths into ~/.pseudoforgerc
+        # shellcheck source=lib/config.sh
+        . "$ROOT/lib/config.sh"
+        pf_config_load
+        for solver in "${solvers[@]}"; do
+            echo "== Auto-configuring $solver =="
+            pf_configure_tools "$solver" 0
+        done
     fi
     if [ "$do_deps" = false ] && [ -z "$dest" ]; then exit 0; fi
 fi
@@ -168,12 +181,12 @@ if [ "$do_deps" = true ]; then
         fi
     else
         case $os in
-            debian)      cmd="sudo apt-get install -y bash coreutils gawk sed grep curl findutils" ;;
-            fedora|rhel) cmd="sudo dnf install -y bash coreutils gawk sed grep curl findutils" ;;
-            arch)        cmd="sudo pacman -S --needed --noconfirm bash coreutils gawk sed grep curl findutils" ;;
-            suse)        cmd="sudo zypper install -y bash coreutils findutils gawk sed grep curl" ;;
-            macos)       cmd="brew install bash coreutils gawk gnu-sed grep curl" ;;
-            *)           cmd="Please install with your package manager: bash, coreutils, gawk, sed, grep, curl" ;;
+            debian)      cmd="sudo apt-get install -y bash coreutils gawk sed grep curl findutils whiptail python3" ;;
+            fedora|rhel) cmd="sudo dnf install -y bash coreutils gawk sed grep curl findutils newt python3" ;;
+            arch)        cmd="sudo pacman -S --needed --noconfirm bash coreutils gawk sed grep curl findutils libnewt python" ;;
+            suse)        cmd="sudo zypper install -y bash coreutils findutils gawk sed grep curl newt python3" ;;
+            macos)       cmd="brew install bash coreutils gawk gnu-sed grep curl newt python3" ;;
+            *)           cmd="Please install with your package manager: bash, coreutils, gawk, sed, grep, curl, whiptail, python3" ;;
         esac
     fi
 
@@ -187,9 +200,12 @@ if [ "$do_deps" = true ]; then
 
     missing_dependencies() {
         local tool missing=""
-        for tool in awk sed grep sort cut tr find mkdir mktemp date curl; do
+        for tool in awk sed grep sort cut tr find mkdir mktemp date curl python3; do
             have "$tool" || missing="$missing $tool"
         done
+        if ! have whiptail && ! have dialog; then
+            missing="$missing whiptail"
+        fi
         if [ "$build_engines" = yes ]; then
             missing="$missing $(build_missing_tools all)"
         fi

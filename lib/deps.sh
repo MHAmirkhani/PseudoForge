@@ -379,3 +379,117 @@ deps_report() {
     done
     printf '\n'
 }
+
+# ---------------------------------------------------------------------------
+# Auto-detection & configuration of optional DFT/reference solvers and data
+# ---------------------------------------------------------------------------
+pf_autodetect_solver_kv() {
+    local target=${1:-all} found p d s
+    local -a wants=()
+    if [ "$target" = all ]; then
+        wants=(elk qe abinit cp2k openmx)
+    else
+        wants=("$target")
+    fi
+    for s in "${wants[@]}"; do
+        case $s in
+            elk)
+                found=""
+                for p in "$(command -v elk-lapw 2>/dev/null || true)" \
+                         "$(command -v elk 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/elk-lapw" \
+                         "$HOME/.pseudoforge/bin/elk" \
+                         "$HOME/.cache/pseudoforge/elk-test/root/usr/bin/elk-lapw"; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then found=$p; break; fi
+                done
+                [ -n "$found" ] && printf 'ELK_BIN\t%s\n' "$found"
+                for d in /usr/share/elk-lapw/species /usr/share/elk/species \
+                         "$HOME/.cache/pseudoforge/elk-test/root/usr/share/elk-lapw/species" \
+                         "${found:+$(dirname "$found")/../share/elk-lapw/species}" \
+                         "${found:+$(dirname "$found")/../share/elk/species}"; do
+                    if [ -n "$d" ] && [ -d "$d" ]; then printf 'ELK_SPECIES_DIR\t%s\n' "$d"; break; fi
+                done ;;
+            qe)
+                found=""
+                for p in "$(command -v pw.x 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/pw.x" \
+                         /opt/espresso/*/bin/pw.x /opt/espresso/*/pw.x; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then found=$p; break; fi
+                done
+                [ -n "$found" ] && printf 'PW_BIN\t%s\n' "$found"
+                found=""
+                for p in "$(command -v ld1.x 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/ld1.x" \
+                         /opt/espresso/*/bin/ld1.x /opt/espresso/*/ld1.x; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then found=$p; break; fi
+                done
+                [ -n "$found" ] && printf 'LD1_BIN\t%s\n' "$found" ;;
+            abinit)
+                for p in "$(command -v abinit 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/abinit"; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then printf 'ABINIT_BIN\t%s\n' "$p"; break; fi
+                done ;;
+            cp2k)
+                for p in "$(command -v cp2k 2>/dev/null || true)" \
+                         "$(command -v cp2k.psmp 2>/dev/null || true)" \
+                         "$(command -v cp2k.ssmp 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/cp2k"; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then printf 'CP2K_BIN\t%s\n' "$p"; break; fi
+                done
+                for d in /usr/share/cp2k/BASIS_MOLOPT /usr/share/cp2k/data/BASIS_MOLOPT \
+                         "$HOME/.pseudoforge/data/cp2k/BASIS_MOLOPT" \
+                         "$HOME/.pseudoforge/cp2k/BASIS_MOLOPT"; do
+                    if [ -f "$d" ]; then printf 'CP2K_BASIS\t%s\n' "$d"; break; fi
+                done ;;
+            openmx)
+                for p in "$(command -v openmx 2>/dev/null || true)" \
+                         "$HOME/.pseudoforge/bin/openmx"; do
+                    if [ -n "$p" ] && [ -x "$p" ]; then printf 'OPENMX_BIN\t%s\n' "$p"; break; fi
+                done
+                for d in /usr/share/openmx/DFT_DATA19/PAO /usr/share/openmx/DFT_DATA13/PAO \
+                         "$HOME/.pseudoforge/openmx/DFT_DATA19/PAO" \
+                         "$HOME/.pseudoforge/data/openmx/PAO"; do
+                    if [ -d "$d" ]; then printf 'OPENMX_PAO_DIR\t%s\n' "$d"; break; fi
+                done ;;
+        esac
+    done
+}
+
+# Save auto-detected solver paths into $PF_RC (pass force=1 to overwrite existing values).
+pf_configure_tools() {
+    local target=${1:-all} force=${2:-0} k v cur root_dir
+    local -A expected=()
+    root_dir=${PF_ROOT:-${ROOT:-}}
+    case $target in
+        elk)    expected=([ELK_BIN]=1 [ELK_SPECIES_DIR]=1) ;;
+        qe)     expected=([PW_BIN]=1 [LD1_BIN]=1) ;;
+        abinit) expected=([ABINIT_BIN]=1) ;;
+        cp2k)   expected=([CP2K_BIN]=1 [CP2K_BASIS]=1) ;;
+        openmx) expected=([OPENMX_BIN]=1 [OPENMX_PAO_DIR]=1) ;;
+        *)      expected=([ELK_BIN]=1 [ELK_SPECIES_DIR]=1 [PW_BIN]=1 [LD1_BIN]=1 [ABINIT_BIN]=1 [CP2K_BIN]=1 [CP2K_BASIS]=1 [OPENMX_BIN]=1 [OPENMX_PAO_DIR]=1) ;;
+    esac
+    while IFS=$'\t' read -r k v; do
+        [ -n "$k" ] && [ -n "$v" ] || continue
+        cur=${!k:-}
+        if [ "$force" = 1 ] || [ -z "$cur" ] || { [ ! -e "$cur" ] && ! have "$cur"; }; then
+            if declare -F pf_config_set >/dev/null 2>&1; then
+                pf_config_set "$k" "$v"
+            else
+                "$root_dir/pseudoforge" config --set "${k}=${v}" >/dev/null
+            fi
+            printf '  [OK]   %s=%s\n' "$k" "$v"
+        else
+            printf '  [KEEP] %s=%s\n' "$k" "$cur"
+        fi
+        unset 'expected[$k]'
+    done < <(pf_autodetect_solver_kv "$target")
+    for k in "${!expected[@]}"; do
+        cur=${!k:-}
+        if [ -n "$cur" ] && { [ -e "$cur" ] || have "$cur"; }; then
+            printf '  [KEEP] %s=%s\n' "$k" "$cur"
+        else
+            printf '  [WARN] %s not found automatically (set it in Settings or config --set)\n' "$k"
+        fi
+    done
+    return 0
+}

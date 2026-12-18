@@ -1515,42 +1515,118 @@ ui_reports() {
     ui_text "$(basename "$c")" "$c/reports/summary.txt" 26 100
 }
 
+ui_engine_settings() {
+    local eng var act v state detail
+    local -a items=()
+    while :; do
+        pf_engines_load
+        items=()
+        for eng in "${ENG_ORDER[@]}"; do
+            var=${ENG_BIN_VAR[$eng]}
+            IFS=$'\t' read -r state _ < <(eng_status "$eng")
+            items+=("$eng" "$state | ${var}=${!var:-auto}")
+        done
+        items+=(buildall "Build/install ALL missing generator engines")
+        eng=$(ui_menu "Generator engines (9 codes)" \
+            "\nConfigure paths manually or build/install engines automatically.\n" 22 10 "${items[@]}") || return 0
+        if [ "$eng" = buildall ]; then
+            if ui_yesno "Build all engines" "Run 'pseudoforge engines build all' and save detected paths?" 9 70; then
+                clear
+                "$PF_ROOT/pseudoforge" engines build all
+                pf_config_load
+                ui_pause
+            fi
+            continue
+        fi
+        var=${ENG_BIN_VAR[$eng]}
+        IFS=$'\t' read -r state detail < <(eng_status "$eng")
+        act=$(ui_menu "${ENG_LABEL[$eng]}" \
+            "\nStatus: $state ($detail)\nVariable: $var=${!var:-auto}\n" 14 3 \
+            path  "Set $var path manually (blank = auto-detect)" \
+            build "Build/install $eng automatically" \
+            back  "Back") || continue
+        case $act in
+            path)
+                if v=$(ui_input "$var" "Full path to ${ENG_BINARIES[$eng]%% *}, or blank for automatic discovery." 10 76 "${!var:-}"); then
+                    pf_config_set "$var" "$v"
+                fi ;;
+            build)
+                if ui_yesno "Build $eng" "Run 'pseudoforge engines build $eng'?" 9 64; then
+                    clear
+                    "$PF_ROOT/pseudoforge" engines build "$eng"
+                    pf_config_load
+                    ui_pause
+                fi ;;
+        esac
+    done
+}
+
+_ui_tool_tag() {
+    local val=${1:-}
+    if [ -n "$val" ]; then
+        if [ -e "$val" ] || have "$val"; then printf 'ok:%s' "$val"; else printf 'missing:%s' "$val"; fi
+    else
+        printf 'auto'
+    fi
+}
+
 ui_solver_settings() {
     local key value solver
     while :; do
-        key=$(ui_menu "Reference and DFT solvers" "Blank paths use automatic discovery." 21 9 \
-            ELK_BIN "Elk executable [${ELK_BIN:-auto}]" \
-            ELK_SPECIES_DIR "Elk species data [${ELK_SPECIES_DIR:-auto}]" \
-            PW_BIN "Quantum ESPRESSO executable [${PW_BIN:-auto}]" \
-            ABINIT_BIN "ABINIT executable [${ABINIT_BIN:-auto}]" \
-            CP2K_BIN "CP2K executable [${CP2K_BIN:-auto}]" \
-            CP2K_BASIS "CP2K basis file [${CP2K_BASIS:-auto}]" \
-            OPENMX_BIN "OpenMX executable [${OPENMX_BIN:-auto}]" \
-            OPENMX_PAO_DIR "OpenMX PAO data [${OPENMX_PAO_DIR:-auto}]" \
-            install "Install a solver using apt") || return 0
-        if [ "$key" = install ]; then
-            solver=$(ui_menu "Install optional solver" "Choose a solver to install using apt." 15 5 \
-                elk Elk qe "Quantum ESPRESSO" abinit ABINIT cp2k CP2K openmx OpenMX) || continue
-            if ui_yesno "Install $solver" "Run the system package manager to install $solver?" 9 68; then
+        key=$(ui_menu "Reference and DFT solvers" "Blank paths use automatic discovery." 22 11 \
+            ELK_BIN "Elk executable [$(_ui_tool_tag "${ELK_BIN:-}")]" \
+            ELK_SPECIES_DIR "Elk species data [$(_ui_tool_tag "${ELK_SPECIES_DIR:-}")]" \
+            PW_BIN "Quantum ESPRESSO pw.x [$(_ui_tool_tag "${PW_BIN:-}")]" \
+            ABINIT_BIN "ABINIT executable [$(_ui_tool_tag "${ABINIT_BIN:-}")]" \
+            CP2K_BIN "CP2K executable [$(_ui_tool_tag "${CP2K_BIN:-}")]" \
+            CP2K_BASIS "CP2K basis file [$(_ui_tool_tag "${CP2K_BASIS:-}")]" \
+            OPENMX_BIN "OpenMX executable [$(_ui_tool_tag "${OPENMX_BIN:-}")]" \
+            OPENMX_PAO_DIR "OpenMX PAO data [$(_ui_tool_tag "${OPENMX_PAO_DIR:-}")]" \
+            autodetect "Auto-detect and save all found solver/data paths" \
+            install "Install a solver automatically (apt) and configure" \
+            deps "Install/repair system prerequisites (install.sh --deps)") || return 0
+        case $key in
+            autodetect)
                 clear
-                "$PF_ROOT/install.sh" --with-solver "$solver"
-                ui_pause
-            fi
-        elif value=$(ui_input "$key" "Enter a path or leave blank for automatic discovery." 10 76 "${!key}"); then
-            pf_config_set "$key" "$value"
-            pf_config_expand
-        fi
+                printf 'Detecting solvers and data files...\n\n'
+                pf_configure_tools all 0
+                pf_config_expand
+                ui_pause ;;
+            deps)
+                if ui_yesno "System prerequisites" "Run install.sh --deps to check and install missing prerequisites?" 9 72; then
+                    clear
+                    "$PF_ROOT/install.sh" --deps
+                    ui_pause
+                fi ;;
+            install)
+                solver=$(ui_menu "Install optional solver" "Choose a solver to install using apt and auto-configure." 15 5 \
+                    elk Elk qe "Quantum ESPRESSO" abinit ABINIT cp2k CP2K openmx OpenMX) || continue
+                if ui_yesno "Install $solver" "Install $solver via system package manager and save detected paths?" 9 72; then
+                    clear
+                    "$PF_ROOT/install.sh" --with-solver "$solver"
+                    pf_config_load
+                    ui_pause
+                fi ;;
+            *)
+                if value=$(ui_input "$key" "Enter a path or leave blank for automatic discovery." 10 76 "${!key}"); then
+                    pf_config_set "$key" "$value"
+                    pf_config_expand
+                fi ;;
+        esac
     done
 }
 
 ui_settings() {
     local c v
     while : ; do
-        c=$(ui_menu "Settings" "\nStored in $PF_RC\n" 22 12 \
+        c=$(ui_menu "Settings" "\nStored in $PF_RC\n" 24 14 \
+            cores   "DESIGN_CORES       [${DESIGN_CORES:-1}] (Elk/pw.x cores)" \
+            omp     "OMP_THREADS        [${OMP_THREADS:-1}] (OpenMP threads)" \
+            engines "Generator engines  (9 codes: paths & build)" \
+            solvers "Reference and DFT solvers (Elk/QE/ABINIT/CP2K/OpenMX)" \
             qe      "QE_ROOT_DIR        [${QE_ROOT_DIR:-not set}]" \
             ld1     "LD1_BIN            [${LD1_BIN:-not set}]" \
             pw      "PW_BIN             [${PW_BIN:-not set}]" \
-            solvers "Reference and DFT solvers" \
             para    "PARA_PREFIX        [${PARA_PREFIX:-none}]" \
             out     "OUTPUT_BASE_DIR    [${OUTPUT_BASE_DIR}]" \
             scratch "SCRATCH_DIR        [${SCRATCH_DIR}]" \
@@ -1560,6 +1636,23 @@ ui_settings() {
             edit    "Edit $PF_RC in \$EDITOR" \
             back    "Back" ) || return
         case $c in
+            cores)
+                if v=$(ui_input "DESIGN_CORES" "CPU cores for 'pseudoforge design' (Elk and QE pw.x).\nEnter 1 (strict benchmark), a positive integer (e.g. 4), or auto." 11 74 "${DESIGN_CORES:-1}"); then
+                    if [[ "$v" = auto || "$v" =~ ^[1-9][0-9]*$ ]]; then
+                        pf_config_set DESIGN_CORES "$v"
+                    else
+                        ui_msg "Invalid value" "Enter a positive integer (e.g. 1, 4, 8) or auto." 8 62
+                    fi
+                fi ;;
+            omp)
+                if v=$(ui_input "OMP_THREADS" "OpenMP threads for Elk and QE pw.x.\nEnter a positive integer (e.g. 1, 4) or auto." 11 70 "${OMP_THREADS:-1}"); then
+                    if [[ "$v" = auto || "$v" =~ ^[1-9][0-9]*$ ]]; then
+                        pf_config_set OMP_THREADS "$v"
+                    else
+                        ui_msg "Invalid value" "Enter a positive integer (e.g. 1, 4) or auto." 8 62
+                    fi
+                fi ;;
+            engines) ui_engine_settings ;;
             qe)      v=$(ui_input "QE_ROOT_DIR" "Root of your Quantum ESPRESSO installation.\nld1.x and pw.x are expected in <root>/bin." 11 70 "$QE_ROOT_DIR") && {
                          pf_config_set QE_ROOT_DIR "$v"
                          pf_config_set LD1_BIN "$v/bin/ld1.x"

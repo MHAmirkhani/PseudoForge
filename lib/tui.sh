@@ -1050,7 +1050,7 @@ pf_discover.save_guided_protocol(proto, Path(proto_path))
   "$selected_engines" "$budget" "${limit:-}" "$strategy" "$selection" "$ref_source" "$use_transfer" "${valence:-}" "${fixed_locks[@]}"
                 local run_lbl="Run now"
                 [[ "$action" = *plan ]] && run_lbl="Preview now (--plan)"
-                local rev_prompt="\nTarget:   $target ($families, $functional, $relativity, Z_val=${valence:-default})\nMode:     $action | Engines: $selected_engines\nRef:      $ref_source | Budget: ${budget}h | Objective: $selection\nLocks:    ${fixed_locks[*]:-(none)}\nProtocol: $proto_path\nOutput:   $out_dir\n"
+                local rev_prompt="\nTarget:   $target ($families, $functional, $relativity, Z_val=${valence:-default})\nMode:     $action | Engines: $selected_engines\nRef:      $ref_source | Budget: ${budget}h | Objective: $selection | Cores: ${DESIGN_CORES:-1}\nLocks:    ${fixed_locks[*]:-(none)}\nProtocol: $proto_path\nOutput:   $out_dir\n"
                 rev_action=$(ui_menu "Review generated plan" "$rev_prompt" 21 5 \
                     run "$run_lbl" \
                     view-proto "Inspect generated protocol JSON" \

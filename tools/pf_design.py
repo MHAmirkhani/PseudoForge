@@ -1504,18 +1504,51 @@ def lock_run(output):
         os.close(fd)
 
 
+def resolve_design_cores(args=None):
+    raw = getattr(args, "cores", None) if args is not None else None
+    if raw is None or str(raw).strip() == "":
+        raw = os.environ.get("DESIGN_CORES", "1")
+    text = str(raw).strip().lower()
+    avail = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    avail = max(1, avail)
+    if text == "auto":
+        return avail
+    try:
+        n = int(text)
+    except ValueError as exc:
+        raise ValueError(f"invalid --cores / DESIGN_CORES value {raw!r}; use a positive integer or 'auto'") from exc
+    if n < 1:
+        raise ValueError(f"--cores / DESIGN_CORES must be >= 1 or 'auto', got {n}")
+    return min(n, avail)
+
+
+def resolve_omp_threads(cores):
+    raw = os.environ.get("OMP_THREADS", "").strip()
+    if raw and raw.lower() != "auto":
+        try:
+            n = int(raw)
+        except ValueError as exc:
+            raise ValueError(f"invalid OMP_THREADS value {raw!r}; use a positive integer or 'auto'") from exc
+        if n > 1:
+            return min(n, max(1, cores))
+    return max(1, int(cores))
+
+
 @contextmanager
-def core_allocation(search, *, plan):
+def core_allocation(search, *, plan, cores=1):
     if plan or "training_core_hours" not in search:
         yield None
         return
     if not hasattr(os, "sched_getaffinity"):
+        if cores > 1:
+            yield None
+            return
         raise ValueError("training_core_hours requires Linux CPU affinity")
     cpus = os.sched_getaffinity(0)
-    cpu = min(cpus)
-    os.sched_setaffinity(0, {cpu})
+    chosen = sorted(cpus)[:max(1, min(int(cores), len(cpus)))]
+    os.sched_setaffinity(0, set(chosen))
     try:
-        yield cpu
+        yield chosen[0] if len(chosen) == 1 else tuple(chosen)
     finally:
         os.sched_setaffinity(0, cpus)
 
@@ -1814,7 +1847,8 @@ def design_exit_status(report):
     return 0 if qualified else 2
 
 
-def run_training(protocol, output, report, commands, pw, env, check_stop):
+def run_training(protocol, output, report, commands, pw, env, check_stop, *, solver_env=None):
+    dft_env = solver_env or env
     checkpoint = report["checkpoint"]
     search = report["search"]
     accounting = report["resource_accounting"]
@@ -1877,7 +1911,7 @@ def run_training(protocol, output, report, commands, pw, env, check_stop):
                 shutil.copyfile(file, project / "pseudos" / (symbol + ".fixed.UPF"))
             item["pseudo_sha256"] = project_hashes(project)
             sync_evidence((project / "pseudos" / name for name in item["pseudo_sha256"]), output)
-            item["training"] = evaluate(protocol, candidate, project, train, pw, env,
+            item["training"] = evaluate(protocol, candidate, project, train, pw, dft_env,
                                         deadline=deadline, check_stop=check_stop, evidence_root=output)
             item["status"] = "evaluated"
         except DesignInterrupted as error:
@@ -2115,11 +2149,14 @@ def design_run(args, output, check_stop):
             print(f"Skipped {item['engine']}/{item['family']}: {item['reason']}", flush=True)
     adaptive = search["strategy"] in ("adaptive", "bayesian")
     validate_commands(protocol, commands)
+    cores = resolve_design_cores(args)
+    omp_threads = resolve_omp_threads(cores)
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
+    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads))
     check_stop()
 
-    with core_allocation(search, plan=args.plan) as cpu:
+    with core_allocation(search, plan=args.plan, cores=cores) as cpu:
         if not args.plan:
             requested_pw = args.pw or (report["solver"]["path"] if args.resume else env.get("PW_BIN", "pw.x"))
             pw = shutil.which(requested_pw)
@@ -2143,7 +2180,7 @@ def design_run(args, output, check_stop):
                 "schema_version": 1, "protocol_sha256": hashes["original.json"], "selection_uses": "train only",
                 "selection_objective": protocol.get("selection", "cost"), "frozen_protocol_sha256": hashes["protocol.json"],
                 "host": {"platform": platform.platform(), "machine": platform.machine(),
-                         "python": platform.python_version(), "threads": 1},
+                         "python": platform.python_version(), "threads": omp_threads, "cores": cores},
                 "reference_description": protocol.get("reference_description", ""),
                 "verification_scope": "only the supplied cases, reference theory and tolerances; no guarantee for other materials",
                 "reference_kinds": sorted({case["reference"]["kind"] for case in protocol["benchmarks"]}),
@@ -2209,9 +2246,9 @@ def design_run(args, output, check_stop):
         save_report(path, report)
         try:
             if checkpoint["phase"] == "training":
-                run_training(protocol, output, report, commands, pw, env, check_stop)
+                run_training(protocol, output, report, commands, pw, env, check_stop, solver_env=solver_env)
             if checkpoint["phase"] == "heldout":
-                run_heldout(protocol, output, report, pw, env, check_stop)
+                run_heldout(protocol, output, report, pw, solver_env, check_stop)
         except DesignInterrupted:
             if not checkpoint["paused"]:
                 checkpoint["paused"] = True
@@ -2316,6 +2353,8 @@ def main(argv=None):
     parser.add_argument("--ecutwfc", type=float, help="common initial QE wavefunction cutoff in Ry for --auto")
     parser.add_argument("--ecutrho", type=float, help="common initial QE charge cutoff in Ry for --auto")
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
+    parser.add_argument("--cores", metavar="N|auto",
+                        help="CPU cores / OpenMP threads for Elk and QE pw.x (default DESIGN_CORES or 1)")
     parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
     parser.add_argument("--no-time-limit", action="store_true", help="use a trial limit without a wall budget in joint search")
     parser.add_argument("--plateau-tolerance", type=float, help="minimum relative gain for a joint-search move (default 0.01)")

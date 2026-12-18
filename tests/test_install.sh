@@ -107,6 +107,32 @@ else
     bad_ "all packages present: missing pseudoforge symlink"
 fi
 
+# 6. Auto-detect & configure saves discovered solver + species paths into PF_RC
+CFG_TMP="$TEST_TMP/autodetect"
+mkdir -p "$CFG_TMP/bin" "$CFG_TMP/share/elk-lapw/species"
+printf '#!/bin/sh\nexit 0\n' > "$CFG_TMP/bin/elk-lapw"
+chmod +x "$CFG_TMP/bin/elk-lapw"
+CFG_RC="$CFG_TMP/pseudoforgerc"
+: > "$CFG_RC"
+cfg_out=$(bash -c '
+    PF_ROOT="$1"; ROOT="$1"; PF_RC="$2"; export PF_ROOT ROOT PF_RC
+    . "$1/lib/core.sh"; . "$1/lib/config.sh"; . "$1/lib/deps.sh"
+    pf_config_load
+    PATH="$3/bin:$PATH" pf_configure_tools elk 1
+' _ "$ROOT" "$CFG_RC" "$CFG_TMP" 2>&1)
+if grep -q "ELK_BIN=.*elk-lapw" "$CFG_RC" && grep -q "ELK_SPECIES_DIR=.*species" "$CFG_RC"; then
+    ok_ "auto-configure: saves ELK_BIN and ELK_SPECIES_DIR to PF_RC"
+else
+    bad_ "auto-configure: missing saved paths" "$cfg_out | $(cat "$CFG_RC")"
+fi
+
+# 7. Base dependency dry-runs include whiptail/newt and python3
+if printf '%s\n' "$deb_out" | grep -q "whiptail" && printf '%s\n' "$deb_out" | grep -q "python3"; then
+    ok_ "debian dry-run: includes whiptail and python3"
+else
+    bad_ "debian dry-run: missing whiptail or python3" "$deb_out"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \
