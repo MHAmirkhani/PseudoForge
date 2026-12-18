@@ -1,0 +1,345 @@
+{
+  "entries": [
+    {
+      "element": "B",
+      "engine": "ld1",
+      "entry_id": "B_ld1_paw_ld1-paw-psl-high-stock_adaptive_no_transfer",
+      "family": "paw",
+      "format": "UPF",
+      "license": "GPL-2.0-or-later (PSlibrary / QE)",
+      "metrics": {
+        "audit_meV_atom": 0.4997,
+        "audit_worst_norm": 0.0999338156819447,
+        "test_meV_atom": 4.2446,
+        "test_worst_norm": 0.8489136162092887,
+        "train_meV_atom": 1.6761,
+        "train_worst_norm": 0.33521999192935825
+      },
+      "native_inputs": [
+        "inputs/B_ld1_paw_ld1-paw-psl-high-stock_adaptive_no_transfer/B.pbe-n-kjpaw_psl.1.0.0.in"
+      ],
+      "profile": "psl-high",
+      "recommended_ecutrho_Ry": 560.0,
+      "recommended_ecutwfc_Ry": 70.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.01649069616645732,
+        "elk_force_drift_Ry_bohr": 0.000176,
+        "elk_max_drift_meV_atom": 0.1645
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e B -t paw -p psl-high --engine ld1 -x pbe -r scalar --params \"$LIB_DIR/inputs/B_ld1_paw_ld1-paw-psl-high-stock_adaptive_no_transfer\" --no-autofix -o \"$WORK/B_ld1_paw_ld1-paw-psl-high-stock_adaptive_no_transfer\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/B_ld1_paw_ld1-paw-psl-high-stock_adaptive_no_transfer.UPF",
+      "upf_sha256": "64dde1447d27ab9b2ed83b549cc2c7765d0669503d16042c04b1cf927d8d38fd",
+      "valence_electrons": 3
+    },
+    {
+      "element": "B",
+      "engine": "oncvpsp",
+      "entry_id": "B_oncvpsp_nc_lib-pseudodojo-matched_published_library",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 0.4349,
+        "audit_worst_norm": 0.08698119576256219,
+        "test_meV_atom": 1.4518,
+        "test_worst_norm": 0.2903590964166387,
+        "train_meV_atom": 0.4999,
+        "train_worst_norm": 0.099988238806967
+      },
+      "native_inputs": [
+        "inputs/B_oncvpsp_nc_lib-pseudodojo-matched_published_library/B.dat"
+      ],
+      "profile": "pseudodojo",
+      "recommended_ecutrho_Ry": 560.0,
+      "recommended_ecutwfc_Ry": 70.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.01649069616645732,
+        "elk_force_drift_Ry_bohr": 0.000176,
+        "elk_max_drift_meV_atom": 0.1645
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e B -t nc -p pseudodojo --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/B_oncvpsp_nc_lib-pseudodojo-matched_published_library\" --no-autofix -o \"$WORK/B_oncvpsp_nc_lib-pseudodojo-matched_published_library\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/B_oncvpsp_nc_lib-pseudodojo-matched_published_library.UPF",
+      "upf_sha256": "69b0e2b005c7d59a076bbc49d744375bb03f1852011456f6f4e332c7dac9a5a6",
+      "valence_electrons": 3
+    },
+    {
+      "element": "B",
+      "engine": "ld1",
+      "entry_id": "B_ld1_paw_lib-psl031-paw-pubcut_published_library_pubcut",
+      "family": "paw",
+      "format": "UPF",
+      "license": "GPL-2.0-or-later (PSlibrary / QE)",
+      "metrics": {
+        "audit_meV_atom": 0.3324,
+        "audit_worst_norm": 0.06647741620218468,
+        "test_meV_atom": 3.3931,
+        "test_worst_norm": 0.6786111554026591,
+        "train_meV_atom": 1.4761,
+        "train_worst_norm": 0.29521999192935766
+      },
+      "native_inputs": [
+        "inputs/B_ld1_paw_lib-psl031-paw-pubcut_published_library_pubcut/B.pbe-n-kjpaw_psl.0.1.in"
+      ],
+      "profile": "psl-031",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.01649069616645732,
+        "elk_force_drift_Ry_bohr": 0.000176,
+        "elk_max_drift_meV_atom": 0.1645
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e B -t paw -p psl-031 --engine ld1 -x pbe -r scalar --params \"$LIB_DIR/inputs/B_ld1_paw_lib-psl031-paw-pubcut_published_library_pubcut\" --no-autofix -o \"$WORK/B_ld1_paw_lib-psl031-paw-pubcut_published_library_pubcut\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/B_ld1_paw_lib-psl031-paw-pubcut_published_library_pubcut.UPF",
+      "upf_sha256": "0f11b8b4c421fe48b52b37fd0d9445cc35e1b3310a31c987bbe3c6b5b764db64",
+      "valence_electrons": 3
+    },
+    {
+      "element": "B",
+      "engine": "oncvpsp",
+      "entry_id": "B_oncvpsp_nc_oncvpsp-nc-sg15-rc88-nlcc-on_single_engine_bayesian",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 0.2154,
+        "audit_worst_norm": 0.04307562472390202,
+        "test_meV_atom": 3.492,
+        "test_worst_norm": 0.6983938342022684,
+        "train_meV_atom": 1.8039,
+        "train_worst_norm": 0.3607800080706426
+      },
+      "native_inputs": [
+        "inputs/B_oncvpsp_nc_oncvpsp-nc-sg15-rc88-nlcc-on_single_engine_bayesian/B.dat"
+      ],
+      "profile": "sg15",
+      "recommended_ecutrho_Ry": 560.0,
+      "recommended_ecutwfc_Ry": 70.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.01649069616645732,
+        "elk_force_drift_Ry_bohr": 0.000176,
+        "elk_max_drift_meV_atom": 0.1645
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e B -t nc -p sg15 --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/B_oncvpsp_nc_oncvpsp-nc-sg15-rc88-nlcc-on_single_engine_bayesian\" --no-autofix -o \"$WORK/B_oncvpsp_nc_oncvpsp-nc-sg15-rc88-nlcc-on_single_engine_bayesian\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/B_oncvpsp_nc_oncvpsp-nc-sg15-rc88-nlcc-on_single_engine_bayesian.UPF",
+      "upf_sha256": "f820802535ff423ba67d7df682c85863dcc0a86fdd7acb2df475a25d47cabe5f",
+      "valence_electrons": 3
+    },
+    {
+      "element": "Sr",
+      "engine": "oncvpsp",
+      "entry_id": "Sr_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 0.3848,
+        "audit_worst_norm": 0.07695380009699009,
+        "test_meV_atom": 0.5494,
+        "test_worst_norm": 0.10987499999999972,
+        "train_meV_atom": 0.2333,
+        "train_worst_norm": 0.046651108406584284
+      },
+      "native_inputs": [
+        "inputs/Sr_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer/Sr.dat"
+      ],
+      "profile": "sg15",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.045937089992514064,
+        "elk_force_drift_Ry_bohr": 0.000298,
+        "elk_max_drift_meV_atom": 0.0982
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Sr -t nc -p sg15 --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/Sr_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\" --no-autofix -o \"$WORK/Sr_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Sr_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer.UPF",
+      "upf_sha256": "794d77a3d272984f0616d10dd57ff85b9077193264d2a5a78c570784d086cb60",
+      "valence_electrons": 10
+    },
+    {
+      "element": "Sr",
+      "engine": "oncvpsp",
+      "entry_id": "Sr_oncvpsp_nc_lib-pseudodojo-matched_published_library",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 0.3703,
+        "audit_worst_norm": 0.07405578744436053,
+        "test_meV_atom": 0.5366,
+        "test_worst_norm": 0.10731000000000021,
+        "train_meV_atom": 0.2033,
+        "train_worst_norm": 0.04065110840658477
+      },
+      "native_inputs": [
+        "inputs/Sr_oncvpsp_nc_lib-pseudodojo-matched_published_library/Sr.dat"
+      ],
+      "profile": "pseudodojo",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.045937089992514064,
+        "elk_force_drift_Ry_bohr": 0.000298,
+        "elk_max_drift_meV_atom": 0.0982
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Sr -t nc -p pseudodojo --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/Sr_oncvpsp_nc_lib-pseudodojo-matched_published_library\" --no-autofix -o \"$WORK/Sr_oncvpsp_nc_lib-pseudodojo-matched_published_library\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Sr_oncvpsp_nc_lib-pseudodojo-matched_published_library.UPF",
+      "upf_sha256": "9b4416057e908c19a03b3d73b0cea6d5e2eb7e0ead54187837f585c5d69fea1d",
+      "valence_electrons": 10
+    },
+    {
+      "element": "Se",
+      "engine": "oncvpsp",
+      "entry_id": "Se_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 0.4729,
+        "audit_worst_norm": 0.09457317330803465,
+        "test_meV_atom": 1.1194,
+        "test_worst_norm": 0.2238750000000001,
+        "train_meV_atom": 0.2641,
+        "train_worst_norm": 0.052817301167945495
+      },
+      "native_inputs": [
+        "inputs/Se_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer/Se.dat"
+      ],
+      "profile": "sg15",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.026423432321772973,
+        "elk_force_drift_Ry_bohr": 0.000259,
+        "elk_max_drift_meV_atom": 0.2642
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Se -t nc -p sg15 --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/Se_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\" --no-autofix -o \"$WORK/Se_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Se_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer.UPF",
+      "upf_sha256": "22f01557c26590363ae7b70fce88633c8119164657d46b0e89d7b8241270bd14",
+      "valence_electrons": 6
+    },
+    {
+      "element": "Se",
+      "engine": "ld1",
+      "entry_id": "Se_ld1_us_ld1-us-psl-031-stock_adaptive_no_transfer",
+      "family": "us",
+      "format": "UPF",
+      "license": "GPL-2.0-or-later (PSlibrary / QE)",
+      "metrics": {
+        "audit_meV_atom": 0.5717,
+        "audit_worst_norm": 0.11434224539831538,
+        "test_meV_atom": 1.3792,
+        "test_worst_norm": 0.27584182130095697,
+        "train_meV_atom": 0.4063,
+        "train_worst_norm": 0.08125319980828256
+      },
+      "native_inputs": [
+        "inputs/Se_ld1_us_ld1-us-psl-031-stock_adaptive_no_transfer/Se.pbe-n-rrkjus_psl.0.2.in"
+      ],
+      "profile": "psl-031",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.026423432321772973,
+        "elk_force_drift_Ry_bohr": 0.000259,
+        "elk_max_drift_meV_atom": 0.2642
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Se -t us -p psl-031 --engine ld1 -x pbe -r scalar --params \"$LIB_DIR/inputs/Se_ld1_us_ld1-us-psl-031-stock_adaptive_no_transfer\" --no-autofix -o \"$WORK/Se_ld1_us_ld1-us-psl-031-stock_adaptive_no_transfer\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Se_ld1_us_ld1-us-psl-031-stock_adaptive_no_transfer.UPF",
+      "upf_sha256": "57b6258ac56cf59d09eb83957a247da064ce3774e49432d7e06e070f3f470f27",
+      "valence_electrons": 6
+    },
+    {
+      "element": "Se",
+      "engine": "ld1",
+      "entry_id": "Se_ld1_paw_lib-psllow-paw-pubcut_published_library_pubcut",
+      "family": "paw",
+      "format": "UPF",
+      "license": "GPL-2.0-or-later (PSlibrary / QE)",
+      "metrics": {
+        "audit_meV_atom": 0.5567,
+        "audit_worst_norm": 0.11133538728837021,
+        "test_meV_atom": 1.2,
+        "test_worst_norm": 0.240004425588689,
+        "train_meV_atom": 0.3398,
+        "train_worst_norm": 0.06796043761968854
+      },
+      "native_inputs": [
+        "inputs/Se_ld1_paw_lib-psllow-paw-pubcut_published_library_pubcut/Se.pbe-n-kjpaw_psl.1.0.0.in"
+      ],
+      "profile": "psl-low",
+      "recommended_ecutrho_Ry": 400.0,
+      "recommended_ecutwfc_Ry": 50.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.026423432321772973,
+        "elk_force_drift_Ry_bohr": 0.000259,
+        "elk_max_drift_meV_atom": 0.2642
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Se -t paw -p psl-low --engine ld1 -x pbe -r scalar --params \"$LIB_DIR/inputs/Se_ld1_paw_lib-psllow-paw-pubcut_published_library_pubcut\" --no-autofix -o \"$WORK/Se_ld1_paw_lib-psllow-paw-pubcut_published_library_pubcut\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Se_ld1_paw_lib-psllow-paw-pubcut_published_library_pubcut.UPF",
+      "upf_sha256": "8a85bdd7d786921f3402de8887441ef3dbd0f5a82df7da1dc2ebf4859163bf02",
+      "valence_electrons": 6
+    },
+    {
+      "element": "Ba",
+      "engine": "oncvpsp",
+      "entry_id": "Ba_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer",
+      "family": "nc",
+      "format": "UPF",
+      "license": "GPL-3.0 / BSD-3-Clause / CC-BY-4.0 (SG15, PseudoDojo)",
+      "metrics": {
+        "audit_meV_atom": 1.0455,
+        "audit_worst_norm": 0.20909229276058583,
+        "test_meV_atom": 2.4298,
+        "test_worst_norm": 0.4859545406951637,
+        "train_meV_atom": 1.021,
+        "train_worst_norm": 0.20419424292771582
+      },
+      "native_inputs": [
+        "inputs/Ba_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer/Ba.dat"
+      ],
+      "profile": "sg15",
+      "recommended_ecutrho_Ry": 440.0,
+      "recommended_ecutwfc_Ry": 55.0,
+      "reference_identity": {
+        "acwf_spread_meV_atom": 0.007358278053962834,
+        "elk_force_drift_Ry_bohr": 9e-05,
+        "elk_max_drift_meV_atom": 0.1959
+      },
+      "relativity": "scalar",
+      "replay_command": "./pseudoforge generate -e Ba -t nc -p sg15 --engine oncvpsp -x pbe -r scalar --params \"$LIB_DIR/inputs/Ba_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\" --no-autofix -o \"$WORK/Ba_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer\"",
+      "theory": "GGA-PBE",
+      "upf_file": "pseudos/Ba_oncvpsp_nc_oncvpsp-nc-sg15-stock_adaptive_no_transfer.UPF",
+      "upf_sha256": "3ceee9c55c4823d0a9f50444492d41b2ae2db77510ec9e035a718caf8a6b742f",
+      "valence_electrons": 10
+    }
+  ],
+  "entries_count": 10,
+  "excluded_entries": [
+    {
+      "element": "B",
+      "engine": "fhi98pp",
+      "id": "B-fhi98pp-stock",
+      "reason": "Upstream fhi98PP beta terms (not confirmed redistributable)"
+    }
+  ],
+  "library_version": "1.4.1-p5.1",
+  "schema_version": 1
+}

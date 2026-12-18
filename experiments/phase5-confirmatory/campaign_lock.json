@@ -1,0 +1,1331 @@
+{
+  "admitted_blocks": [
+    {
+      "application": "Ultra-hard cubic BAs high-thermal-conductivity semiconductor and BN/BAs power electronics",
+      "arms": [
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "pseudodojo"
+        },
+        {
+          "engine": "opium",
+          "family": "nc",
+          "profile": "opium"
+        },
+        {
+          "engine": "atompaw",
+          "family": "paw",
+          "profile": "atompaw"
+        },
+        {
+          "engine": "ape",
+          "family": "nc",
+          "profile": "pseudoforge-auto"
+        }
+      ],
+      "audit_geom": {
+        "a0_bohr": 9.03,
+        "base_scale": 0.97,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "zb-shear",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ],
+        "shear_delta": 0.06
+      },
+      "base_k_mesh": [
+        8,
+        8,
+        8
+      ],
+      "block_id": "boron-BAs",
+      "disp_geom": {
+        "a0_bohr": 9.03,
+        "base_scale": 1.02,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "zb-disp",
+        "positions_disp": [
+          [
+            0.025,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ],
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "ecutrho": 560.0,
+      "ecutwfc": 70.0,
+      "element": "B",
+      "elk_audit_k_base": 8,
+      "elk_audit_k_fine": 10,
+      "elk_force_k_base": 6,
+      "elk_force_k_fine": 8,
+      "elk_k_base": 8,
+      "elk_k_fine": 10,
+      "elk_rgkmax": 8.5,
+      "elk_rmt": {
+        "As": 2.08,
+        "B": 1.56
+      },
+      "library_arms": [
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-sg15",
+          "profile": "sg15",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-pseudodojo",
+          "profile": "pseudodojo",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-pslhigh-paw",
+          "profile": "psl-high",
+          "published_ecut": 55.0,
+          "published_rho": 440.0
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-psl031-paw",
+          "profile": "psl-031",
+          "published_ecut": 55.0,
+          "published_rho": 440.0
+        }
+      ],
+      "max_trials": 10,
+      "non_upf_arms": [
+        {
+          "consumer": "abinit",
+          "engine": "fhi98pp",
+          "family": "nc",
+          "format": "cpi",
+          "partner_profile": "pseudoforge-auto",
+          "profile": "pseudoforge-auto",
+          "relativity": "scalar"
+        },
+        {
+          "consumer": "abinit",
+          "engine": "gth",
+          "family": "nc",
+          "format": "gth",
+          "partner_profile": "cp2k-gth",
+          "profile": "cp2k-gth",
+          "relativity": "scalar"
+        }
+      ],
+      "partner": "As",
+      "partner_arm": [
+        "ld1",
+        "paw",
+        "psl-high"
+      ],
+      "partner_valence": 15,
+      "period": 2,
+      "qe_levels": [
+        {
+          "ecutrho": 640.0,
+          "ecutwfc": 80.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "ecutrho": 680.0,
+          "ecutwfc": 85.0,
+          "k_mesh": [
+            10,
+            10,
+            10
+          ]
+        }
+      ],
+      "single_engine_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "test_geom": {
+        "a0_bohr": 9.03,
+        "base_scale": 1.04,
+        "compressed_scale": 0.88,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "zb-wide",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "timeout_seconds": 600,
+      "train_geom": {
+        "a0_bohr": 9.03,
+        "base_scale": 1.0,
+        "compressed_scale": 0.94,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "zb",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "training_core_hours": 0.65,
+      "valence_electrons": 3
+    },
+    {
+      "application": "Alkaline-earth chalcogenide SrSe phosphor host and wide-gap optoelectronic lattice-matched barrier",
+      "arms": [
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "pseudodojo"
+        },
+        {
+          "engine": "uspp",
+          "family": "us",
+          "profile": "gbrv"
+        }
+      ],
+      "audit_geom": {
+        "a0_bohr": 11.78,
+        "base_scale": 0.97,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-shear",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "shear_delta": 0.06
+      },
+      "base_k_mesh": [
+        6,
+        6,
+        6
+      ],
+      "block_id": "strontium-SrSe",
+      "disp_geom": {
+        "a0_bohr": 11.78,
+        "base_scale": 1.02,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-disp",
+        "positions_disp": [
+          [
+            0.025,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "ecutrho": 440.0,
+      "ecutwfc": 55.0,
+      "element": "Sr",
+      "elk_audit_k_base": 6,
+      "elk_audit_k_fine": 8,
+      "elk_force_k_base": 4,
+      "elk_force_k_fine": 6,
+      "elk_k_base": 6,
+      "elk_k_fine": 8,
+      "elk_rgkmax": 8.5,
+      "elk_test_k_base": 8,
+      "elk_test_k_fine": 10,
+      "library_arms": [
+        {
+          "engine": "uspp",
+          "family": "us",
+          "id": "lib-sssp-gbrv",
+          "profile": "gbrv",
+          "published_ecut": 30.0,
+          "published_rho": 240.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-sg15",
+          "profile": "sg15",
+          "published_ecut": 50.0,
+          "published_rho": 200.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-pseudodojo",
+          "profile": "pseudodojo",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-pslhigh-paw",
+          "profile": "psl-high",
+          "published_ecut": 50.0,
+          "published_rho": 400.0
+        }
+      ],
+      "max_trials": 8,
+      "non_upf_arms": [],
+      "partner": "Se",
+      "partner_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "partner_valence": 6,
+      "period": 5,
+      "qe_levels": [
+        {
+          "ecutrho": 520.0,
+          "ecutwfc": 65.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "ecutrho": 600.0,
+          "ecutwfc": 75.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        }
+      ],
+      "single_engine_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "test_geom": {
+        "a0_bohr": 11.78,
+        "base_scale": 1.04,
+        "compressed_scale": 0.9,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-wide",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "timeout_seconds": 600,
+      "train_geom": {
+        "a0_bohr": 11.78,
+        "base_scale": 1.0,
+        "compressed_scale": 0.94,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "training_core_hours": 0.45,
+      "valence_electrons": 10
+    },
+    {
+      "application": "Alkaline-earth chalcogenide optoelectronic buffers, phosphors, and high-pressure II-VI/VI semiconductors",
+      "arms": [
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "profile": "psl-031"
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "profile": "psl-031"
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "pseudodojo"
+        }
+      ],
+      "audit_geom": {
+        "a0_bohr": 11.18,
+        "base_scale": 0.97,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-shear",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "shear_delta": 0.06
+      },
+      "base_k_mesh": [
+        6,
+        6,
+        6
+      ],
+      "block_id": "selenium-CaSe",
+      "disp_geom": {
+        "a0_bohr": 11.18,
+        "base_scale": 1.02,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-disp",
+        "positions_disp": [
+          [
+            0.025,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "ecutrho": 440.0,
+      "ecutwfc": 55.0,
+      "element": "Se",
+      "elk_audit_k_base": 6,
+      "elk_audit_k_fine": 8,
+      "elk_force_k_base": 4,
+      "elk_force_k_fine": 6,
+      "elk_k_base": 6,
+      "elk_k_fine": 8,
+      "elk_rgkmax": 8.5,
+      "library_arms": [
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-sg15",
+          "profile": "sg15",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-pseudodojo",
+          "profile": "pseudodojo",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-psl031-paw",
+          "profile": "psl-031",
+          "published_ecut": 50.0,
+          "published_rho": 400.0
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-psllow-paw",
+          "profile": "psl-low",
+          "published_ecut": 50.0,
+          "published_rho": 400.0
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "id": "lib-pslhigh-nc",
+          "profile": "psl-high",
+          "published_ecut": 60.0,
+          "published_rho": 240.0
+        }
+      ],
+      "max_trials": 8,
+      "non_upf_arms": [
+        {
+          "consumer": "openmx",
+          "engine": "adpack",
+          "family": "nc",
+          "format": "openmx",
+          "partner_profile": "adpack",
+          "profile": "adpack",
+          "relativity": "full"
+        }
+      ],
+      "partner": "Ca",
+      "partner_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "partner_valence": 10,
+      "period": 4,
+      "qe_levels": [
+        {
+          "ecutrho": 520.0,
+          "ecutwfc": 65.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "ecutrho": 600.0,
+          "ecutwfc": 75.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        }
+      ],
+      "single_engine_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "test_geom": {
+        "a0_bohr": 11.18,
+        "base_scale": 1.04,
+        "compressed_scale": 0.88,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-wide",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "timeout_seconds": 600,
+      "train_geom": {
+        "a0_bohr": 11.18,
+        "base_scale": 1.0,
+        "compressed_scale": 0.94,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "training_core_hours": 0.45,
+      "valence_electrons": 6
+    },
+    {
+      "application": "Heavy alkaline-earth chalcogenide BaSe photocathode, X-ray phosphor, and high-k optical substrate",
+      "arms": [
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "ld1",
+          "family": "us",
+          "profile": "psl-high"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15"
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "pseudodojo"
+        },
+        {
+          "engine": "uspp",
+          "family": "us",
+          "profile": "gbrv"
+        }
+      ],
+      "audit_geom": {
+        "a0_bohr": 12.47,
+        "base_scale": 0.97,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-shear",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "shear_delta": 0.06
+      },
+      "base_k_mesh": [
+        6,
+        6,
+        6
+      ],
+      "block_id": "barium-BaSe",
+      "disp_geom": {
+        "a0_bohr": 12.47,
+        "base_scale": 1.02,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-disp",
+        "positions_disp": [
+          [
+            0.025,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ],
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "ecutrho": 440.0,
+      "ecutwfc": 55.0,
+      "element": "Ba",
+      "elk_audit_k_base": 6,
+      "elk_audit_k_fine": 8,
+      "elk_force_k_base": 6,
+      "elk_force_k_fine": 8,
+      "elk_k_base": 6,
+      "elk_k_fine": 8,
+      "elk_rgkmax": 8.5,
+      "library_arms": [
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "id": "lib-sssp-pslhigh",
+          "profile": "psl-high",
+          "published_ecut": 30.0,
+          "published_rho": 240.0
+        },
+        {
+          "engine": "uspp",
+          "family": "us",
+          "id": "lib-gbrv",
+          "profile": "gbrv",
+          "published_ecut": 40.0,
+          "published_rho": 320.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-sg15",
+          "profile": "sg15",
+          "published_ecut": 50.0,
+          "published_rho": 200.0
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "id": "lib-pseudodojo",
+          "profile": "pseudodojo",
+          "published_ecut": 55.0,
+          "published_rho": 220.0
+        }
+      ],
+      "max_trials": 8,
+      "non_upf_arms": [],
+      "partner": "Se",
+      "partner_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "partner_valence": 6,
+      "period": 6,
+      "qe_levels": [
+        {
+          "ecutrho": 520.0,
+          "ecutwfc": 65.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "ecutrho": 600.0,
+          "ecutwfc": 75.0,
+          "k_mesh": [
+            8,
+            8,
+            8
+          ]
+        }
+      ],
+      "single_engine_arm": [
+        "oncvpsp",
+        "nc",
+        "sg15"
+      ],
+      "test_geom": {
+        "a0_bohr": 12.47,
+        "base_scale": 1.04,
+        "compressed_scale": 0.9,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs-wide",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "timeout_seconds": 600,
+      "train_geom": {
+        "a0_bohr": 12.47,
+        "base_scale": 1.0,
+        "compressed_scale": 0.94,
+        "lattice_vecs": [
+          [
+            0.0,
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.0,
+            0.5
+          ],
+          [
+            0.5,
+            0.5,
+            0.0
+          ]
+        ],
+        "phase_id": "rs",
+        "positions_eq": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.5,
+            0.5
+          ]
+        ]
+      },
+      "training_core_hours": 0.45,
+      "valence_electrons": 10
+    }
+  ],
+  "decision_rule": "If >=1 admitted block achieves max relative-energy error < 5 meV/at, max drift < 1 meV/at, and an independent force/stress observable resolving policy differences above combined numerical + reference uncertainty, frame positive contribution; otherwise report boundary/null cleanly.",
+  "excluded_calibration_elements": [
+    "Ag",
+    "Al",
+    "Be",
+    "C",
+    "Ga",
+    "Ge",
+    "In",
+    "K",
+    "Li",
+    "Mg",
+    "Na",
+    "O",
+    "P",
+    "S",
+    "Sb",
+    "Sc",
+    "Si",
+    "Te",
+    "Ti",
+    "Zn",
+    "Zr"
+  ],
+  "gates": {
+    "accuracy_energy_meV_atom": 5.0,
+    "accuracy_force_Ry_bohr": 0.002,
+    "accuracy_stress_kbar": 10.0,
+    "drift_limit_meV_atom": 1.0,
+    "prescreen_force_drift_Ry_bohr": 0.00035,
+    "prescreen_qe_drift_meV_atom": 0.3,
+    "prescreen_reference_drift_meV_atom": 0.3
+  },
+  "preregistered_policies": [
+    "stock_per_engine",
+    "published_library",
+    "single_engine_bayesian",
+    "uniform",
+    "adaptive_no_transfer",
+    "adaptive_with_transfer"
+  ],
+  "prescreen_results": [
+    {
+      "acwf_spread_meV_atom": 0.01649069616645732,
+      "block_id": "boron-BAs",
+      "criterion_a_and_e_pass": true,
+      "element": "B",
+      "elk_force_drift_Ry_bohr": 0.000176,
+      "elk_force_fx_Ry_bohr": -0.037255,
+      "elk_forces_Ry_bohr": [
+        [
+          -0.0060124,
+          -0.03725476,
+          -0.03725476
+        ],
+        [
+          0.0060124,
+          0.03725476,
+          0.03725476
+        ]
+      ],
+      "elk_phase_drifts_meV_atom": {
+        "zb": 0.0233,
+        "zb-shear": 0.1645,
+        "zb-wide": 0.06
+      },
+      "max_elk_energy_drift_meV_atom": 0.1645,
+      "partner": "As",
+      "period": 2,
+      "protocol_template_path": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/protocols/boron-BAs/prescreen_protocol.json",
+      "qe_audit_passes": true,
+      "qe_lead_stock_error_meV_atom": 1.4833,
+      "qe_lead_stock_passes_train": true,
+      "qe_second_to_finest_drift_meV_atom": 0.0039,
+      "qe_test_passes": true,
+      "stress_elk_kbar": 125.49,
+      "valence_electrons": 3
+    },
+    {
+      "acwf_spread_meV_atom": 0.045937089992514064,
+      "block_id": "strontium-SrSe",
+      "criterion_a_and_e_pass": true,
+      "element": "Sr",
+      "elk_force_drift_Ry_bohr": 0.000298,
+      "elk_force_fx_Ry_bohr": -0.007764,
+      "elk_forces_Ry_bohr": [
+        [
+          0.0,
+          -0.00776396,
+          -0.00776396
+        ],
+        [
+          0.0,
+          0.00776396,
+          0.00776396
+        ]
+      ],
+      "elk_phase_drifts_meV_atom": {
+        "rs": 0.0619,
+        "rs-shear": 0.0717,
+        "rs-wide": 0.0982
+      },
+      "max_elk_energy_drift_meV_atom": 0.0982,
+      "partner": "Se",
+      "period": 5,
+      "protocol_template_path": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/protocols/strontium-SrSe/prescreen_protocol.json",
+      "qe_audit_passes": true,
+      "qe_lead_stock_error_meV_atom": 0.3001,
+      "qe_lead_stock_passes_train": true,
+      "qe_second_to_finest_drift_meV_atom": 0.0003,
+      "qe_test_passes": true,
+      "stress_elk_kbar": 46.32,
+      "valence_electrons": 10
+    },
+    {
+      "acwf_spread_meV_atom": 0.026423432321772973,
+      "block_id": "selenium-CaSe",
+      "criterion_a_and_e_pass": true,
+      "element": "Se",
+      "elk_force_drift_Ry_bohr": 0.000259,
+      "elk_force_fx_Ry_bohr": -0.008667,
+      "elk_forces_Ry_bohr": [
+        [
+          0.0,
+          -0.00866734,
+          -0.00866734
+        ],
+        [
+          0.0,
+          0.00866734,
+          0.00866734
+        ]
+      ],
+      "elk_phase_drifts_meV_atom": {
+        "rs": 0.1108,
+        "rs-shear": 0.1087,
+        "rs-wide": 0.2642
+      },
+      "max_elk_energy_drift_meV_atom": 0.2642,
+      "partner": "Ca",
+      "period": 4,
+      "protocol_template_path": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/protocols/selenium-CaSe/prescreen_protocol.json",
+      "qe_audit_passes": true,
+      "qe_lead_stock_error_meV_atom": 0.429,
+      "qe_lead_stock_passes_train": true,
+      "qe_second_to_finest_drift_meV_atom": 0.0014,
+      "qe_test_passes": true,
+      "stress_elk_kbar": 47.03,
+      "valence_electrons": 6
+    },
+    {
+      "acwf_spread_meV_atom": 0.007358278053962834,
+      "block_id": "barium-BaSe",
+      "criterion_a_and_e_pass": true,
+      "element": "Ba",
+      "elk_force_drift_Ry_bohr": 9e-05,
+      "elk_force_fx_Ry_bohr": -0.005925,
+      "elk_forces_Ry_bohr": [
+        [
+          0.0,
+          -0.00592468,
+          -0.00592468
+        ],
+        [
+          0.0,
+          0.00592468,
+          0.00592468
+        ]
+      ],
+      "elk_phase_drifts_meV_atom": {
+        "rs": 0.1959,
+        "rs-shear": 0.1143,
+        "rs-wide": 0.0612
+      },
+      "max_elk_energy_drift_meV_atom": 0.1959,
+      "partner": "Se",
+      "period": 6,
+      "protocol_template_path": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/protocols/barium-BaSe/prescreen_protocol.json",
+      "qe_audit_passes": false,
+      "qe_lead_stock_error_meV_atom": 2.6114,
+      "qe_lead_stock_passes_train": true,
+      "qe_second_to_finest_drift_meV_atom": 0.0022,
+      "qe_test_passes": false,
+      "stress_elk_kbar": 39.05,
+      "valence_electrons": 10
+    }
+  ],
+  "schema_version": 1,
+  "seeds": [
+    37,
+    73,
+    109
+  ]
+}

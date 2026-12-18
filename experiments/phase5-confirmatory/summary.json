@@ -1,0 +1,2789 @@
+{
+  "block_effects": [
+    {
+      "block_id": "boron-BAs",
+      "e_gain_transfer_vs_single_meV_atom": -0.8114,
+      "element": "B",
+      "f_gain_transfer_vs_adaptive_no_xfer_Ry_bohr": 0.0,
+      "f_gain_transfer_vs_single_Ry_bohr": -5.6e-05,
+      "mean_heldout_force": {
+        "adaptive_no_transfer": 0.0002,
+        "adaptive_with_transfer": 0.0002,
+        "published_library": 0.000199,
+        "published_library_pubcut": 0.000187,
+        "single_engine_bayesian": 0.000144,
+        "stock_per_engine": 0.0002,
+        "uniform": 0.0002
+      },
+      "mean_max_energy": {
+        "adaptive_no_transfer": 4.2446,
+        "adaptive_with_transfer": 4.2446,
+        "published_library": 1.4518,
+        "published_library_pubcut": 3.3931,
+        "single_engine_bayesian": 3.4332,
+        "stock_per_engine": 4.2446,
+        "uniform": 4.2446
+      },
+      "mean_train_stress_kbar": {
+        "adaptive_no_transfer": 3.352,
+        "adaptive_with_transfer": 3.352,
+        "published_library": 0.542,
+        "published_library_pubcut": 1.622,
+        "single_engine_bayesian": 2.678,
+        "stock_per_engine": 3.352,
+        "uniform": 3.352
+      },
+      "resolves_beyond_uncertainty": false,
+      "uncertainty_energy_meV_atom": 0.1684,
+      "uncertainty_force_Ry_bohr": 0.000176
+    },
+    {
+      "block_id": "strontium-SrSe",
+      "e_gain_transfer_vs_single_meV_atom": 0.0,
+      "element": "Sr",
+      "f_gain_transfer_vs_adaptive_no_xfer_Ry_bohr": 0.0,
+      "f_gain_transfer_vs_single_Ry_bohr": 0.0,
+      "mean_heldout_force": {
+        "adaptive_no_transfer": 0.000203,
+        "adaptive_with_transfer": 0.000203,
+        "published_library": 0.000201,
+        "published_library_pubcut": 0.000201,
+        "single_engine_bayesian": 0.000203,
+        "stock_per_engine": 0.000203,
+        "uniform": 0.000203
+      },
+      "mean_max_energy": {
+        "adaptive_no_transfer": 0.3848,
+        "adaptive_with_transfer": 0.3848,
+        "published_library": 0.3703,
+        "published_library_pubcut": 0.3719,
+        "single_engine_bayesian": 0.3848,
+        "stock_per_engine": 0.3848,
+        "uniform": 0.3848
+      },
+      "mean_train_stress_kbar": {
+        "adaptive_no_transfer": 0.397,
+        "adaptive_with_transfer": 0.397,
+        "published_library": 0.407,
+        "published_library_pubcut": 0.407,
+        "single_engine_bayesian": 0.397,
+        "stock_per_engine": 0.397,
+        "uniform": 0.397
+      },
+      "resolves_beyond_uncertainty": false,
+      "uncertainty_energy_meV_atom": 0.0985,
+      "uncertainty_force_Ry_bohr": 0.000298
+    },
+    {
+      "block_id": "selenium-CaSe",
+      "e_gain_transfer_vs_single_meV_atom": -0.1518,
+      "element": "Se",
+      "f_gain_transfer_vs_adaptive_no_xfer_Ry_bohr": 0.0,
+      "f_gain_transfer_vs_single_Ry_bohr": 0.0,
+      "mean_heldout_force": {
+        "adaptive_no_transfer": 0.000448,
+        "adaptive_with_transfer": 0.000448,
+        "published_library": 0.000448,
+        "published_library_pubcut": 0.000445,
+        "single_engine_bayesian": 0.000448,
+        "stock_per_engine": 0.000448,
+        "uniform": 0.000448
+      },
+      "mean_max_energy": {
+        "adaptive_no_transfer": 1.075667,
+        "adaptive_with_transfer": 1.075667,
+        "published_library": 0.9239,
+        "published_library_pubcut": 1.2,
+        "single_engine_bayesian": 0.9239,
+        "stock_per_engine": 0.9239,
+        "uniform": 1.075667
+      },
+      "mean_train_stress_kbar": {
+        "adaptive_no_transfer": 0.536333,
+        "adaptive_with_transfer": 0.536333,
+        "published_library": 0.483,
+        "published_library_pubcut": 0.593,
+        "single_engine_bayesian": 0.483,
+        "stock_per_engine": 0.483,
+        "uniform": 0.536333
+      },
+      "resolves_beyond_uncertainty": false,
+      "uncertainty_energy_meV_atom": 0.2656,
+      "uncertainty_force_Ry_bohr": 0.000259
+    },
+    {
+      "block_id": "barium-BaSe",
+      "e_gain_transfer_vs_single_meV_atom": null,
+      "element": "Ba",
+      "f_gain_transfer_vs_adaptive_no_xfer_Ry_bohr": null,
+      "f_gain_transfer_vs_single_Ry_bohr": null,
+      "mean_heldout_force": {
+        "adaptive_no_transfer": 0.000237,
+        "adaptive_with_transfer": null,
+        "published_library": null,
+        "published_library_pubcut": null,
+        "single_engine_bayesian": null,
+        "stock_per_engine": null,
+        "uniform": null
+      },
+      "mean_max_energy": {
+        "adaptive_no_transfer": 2.3277,
+        "adaptive_with_transfer": null,
+        "published_library": null,
+        "published_library_pubcut": null,
+        "single_engine_bayesian": null,
+        "stock_per_engine": null,
+        "uniform": null
+      },
+      "mean_train_stress_kbar": {
+        "adaptive_no_transfer": 0.418,
+        "adaptive_with_transfer": null,
+        "published_library": null,
+        "published_library_pubcut": null,
+        "single_engine_bayesian": null,
+        "stock_per_engine": null,
+        "uniform": null
+      },
+      "resolves_beyond_uncertainty": false,
+      "uncertainty_energy_meV_atom": 0.1981,
+      "uncertainty_force_Ry_bohr": 9e-05
+    }
+  ],
+  "blocks_resolving_cross_engine_gain": [],
+  "decision_branch": "NULL_BOUNDARY_METHODOLOGICAL",
+  "non_upf_native_rows": [
+    {
+      "block_id": "boron-BAs",
+      "consumer": "abinit",
+      "drift": 0.020848819913354563,
+      "element": "B",
+      "engine": "fhi98pp",
+      "error_meV_atom": 17.2953,
+      "failure_reason": "ABINIT error 3.4591 exceeded reference tolerance",
+      "failure_stage": "reference_failed",
+      "family": "nc",
+      "format": "cpi",
+      "gen_rc": 0,
+      "passes": false,
+      "relativity": "scalar"
+    },
+    {
+      "block_id": "boron-BAs",
+      "consumer": "abinit",
+      "drift": 0.08035930529494253,
+      "element": "B",
+      "engine": "gth",
+      "error_meV_atom": 0.4151,
+      "failure_reason": null,
+      "failure_stage": null,
+      "family": "nc",
+      "format": "gth",
+      "gen_rc": 0,
+      "passes": true,
+      "relativity": "scalar"
+    },
+    {
+      "block_id": "selenium-CaSe",
+      "consumer": "openmx",
+      "drift": 0.4217831100618578,
+      "element": "Se",
+      "engine": "adpack",
+      "error_meV_atom": 2.9891,
+      "failure_reason": "OPENMX convergence drift 2.1089 exceeded tolerance",
+      "failure_stage": "unconverged_numerical_drift",
+      "family": "nc",
+      "format": "openmx",
+      "gen_rc": 0,
+      "passes": false,
+      "relativity": "full"
+    }
+  ],
+  "paired_cluster_effects": {
+    "adaptive_with_transfer_minus_adaptive_no_transfer_energy": {
+      "mean_diff": 0.0,
+      "n": 3,
+      "se": 0.0
+    },
+    "adaptive_with_transfer_minus_single_engine_energy": {
+      "mean_diff": 0.3211,
+      "n": 3,
+      "se": 0.2491
+    },
+    "adaptive_with_transfer_minus_single_engine_force": {
+      "mean_diff": 0.0,
+      "n": 3,
+      "se": 0.0
+    }
+  },
+  "redistributable_library_count": 10,
+  "redistributable_library_excluded": [
+    {
+      "element": "B",
+      "engine": "fhi98pp",
+      "id": "B-fhi98pp-stock",
+      "reason": "Upstream fhi98PP beta terms (not confirmed redistributable)"
+    }
+  ],
+  "runs": {
+    "barium-BaSe": {
+      "adaptive_no_transfer": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1414.07,
+          "training_wall_seconds": 1620.06,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1400.12,
+          "training_wall_seconds": 1620.04,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0282,
+              "max_energy_meV_atom": 1.0455,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1470.05,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "adaptive_with_transfer": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1421.6,
+          "training_wall_seconds": 1620.04,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1401.45,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1399.79,
+          "training_wall_seconds": 1620.04,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "paw",
+          "feasible_trials": 2,
+          "finalist_id": "lib-sssp-pslhigh-matched",
+          "heldout_force_Ry_bohr": 0.000472,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.0549,
+          "max_energy_meV_atom": 6.1437,
+          "outcome": "no_verified_candidate",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": null,
+              "max_energy_meV_atom": 6.1437,
+              "max_force_Ry_bohr": 0.000472,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0549,
+              "max_energy_meV_atom": 2.6114,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 2.462
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 2.462,
+          "training_cpu_seconds": 3345.1,
+          "training_wall_seconds": 3600.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library_pubcut": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 240.0,
+          "ecutwfc_Ry": 30.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "paw",
+          "feasible_trials": 2,
+          "finalist_id": "lib-sssp-pslhigh-pubcut",
+          "heldout_force_Ry_bohr": 0.000475,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1056,
+          "max_energy_meV_atom": 6.2566,
+          "outcome": "no_verified_candidate",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": null,
+              "max_energy_meV_atom": 6.2566,
+              "max_force_Ry_bohr": 0.000475,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1056,
+              "max_energy_meV_atom": 2.6621,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 1.412
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 1.412,
+          "training_cpu_seconds": 3119.66,
+          "training_wall_seconds": 3600.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "single_engine_bayesian": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1436.01,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1566.95,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1386.03,
+          "training_wall_seconds": 1620.06,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "stock_per_engine": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 3375.76,
+          "training_wall_seconds": 3600.1,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "uniform": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1354.48,
+          "training_wall_seconds": 1620.1,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.1021,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1021,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1413.82,
+          "training_wall_seconds": 1620.05,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000237,
+          "heldout_note": "command timed out",
+          "max_drift_meV_atom": 0.0418,
+          "max_energy_meV_atom": 2.3277,
+          "outcome": "no_verified_candidate",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": null,
+              "max_energy_meV_atom": 2.3277,
+              "max_force_Ry_bohr": 0.000237,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0418,
+              "max_energy_meV_atom": 0.9791,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.418
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.418,
+          "training_cpu_seconds": 1493.41,
+          "training_wall_seconds": 1620.09,
+          "transfer_trials_executed": 0
+        }
+      ]
+    },
+    "boron-BAs": {
+      "adaptive_no_transfer": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-nc-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.000292,
+          "heldout_note": "failed_cases=test-a(zb-wide),test-b(zb-wide)",
+          "max_drift_meV_atom": 0.1629,
+          "max_energy_meV_atom": 5.5536,
+          "outcome": "no_verified_candidate",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1629,
+              "max_energy_meV_atom": 5.5536,
+              "max_force_Ry_bohr": 0.000292,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0463,
+              "max_energy_meV_atom": 2.0387,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 4.032
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 4.032,
+          "training_cpu_seconds": 2230.8,
+          "training_wall_seconds": 2340.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 3,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2231.8,
+          "training_wall_seconds": 2340.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2215.55,
+          "training_wall_seconds": 2340.05,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "adaptive_with_transfer": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-nc-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.000292,
+          "heldout_note": "failed_cases=test-a(zb-wide),test-b(zb-wide)",
+          "max_drift_meV_atom": 0.1629,
+          "max_energy_meV_atom": 5.5536,
+          "outcome": "no_verified_candidate",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1629,
+              "max_energy_meV_atom": 5.5536,
+              "max_force_Ry_bohr": 0.000292,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0463,
+              "max_energy_meV_atom": 2.0387,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 4.032
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 4.032,
+          "training_cpu_seconds": 2266.19,
+          "training_wall_seconds": 2340.03,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 3,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2251.22,
+          "training_wall_seconds": 2340.09,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2199.2,
+          "training_wall_seconds": 2340.09,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "lib-pseudodojo-matched",
+          "heldout_force_Ry_bohr": 0.000199,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1723,
+          "max_energy_meV_atom": 1.4518,
+          "outcome": "selected_qualified",
+          "profile": "pseudodojo",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.1723,
+              "max_energy_meV_atom": 0.286,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.0638,
+              "max_energy_meV_atom": 1.4518,
+              "max_force_Ry_bohr": 0.000199,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0125,
+              "max_energy_meV_atom": 0.4999,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.542
+            }
+          },
+          "stop_reason": null,
+          "train_stress_kbar": 0.542,
+          "training_cpu_seconds": 644.46,
+          "training_wall_seconds": 695.55,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library_pubcut": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "paw",
+          "feasible_trials": 2,
+          "finalist_id": "lib-psl031-paw-pubcut",
+          "heldout_force_Ry_bohr": 0.000187,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1958,
+          "max_energy_meV_atom": 3.3931,
+          "outcome": "selected_qualified",
+          "profile": "psl-031",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.1958,
+              "max_energy_meV_atom": 0.1366,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1006,
+              "max_energy_meV_atom": 3.3931,
+              "max_force_Ry_bohr": 0.000187,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0347,
+              "max_energy_meV_atom": 1.1647,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 1.622
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 1.622,
+          "training_cpu_seconds": 3487.3,
+          "training_wall_seconds": 3600.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "single_engine_bayesian": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 6,
+          "family": "nc",
+          "feasible_trials": 5,
+          "finalist_id": "oncvpsp-nc-sg15-rc88-nlcc-on",
+          "heldout_force_Ry_bohr": 0.000144,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.17,
+          "max_energy_meV_atom": 3.4332,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.17,
+              "max_energy_meV_atom": 0.2154,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.0588,
+              "max_energy_meV_atom": 3.4332,
+              "max_force_Ry_bohr": 0.000144,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0169,
+              "max_energy_meV_atom": 1.204,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 2.678
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 2.678,
+          "training_cpu_seconds": 2212.59,
+          "training_wall_seconds": 2340.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "oncvpsp-nc-sg15-rc88-nlcc-on",
+          "heldout_force_Ry_bohr": 0.000144,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.17,
+          "max_energy_meV_atom": 3.4332,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.17,
+              "max_energy_meV_atom": 0.2154,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.0588,
+              "max_energy_meV_atom": 3.4332,
+              "max_force_Ry_bohr": 0.000144,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0169,
+              "max_energy_meV_atom": 1.204,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 2.678
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 2.678,
+          "training_cpu_seconds": 2188.93,
+          "training_wall_seconds": 2340.11,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "oncvpsp-nc-sg15-rc88-nlcc-on",
+          "heldout_force_Ry_bohr": 0.000144,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.17,
+          "max_energy_meV_atom": 3.4332,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.17,
+              "max_energy_meV_atom": 0.2154,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.0588,
+              "max_energy_meV_atom": 3.4332,
+              "max_force_Ry_bohr": 0.000144,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0169,
+              "max_energy_meV_atom": 1.204,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 2.678
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 2.678,
+          "training_cpu_seconds": 2252.86,
+          "training_wall_seconds": 2340.06,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "stock_per_engine": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 8,
+          "family": "paw",
+          "feasible_trials": 6,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 3403.86,
+          "training_wall_seconds": 3600.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "uniform": [
+        {
+          "audit_qualified": false,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-nc-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.000292,
+          "heldout_note": "failed_cases=test-a(zb-wide),test-b(zb-wide)",
+          "max_drift_meV_atom": 0.1629,
+          "max_energy_meV_atom": 5.5536,
+          "outcome": "no_verified_candidate",
+          "profile": "psl-high",
+          "seed": 37,
+          "splits": {
+            "audit": {},
+            "test": {
+              "max_energy_drift_meV_atom": 0.1629,
+              "max_energy_meV_atom": 5.5536,
+              "max_force_Ry_bohr": 0.000292,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0463,
+              "max_energy_meV_atom": 2.0387,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 4.032
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 4.032,
+          "training_cpu_seconds": 2203.82,
+          "training_wall_seconds": 2340.09,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 3,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2249.19,
+          "training_wall_seconds": 2340.06,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 560.0,
+          "ecutwfc_Ry": 70.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 4,
+          "finalist_id": "ld1-paw-psl-high-stock",
+          "heldout_force_Ry_bohr": 0.0002,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.172,
+          "max_energy_meV_atom": 4.2446,
+          "outcome": "selected_qualified",
+          "profile": "psl-high",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.172,
+              "max_energy_meV_atom": 0.3276,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.053,
+              "max_energy_meV_atom": 4.2446,
+              "max_force_Ry_bohr": 0.0002,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0141,
+              "max_energy_meV_atom": 1.4833,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 3.352
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 3.352,
+          "training_cpu_seconds": 2210.4,
+          "training_wall_seconds": 2340.06,
+          "transfer_trials_executed": 0
+        }
+      ]
+    },
+    "selenium-CaSe": {
+      "adaptive_no_transfer": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "us",
+          "feasible_trials": 2,
+          "finalist_id": "ld1-us-psl-031-stock",
+          "heldout_force_Ry_bohr": 0.000449,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3412,
+          "max_energy_meV_atom": 1.3792,
+          "outcome": "selected_qualified",
+          "profile": "psl-031",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0984,
+              "max_energy_meV_atom": 0.5717,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3412,
+              "max_energy_meV_atom": 1.3792,
+              "max_force_Ry_bohr": 0.000449,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1147,
+              "max_energy_meV_atom": 0.4063,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.643
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.643,
+          "training_cpu_seconds": 1439.79,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1468.17,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1503.8,
+          "training_wall_seconds": 1620.11,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "adaptive_with_transfer": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "us",
+          "feasible_trials": 2,
+          "finalist_id": "ld1-us-psl-031-stock",
+          "heldout_force_Ry_bohr": 0.000449,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3412,
+          "max_energy_meV_atom": 1.3792,
+          "outcome": "selected_qualified",
+          "profile": "psl-031",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0984,
+              "max_energy_meV_atom": 0.5717,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3412,
+              "max_energy_meV_atom": 1.3792,
+              "max_force_Ry_bohr": 0.000449,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1147,
+              "max_energy_meV_atom": 0.4063,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.643
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.643,
+          "training_cpu_seconds": 1479.65,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1492.64,
+          "training_wall_seconds": 1620.1,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1527.99,
+          "training_wall_seconds": 1620.1,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 5,
+          "finalist_id": "lib-sg15-matched",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": null,
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 2861.2,
+          "training_wall_seconds": 2957.54,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library_pubcut": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 400.0,
+          "ecutwfc_Ry": 50.0,
+          "engine": "ld1",
+          "evaluated_trials": 5,
+          "family": "paw",
+          "feasible_trials": 4,
+          "finalist_id": "lib-psllow-paw-pubcut",
+          "heldout_force_Ry_bohr": 0.000445,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3553,
+          "max_energy_meV_atom": 1.2,
+          "outcome": "selected_qualified",
+          "profile": "psl-low",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.1002,
+              "max_energy_meV_atom": 0.5567,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3553,
+              "max_energy_meV_atom": 1.2,
+              "max_force_Ry_bohr": 0.000445,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1169,
+              "max_energy_meV_atom": 0.3398,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.593
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.593,
+          "training_cpu_seconds": 3440.48,
+          "training_wall_seconds": 3600.06,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "single_engine_bayesian": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 2,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1452.45,
+          "training_wall_seconds": 1620.06,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 2,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1460.63,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 2,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1480.53,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "stock_per_engine": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 5,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": null,
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 2846.5,
+          "training_wall_seconds": 2940.78,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "uniform": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "ld1",
+          "evaluated_trials": 3,
+          "family": "us",
+          "feasible_trials": 2,
+          "finalist_id": "ld1-us-psl-031-stock",
+          "heldout_force_Ry_bohr": 0.000449,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3412,
+          "max_energy_meV_atom": 1.3792,
+          "outcome": "selected_qualified",
+          "profile": "psl-031",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0984,
+              "max_energy_meV_atom": 0.5717,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3412,
+              "max_energy_meV_atom": 1.3792,
+              "max_force_Ry_bohr": 0.000449,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1147,
+              "max_energy_meV_atom": 0.4063,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.643
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.643,
+          "training_cpu_seconds": 1536.74,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1489.17,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 3,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000448,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.3283,
+          "max_energy_meV_atom": 0.9239,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0973,
+              "max_energy_meV_atom": 0.4729,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.3283,
+              "max_energy_meV_atom": 0.9239,
+              "max_force_Ry_bohr": 0.000448,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.1091,
+              "max_energy_meV_atom": 0.2641,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.483
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.483,
+          "training_cpu_seconds": 1456.46,
+          "training_wall_seconds": 1620.06,
+          "transfer_trials_executed": 0
+        }
+      ]
+    },
+    "strontium-SrSe": {
+      "adaptive_no_transfer": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 2,
+          "family": "nc",
+          "feasible_trials": 1,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1417.07,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1484.94,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1542.16,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "adaptive_with_transfer": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1531.72,
+          "training_wall_seconds": 1620.06,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1497.93,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1566.5,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "lib-pseudodojo-matched",
+          "heldout_force_Ry_bohr": 0.000201,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1931,
+          "max_energy_meV_atom": 0.3703,
+          "outcome": "selected_qualified",
+          "profile": "pseudodojo",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0705,
+              "max_energy_meV_atom": 0.3703,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1931,
+              "max_energy_meV_atom": 0.1556,
+              "max_force_Ry_bohr": 0.000201,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0071,
+              "max_energy_meV_atom": 0.1036,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.407
+            }
+          },
+          "stop_reason": null,
+          "train_stress_kbar": 0.407,
+          "training_cpu_seconds": 3088.64,
+          "training_wall_seconds": 3180.75,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "published_library_pubcut": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 220.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 4,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "lib-pseudodojo-pubcut",
+          "heldout_force_Ry_bohr": 0.000201,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1937,
+          "max_energy_meV_atom": 0.3719,
+          "outcome": "selected_qualified",
+          "profile": "pseudodojo",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0722,
+              "max_energy_meV_atom": 0.3719,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1937,
+              "max_energy_meV_atom": 0.1562,
+              "max_force_Ry_bohr": 0.000201,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0071,
+              "max_energy_meV_atom": 0.1036,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.407
+            }
+          },
+          "stop_reason": null,
+          "train_stress_kbar": 0.407,
+          "training_cpu_seconds": 3210.66,
+          "training_wall_seconds": 3301.47,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "single_engine_bayesian": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "baseline_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1512.4,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "baseline_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1449.68,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "baseline_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1467.53,
+          "training_wall_seconds": 1620.08,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "stock_per_engine": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 5,
+          "family": "nc",
+          "feasible_trials": 4,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 3330.1,
+          "training_wall_seconds": 3600.09,
+          "transfer_trials_executed": 0
+        }
+      ],
+      "uniform": [
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 37,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1573.21,
+          "training_wall_seconds": 1620.04,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 0,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 73,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1504.83,
+          "training_wall_seconds": 1620.07,
+          "transfer_trials_executed": 0
+        },
+        {
+          "audit_qualified": true,
+          "censored_or_failed_trials": 1,
+          "ecutrho_Ry": 440.0,
+          "ecutwfc_Ry": 55.0,
+          "engine": "oncvpsp",
+          "evaluated_trials": 3,
+          "family": "nc",
+          "feasible_trials": 2,
+          "finalist_id": "oncvpsp-nc-sg15-stock",
+          "heldout_force_Ry_bohr": 0.000203,
+          "heldout_note": null,
+          "max_drift_meV_atom": 0.1637,
+          "max_energy_meV_atom": 0.3848,
+          "outcome": "selected_qualified",
+          "profile": "sg15",
+          "seed": 109,
+          "splits": {
+            "audit": {
+              "max_energy_drift_meV_atom": 0.0548,
+              "max_energy_meV_atom": 0.3848,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": null
+            },
+            "test": {
+              "max_energy_drift_meV_atom": 0.1637,
+              "max_energy_meV_atom": 0.1435,
+              "max_force_Ry_bohr": 0.000203,
+              "max_stress_kbar": null
+            },
+            "train": {
+              "max_energy_drift_meV_atom": 0.0673,
+              "max_energy_meV_atom": 0.1197,
+              "max_force_Ry_bohr": null,
+              "max_stress_kbar": 0.397
+            }
+          },
+          "stop_reason": "training budget exhausted",
+          "train_stress_kbar": 0.397,
+          "training_cpu_seconds": 1534.56,
+          "training_wall_seconds": 1620.12,
+          "transfer_trials_executed": 0
+        }
+      ]
+    }
+  },
+  "schema_version": 1
+}

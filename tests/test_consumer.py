@@ -460,6 +460,12 @@ Path("Si.out").write_text(f"  Utot.   {e:.10f}\\n")
             self.assertEqual(res["levels"][0]["basis"], "Si")
             self.assertTrue(res["levels"][0]["pao_sha256"])
 
+    def test_abinit_multispecies_pseudos_single_quoted_list(self):
+        geom = {"cell_bohr": [[0, 4.5, 4.5], [4.5, 0, 4.5], [4.5, 4.5, 0]], "xred": [[0, 0, 0], [0.25, 0.25, 0.25]], "nat": 2, "typat": [1, 2]}
+        abi = consumer._abinit_input_text(geom, species_pseudos=[(5, "B.fhi"), (33, "As.fixed.fhi")], ixc=11, ecut_ry=60.0, k_mesh=[6, 6, 6])
+        self.assertIn('pseudos "B.fhi, As.fixed.fhi"', abi)
+        self.assertNotIn('"B.fhi", "As.fixed.fhi"', abi)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

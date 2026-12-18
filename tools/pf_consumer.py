@@ -1267,7 +1267,7 @@ def _abinit_input_text(
     xred_lines = "\n".join(f"  {row[0]:.12f} {row[1]:.12f} {row[2]:.12f}" for row in geom["xred"])
     typat_str = " ".join(str(t) for t in geom["typat"]) if geom["typat"] else "1"
     shift = geom.get("k_shift") or [0, 0, 0]
-    pseudos_str = ", ".join(f'"{name}"' for _, name in species_pseudos)
+    pseudos_str = '"' + ", ".join(name for _, name in species_pseudos) + '"'
     znucl_str = " ".join(str(z) for z, _ in species_pseudos)
     lines = [
         f"pseudos {pseudos_str}",
