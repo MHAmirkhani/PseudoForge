@@ -1,0 +1,1067 @@
+{
+  "schema_version": 1,
+  "averaged": false,
+  "agreement_gate_threshold_meV_atom": 0.5,
+  "phase4_pilots_separate": [
+    {
+      "pilot": "pilot1_si_pbe_full",
+      "element": "Si",
+      "phase": "diamond",
+      "relativity": "full",
+      "candidates": [
+        {
+          "label": "si/oncvpsp/nc/auto-start",
+          "internal_block_errors_meV_atom": {
+            "train_diamond_fcc": 4.2943,
+            "test_bcc": 4.0752,
+            "audit_sc": 5.9395
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.1795,
+              "abs_uncertainty_meV_atom": 0.0688,
+              "delta_meV_atom": 0.8154,
+              "delta_uncertainty_meV_atom": 0.0244,
+              "v0_ang3_atom": 20.47072,
+              "b0_gpa": 88.73
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.9292,
+              "abs_uncertainty_meV_atom": 0.073,
+              "delta_meV_atom": 1.0717,
+              "delta_uncertainty_meV_atom": 0.073,
+              "v0_ang3_atom": 20.45747,
+              "b0_gpa": 88.511
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 0.7497 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.2649,
+              "candidate_delta_discrepancy_meV_atom": 0.2563,
+              "abs_error_discrepancy_meV_atom": 0.7497
+            },
+            "note": null
+          }
+        }
+      ]
+    },
+    {
+      "pilot": "pilot2_al_pbe_scalar",
+      "element": "Al",
+      "phase": "fcc",
+      "relativity": "scalar",
+      "candidates": [
+        {
+          "label": "al/atompaw/paw/probe-01",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 1.2116,
+            "test_bcc": 1.3847,
+            "audit_sc": 1.685
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.4476,
+              "abs_uncertainty_meV_atom": 0.3237,
+              "delta_meV_atom": 0.7599,
+              "delta_uncertainty_meV_atom": 0.1349,
+              "v0_ang3_atom": 16.49088,
+              "b0_gpa": 76.378
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.468,
+              "abs_uncertainty_meV_atom": 0.0345,
+              "delta_meV_atom": 0.8231,
+              "delta_uncertainty_meV_atom": 0.0345,
+              "v0_ang3_atom": 16.49536,
+              "b0_gpa": 77.512
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1269,
+              "candidate_delta_discrepancy_meV_atom": 0.0632,
+              "abs_error_discrepancy_meV_atom": 0.0204
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "al/atompaw/paw/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 1.7076,
+            "test_bcc": null,
+            "audit_sc": null
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.9061,
+              "abs_uncertainty_meV_atom": 0.3237,
+              "delta_meV_atom": 1.0322,
+              "delta_uncertainty_meV_atom": 0.1349,
+              "v0_ang3_atom": 16.49088,
+              "b0_gpa": 76.378
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.9265,
+              "abs_uncertainty_meV_atom": 0.0345,
+              "delta_meV_atom": 1.0979,
+              "delta_uncertainty_meV_atom": 0.0345,
+              "v0_ang3_atom": 16.49536,
+              "b0_gpa": 77.512
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1269,
+              "candidate_delta_discrepancy_meV_atom": 0.0657,
+              "abs_error_discrepancy_meV_atom": 0.0204
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "al/ld1/nc/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 4.2991,
+            "test_bcc": 3.6852,
+            "audit_sc": 3.9234
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 3.9594,
+              "abs_uncertainty_meV_atom": 0.3237,
+              "delta_meV_atom": 2.1715,
+              "delta_uncertainty_meV_atom": 0.1349,
+              "v0_ang3_atom": 16.49088,
+              "b0_gpa": 76.378
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 4.4617,
+              "abs_uncertainty_meV_atom": 0.0345,
+              "delta_meV_atom": 2.2461,
+              "delta_uncertainty_meV_atom": 0.0345,
+              "v0_ang3_atom": 16.49536,
+              "b0_gpa": 77.512
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 0.5023 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1269,
+              "candidate_delta_discrepancy_meV_atom": 0.0746,
+              "abs_error_discrepancy_meV_atom": 0.5023
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "al/ld1/us/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 0.6058,
+            "test_bcc": 0.6551,
+            "audit_sc": 1.2586
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.7099,
+              "abs_uncertainty_meV_atom": 0.3237,
+              "delta_meV_atom": 0.3551,
+              "delta_uncertainty_meV_atom": 0.1349,
+              "v0_ang3_atom": 16.49088,
+              "b0_gpa": 76.378
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.7303,
+              "abs_uncertainty_meV_atom": 0.0345,
+              "delta_meV_atom": 0.4113,
+              "delta_uncertainty_meV_atom": 0.0345,
+              "v0_ang3_atom": 16.49536,
+              "b0_gpa": 77.512
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1269,
+              "candidate_delta_discrepancy_meV_atom": 0.0562,
+              "abs_error_discrepancy_meV_atom": 0.0204
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "al/ld1/paw/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 0.2887,
+            "test_bcc": 0.4078,
+            "audit_sc": 0.7899
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.5908,
+              "abs_uncertainty_meV_atom": 0.3237,
+              "delta_meV_atom": 0.266,
+              "delta_uncertainty_meV_atom": 0.1349,
+              "v0_ang3_atom": 16.49088,
+              "b0_gpa": 76.378
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.6112,
+              "abs_uncertainty_meV_atom": 0.0345,
+              "delta_meV_atom": 0.295,
+              "delta_uncertainty_meV_atom": 0.0345,
+              "v0_ang3_atom": 16.49536,
+              "b0_gpa": 77.512
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1269,
+              "candidate_delta_discrepancy_meV_atom": 0.029,
+              "abs_error_discrepancy_meV_atom": 0.0204
+            },
+            "note": null
+          }
+        }
+      ]
+    },
+    {
+      "pilot": "pilot3_zr_pbe_full",
+      "element": "Zr",
+      "phase": "fcc",
+      "relativity": "full",
+      "candidates": [
+        {
+          "label": "zr/ld1/us/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 3.4447,
+            "test_bcc": 1.6848,
+            "audit_sc": 3.9331
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 3.2187,
+              "abs_uncertainty_meV_atom": 0.3227,
+              "delta_meV_atom": 1.2619,
+              "delta_uncertainty_meV_atom": 0.1269,
+              "v0_ang3_atom": 23.19259,
+              "b0_gpa": 90.345
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.756,
+              "abs_uncertainty_meV_atom": 0.0127,
+              "delta_meV_atom": 0.8563,
+              "delta_uncertainty_meV_atom": 0.0127,
+              "v0_ang3_atom": 23.21338,
+              "b0_gpa": 90.125
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 1.4627 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.4021,
+              "candidate_delta_discrepancy_meV_atom": 0.4056,
+              "abs_error_discrepancy_meV_atom": 1.4627
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "zr/ld1/paw/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 2.6716,
+            "test_bcc": 0.886,
+            "audit_sc": 3.4281
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 2.4444,
+              "abs_uncertainty_meV_atom": 0.3227,
+              "delta_meV_atom": 0.8367,
+              "delta_uncertainty_meV_atom": 0.1269,
+              "v0_ang3_atom": 23.19259,
+              "b0_gpa": 90.345
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.9817,
+              "abs_uncertainty_meV_atom": 0.0127,
+              "delta_meV_atom": 0.4353,
+              "delta_uncertainty_meV_atom": 0.0127,
+              "v0_ang3_atom": 23.21338,
+              "b0_gpa": 90.125
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 1.4627 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.4021,
+              "candidate_delta_discrepancy_meV_atom": 0.4014,
+              "abs_error_discrepancy_meV_atom": 1.4627
+            },
+            "note": null
+          }
+        },
+        {
+          "label": "zr/oncvpsp/nc/stock",
+          "internal_block_errors_meV_atom": {
+            "train_fcc": 2.7248,
+            "test_bcc": 1.0935,
+            "audit_sc": 3.5548
+          },
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 2.6384,
+              "abs_uncertainty_meV_atom": 0.3227,
+              "delta_meV_atom": 0.9454,
+              "delta_uncertainty_meV_atom": 0.1269,
+              "v0_ang3_atom": 23.19259,
+              "b0_gpa": 90.345
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.1757,
+              "abs_uncertainty_meV_atom": 0.0127,
+              "delta_meV_atom": 0.5422,
+              "delta_uncertainty_meV_atom": 0.0127,
+              "v0_ang3_atom": 23.21338,
+              "b0_gpa": 90.125
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 1.4627 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.4021,
+              "candidate_delta_discrepancy_meV_atom": 0.4032,
+              "abs_error_discrepancy_meV_atom": 1.4627
+            },
+            "note": null
+          }
+        }
+      ]
+    }
+  ],
+  "phase5_targets_separate": [
+    {
+      "block": "boron-BAs",
+      "element": "B",
+      "phase": "diamond",
+      "relativity": "scalar",
+      "elk_reference_uncertainty_delta_meV_atom": 0.1195,
+      "elk_reference_uncertainty_abs_meV_atom": 0.2526,
+      "acwf_code_spread_meV_atom": 0.0323,
+      "candidates": [
+        {
+          "label": "B/pseudodojo/lib",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/boron-BAs/published_library/seed_37/lib-pseudodojo-matched/pseudos/B.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": 1.4518,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.615,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 0.76,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.4369,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 0.723,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.037,
+              "abs_error_discrepancy_meV_atom": 0.1781
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.29431,
+          "qe_b0_gpa": 176.452
+        },
+        {
+          "label": "B/oncvpsp/sg15/stock",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/boron-BAs/stock_per_engine/seed_37/oncvpsp-nc-sg15-stock/pseudos/B.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": null,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 5.2224,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 2.6137,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 5.0443,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 2.5788,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.0349,
+              "abs_error_discrepancy_meV_atom": 0.1781
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.24531,
+          "qe_b0_gpa": 175.995
+        },
+        {
+          "label": "B/oncvpsp/sg15/rc88-nlcc",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/boron-BAs/single_engine_bayesian/seed_37/oncvpsp-nc-sg15-rc88-nlcc-on/pseudos/B.pbe-oncv-rc0p88-nlcc.UPF",
+          "block_max_abs_err_meV_atom": 3.4332,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 4.4362,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 2.2119,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 4.2581,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 2.1767,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.0352,
+              "abs_error_discrepancy_meV_atom": 0.1781
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.25602,
+          "qe_b0_gpa": 176.184
+        },
+        {
+          "label": "B/ld1/psl-high/paw",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/boron-BAs/stock_per_engine/seed_37/ld1-paw-psl-high-stock/pseudos/B.pbe-n-kjpaw_psl.1.0.0.UPF",
+          "block_max_abs_err_meV_atom": 4.2446,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.2435,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 0.1572,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.3572,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 0.1924,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.0352,
+              "abs_error_discrepancy_meV_atom": 0.1137
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.31815,
+          "qe_b0_gpa": 176.953
+        },
+        {
+          "label": "B/phase5.5/BAs_oncvpsp_open/probe-11",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_oncvpsp_open/oncvpsp-nc/probe-11/pseudos/B.pbe-oncv-rc1p05-l0.UPF",
+          "block_max_abs_err_meV_atom": 0.6319,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.7665,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 0.3895,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.8335,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 0.4211,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.0316,
+              "abs_error_discrepancy_meV_atom": 0.067
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.32425,
+          "qe_b0_gpa": 175.094
+        },
+        {
+          "label": "B/phase5.5/BAs_adaptive_transfer/probe-02",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-us/probe-02/pseudos/B.pbe-n-rrkjus_psl.1.0.0-cr624941989.UPF",
+          "block_max_abs_err_meV_atom": 0.5219,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.8217,
+              "abs_uncertainty_meV_atom": 0.2526,
+              "delta_meV_atom": 0.8774,
+              "delta_uncertainty_meV_atom": 0.1195,
+              "v0_ang3_atom": 8.31407,
+              "b0_gpa": 177.573
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 1.6436,
+              "abs_uncertainty_meV_atom": 0.0323,
+              "delta_meV_atom": 0.8408,
+              "delta_uncertainty_meV_atom": 0.0323,
+              "v0_ang3_atom": 8.31316,
+              "b0_gpa": 177.098
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.0419,
+              "candidate_delta_discrepancy_meV_atom": 0.0366,
+              "abs_error_discrepancy_meV_atom": 0.1781
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 8.29126,
+          "qe_b0_gpa": 176.734
+        }
+      ]
+    },
+    {
+      "block": "barium-BaSe",
+      "element": "Ba",
+      "phase": "bcc",
+      "relativity": "scalar",
+      "elk_reference_uncertainty_delta_meV_atom": 0.0372,
+      "elk_reference_uncertainty_abs_meV_atom": 0.0895,
+      "acwf_code_spread_meV_atom": 0.014,
+      "candidates": [
+        {
+          "label": "Ba/oncvpsp/sg15/stock",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/barium-BaSe/adaptive_no_transfer/seed_109/oncvpsp-nc-sg15-stock/pseudos/Ba.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": 2.3277,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.2474,
+              "abs_uncertainty_meV_atom": 0.0895,
+              "delta_meV_atom": 0.3811,
+              "delta_uncertainty_meV_atom": 0.0372,
+              "v0_ang3_atom": 63.4396,
+              "b0_gpa": 8.662
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.3444,
+              "abs_uncertainty_meV_atom": 0.014,
+              "delta_meV_atom": 0.1426,
+              "delta_uncertainty_meV_atom": 0.014,
+              "v0_ang3_atom": 63.30541,
+              "b0_gpa": 8.687
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 0.9030 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.2482,
+              "candidate_delta_discrepancy_meV_atom": 0.2385,
+              "abs_error_discrepancy_meV_atom": 0.903
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 63.23768,
+          "qe_b0_gpa": 8.562
+        },
+        {
+          "label": "Ba/sssp-pslhigh-paw/lib",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/barium-BaSe/published_library/seed_37/lib-sssp-pslhigh-matched/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0.UPF",
+          "block_max_abs_err_meV_atom": 6.1437,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.3944,
+              "abs_uncertainty_meV_atom": 0.0895,
+              "delta_meV_atom": 0.0342,
+              "delta_uncertainty_meV_atom": 0.0372,
+              "v0_ang3_atom": 63.4396,
+              "b0_gpa": 8.662
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.5085,
+              "abs_uncertainty_meV_atom": 0.014,
+              "delta_meV_atom": 0.2833,
+              "delta_uncertainty_meV_atom": 0.014,
+              "v0_ang3_atom": 63.30541,
+              "b0_gpa": 8.687
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.2482,
+              "candidate_delta_discrepancy_meV_atom": 0.2491,
+              "abs_error_discrepancy_meV_atom": 0.1141
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 63.45813,
+          "qe_b0_gpa": 8.665
+        },
+        {
+          "label": "Ba/uspp/gbrv/stock",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/barium-BaSe/stock_per_engine/seed_37/uspp-us-gbrv-stock/pseudos/Ba.pbe-uspp.UPF",
+          "block_max_abs_err_meV_atom": null,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 1.1617,
+              "abs_uncertainty_meV_atom": 0.0895,
+              "delta_meV_atom": 0.8263,
+              "delta_uncertainty_meV_atom": 0.0372,
+              "v0_ang3_atom": 63.4396,
+              "b0_gpa": 8.662
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 2.0646,
+              "abs_uncertainty_meV_atom": 0.014,
+              "delta_meV_atom": 1.0885,
+              "delta_uncertainty_meV_atom": 0.014,
+              "v0_ang3_atom": 63.30541,
+              "b0_gpa": 8.687
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_abs - ACWF_abs| = 0.9029 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.2482,
+              "candidate_delta_discrepancy_meV_atom": 0.2622,
+              "abs_error_discrepancy_meV_atom": 0.9029
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 63.85988,
+          "qe_b0_gpa": 8.78
+        },
+        {
+          "label": "Ba/phase5.5/BaSe_ld1_paw_open/probe-09",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_ld1_paw_open/ld1-paw/probe-09/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0-cr2491113307.UPF",
+          "block_max_abs_err_meV_atom": 5.3543,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.4159,
+              "abs_uncertainty_meV_atom": 0.0895,
+              "delta_meV_atom": 0.0211,
+              "delta_uncertainty_meV_atom": 0.0372,
+              "v0_ang3_atom": 63.4396,
+              "b0_gpa": 8.662
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.487,
+              "abs_uncertainty_meV_atom": 0.014,
+              "delta_meV_atom": 0.2702,
+              "delta_uncertainty_meV_atom": 0.014,
+              "v0_ang3_atom": 63.30541,
+              "b0_gpa": 8.687
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.2482,
+              "candidate_delta_discrepancy_meV_atom": 0.2491,
+              "abs_error_discrepancy_meV_atom": 0.0711
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 63.45106,
+          "qe_b0_gpa": 8.67
+        }
+      ]
+    },
+    {
+      "block": "strontium-SrSe",
+      "element": "Sr",
+      "phase": "fcc",
+      "relativity": "scalar",
+      "elk_reference_uncertainty_delta_meV_atom": 0.0405,
+      "elk_reference_uncertainty_abs_meV_atom": 0.0754,
+      "acwf_code_spread_meV_atom": 0.0521,
+      "candidates": [
+        {
+          "label": "Sr/oncvpsp/sg15/stock",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/strontium-SrSe/single_engine_bayesian/seed_37/oncvpsp-nc-sg15-stock/pseudos/Sr.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": 0.3848,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.7167,
+              "abs_uncertainty_meV_atom": 0.0754,
+              "delta_meV_atom": 0.2832,
+              "delta_uncertainty_meV_atom": 0.0405,
+              "v0_ang3_atom": 54.93572,
+              "b0_gpa": 11.625
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.3271,
+              "abs_uncertainty_meV_atom": 0.0521,
+              "delta_meV_atom": 0.1748,
+              "delta_uncertainty_meV_atom": 0.0521,
+              "v0_ang3_atom": 54.89227,
+              "b0_gpa": 11.66
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1089,
+              "candidate_delta_discrepancy_meV_atom": 0.1084,
+              "abs_error_discrepancy_meV_atom": 0.3896
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 54.82207,
+          "qe_b0_gpa": 11.664
+        },
+        {
+          "label": "Sr/pseudodojo/lib",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/strontium-SrSe/published_library/seed_37/lib-pseudodojo-matched/pseudos/Sr.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": 0.3703,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 0.4954,
+              "abs_uncertainty_meV_atom": 0.0754,
+              "delta_meV_atom": 0.1635,
+              "delta_uncertainty_meV_atom": 0.0405,
+              "v0_ang3_atom": 54.93572,
+              "b0_gpa": 11.625
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.1058,
+              "abs_uncertainty_meV_atom": 0.0521,
+              "delta_meV_atom": 0.0561,
+              "delta_uncertainty_meV_atom": 0.0521,
+              "v0_ang3_atom": 54.89227,
+              "b0_gpa": 11.66
+            },
+            "agreement_gate": {
+              "status": "AGREE",
+              "flags": [],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 0.1089,
+              "candidate_delta_discrepancy_meV_atom": 0.1074,
+              "abs_error_discrepancy_meV_atom": 0.3896
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 54.86496,
+          "qe_b0_gpa": 11.631
+        }
+      ]
+    },
+    {
+      "block": "selenium-CaSe",
+      "element": "Se",
+      "phase": "sc",
+      "relativity": "scalar",
+      "elk_reference_uncertainty_delta_meV_atom": 0.8807,
+      "elk_reference_uncertainty_abs_meV_atom": 1.5619,
+      "acwf_code_spread_meV_atom": 0.0264,
+      "candidates": [
+        {
+          "label": "Se/oncvpsp/sg15/stock",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/selenium-CaSe/single_engine_bayesian/seed_37/oncvpsp-nc-sg15-stock/pseudos/Se.pbe-oncv.UPF",
+          "block_max_abs_err_meV_atom": 0.9239,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 5.244,
+              "abs_uncertainty_meV_atom": 1.5619,
+              "delta_meV_atom": 1.3638,
+              "delta_uncertainty_meV_atom": 0.8807,
+              "v0_ang3_atom": 22.603,
+              "b0_gpa": 70.404
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 0.5086,
+              "abs_uncertainty_meV_atom": 0.0264,
+              "delta_meV_atom": 0.1571,
+              "delta_uncertainty_meV_atom": 0.0264,
+              "v0_ang3_atom": 22.68341,
+              "b0_gpa": 70.155
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_ref - ACWF_ref|_Delta = 1.2491 > 0.5000 meV/atom",
+                "|Elk_Delta - ACWF_Delta| = 1.2067 > 0.5000 meV/atom",
+                "|Elk_abs - ACWF_abs| = 4.7354 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 1.2491,
+              "candidate_delta_discrepancy_meV_atom": 1.2067,
+              "abs_error_discrepancy_meV_atom": 4.7354
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 22.68647,
+          "qe_b0_gpa": 71.327
+        },
+        {
+          "label": "Se/ld1/psl-031/us",
+          "upf": "/home/mammadzi/.cache/pseudoforge/phase5-confirmatory/runs/selenium-CaSe/adaptive_no_transfer/seed_37/ld1-us-psl-031-stock/pseudos/Se.pbe-n-rrkjus_psl.0.2.UPF",
+          "block_max_abs_err_meV_atom": 1.3792,
+          "separate_reference_evaluation": {
+            "averaged": false,
+            "elk": {
+              "available": true,
+              "abs_error_meV_atom": 7.583,
+              "abs_uncertainty_meV_atom": 1.5619,
+              "delta_meV_atom": 2.5937,
+              "delta_uncertainty_meV_atom": 0.8807,
+              "v0_ang3_atom": 22.603,
+              "b0_gpa": 70.404
+            },
+            "acwf": {
+              "available": true,
+              "abs_error_meV_atom": 2.8476,
+              "abs_uncertainty_meV_atom": 0.0264,
+              "delta_meV_atom": 1.2914,
+              "delta_uncertainty_meV_atom": 0.0264,
+              "v0_ang3_atom": 22.68341,
+              "b0_gpa": 70.155
+            },
+            "agreement_gate": {
+              "status": "FLAGGED_DISAGREEMENT",
+              "flags": [
+                "|Elk_ref - ACWF_ref|_Delta = 1.2491 > 0.5000 meV/atom",
+                "|Elk_Delta - ACWF_Delta| = 1.3023 > 0.5000 meV/atom",
+                "|Elk_abs - ACWF_abs| = 4.7354 > 0.5000 meV/atom"
+              ],
+              "delta_threshold_meV_atom": 0.5,
+              "abs_threshold_meV_atom": 0.5,
+              "elk_vs_acwf_delta_meV_atom": 1.2491,
+              "candidate_delta_discrepancy_meV_atom": 1.3023,
+              "abs_error_discrepancy_meV_atom": 4.7354
+            },
+            "note": "Elk highq and ACWF AE-average reported separately; compound block max_abs_err is Elk highq only."
+          },
+          "qe_v0_ang3_atom": 22.76256,
+          "qe_b0_gpa": 71.171
+        }
+      ]
+    }
+  ],
+  "se_sc_k20_convergence_followup": {
+    "k_mesh_base": 16,
+    "k_mesh_fine": 20,
+    "rgkmax": 9.0,
+    "elk_reference_uncertainty_delta_meV_atom": 0.1678,
+    "elk_reference_uncertainty_abs_meV_atom": 0.381,
+    "candidates": [
+      {
+        "label": "Se/oncvpsp/sg15/stock",
+        "separate_reference_evaluation": {
+          "averaged": false,
+          "elk": {
+            "available": true,
+            "abs_error_meV_atom": 4.1273,
+            "abs_uncertainty_meV_atom": 0.381,
+            "delta_meV_atom": 0.7271,
+            "delta_uncertainty_meV_atom": 0.1678,
+            "v0_ang3_atom": 22.64505,
+            "b0_gpa": 70.037
+          },
+          "acwf": {
+            "available": true,
+            "abs_error_meV_atom": 0.5086,
+            "abs_uncertainty_meV_atom": 0.0264,
+            "delta_meV_atom": 0.1571,
+            "delta_uncertainty_meV_atom": 0.0264,
+            "v0_ang3_atom": 22.68341,
+            "b0_gpa": 70.155
+          },
+          "agreement_gate": {
+            "status": "FLAGGED_DISAGREEMENT",
+            "flags": [
+              "|Elk_ref - ACWF_ref|_Delta = 0.6158 > 0.5000 meV/atom",
+              "|Elk_Delta - ACWF_Delta| = 0.5700 > 0.5000 meV/atom",
+              "|Elk_abs - ACWF_abs| = 3.6187 > 0.5000 meV/atom"
+            ],
+            "delta_threshold_meV_atom": 0.5,
+            "abs_threshold_meV_atom": 0.5,
+            "elk_vs_acwf_delta_meV_atom": 0.6158,
+            "candidate_delta_discrepancy_meV_atom": 0.57,
+            "abs_error_discrepancy_meV_atom": 3.6187
+          },
+          "note": null
+        }
+      },
+      {
+        "label": "Se/ld1/psl-031/us",
+        "separate_reference_evaluation": {
+          "averaged": false,
+          "elk": {
+            "available": true,
+            "abs_error_meV_atom": 6.4662,
+            "abs_uncertainty_meV_atom": 0.381,
+            "delta_meV_atom": 1.933,
+            "delta_uncertainty_meV_atom": 0.1678,
+            "v0_ang3_atom": 22.64505,
+            "b0_gpa": 70.037
+          },
+          "acwf": {
+            "available": true,
+            "abs_error_meV_atom": 2.8476,
+            "abs_uncertainty_meV_atom": 0.0264,
+            "delta_meV_atom": 1.2914,
+            "delta_uncertainty_meV_atom": 0.0264,
+            "v0_ang3_atom": 22.68341,
+            "b0_gpa": 70.155
+          },
+          "agreement_gate": {
+            "status": "FLAGGED_DISAGREEMENT",
+            "flags": [
+              "|Elk_ref - ACWF_ref|_Delta = 0.6158 > 0.5000 meV/atom",
+              "|Elk_Delta - ACWF_Delta| = 0.6416 > 0.5000 meV/atom",
+              "|Elk_abs - ACWF_abs| = 3.6186 > 0.5000 meV/atom"
+            ],
+            "delta_threshold_meV_atom": 0.5,
+            "abs_threshold_meV_atom": 0.5,
+            "elk_vs_acwf_delta_meV_atom": 0.6158,
+            "candidate_delta_discrepancy_meV_atom": 0.6416,
+            "abs_error_discrepancy_meV_atom": 3.6186
+          },
+          "note": null
+        }
+      }
+    ]
+  }
+}

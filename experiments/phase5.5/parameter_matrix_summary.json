@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "status": "final_phase5_5_step_2b",
+  "total_parameters": 368,
+  "counts_by_status": {
+    "unsupported": 143,
+    "lockable": 41,
+    "searchable": 161,
+    "invariant": 13,
+    "hardcoded": 10
+  },
+  "counts_by_engine": {
+    "adpack": {
+      "unsupported": 17,
+      "lockable": 4,
+      "searchable": 23,
+      "invariant": 1,
+      "hardcoded": 2
+    },
+    "ape": {
+      "unsupported": 17,
+      "lockable": 4,
+      "searchable": 19,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "atompaw": {
+      "unsupported": 20,
+      "lockable": 6,
+      "searchable": 10,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "fhi98pp": {
+      "unsupported": 18,
+      "lockable": 3,
+      "searchable": 9,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "gth": {
+      "lockable": 4,
+      "unsupported": 19,
+      "searchable": 13,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "ld1": {
+      "lockable": 10,
+      "invariant": 5,
+      "searchable": 22,
+      "hardcoded": 1
+    },
+    "oncvpsp": {
+      "unsupported": 17,
+      "lockable": 3,
+      "searchable": 36,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "opium": {
+      "unsupported": 17,
+      "lockable": 4,
+      "searchable": 18,
+      "invariant": 1,
+      "hardcoded": 1
+    },
+    "uspp": {
+      "unsupported": 18,
+      "lockable": 3,
+      "searchable": 11,
+      "invariant": 1,
+      "hardcoded": 1
+    }
+  }
+}

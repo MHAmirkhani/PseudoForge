@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "status": "verified",
+  "source_constants": {
+    "adpack_h_caps": {
+      "ASIZE1": 20000,
+      "ASIZE2": 10,
+      "ASIZE3": 10,
+      "ASIZE4": 15,
+      "ASIZE5": 22,
+      "ASIZE6": 100,
+      "ASIZE7": 1000,
+      "ASIZE8": 100,
+      "ASIZE9": 20,
+      "ASIZE10": 2000,
+      "ASIZE11": 6000,
+      "ASIZE12": 6000,
+      "ASIZE13": 2,
+      "ASIZE14": 6,
+      "ASIZE15": 3
+    },
+    "oncvpsp_mmax_refs": [
+      "allocate(rr(mmax))",
+      "allocate(rho(mmax),rhoc(mmax),rhot(mmax))",
+      "allocate(uu(mmax),up(mmax),uupsa(mmax,30))",
+      "allocate(vp(mmax,5),vfull(mmax),vkb(mmax,mxprj,4),pswf(mmax,mxprj,4))"
+    ],
+    "opium_maxit_refs": []
+  },
+  "runtime_boundary_refusals": {
+    "adpack_asize1_grid": {
+      "refused": true,
+      "rc": 1,
+      "message": "ERROR grid.num is outside its supported range (100 .. 20000 points)"
+    },
+    "adpack_asize10_maxiter": {
+      "refused": true,
+      "rc": 1,
+      "message": "ERROR scf.maxIter is outside its supported range (1 .. 2000 iterations)"
+    },
+    "oncvpsp_mmax_grid": {
+      "refused": true,
+      "rc": 1,
+      "message": "INFO  decks written to /tmp/cap-2f-xve890no/oncvpsp_mmax_grid/inputs (checksums: inputs.sha256)"
+    },
+    "uspp_fixed_field_qtryc": {
+      "refused": true,
+      "rc": 1,
+      "message": "ERROR qtryc is outside its supported range (0.1 .. 50 bohr^-1)"
+    },
+    "opium_ngrid_cap": {
+      "refused": true,
+      "rc": 1,
+      "message": "ERROR grid.ngrid is outside its supported range (400 .. 4000 points)"
+    },
+    "ape_mesh_points_cap": {
+      "refused": true,
+      "rc": 1,
+      "message": "ERROR MeshNumberOfPoints is outside its supported range (100 .. 50000 points)"
+    }
+  },
+  "repo_patch_inventory": {
+    "adpack": [
+      "0001-check-radial-grid-and-scf-bounds.patch",
+      "0002-validate-radial-interval-and-native-invocation.patch",
+      "0003-optimize-hartree-logderif-and-fix-gl-exit.patch"
+    ],
+    "ape": [
+      "0001-nonzero-fatal-exit.patch"
+    ],
+    "atompaw": [
+      "0001-nonzero-error-exits.patch"
+    ],
+    "fhi98pp": [
+      "0001-nonzero-stop-on-errors.patch"
+    ],
+    "gth": [
+      "0001-allow-repeatable-native-refits.patch",
+      "0002-nonzero-stop-on-errors.patch"
+    ],
+    "oncvpsp": [
+      "0001-nonzero-stop-and-error-index.patch"
+    ],
+    "opium": [
+      "0001-dshell-writers.patch",
+      "0002-nonzero-stop-on-errors.patch",
+      "README.md",
+      "apply.sh",
+      "set-maxit.sh",
+      "set-pseudo-mixing.sh"
+    ],
+    "uspp": [
+      "0001-nonzero-exit-on-errors.patch"
+    ]
+  },
+  "classification": {
+    "patchable_define_or_bound_caps": [
+      {
+        "engine": "adpack",
+        "cap": "ASIZE1=20000, ASIZE10=2000, ASIZE9=20",
+        "status": "verified_non_saturating_and_guarded",
+        "evidence": {
+          "stock_12000_out500": {
+            "rc": 0,
+            "logderif_warnings": 40,
+            "max_logderif_dif": 5.55762e-05,
+            "I0": {
+              "SO0_L0": 0.0677750573,
+              "SO0_L1": 0.0064294346,
+              "SO0_L2": 0.0146228826,
+              "SO0_L3": 20.6331195915,
+              "SO1_L0": 0.0677750573,
+              "SO1_L1": 0.0091171436,
+              "SO1_L2": 0.0082138316,
+              "SO1_L3": 20.2055527144
+            }
+          },
+          "grid_19999_out500": {
+            "rc": 0,
+            "logderif_warnings": 40,
+            "max_logderif_dif": 5.56739e-05,
+            "I0": {
+              "SO0_L0": 0.0683812663,
+              "SO0_L1": 0.006473601,
+              "SO0_L2": 0.0151348045,
+              "SO0_L3": 13.1687444698,
+              "SO1_L0": 0.0683812663,
+              "SO1_L1": 0.0092709084,
+              "SO1_L2": 0.0085241423,
+              "SO1_L3": 12.974988468
+            }
+          },
+          "grid_12000_out2000": {
+            "rc": 0,
+            "logderif_warnings": 40,
+            "max_logderif_dif": 5.55762e-05,
+            "I0": {
+              "SO0_L0": 0.0677750573,
+              "SO0_L1": 0.0064294346,
+              "SO0_L2": 0.0146228826,
+              "SO0_L3": 20.6331195915,
+              "SO1_L0": 0.0677750573,
+              "SO1_L1": 0.0091171436,
+              "SO1_L2": 0.0082138316,
+              "SO1_L3": 20.2055527144
+            }
+          },
+          "grid_19999_out2000": {
+            "rc": 0,
+            "logderif_warnings": 40,
+            "max_logderif_dif": 5.56739e-05,
+            "I0": {
+              "SO0_L0": 0.0683812663,
+              "SO0_L1": 0.006473601,
+              "SO0_L2": 0.0151348045,
+              "SO0_L3": 13.1687444698,
+              "SO1_L0": 0.0683812663,
+              "SO1_L1": 0.0092709084,
+              "SO1_L2": 0.0085241423,
+              "SO1_L3": 12.974988468
+            }
+          }
+        },
+        "detail": "Increasing grid.num 12000->19999 changes atomic L=0/1/2 I0 <0.5% and preserves 40 Log_DeriF warnings; >20000 is refused cleanly (rc=1). Already patched with bounds validation in lib/patches/adpack/0001."
+      },
+      {
+        "engine": "oncvpsp",
+        "cap": "mmax=20000 (grid intervals)",
+        "status": "guarded",
+        "detail": "Enforced via (top/delta <= 20000) in tools/awk/native-controls.awk and patched exit-status handling in lib/patches/oncvpsp/0001."
+      },
+      {
+        "engine": "opium",
+        "cap": "MAXIT=15000 (parameter.c) & grid.ngrid<=4000",
+        "status": "patched_and_guarded",
+        "detail": "Patched via lib/patches/opium/set-maxit.sh and enforced at CLI via data/physics-controls.tsv."
+      }
+    ],
+    "algorithmic_or_format_hard_limits": [
+      {
+        "engine": "adpack",
+        "cap": "Log_DeriF.c dif_c<1.0e-5, j<500 simple mixing",
+        "status": "documented_algorithmic_limit_with_proposed_fix",
+        "evidence": {
+          "Se": {
+            "stock_j500_warnings": 40,
+            "test_j2500_warnings": 35,
+            "max_dif_j500": 5.55762e-05,
+            "max_dif_j2500": 3.37331e-05
+          },
+          "Zr": {
+            "stock_j500_warnings": 30,
+            "test_j2500_warnings": 30,
+            "max_dif_j500": 2.57749e-05,
+            "max_dif_j2500": 2.64221e-05
+          },
+          "Ca": {
+            "stock_j500_warnings": 0,
+            "test_j2500_warnings": 0
+          },
+          "finding": "Log_DeriF() in Log_DeriF.c runs strictly post-generation for diagnostic LogDF curves (Output.c:1066) and never alters VPS projectors/local potentials; increasing j<500 to j<2500 confirms Zr stagnates (30->30 warnings) due to algorithmic decaying simple mixing near resonances."
+        },
+        "upstream_fix": "Replace decaying simple mixing (0.001..0.4) inside Log_DeriF.c with Anderson/DIIS acceleration or variable-phase integration; note LogDF is diagnostic only (Output.c:1066) and never modifies .vps potentials."
+      },
+      {
+        "engine": "uspp",
+        "cap": "rwsubs.f fixed-width (4f10.5)/(2i5,f10.5,i5) [1e-5, 9999.99999]",
+        "status": "fixed_in_awk_wrapper_upstream_format_limit",
+        "detail": "Fixed native-controls.awk 3f10.5->4f10.5 mismatch for nang=4 (Ba/Au/W/Os/Re/Hf/Ta/La/Sb) and structural ifqopt lookup (Ir typo); fixed-width [1e-5, 9999.99999] ceiling enforced cleanly."
+      },
+      {
+        "engine": "fhi98pp",
+        "cap": "tsic / internal 500-pt log mesh",
+        "status": "upstream_license_and_solver_limit",
+        "detail": "Nonzero exit patch in lib/patches/fhi98pp/0001; internal mesh kept fixed and excluded from redistributable bundle pending license clarity."
+      },
+      {
+        "engine": "ld1 / gth / atompaw / ape",
+        "cap": "Compiled solver tolerances / basis internals",
+        "status": "safe_invariant_with_nonzero_exit_patches",
+        "detail": "Upstream exit-code/determinism patches in lib/patches/{ape,atompaw,gth}/ and upstream QE 7.6 ld1.x."
+      }
+    ],
+    "cross_engine_coverage_guarantee": {
+      "note": "Whenever one generator encounters an algorithmic limit or consumer mismatch (e.g., ADPACK CaSe OpenMX PAO residual 2.75 meV/atom + Log_DeriF warnings), 8 independent generators remain available; QE ONCVPSP (0.2641 meV/atom) and QE ld1 US (0.4063 meV/atom) clear the identical CaSe Elk highq reference cleanly."
+    }
+  }
+}

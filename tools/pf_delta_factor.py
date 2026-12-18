@@ -462,6 +462,124 @@ def evaluate_elk_7point_eos(
     }
 
 
+def _as_bm_fit(obj: BirchMurnaghanFit | dict[str, Any]) -> BirchMurnaghanFit:
+    if isinstance(obj, BirchMurnaghanFit):
+        return obj
+    return BirchMurnaghanFit(
+        e0_ev_atom=float(obj["e0_ev_atom"]),
+        v0_ang3_atom=float(obj["v0_ang3_atom"]),
+        b0_ev_ang3=float(obj["b0_ev_ang3"]),
+        b0_gpa=float(obj["b0_gpa"]),
+        b1=float(obj["b1"]),
+        rms_residual_meV_atom=float(obj.get("rms_residual_meV_atom", 0.0)),
+        poly_coeffs_x=tuple(float(v) for v in obj["poly_coeffs_x"]),
+    )
+
+
+def compare_references_separately(
+    *,
+    elk_fit: BirchMurnaghanFit | dict[str, Any] | None = None,
+    acwf_fit: BirchMurnaghanFit | dict[str, Any] | None = None,
+    candidate_fit: BirchMurnaghanFit | dict[str, Any] | None = None,
+    elk_abs_error_meV_atom: float | None = None,
+    acwf_abs_error_meV_atom: float | None = None,
+    elk_uncertainty_delta_meV_atom: float | None = None,
+    acwf_uncertainty_delta_meV_atom: float | None = None,
+    elk_uncertainty_abs_meV_atom: float | None = None,
+    acwf_uncertainty_abs_meV_atom: float | None = None,
+    delta_agreement_threshold_meV_atom: float = 0.5,
+    abs_agreement_threshold_meV_atom: float = 0.5,
+    note: str | None = None,
+) -> dict[str, Any]:
+    """Evaluate a finalist against Elk highq and ACWF separately, never averaging them.
+
+    Applies an explicit |Elk - ACWF| agreement gate on reference-to-reference Delta,
+    candidate Delta discrepancy, and candidate absolute-error discrepancy.
+    """
+    elk_bm = _as_bm_fit(elk_fit) if elk_fit is not None else None
+    acwf_bm = _as_bm_fit(acwf_fit) if acwf_fit is not None else None
+    cand_bm = _as_bm_fit(candidate_fit) if candidate_fit is not None else None
+
+    elk_delta = (
+        round(compute_delta_factor(elk_bm, cand_bm, v0_interval_ref=elk_bm.v0_ang3_atom), 4)
+        if elk_bm is not None and cand_bm is not None
+        else None
+    )
+    acwf_delta = (
+        round(compute_delta_factor(acwf_bm, cand_bm, v0_interval_ref=acwf_bm.v0_ang3_atom), 4)
+        if acwf_bm is not None and cand_bm is not None
+        else None
+    )
+    elk_vs_acwf_delta = (
+        round(compute_delta_factor(elk_bm, acwf_bm, v0_interval_ref=elk_bm.v0_ang3_atom), 4)
+        if elk_bm is not None and acwf_bm is not None
+        else None
+    )
+    cand_delta_diff = (
+        round(abs(elk_delta - acwf_delta), 4)
+        if elk_delta is not None and acwf_delta is not None
+        else None
+    )
+    abs_diff = (
+        round(abs(float(elk_abs_error_meV_atom) - float(acwf_abs_error_meV_atom)), 4)
+        if elk_abs_error_meV_atom is not None and acwf_abs_error_meV_atom is not None
+        else None
+    )
+
+    flags: list[str] = []
+    if elk_vs_acwf_delta is not None and elk_vs_acwf_delta > float(delta_agreement_threshold_meV_atom):
+        flags.append(
+            f"|Elk_ref - ACWF_ref|_Delta = {elk_vs_acwf_delta:.4f} > {float(delta_agreement_threshold_meV_atom):.4f} meV/atom"
+        )
+    if cand_delta_diff is not None and cand_delta_diff > float(delta_agreement_threshold_meV_atom):
+        flags.append(
+            f"|Elk_Delta - ACWF_Delta| = {cand_delta_diff:.4f} > {float(delta_agreement_threshold_meV_atom):.4f} meV/atom"
+        )
+    if abs_diff is not None and abs_diff > float(abs_agreement_threshold_meV_atom):
+        flags.append(
+            f"|Elk_abs - ACWF_abs| = {abs_diff:.4f} > {float(abs_agreement_threshold_meV_atom):.4f} meV/atom"
+        )
+
+    evaluated_checks = sum(x is not None for x in (elk_vs_acwf_delta, cand_delta_diff, abs_diff))
+    gate_status = (
+        "FLAGGED_DISAGREEMENT"
+        if flags
+        else ("AGREE" if evaluated_checks > 0 else "SINGLE_REFERENCE_ONLY")
+    )
+
+    return {
+        "averaged": False,
+        "elk": {
+            "available": elk_bm is not None or elk_abs_error_meV_atom is not None,
+            "abs_error_meV_atom": round(float(elk_abs_error_meV_atom), 4) if elk_abs_error_meV_atom is not None else None,
+            "abs_uncertainty_meV_atom": round(float(elk_uncertainty_abs_meV_atom), 4) if elk_uncertainty_abs_meV_atom is not None else None,
+            "delta_meV_atom": elk_delta,
+            "delta_uncertainty_meV_atom": round(float(elk_uncertainty_delta_meV_atom), 4) if elk_uncertainty_delta_meV_atom is not None else None,
+            "v0_ang3_atom": round(elk_bm.v0_ang3_atom, 5) if elk_bm is not None else None,
+            "b0_gpa": round(elk_bm.b0_gpa, 3) if elk_bm is not None else None,
+        },
+        "acwf": {
+            "available": acwf_bm is not None or acwf_abs_error_meV_atom is not None,
+            "abs_error_meV_atom": round(float(acwf_abs_error_meV_atom), 4) if acwf_abs_error_meV_atom is not None else None,
+            "abs_uncertainty_meV_atom": round(float(acwf_uncertainty_abs_meV_atom), 4) if acwf_uncertainty_abs_meV_atom is not None else None,
+            "delta_meV_atom": acwf_delta,
+            "delta_uncertainty_meV_atom": round(float(acwf_uncertainty_delta_meV_atom), 4) if acwf_uncertainty_delta_meV_atom is not None else None,
+            "v0_ang3_atom": round(acwf_bm.v0_ang3_atom, 5) if acwf_bm is not None else None,
+            "b0_gpa": round(acwf_bm.b0_gpa, 3) if acwf_bm is not None else None,
+        },
+        "agreement_gate": {
+            "status": gate_status,
+            "flags": flags,
+            "delta_threshold_meV_atom": float(delta_agreement_threshold_meV_atom),
+            "abs_threshold_meV_atom": float(abs_agreement_threshold_meV_atom),
+            "elk_vs_acwf_delta_meV_atom": elk_vs_acwf_delta,
+            "candidate_delta_discrepancy_meV_atom": cand_delta_diff,
+            "abs_error_discrepancy_meV_atom": abs_diff,
+        },
+        "note": note,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--acwf", nargs=2, metavar=("ELEMENT", "PHASE"), help="Print ACWF Birch-Murnaghan reference fit")

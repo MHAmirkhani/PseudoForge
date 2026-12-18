@@ -85,13 +85,17 @@ def stock_values(engine, element, project):
                              f"native:nbas.{channel}": int(basis), f"native:qcut.{channel}": numeric(cutoff),
                              f"native:nproj.{channel}": int(projectors), f"native:debl.{channel}": numeric(separation),
                              f"native:ref.energy.{channel}": numeric(energy)})
-            a, _, r, v = rows[local][:4]
-            base.update(lloc=int(a), rcloc=numeric(r), **{"native:dvloc0": numeric(v)})
+            a, lpopt, r, v = rows[local][:4]
+            base.update(lloc=int(a), rcloc=numeric(r), **{"native:lpopt": int(lpopt), "native:dvloc0": numeric(v)})
             if len(rows) > local + count + 1 and rows[local + count + 1]:
-                icmod = int(float(rows[local + count + 1][0]))
+                crow = rows[local + count + 1]
+                icmod = int(float(crow[0]))
                 base["nlcc"] = "on" if icmod > 0 else "off"
-                if icmod > 0 and len(rows[local + count + 1]) >= 3:
-                    base["rcore"] = numeric(rows[local + count + 1][2])
+                base["native:icmod"] = icmod
+                base["native:fcfact"] = numeric(crow[1]) if (icmod > 0 and len(crow) >= 2 and numeric(crow[1]) > 0) else 5.0
+                base["native:rcfact"] = numeric(crow[2]) if (icmod == 3 and len(crow) >= 3 and numeric(crow[2]) > 0) else 1.3
+                if icmod > 0 and len(crow) >= 3:
+                    base["rcore"] = numeric(crow[2])
             if len(rows) > local + count + 3:
                 extent, spacing = rows[local + count + 3][:2]
                 base.update({"native:grid.rlmax": numeric(extent), "native:grid.drl": numeric(spacing)})
@@ -173,6 +177,21 @@ def stock_values(engine, element, project):
         fit = section(text, "[Optinfo]", r"\[")
         tolerance = section(text, "[Tol]", r"\[")
         kbdesign = section(text, "[KBdesign]", r"\[")
+        pcc_sec = section(text, "[Pcc]", r"\[")
+        grid_sec = section(text, "[Grid]", r"\[")
+        if pcc_sec:
+            rpcc = numeric(pcc_sec[0].split()[0])
+            base["nlcc"] = "on" if rpcc > 1e-6 else "off"
+            if rpcc > 1e-6:
+                base["rcore"] = rpcc
+            if len(pcc_sec) > 1 and pcc_sec[1].strip():
+                tok_m = pcc_sec[1].strip().split()[0].lower()
+                base["native:pcc.method"] = "fuchs" if tok_m.startswith("f") else "lfc"
+        else:
+            base.setdefault("nlcc", "off")
+            base.setdefault("native:pcc.method", "lfc")
+        if grid_sec and grid_sec[0].strip():
+            base["native:grid.ngrid"] = int(float(grid_sec[0].split()[0]))
         if kbdesign and kbdesign[0].strip():
             tok = kbdesign[0].strip().split()[0].lower()
             if tok in CHANNELS:
@@ -204,7 +223,8 @@ def stock_values(engine, element, project):
                 base["native:maxit"] = int(iteration_field)
         labels = {"thresh,tol.damp": ("native:thresh", "native:tol", "native:damp"),
                   "keyps,ifpcor,rinner": (None, "_ifpcor", "native:rinner", "rcore"),
-                  "nbeta,rcloc": (None, "rcloc")}
+                  "nbeta,rcloc": (None, "rcloc"),
+                  "ifqopt": (None, None, "native:qtryc")}
         for label, keys in labels.items():
             line = next((line.split(label)[0] for line in text.splitlines() if label in line), "")
             for key, value in zip(keys, line.split()):
@@ -294,11 +314,16 @@ def stock_values(engine, element, project):
 
 DEFAULTS = {"rcut_scale": 1.0, "rcore": .5, "rho0": .02, "rcloc": 1.5, "rmatch_augfun": 1.0,
             "beta": .2, "tr2": 1e-12, "dx": .0125, "xmin": -7, "rmax": 100,
-            "native:dvloc0": 0.0, "native:paw.projector_energy": .5, "native:pcc.ratio": 1.0,
+            "native:dvloc0": 0.0, "native:lpopt": 5, "native:icmod": 0, "native:fcfact": 5.0, "native:rcfact": 1.3,
+            "native:paw.projector_energy": .5, "native:pcc.ratio": 1.0,
             "native:pcc.ratio.origin": 6.0, "native:Blochl.projector.num": 2,
-            "native:maxit": 250, "native:tol.energy": 1e-8, "native:tol.potential": 1e-6,
+            "native:maxit": 250, "native:qtryc": 10.0, "native:tol.energy": 1e-8, "native:tol.potential": 1e-6,
+            "native:pcc.method": "lfc", "native:grid.ngrid": 1201,
             "native:MaximumIter": 300, "native:ConvRelDens": 1e-8, "native:Mixing": .3,
+            "native:MixingScheme": "broyden", "native:MixingSteps": 3,
+            "native:MeshDerivMethod": "cubic_spline", "native:MeshFiniteDiffOrder": 4,
             "native:grid.num.output": 2000, "native:scf.Mixing.History": 5, "native:scf.Mixing.StartPulay": 6,
+            "native:scf.Min.Mixing.Weight": 0.001, "native:scf.Max.Mixing.Weight": 0.8,
             "native:local.origin.ratio": 3.0, "native:local.part.vps": 0}
 ENUM = {"nlcc": ("on", "off"), "nc_form": ("separable", "semilocal"),
         "which_augfun": ("AE", "PSQ", "BESSEL", "GAUSS", "BG"), "lloc": (0, 1, 2, 3, 4)}
@@ -402,6 +427,9 @@ def catalogue(engine, family, element, project, fixed=None):
         split = key.rsplit(".", 1)
         if name == "oncvpsp" and len(split) == 2 and split[1] in tuple(CHANNELS) and f"radius:{split[1]}" not in stock:
             held[key] = "channel is absent in the stock recipe"
+            continue
+        if name == "ld1" and key.startswith("native:projector.shift.") and key not in stock:
+            held[key] = "no unoccupied ld1 projector row exists in this channel"
             continue
         if name == "atompaw" and key == "native:paw.projector_energy" and stock.get("no_unbound_projectors"):
             held[key] = "no unbound projector is defined in this stock recipe"
@@ -631,7 +659,7 @@ def transferable(axes, donor_axes, values, engine, donor_engine, family, donor_f
         if source in values:
             value = map_value(
                 key, values[source], axes[key], donor_axes[source], arm,
-                recipient_axes=axes, donor_axes=donor_axes,
+                recipient_axes=axes, donor_axes=donor_axes, donor_arm=donor,
             )
             if value is not None:
                 result[key] = value

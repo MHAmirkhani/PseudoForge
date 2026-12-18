@@ -79,7 +79,28 @@ END {
             if(delta<(num(field(pr+l,2))==2?3:2) || delta>5)die("nbas must be ncon+3..ncon+5 for two projectors, ncon+2..ncon+5 for one")
             if("debl." s in O){if(field(pr+l,2)<2)die("projector energy separation needs two projectors");set(pr+l,3,opt("debl." s))}
         }
+        if("lpopt" in O){if(field(lr,1)!=4)die("lpopt requires lloc=4");set(lr,2,opt("lpopt"))}
         if("dvloc0" in O){if(field(lr,1)!=4)die("dvloc0 requires lloc=4");set(lr,4,opt("dvloc0"))}
+        if("icmod" in O || "fcfact" in O || "rcfact" in O){
+            cr=lr+lm+2
+            if(nlcc=="off" && (("icmod" in O && num(opt("icmod"))>0) || "fcfact" in O || "rcfact" in O))die("core-model parameters cannot be combined with nlcc=off")
+            if(nlcc=="on" && ("icmod" in O && num(opt("icmod"))==0))die("icmod=0 conflicts with nlcc=on")
+            if(("icmod" in O && num(opt("icmod"))==0) && ("fcfact" in O || "rcfact" in O))die("fcfact and rcfact cannot be combined with icmod=0")
+            _nc=split(X[P[cr]],_ca); cur_ic=(_nc>=1?num(_ca[1]):0); cur_fc=(_nc>=2?num(_ca[2]):0); cur_rc=(_nc>=3?num(_ca[3]):0)
+            new_ic=("icmod" in O?num(opt("icmod")):cur_ic)
+            if(!("icmod" in O) && "fcfact" in O && new_ic==0)new_ic=3
+            if("rcfact" in O && new_ic!=3)die("rcfact requires icmod=3")
+            if(new_ic==0){X[P[cr]]="0 0.0"}
+            else {
+                new_fc=("fcfact" in O?opt("fcfact"):(cur_fc>0?sprintf("%.12g",cur_fc):"5.0"))
+                if(new_ic==3){
+                    new_rc=("rcfact" in O?opt("rcfact"):(cur_rc>0?sprintf("%.12g",cur_rc):"1.30"))
+                    X[P[cr]]=new_ic " " new_fc " " new_rc
+                } else {
+                    X[P[cr]]=new_ic " " new_fc
+                }
+            }
+        }
         if("grid.rlmax" in O || "grid.drl" in O){
             gridrow=lr+lm+4
             if("grid.rlmax" in O)set(gridrow,1,opt("grid.rlmax"))
@@ -93,7 +114,7 @@ END {
         uspp_scf()
         for(key in O)used[key]=1
     } else if(eng=="uspp") {
-        # rwsubs.f: (2i5,2f10.5), optional (5f10.5), (i5,f10.5), (3f10.5).
+        # rwsubs.f: (2i5,2f10.5), optional (5f10.5), (i5,f10.5), (4f10.5).
         nang=field(5,3)+0
         inner=num(substr(X[P[7]],11,10)); core=num(substr(X[P[7]],21,10))
         ni=int((2*nang-2)/5)+1
@@ -120,11 +141,27 @@ END {
         localrc=(rcloc!=""?num(rcloc):num(field(localrow,2))*sf)
         if(localrc<0.00001 || localrc>=10000)die("USPP local radius exceeds fixed-field range")
         X[P[localrow]]=sprintf("%5d%10.5f",field(localrow,1),localrc) substr(X[P[localrow]],16)
-        for(j=0;j<int((nang-1)/3)+1;j++) {
-            line="";for(i=0;i<3 && j*3+i<nang;i++){l=j*3+i;v=(l in R?R[l]:num(substr(X[P[rcrow+j]],i*10+1,10))*sf);if(v<0.00001 || v>=10000)die("radius exceeds fixed-field precision");line=line sprintf("%10.5f",v);seen[l]=1}
+        nrc=int((nang-1)/4)+1
+        for(j=0;j<nrc;j++) {
+            line="";for(i=0;i<4 && j*4+i<nang;i++){l=j*4+i;v=(l in R?R[l]:num(substr(X[P[rcrow+j]],i*10+1,10))*sf);if(v<0.00001 || v>=10000)die("radius exceeds fixed-field precision");line=line sprintf("%10.5f",v);seen[l]=1}
             X[P[rcrow+j]]=line substr(X[P[rcrow+j]],i*10+1)
         }
         uspp_scf()
+        if("qtryc" in O){
+            nbeta=field(localrow,1)+0
+            bstart=rcrow+nrc; ttype2=0
+            for(r=bstart;r<bstart+nbeta && r<=NRD;r++)if(num(substr(X[P[r]],21,5))==2 || field(r,4)+0==2)ttype2=1
+            llocrow=bstart+nbeta+(ttype2?1:0)
+            ifqrow=(llocrow+1<=NRD?llocrow+1:0)
+            if(!ifqrow || substr(X[P[ifqrow]],1,20) !~ /[0-9]/){
+                ifqrow=0; for(r=1;r<=NRD;r++)if(tolower(X[P[r]]) ~ /ifqopt|qtryc/){ifqrow=r;break}
+            }
+            if(!ifqrow)die("missing USPP ifqopt,nqf,qtryc record")
+            qval=num(opt("qtryc"))
+            if(qval<=0 || qval>=10000)die("qtryc must be positive and fit USPP 10-char fixed field")
+            line_q=X[P[ifqrow]]
+            X[P[ifqrow]]=substr(line_q,1,10) sprintf("%10.5f",qval) substr(line_q,21)
+        }
     } else if(eng=="fhi98pp") {
         last=field(1,2)+field(1,3)+2; lm=field(last,1)+0
         if(lm<0 || lm>4 || NRD<last)die("incomplete fhi98PP atom and channel table")
@@ -151,7 +188,7 @@ END {
             if(l in R)seen[l]=1
         }
     } else if(eng=="opium") {
-        atom=0;pseudo=0;kb=0;optinfo=0;tolrow=0
+        atom=0;pseudo=0;kb=0;optinfo=0;tolrow=0;pcc=0;gridrow=0
         for(r=1;r<=NRD;r++) {
             section=tolower(field(r,1))
             if(section=="[atom]")atom=r
@@ -159,8 +196,33 @@ END {
             if(section=="[kbdesign]")kb=r
             if(section=="[optinfo]")optinfo=r
             if(section=="[tol]")tolrow=r
+            if(section=="[pcc]")pcc=r
+            if(section=="[grid]")gridrow=r
         }
         if(!pseudo || !atom)die("missing Atom/Pseudo section")
+        if(nlcc!="" || rcore!="" || "pcc.method" in O){
+            if(nlcc=="off" && (rcore!="" || "pcc.method" in O))die("opium core-correction parameters cannot be combined with nlcc=off")
+            cur_rp=(pcc?num(field(pcc+1,1)):0.0)
+            cur_pm=(pcc && split(X[P[pcc+2]],_pa)>=1?_pa[1]:"lfc")
+            if(nlcc=="off"){
+                if(pcc){set(pcc+1,1,"0.0")}
+            } else {
+                new_rp=(rcore!=""?num(rcore):(cur_rp>1e-6?cur_rp:0.8))
+                new_pm=("pcc.method" in O?opt("pcc.method"):cur_pm)
+                if(new_rp<=0)die("opium NLCC requires positive rcore (rpcc)")
+                if(pcc){
+                    set(pcc+1,1,sprintf("%.12g",new_rp))
+                    set(pcc+2,1,new_pm)
+                } else {
+                    X[++N]=""; X[++N]="[Pcc]"; X[++N]=sprintf("%.12g",new_rp); X[++N]=new_pm
+                }
+            }
+        }
+        if("grid.ngrid" in O){
+            ng=opt("grid.ngrid")
+            if(gridrow){set(gridrow+1,1,ng)}
+            else {X[++N]=""; X[++N]="[Grid]"; X[++N]=ng " 0.0001 0.013"}
+        }
         if("tol.energy" in O || "tol.potential" in O){
             te=(tolrow?field(tolrow+1,1):1e-8)
             tv=(tolrow?field(tolrow+1,2):1e-6)
@@ -214,6 +276,15 @@ END {
         if(nlcc!="")kw("CoreCorrection",(nlcc=="on"?2:0),1)
         if(rcore!=""){if(nlcc=="off")die("rcore with NLCC off");kw("CoreCorrection",2,1);kw("CoreCorrectionCutoff",rcore,1)}
         for(key in O)if(key!="scheme")kw(key,opt(key),1)
+        mix_scheme="broyden"; deriv_method="cubic_spline"
+        for(i=1;i<=N;i++){
+            n=index(X[i],"="); if(!n)continue
+            lk=tolower(trim(substr(X[i],1,n-1))); rv=tolower(trim(substr(X[i],n+1)))
+            if(lk=="mixingscheme")mix_scheme=rv
+            if(lk=="meshderivmethod")deriv_method=rv
+        }
+        if("MixingSteps" in O && mix_scheme!="broyden")die("MixingSteps requires MixingScheme=broyden")
+        if("MeshFiniteDiffOrder" in O && deriv_method!="finite_diff")die("MeshFiniteDiffOrder requires MeshDerivMethod=finite_diff")
     } else if(eng=="adpack") {
         inside=0;have=0
         for(i=1;i<=N;i++) {
@@ -235,6 +306,16 @@ END {
         if(beta!="")kw("scf.Init.Mixing.Weight",beta,0)
         if(tr2!="")kw("scf.criterion",tr2,0)
         for(key in O)kw(key,opt(key),0)
+        if("scf.Min.Mixing.Weight" in O || "scf.Max.Mixing.Weight" in O || beta!=""){
+            w_min=0.001; w_init=0.3; w_max=0.8
+            for(i=1;i<=N;i++){
+                split(X[i],a)
+                if(tolower(a[1])=="scf.min.mixing.weight")w_min=num(a[2])
+                if(tolower(a[1])=="scf.init.mixing.weight")w_init=num(a[2])
+                if(tolower(a[1])=="scf.max.mixing.weight")w_max=num(a[2])
+            }
+            if(w_min<=0 || w_max>1 || w_min>w_max || w_min>w_init || w_init>w_max)die("ADPACK mixing weights must satisfy 0 < min <= init <= max <= 1")
+        }
         if("local.part.vps" in O || "local.origin.ratio" in O){
             local_mode="simple";nvps=0
             for(i=1;i<=N;i++){

@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "id": "BAs_oncvpsp_open",
+      "status": "collected"
+    },
+    {
+      "id": "BAs_adaptive_transfer",
+      "status": "collected"
+    },
+    {
+      "id": "BaSe_oncvpsp_open",
+      "status": "collected"
+    },
+    {
+      "id": "BaSe_uspp_open",
+      "status": "collected"
+    },
+    {
+      "id": "BaSe_ld1_paw_open",
+      "status": "collected"
+    },
+    {
+      "id": "BaSe_ld1_us_open",
+      "status": "collected"
+    },
+    {
+      "id": "BaSe_adaptive_transfer",
+      "status": "collected"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "BAs_oncvpsp_open",
+      "block_id": "boron-BAs",
+      "phase": "complete",
+      "total_trials": 14,
+      "transfer_trials": 0,
+      "qualified_arms_count": 1,
+      "qualified_arms": [
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15",
+          "selected_id": "probe-11",
+          "options": {
+            "lloc": 0,
+            "rcut_scale": 1.05
+          },
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_oncvpsp_open/oncvpsp-nc/probe-11/pseudos/B.pbe-oncv-rc1p05-l0.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 0.6319,
+          "train_meV_atom": 0.2965,
+          "test_meV_atom": 0.5929,
+          "audit_meV_atom": 0.6319,
+          "heldout_force_max_Ry_bohr": 0.000197,
+          "train_stress_max_kbar": 0.5478
+        }
+      ],
+      "best_selected": {
+        "engine": "oncvpsp",
+        "family": "nc",
+        "profile": "sg15",
+        "selected_id": "probe-11",
+        "options": {
+          "lloc": 0,
+          "rcut_scale": 1.05
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_oncvpsp_open/oncvpsp-nc/probe-11/pseudos/B.pbe-oncv-rc1p05-l0.UPF",
+        "audit_passes": true,
+        "max_energy_meV_atom": 0.6319,
+        "train_meV_atom": 0.2965,
+        "test_meV_atom": 0.5929,
+        "audit_meV_atom": 0.6319,
+        "heldout_force_max_Ry_bohr": 0.000197,
+        "train_stress_max_kbar": 0.5478
+      },
+      "best_heldout_attempt": {
+        "engine": "oncvpsp",
+        "family": "nc",
+        "selected_id": "probe-11",
+        "options": {
+          "lloc": 0,
+          "rcut_scale": 1.05
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_oncvpsp_open/oncvpsp-nc/probe-11/pseudos/B.pbe-oncv-rc1p05-l0.UPF",
+        "passes": true,
+        "train_meV_atom": 0.2965,
+        "qual_worst_equiv_meV_atom": 0.5929,
+        "failure_reason": null
+      }
+    },
+    {
+      "id": "BAs_adaptive_transfer",
+      "block_id": "boron-BAs",
+      "phase": "complete",
+      "total_trials": 18,
+      "transfer_trials": 0,
+      "qualified_arms_count": 5,
+      "qualified_arms": [
+        {
+          "engine": "ld1",
+          "family": "us",
+          "profile": "psl-high",
+          "selected_id": "probe-02",
+          "options": {
+            "channel_radii": [
+              "p:0.8:1.4"
+            ]
+          },
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-us/probe-02/pseudos/B.pbe-n-rrkjus_psl.1.0.0-cr624941989.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 0.5219,
+          "train_meV_atom": 0.1698,
+          "test_meV_atom": 0.5219,
+          "audit_meV_atom": 0.1262,
+          "heldout_force_max_Ry_bohr": 0.000174,
+          "train_stress_max_kbar": 0.5078
+        },
+        {
+          "engine": "oncvpsp",
+          "family": "nc",
+          "profile": "sg15",
+          "selected_id": "probe-01",
+          "options": {
+            "channel_radii": [
+              "p:1.711188"
+            ]
+          },
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/oncvpsp-nc/probe-01/pseudos/B.pbe-oncv-cr1010759029.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 4.1405,
+          "train_meV_atom": 1.4383,
+          "test_meV_atom": 4.1405,
+          "audit_meV_atom": 0.275,
+          "heldout_force_max_Ry_bohr": 0.000144,
+          "train_stress_max_kbar": 4.0378
+        },
+        {
+          "engine": "ld1",
+          "family": "paw",
+          "profile": "psl-high",
+          "selected_id": "stock",
+          "options": {},
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-paw/stock/pseudos/B.pbe-n-kjpaw_psl.1.0.0.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 4.2446,
+          "train_meV_atom": 1.4833,
+          "test_meV_atom": 4.2446,
+          "audit_meV_atom": 0.4997,
+          "heldout_force_max_Ry_bohr": 0.000201,
+          "train_stress_max_kbar": 3.3522
+        },
+        {
+          "engine": "ld1",
+          "family": "nc",
+          "profile": "psl-high",
+          "selected_id": "probe-02",
+          "options": {
+            "channel_radii": [
+              "p:1.54"
+            ]
+          },
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-nc/probe-02/pseudos/B.pbe-nc-cr2057317265.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 4.5889,
+          "train_meV_atom": 1.7054,
+          "test_meV_atom": 4.5889,
+          "audit_meV_atom": 0.8135,
+          "heldout_force_max_Ry_bohr": 0.000267,
+          "train_stress_max_kbar": 3.0122
+        },
+        {
+          "engine": "ape",
+          "family": "nc",
+          "profile": "pseudoforge-auto",
+          "selected_id": "stock",
+          "options": {},
+          "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ape-nc/stock/pseudos/B.pbe-ape.UPF",
+          "audit_passes": true,
+          "max_energy_meV_atom": 4.9539,
+          "train_meV_atom": 1.6972,
+          "test_meV_atom": 4.9539,
+          "audit_meV_atom": 0.1153,
+          "heldout_force_max_Ry_bohr": 0.000147,
+          "train_stress_max_kbar": 4.8778
+        }
+      ],
+      "best_selected": {
+        "engine": "ld1",
+        "family": "us",
+        "profile": "psl-high",
+        "selected_id": "probe-02",
+        "options": {
+          "channel_radii": [
+            "p:0.8:1.4"
+          ]
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-us/probe-02/pseudos/B.pbe-n-rrkjus_psl.1.0.0-cr624941989.UPF",
+        "audit_passes": true,
+        "max_energy_meV_atom": 0.5219,
+        "train_meV_atom": 0.1698,
+        "test_meV_atom": 0.5219,
+        "audit_meV_atom": 0.1262,
+        "heldout_force_max_Ry_bohr": 0.000174,
+        "train_stress_max_kbar": 0.5078
+      },
+      "best_heldout_attempt": {
+        "engine": "ld1",
+        "family": "us",
+        "selected_id": "probe-02",
+        "options": {
+          "channel_radii": [
+            "p:0.8:1.4"
+          ]
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BAs_adaptive_transfer/ld1-us/probe-02/pseudos/B.pbe-n-rrkjus_psl.1.0.0-cr624941989.UPF",
+        "passes": true,
+        "train_meV_atom": 0.1698,
+        "qual_worst_equiv_meV_atom": 0.5219,
+        "failure_reason": null
+      }
+    },
+    {
+      "id": "BaSe_oncvpsp_open",
+      "block_id": "barium-BaSe",
+      "phase": "complete",
+      "total_trials": 10,
+      "transfer_trials": 0,
+      "qualified_arms_count": 0,
+      "qualified_arms": [],
+      "best_selected": null,
+      "best_heldout_attempt": null
+    },
+    {
+      "id": "BaSe_uspp_open",
+      "block_id": "barium-BaSe",
+      "phase": "complete",
+      "total_trials": 7,
+      "transfer_trials": 0,
+      "qualified_arms_count": 0,
+      "qualified_arms": [],
+      "best_selected": null,
+      "best_heldout_attempt": null
+    },
+    {
+      "id": "BaSe_ld1_paw_open",
+      "block_id": "barium-BaSe",
+      "phase": "complete",
+      "total_trials": 12,
+      "transfer_trials": 0,
+      "qualified_arms_count": 0,
+      "qualified_arms": [],
+      "best_selected": null,
+      "best_heldout_attempt": {
+        "engine": "ld1",
+        "family": "paw",
+        "selected_id": "probe-09",
+        "options": {
+          "channel_radii": [
+            "p:1.44:2.1",
+            "s:1.54:1.9"
+          ]
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_ld1_paw_open/ld1-paw/probe-09/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0-cr2491113307.UPF",
+        "passes": false,
+        "train_meV_atom": 2.282,
+        "qual_worst_equiv_meV_atom": 5.3543,
+        "failure_reason": "reference tolerance exceeded"
+      }
+    },
+    {
+      "id": "BaSe_ld1_us_open",
+      "block_id": "barium-BaSe",
+      "phase": "complete",
+      "total_trials": 12,
+      "transfer_trials": 0,
+      "qualified_arms_count": 0,
+      "qualified_arms": [],
+      "best_selected": null,
+      "best_heldout_attempt": {
+        "engine": "ld1",
+        "family": "us",
+        "selected_id": "probe-08",
+        "options": {
+          "rcut_scale": 1.05
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_ld1_us_open/ld1-us/probe-08/pseudos/Ba.pbe-spn-rrkjus_psl.1.0.0-rc1p05.UPF",
+        "passes": false,
+        "train_meV_atom": 2.3036,
+        "qual_worst_equiv_meV_atom": 5.4142,
+        "failure_reason": "reference tolerance exceeded"
+      }
+    },
+    {
+      "id": "BaSe_adaptive_transfer",
+      "block_id": "barium-BaSe",
+      "phase": "complete",
+      "total_trials": 14,
+      "transfer_trials": 0,
+      "qualified_arms_count": 0,
+      "qualified_arms": [],
+      "best_selected": null,
+      "best_heldout_attempt": {
+        "engine": "ld1",
+        "family": "paw",
+        "selected_id": "probe-01",
+        "options": {
+          "channel_radii": [
+            "d:1.35:2.1"
+          ]
+        },
+        "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_adaptive_transfer/ld1-paw/probe-01/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0-cr2616539977.UPF",
+        "passes": false,
+        "train_meV_atom": 2.6108,
+        "qual_worst_equiv_meV_atom": 6.142,
+        "failure_reason": "reference tolerance exceeded"
+      }
+    }
+  ]
+}

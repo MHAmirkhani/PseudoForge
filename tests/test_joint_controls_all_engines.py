@@ -390,5 +390,144 @@ class OptimizerAndTransferV2Tests(unittest.TestCase):
         self.assertEqual(other_partition["kind"], "ghost_repair")
 
 
+class Phase55NewControlsAndBoundsTests(unittest.TestCase):
+    def test_oncvpsp_nlcc_and_lpopt_constraints_and_replay(self):
+        import subprocess
+        oncv_axes = {
+            "lloc": Axis(4, choices=(4, 2)),
+            "nlcc": Axis("off", choices=("on", "off")),
+            "native:lpopt": Axis(5, 1, 5, 1, integer=True),
+            "native:icmod": Axis(0, 0, 4, 1, integer=True),
+            "native:fcfact": Axis(5.0, 0.05, 20.0, 0.5),
+            "native:rcfact": Axis(1.3, 0.1, 5.0, 0.1),
+        }
+        act_off = ordered_axis_keys(oncv_axes, tier="physics", engine="oncvpsp", values={"native:icmod": 0, "lloc": 4})
+        self.assertIn("native:lpopt", act_off)
+        self.assertNotIn("native:fcfact", act_off)
+        self.assertNotIn("native:rcfact", act_off)
+        act_ic3 = ordered_axis_keys(oncv_axes, tier="physics", engine="oncvpsp", values={"nlcc": "on", "native:icmod": 3, "lloc": 4})
+        self.assertIn("native:fcfact", act_ic3)
+        self.assertIn("native:rcfact", act_ic3)
+        act_ic2 = ordered_axis_keys(oncv_axes, tier="physics", engine="oncvpsp", values={"nlcc": "on", "native:icmod": 2, "lloc": 4})
+        self.assertIn("native:fcfact", act_ic2)
+        self.assertNotIn("native:rcfact", act_ic2)
+        with self.assertRaises(ValueError):
+            encode({"native:icmod": 2, "native:rcfact": 1.3}, oncv_axes, engine="oncvpsp", family="nc")
+        with self.assertRaises(ValueError):
+            encode({"native:icmod": 0, "native:fcfact": 3.0}, oncv_axes, engine="oncvpsp", family="nc")
+        with self.assertRaises(ValueError):
+            encode({"nlcc": "on", "native:icmod": 0}, oncv_axes, engine="oncvpsp", family="nc")
+        with self.assertRaises(ValueError):
+            encode({"lloc": 2, "native:lpopt": 4}, oncv_axes, engine="oncvpsp", family="nc")
+
+        # Lock semantics: locked icmod=3 + lpopt=4 cannot be mutated and drop from active axes.
+        fixed = {"lloc": 4, "engine_options": ["icmod=3", "lpopt=4"]}
+        locked_active = ordered_axis_keys(oncv_axes, tier="physics", engine="oncvpsp", values={}, fixed=fixed)
+        self.assertNotIn("native:lpopt", locked_active)
+        self.assertNotIn("native:icmod", locked_active)
+        locked_out = encode({"native:fcfact": 2.9, "native:rcfact": 1.45}, oncv_axes, fixed=fixed, engine="oncvpsp", family="nc")
+        self.assertIn("icmod=3", locked_out["engine_options"])
+        self.assertIn("lpopt=4", locked_out["engine_options"])
+
+        # Exact byte-identical locked replay through native-controls.awk.
+        root = Path(__file__).resolve().parent.parent
+        deck = (root / "data/params/sg15/elements/05_B/B_ONCV_PBE-1.0.dat").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "B.dat"
+            p.write_text(deck, encoding="utf-8")
+            cmd = ["awk", "-v", "eng=oncvpsp", "-v", "opts=lpopt=4 icmod=3 fcfact=2.9 rcfact=1.45", "-f",
+                   str(root / "tools/awk/native-controls.awk"), str(p)]
+            r1 = subprocess.run(cmd, check=True, capture_output=True, text=True)
+            r2 = subprocess.run(cmd, check=True, capture_output=True, text=True)
+            self.assertEqual(r1.stdout, r2.stdout)
+            self.assertIn("4 4 ", r1.stdout)
+            self.assertIn("3 2.9 1.45", r1.stdout)
+
+    def test_uspp_nang4_qtryc_and_uspp_ae_isolation(self):
+        import subprocess
+        root = Path(__file__).resolve().parent.parent
+        awk_path = str(root / "tools/awk/native-controls.awk")
+        for el_path, expected in (
+            ("data/params/gbrv/Work_GBRV/056-Ba/ba_pbe_v1/Ba_ps.adat", "    3    6  12.50000"),
+            ("data/params/gbrv/Work_GBRV/077-Ir/ir_pbe_v1.2/Ir_ps.adat", "    3   8   12.50000"),
+        ):
+            r1 = subprocess.run(["awk", "-v", "eng=uspp", "-v", "opts=qtryc=12.5 damp=0.25", "-f", awk_path,
+                                 str(root / el_path)], check=True, capture_output=True, text=True)
+            r2 = subprocess.run(["awk", "-v", "eng=uspp", "-v", "opts=qtryc=12.5 damp=0.25", "-f", awk_path,
+                                 str(root / el_path)], check=True, capture_output=True, text=True)
+            self.assertEqual(r1.stdout, r2.stdout)
+            self.assertIn(expected, r1.stdout)
+        # uspp-ae receives all engine_options alongside thresh/tol/damp/maxit and must NOT look for ifqopt in ae_ref.adat.
+        ae = root / "data/params/gbrv/Work_GBRV/056-Ba/ba_pbe_v1/Ba_ae_1.adat"
+        rae = subprocess.run(["awk", "-v", "eng=uspp-ae", "-v", "opts=qtryc=12.5 damp=0.25", "-f", awk_path, str(ae)],
+                             check=True, capture_output=True, text=True)
+        self.assertIn("0.25000", rae.stdout)
+        # Out-of-range qtryc must be refused explicitly by native-controls.awk.
+        bad = subprocess.run(["awk", "-v", "eng=uspp", "-v", "opts=qtryc=0", "-f", awk_path,
+                              str(root / "data/params/gbrv/Work_GBRV/056-Ba/ba_pbe_v1/Ba_ps.adat")],
+                             capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+
+    def test_opium_ape_and_adpack_new_controls_and_conflict_guards(self):
+        import subprocess
+        root = Path(__file__).resolve().parent.parent
+        awk_path = str(root / "tools/awk/native-controls.awk")
+        # OPIUM: pcc.method + grid.ngrid active/conflict guards.
+        op_axes = {
+            "nlcc": Axis("off", choices=("on", "off")),
+            "native:pcc.method": Axis("lfc", choices=("lfc", "fuchs")),
+            "native:grid.ngrid": Axis(1201, 400, 4000, 50, integer=True, tier="repair"),
+        }
+        self.assertNotIn("native:pcc.method", ordered_axis_keys(op_axes, engine="opium", values={"nlcc": "off"}))
+        with self.assertRaises(ValueError):
+            encode({"nlcc": "off", "native:pcc.method": "fuchs"}, op_axes, engine="opium", family="nc")
+        op_out = encode({"nlcc": "on", "native:pcc.method": "lfc", "native:grid.ngrid": 1400},
+                        op_axes, engine="opium", family="nc")
+        self.assertIn("pcc.method=lfc", op_out["engine_options"])
+        self.assertIn("grid.ngrid=1400", op_out["engine_options"])
+
+        # APE: MixingSteps requires MixingScheme=broyden; MeshFiniteDiffOrder requires finite_diff.
+        ape_axes = {
+            "native:MixingScheme": Axis("broyden", choices=("linear", "broyden"), tier="repair"),
+            "native:MixingSteps": Axis(3, 2, 20, 1, integer=True, tier="repair"),
+            "native:MeshDerivMethod": Axis("cubic_spline", choices=("cubic_spline", "finite_diff"), tier="repair"),
+            "native:MeshFiniteDiffOrder": Axis(4, 1, 10, 1, integer=True, tier="repair"),
+        }
+        self.assertNotIn("native:MixingSteps",
+                         ordered_axis_keys(ape_axes, tier="repair", engine="ape", values={"native:MixingScheme": "linear"}))
+        self.assertNotIn("native:MeshFiniteDiffOrder",
+                         ordered_axis_keys(ape_axes, tier="repair", engine="ape", values={"native:MeshDerivMethod": "cubic_spline"}))
+        with self.assertRaises(ValueError):
+            encode({"native:MixingScheme": "linear", "native:MixingSteps": 5}, ape_axes, engine="ape", family="nc")
+        with self.assertRaises(ValueError):
+            encode({"native:MeshDerivMethod": "cubic_spline", "native:MeshFiniteDiffOrder": 3}, ape_axes, engine="ape", family="nc")
+
+        # ADPACK: scf.Min.Mixing.Weight <= beta <= scf.Max.Mixing.Weight <= 1.
+        adp_axes = {
+            "beta": Axis(0.3, 0.05, 0.9, 0.05, tier="repair"),
+            "native:scf.Min.Mixing.Weight": Axis(0.001, 0.0001, 0.5, 0.01, tier="repair"),
+            "native:scf.Max.Mixing.Weight": Axis(0.8, 0.1, 1.0, 0.05, tier="repair"),
+        }
+        with self.assertRaises(ValueError):
+            encode({"native:scf.Min.Mixing.Weight": 0.6, "native:scf.Max.Mixing.Weight": 0.2},
+                   adp_axes, engine="adpack", family="nc")
+        with self.assertRaises(ValueError):
+            encode({"beta": 0.05, "native:scf.Min.Mixing.Weight": 0.1}, adp_axes, engine="adpack", family="nc")
+
+        # Verify APE & ADPACK CLI awk guards reject invalid combos too.
+        with tempfile.TemporaryDirectory() as td:
+            ape_in = Path(td) / "Si.inp.ape"
+            ape_in.write_text("NuclearCharge = 14\n%PPComponents\n3 | 0 | 2.0 | tm\n%\n", encoding="utf-8")
+            bad_ape = subprocess.run(["awk", "-v", "eng=ape", "-v", "opts=MixingScheme=linear MixingSteps=4",
+                                      "-f", awk_path, str(ape_in)], capture_output=True, text=True)
+            self.assertNotEqual(bad_ape.returncode, 0)
+            adp_in = Path(td) / "Se.in"
+            adp_in.write_text("scf.Init.Mixing.Weight 0.2\n<pseudo.NandL\n0 4 0 2.1 0.0\npseudo.NandL>\n", encoding="utf-8")
+            bad_adp = subprocess.run(["awk", "-v", "eng=adpack",
+                                      "-v", "opts=scf.Min.Mixing.Weight=0.5 scf.Max.Mixing.Weight=0.1",
+                                      "-f", awk_path, str(adp_in)], capture_output=True, text=True)
+            self.assertNotEqual(bad_adp.returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

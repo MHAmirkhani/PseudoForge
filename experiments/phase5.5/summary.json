@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "phase": "5.5",
+  "branch": "gemini/work",
+  "parent_commit": "ca618b3",
+  "steps": {
+    "2a_case_adpack_root_cause": {
+      "status": "verified_and_fixed",
+      "primary_cause": "under_converged_openmx_real_space_cutoff_schedule",
+      "fixed_in": "tools/pf_consumer.py OpenMX real-space cutoff floor raised to 400/450/500 Ry",
+      "cutoff_ladder_drifts_meV_atom": {
+        "180->240": 1.4264,
+        "240->300": 0.5628,
+        "300->350": 1.3314,
+        "350->400": 1.6299,
+        "400->450": 0.06
+      },
+      "k6_to_k8_at_300Ry_meV_atom": 0.1185,
+      "out500_to_out2000_at_300Ry_meV_atom": 0.1513,
+      "residual_450Ry_error_meV_atom": 2.7506,
+      "same_reference_arms_CaSe": {
+        "oncvpsp_sg15_qe_train_meV_atom": 0.2641,
+        "ld1_us_psl031_qe_train_meV_atom": 0.4063,
+        "adpack_openmx_180_300Ry_meV_atom": 2.9891,
+        "adpack_openmx_180_300Ry_drift_meV_atom": 2.1089
+      },
+      "receipt": "experiments/phase5.5/receipt_2a_case_adpack.json"
+    },
+    "2b_parameter_matrix": {
+      "status": "final_phase5_5_step_2b",
+      "total_parameters": 368,
+      "counts_by_status": {
+        "unsupported": 143,
+        "lockable": 41,
+        "searchable": 161,
+        "invariant": 13,
+        "hardcoded": 10
+      },
+      "counts_by_engine": {
+        "adpack": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 23,
+          "invariant": 1,
+          "hardcoded": 2
+        },
+        "ape": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 19,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "atompaw": {
+          "unsupported": 20,
+          "lockable": 6,
+          "searchable": 10,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "fhi98pp": {
+          "unsupported": 18,
+          "lockable": 3,
+          "searchable": 9,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "gth": {
+          "lockable": 4,
+          "unsupported": 19,
+          "searchable": 13,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "ld1": {
+          "lockable": 10,
+          "invariant": 5,
+          "searchable": 22,
+          "hardcoded": 1
+        },
+        "oncvpsp": {
+          "unsupported": 17,
+          "lockable": 3,
+          "searchable": 36,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "opium": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 18,
+          "invariant": 1,
+          "hardcoded": 1
+        },
+        "uspp": {
+          "unsupported": 18,
+          "lockable": 3,
+          "searchable": 11,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "authoritative_file": "experiments/phase5.5/parameter_matrix.tsv"
+    },
+    "2c_safe_controls_and_bounds": {
+      "status": "verified",
+      "newly_wired_safe_controls_count": 13,
+      "engines_extended": [
+        "oncvpsp",
+        "opium",
+        "uspp",
+        "ape",
+        "adpack"
+      ],
+      "additional_parser_fixes": [
+        "USPP rwsubs.f 4f10.5 format loop fix in tools/awk/native-controls.awk (fixes nang=4 Ba/Au/W/Os/Re/Hf/Ta/La/Sb)",
+        "USPP structural ifqopt lookup bypassing GBRV Ir_ps.adat typo + isolating ae.adat",
+        "ONCVPSP icmod=0 vs nlcc/fcfact/rcfact conflict rejection",
+        "APE MixingSteps (broyden) and MeshFiniteDiffOrder (finite_diff) prerequisite guards",
+        "OPIUM native [Pcc] NLCC toggle/method/rcore emission",
+        "Search lock-semantics exclusion for native:* keys in pf_engine_constraints.py"
+      ],
+      "tests": "tests/test_joint_controls_all_engines.py (14/14 PASS)"
+    },
+    "2d_transfer_mapping": {
+      "status": "verified_phase5_5",
+      "arm_pairs_total": 110,
+      "arm_pairs_eligible_tested": 96,
+      "arm_pairs_impossible": 14,
+      "engine_pairs_total": 72,
+      "engine_pairs_eligible_tested": 64,
+      "engine_pairs_impossible": 8,
+      "multi_role_checks_passed": 12,
+      "versioned_catalogs": [
+        "data/transfer-mappings.json",
+        "experiments/phase5.5/transfer_mapping.json"
+      ],
+      "live_execution_summary": {
+        "eligible_directed_arm_pairs": 96,
+        "arm_pairs_executed": 96,
+        "arm_pairs_verified": 96,
+        "engine_pairs_eligible": 64,
+        "engine_pairs_verified": 64,
+        "untested_eligible": [],
+        "multi_role_checks_executed": 12,
+        "multi_role_checks_verified": 12
+      }
+    },
+    "2e_separate_reference_uncertainty": {
+      "status": "verified",
+      "averaged": false,
+      "agreement_threshold_meV_atom": 0.5,
+      "phase5_targets_count": 4,
+      "phase4_pilots_count": 3,
+      "se_sc_k20_followup": {
+        "elk_unc_delta_k16_to_k20": 0.1678,
+        "elk_unc_abs_k16_to_k20": 0.381,
+        "elk_vs_acwf_delta_after_k20": 0.6158,
+        "gate_after_k20": "FLAGGED_DISAGREEMENT"
+      },
+      "receipt": "experiments/phase5.5/receipt_2e_reference_uncertainty.json"
+    },
+    "2f_engine_caps": {
+      "status": "verified",
+      "runtime_refusals_verified": "6/6",
+      "receipt": "experiments/phase5.5/receipt_2f_engine_caps.json"
+    },
+    "2g_configurability_checklist": {
+      "status": "PASS",
+      "engines_passed": "9/9",
+      "receipt": "experiments/phase5.5/configurability_checklist.json"
+    }
+  },
+  "red_line_open_budget_outcomes": {
+    "boron-BAs": {
+      "phase5_published_library_B_pseudodojo_meV_atom": 1.4518,
+      "phase5_single_engine_bayesian_meV_atom": 3.4332,
+      "phase5_5_BAs_oncvpsp_open_probe11": {
+        "options": {
+          "lloc": 0,
+          "rcut_scale": 1.05
+        },
+        "max_energy_meV_atom": 0.6319,
+        "train_meV_atom": 0.2965,
+        "test_meV_atom": 0.5929,
+        "audit_meV_atom": 0.6319,
+        "heldout_force_max_Ry_bohr": 0.000197,
+        "train_stress_max_kbar": 0.5478,
+        "unary_B_diamond_Delta_Elk_ACWF": [
+          0.3895,
+          0.4211
+        ],
+        "beats_pseudodojo_both_compound_and_unary": true,
+        "root_cause_of_phase5_loss": "Cause (a): tight fixed budget stopped before reaching lloc=0 + rcut_scale=1.05"
+      },
+      "phase5_5_BAs_adaptive_transfer_ld1_us_probe02": {
+        "options": {
+          "channel_radii": [
+            "p:0.8:1.4"
+          ]
+        },
+        "max_energy_meV_atom": 0.5219,
+        "train_meV_atom": 0.1698,
+        "test_meV_atom": 0.5219,
+        "audit_meV_atom": 0.1262,
+        "heldout_force_max_Ry_bohr": 0.000174,
+        "train_stress_max_kbar": 0.5078,
+        "unary_B_diamond_Delta_Elk_ACWF": [
+          0.8774,
+          0.8408
+        ]
+      }
+    },
+    "barium-BaSe": {
+      "preserved_outcomes": {
+        "BaSe_oncvpsp_open": {
+          "phase": "complete",
+          "total_trials": 10,
+          "qualified_arms_count": 0,
+          "best_heldout_attempt": null
+        },
+        "BaSe_uspp_open": {
+          "phase": "complete",
+          "total_trials": 7,
+          "qualified_arms_count": 0,
+          "best_heldout_attempt": null
+        },
+        "BaSe_ld1_paw_open": {
+          "phase": "complete",
+          "total_trials": 12,
+          "qualified_arms_count": 0,
+          "best_heldout_attempt": {
+            "engine": "ld1",
+            "family": "paw",
+            "selected_id": "probe-09",
+            "options": {
+              "channel_radii": [
+                "p:1.44:2.1",
+                "s:1.54:1.9"
+              ]
+            },
+            "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_ld1_paw_open/ld1-paw/probe-09/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0-cr2491113307.UPF",
+            "passes": false,
+            "train_meV_atom": 2.282,
+            "qual_worst_equiv_meV_atom": 5.3543,
+            "failure_reason": "reference tolerance exceeded"
+          }
+        },
+        "BaSe_ld1_us_open": {
+          "phase": "complete",
+          "total_trials": 12,
+          "qualified_arms_count": 0,
+          "best_heldout_attempt": {
+            "engine": "ld1",
+            "family": "us",
+            "selected_id": "probe-08",
+            "options": {
+              "rcut_scale": 1.05
+            },
+            "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_ld1_us_open/ld1-us/probe-08/pseudos/Ba.pbe-spn-rrkjus_psl.1.0.0-rc1p05.UPF",
+            "passes": false,
+            "train_meV_atom": 2.3036,
+            "qual_worst_equiv_meV_atom": 5.4142,
+            "failure_reason": "reference tolerance exceeded"
+          }
+        },
+        "BaSe_adaptive_transfer": {
+          "phase": "complete",
+          "total_trials": 14,
+          "qualified_arms_count": 0,
+          "best_heldout_attempt": {
+            "engine": "ld1",
+            "family": "paw",
+            "selected_id": "probe-01",
+            "options": {
+              "channel_radii": [
+                "d:1.35:2.1"
+              ]
+            },
+            "output": "/home/mammadzi/.cache/pseudoforge/phase5.5/red_line/runs/BaSe_adaptive_transfer/ld1-paw/probe-01/pseudos/Ba.pbe-spn-kjpaw_psl.1.0.0-cr2616539977.UPF",
+            "passes": false,
+            "train_meV_atom": 2.6108,
+            "qual_worst_equiv_meV_atom": 6.142,
+            "failure_reason": "reference tolerance exceeded"
+          }
+        }
+      },
+      "BaSe_ld1_paw_open_probe09_unary_Ba_bcc_Delta_Elk_ACWF": [
+        0.0211,
+        0.2702
+      ],
+      "root_cause_diagnosis": "oncvpsp/nc (sg15 & pseudodojo) rejected by strict positive-energy ghost check (+30.61/+40.68 Ry); ld1/nc & opium/nc shipped recipes have Z=2 != protocol 10; uspp/us (7 trials) stayed at ~13.13 meV/at; open-budget ld1/paw (probe-09: 6.1437 -> 5.3543 meV/at on rs-wide, while training=2.2820 meV/at and unary Ba Delta Elk=0.0211 meV/at) and ld1/us (probe-08: 6.2251 -> 5.4142 meV/at) improved over stock by ~0.8 meV/at but remained slightly above 5.0 meV/at on extreme rs-wide compression."
+    }
+  }
+}

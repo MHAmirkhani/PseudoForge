@@ -5,6 +5,10 @@ ld1	projector.shift.d	number	-20	20	Ry	Shift existing unoccupied d-channel refer
 ld1	projector.shift.f	number	-20	20	Ry	Shift existing unoccupied f-channel reference energies
 ld1	nlcc.new_core	enum	on,off	-	-	Smooth the core charge with the newer partial-core construction
 ld1	augmentation.at_rcut	enum	on,off	-	-	Use channel matching radii for PSQ augmentation
+oncvpsp	lpopt	integer	1	5	order	Polynomial fit order for independent local potential (lloc=4)
+oncvpsp	icmod	integer	0	4	mode	Model core charge scheme (0=off, 1..4=NLCC model)
+oncvpsp	fcfact	positive	0.05	20	factor	Model core charge amplitude factor when icmod >= 1
+oncvpsp	rcfact	positive	0.1	5	factor	Model-3 core charge radial width factor when icmod == 3
 oncvpsp	qcut.s	positive	0	1000	bohr^-1	Residual kinetic energy optimization wavevector (s)
 oncvpsp	ncon.s	integer	3	5	count	Continuity constraints (s)
 oncvpsp	nbas.s	integer	5	10	count	Optimization basis size (s; coupled to ncon and nproj)
@@ -37,6 +41,7 @@ uspp	thresh	positive	0	1	native	Atomic SCF threshold in paired AE and pseudo inp
 uspp	tol	positive	0	1	native	Atomic SCF tolerance in paired AE and pseudo inputs
 uspp	damp	positive	0	1	fraction	Atomic SCF damping in paired AE and pseudo inputs
 uspp	maxit	integer	1	9999	iterations	SCF iteration limit in the paired AE and pseudo inputs
+uspp	qtryc	positive	0.1	50	bohr^-1	RRKJ augmentation Bessel cutoff wavevector target
 fhi98pp	scheme	enum	tm,ham	-	-	Troullier-Martins or Hamann pseudization
 fhi98pp	ref.energy.s	positive	0	100	eV	Set the scattering energy of an unoccupied s channel
 fhi98pp	ref.energy.p	positive	0	100	eV	Set the scattering energy of an unoccupied p channel
@@ -53,6 +58,8 @@ opium	opt.nbasis.d	integer	3	30	count	Optimization basis size in the d channel
 opium	opt.nbasis.f	integer	3	30	count	Optimization basis size in the f channel
 opium	tol.energy	positive	0	1	native	Atomic SCF energy tolerance
 opium	tol.potential	positive	0	1	native	Atomic SCF potential tolerance
+opium	pcc.method	enum	lfc,fuchs	-	-	Partial-core density construction method in [Pcc]
+opium	grid.ngrid	integer	400	4000	points	Logarithmic radial mesh point count in [Grid]
 gth	atom.rcov	positive	0	100	bohr	Atomic covalent reference radius
 gth	atom.rprb	positive	0	200	bohr	Atomic confinement/probe radius
 gth	atom.rmax	positive	0	1000	bohr	Atomic radial domain
@@ -83,6 +90,10 @@ ape	MeshOutmostPoint	positive	1	1000	bohr	Outer radial mesh point
 ape	MaximumIter	integer	1	10000	iterations	Maximum atomic SCF iterations
 ape	ConvRelDens	positive	0	1	fraction	Relative SCF density convergence threshold
 ape	Mixing	positive	0	1	fraction	Atomic SCF mixing fraction
+ape	MixingScheme	enum	linear,broyden	-	-	Atomic SCF density mixing algorithm
+ape	MixingSteps	integer	2	20	count	Modified Broyden density mixing history steps
+ape	MeshDerivMethod	enum	cubic_spline,finite_diff	-	-	Radial mesh numerical derivative scheme
+ape	MeshFiniteDiffOrder	integer	1	10	order	Finite-difference derivative stencil order
 adpack	grid.num	integer	100	20000	points	Logarithmic radial grid points (ADPACK 2.2 array limit)
 adpack	grid.xmin	number	-30	0	log(bohr)	Logarithmic lower radial boundary
 adpack	grid.xmax	number	0	10	log(bohr)	Logarithmic upper radial boundary
@@ -97,5 +108,7 @@ adpack	pcc.ratio.origin	positive	0	1000	ratio	Partial-core density origin ratio
 adpack	grid.num.output	integer	2	20000	points	Number of points written to VPS radial outputs
 adpack	scf.Mixing.History	integer	1	20	iterations	Density mixing history length (ADPACK 2.2 storage limit)
 adpack	scf.Mixing.StartPulay	integer	1	2000	iterations	Start iteration for Pulay density mixing
+adpack	scf.Min.Mixing.Weight	positive	0	1	fraction	Minimum adaptive density mixing weight
+adpack	scf.Max.Mixing.Weight	positive	0	1	fraction	Maximum adaptive density mixing weight
 adpack	local.origin.ratio	positive	0	1000	factor	Local polynomial potential value at the origin
 adpack	local.part.vps	integer	0	14	index	Selected pseudopotential channel for the simple local potential

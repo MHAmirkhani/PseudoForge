@@ -1,0 +1,394 @@
+{
+  "schema_version": 2,
+  "engines": {
+    "ld1": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "lockable": 10,
+          "invariant": 5,
+          "searchable": 22,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": false
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "nlcc",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.pbe-nc_psl-high.in"
+        ]
+      }
+    },
+    "oncvpsp": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 17,
+          "lockable": 3,
+          "searchable": 36,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": true,
+          "valid_rc": 0,
+          "invalid_conflict_rc": 1,
+          "tokens_and_deterministic_replay": true
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:qcut.s",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.dat"
+        ]
+      }
+    },
+    "uspp": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 18,
+          "lockable": 3,
+          "searchable": 11,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": true,
+          "valid_rc": 0,
+          "invalid_conflict_rc": 1,
+          "tokens_and_deterministic_replay": true
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:maxit",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.ae.adat",
+          "Si.ps.adat"
+        ]
+      }
+    },
+    "fhi98pp": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 18,
+          "lockable": 3,
+          "searchable": 9,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": false
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:scheme",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.fort20",
+          "Si.ini"
+        ]
+      }
+    },
+    "opium": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 18,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": true,
+          "valid_rc": 0,
+          "invalid_conflict_rc": 1,
+          "tokens_and_deterministic_replay": true
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:method",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "si.param"
+        ]
+      }
+    },
+    "gth": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "lockable": 4,
+          "unsupported": 19,
+          "searchable": 13,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": false
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:fit.radius_free",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.gth-inputs/atom/atom.dat",
+          "Si.gth-inputs/psp_pbe/FITPAR",
+          "Si.gth-inputs/psp_pbe/psp.par",
+          "Si.gth-inputs/psp_pbe/weights.par"
+        ]
+      }
+    },
+    "atompaw": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 20,
+          "lockable": 6,
+          "searchable": 10,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": false
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:paw.shape",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.atompaw.input"
+        ]
+      }
+    },
+    "ape": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 19,
+          "invariant": 1,
+          "hardcoded": 1
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": true,
+          "valid_rc": 0,
+          "invalid_conflict_rc": 1,
+          "tokens_and_deterministic_replay": true
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "lloc",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 4.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Si.inp.ape"
+        ]
+      }
+    },
+    "adpack": {
+      "overall_pass": true,
+      "completeness_coverage": {
+        "pass": true,
+        "counts": {
+          "unsupported": 17,
+          "lockable": 4,
+          "searchable": 23,
+          "invariant": 1,
+          "hardcoded": 2
+        }
+      },
+      "bounds_enforced": {
+        "pass": true,
+        "bad_option_rc": 1,
+        "bad_scale_rc": 1,
+        "bad_params_rc": 1,
+        "step2c_new_controls_guard": {
+          "checked": true,
+          "valid_rc": 0,
+          "invalid_conflict_rc": 1,
+          "tokens_and_deterministic_replay": true
+        }
+      },
+      "lock_semantics": {
+        "pass": true,
+        "locked_key": "native:Blochl.projector.num",
+        "in_held_controls": true
+      },
+      "identity_preserved": {
+        "pass": true,
+        "generated_rc": 0,
+        "parsed_valence": 2.0,
+        "bad_xc_refused_rc": 1,
+        "bad_rel_refused_rc": 1
+      },
+      "locked_replay_byte_exact": {
+        "pass": true,
+        "replay_rc": 0,
+        "input_files_checked": [
+          "Be.adpack.inp"
+        ]
+      }
+    }
+  },
+  "all_passed": true
+}

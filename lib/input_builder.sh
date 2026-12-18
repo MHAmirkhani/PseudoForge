@@ -44,7 +44,7 @@ ib_option_mode_r() {
         ld1:*) REPLY=native ;;
         *:author) REPLY=metadata ;;
         *:engine_options) REPLY=native ;;
-        uspp:channel_radii|uspp:rcut_scale|uspp:rcloc|uspp:nlcc|uspp:rcore|fhi98pp:channel_radii|fhi98pp:rcore|fhi98pp:nlcc|opium:channel_radii|gth:channel_radii|gth:rcloc|gth:rcut_scale|atompaw:channel_radii|atompaw:rcut_scale|ape:channel_radii|ape:lloc|ape:nlcc|ape:rcore|adpack:channel_radii|adpack:rcut_scale|adpack:rcloc|adpack:nlcc|adpack:beta|adpack:tr2) REPLY=native ;;
+        uspp:channel_radii|uspp:rcut_scale|uspp:rcloc|uspp:nlcc|uspp:rcore|fhi98pp:channel_radii|fhi98pp:rcore|fhi98pp:nlcc|opium:channel_radii|opium:nlcc|opium:rcore|gth:channel_radii|gth:rcloc|gth:rcut_scale|atompaw:channel_radii|atompaw:rcut_scale|ape:channel_radii|ape:lloc|ape:nlcc|ape:rcore|adpack:channel_radii|adpack:rcut_scale|adpack:rcloc|adpack:nlcc|adpack:beta|adpack:tr2) REPLY=native ;;
         oncvpsp:config|opium:config) REPLY=construction ;;
         atompaw:config|ape:config|fhi98pp:lsd|gth:variant|oncvpsp:rcut_scale|oncvpsp:channel_radii|oncvpsp:lloc|oncvpsp:rcloc|oncvpsp:nlcc|opium:rcut_scale|opium:lloc|ape:rcut_scale) REPLY=native ;;
         *) REPLY=unsupported ;;

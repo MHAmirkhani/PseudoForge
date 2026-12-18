@@ -1849,14 +1849,20 @@ def evaluate_openmx_protocol(
         pao_sha = file_sha256(pao_file)
         orb_str = parse_pao_orbitals(pao_file)
 
-        base_cut = float(_level_setting(protocol, "ecutrho", 240.0))
+        # OpenMX's uniform real-space FFT grid exhibits eggbox drift below ~400 Ry (e.g., 2.11 meV/atom at 180-300 Ry
+        # on CaSe vs 0.06 meV/atom across 400->450 Ry). Enforce a converged floor unless caller specifies explicit OpenMX settings.
+        raw_base = _level_setting(protocol, "openmx_ecutoff", None)
+        explicit_omx = raw_base is not None
+        base_cut = float(raw_base) if explicit_omx else max(float(_level_setting(protocol, "ecutrho", 400.0)), 400.0)
         base_k = list(_level_setting(protocol, "base_k_mesh", [4, 4, 4]))
         levels_spec = [{"cutoff_Ry": base_cut, "k_mesh": base_k, "label": "base"}]
         conv_cfg = protocol.get("convergence")
         if isinstance(conv_cfg, dict):
             for idx, row in enumerate(conv_cfg.get("levels", []), 1):
+                raw_lv = row.get("openmx_ecutoff") if row.get("openmx_ecutoff") is not None else row.get("ecutrho", base_cut + 50.0 * idx)
+                lv_cut = float(raw_lv) if explicit_omx or row.get("openmx_ecutoff") is not None else max(float(raw_lv), base_cut + 50.0 * idx)
                 levels_spec.append({
-                    "cutoff_Ry": float(row.get("ecutrho", base_cut + 60.0 * idx)),
+                    "cutoff_Ry": lv_cut,
                     "k_mesh": list(row.get("k_mesh", base_k)),
                     "label": f"level-{idx}",
                 })

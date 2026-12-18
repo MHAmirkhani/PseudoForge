@@ -106,6 +106,42 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
         with self.assertRaisesRegex(ValueError, "spin-unpolarised"):
             elk_ref.elk_input("Ge", "pz", "full", "diamond", 40.0, 8, 7.5)
 
+    def test_separate_elk_and_acwf_comparison_never_averages_and_flags_disagreement(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import pf_delta_factor as df
+        vols = df.seven_equidistant_volumes(20.0)
+        # Quadratic E(V) around V0=20, V0_shifted=20.3 (larger disagreement)
+        elk_e = [-10.0 + 0.05 * (v - 20.0) ** 2 for v in vols]
+        acwf_agree_e = [-12.0 + 0.05 * (v - 20.0) ** 2 for v in vols]
+        acwf_disagree_e = [-12.0 + 0.12 * (v - 20.6) ** 2 for v in vols]
+        cand_e = [-8.0 + 0.051 * (v - 20.02) ** 2 for v in vols]
+
+        elk_fit = df.fit_birch_murnaghan(vols, elk_e)
+        agree_fit = df.fit_birch_murnaghan(vols, acwf_agree_e)
+        disagree_fit = df.fit_birch_murnaghan(vols, acwf_disagree_e)
+        cand_fit = df.fit_birch_murnaghan(vols, cand_e)
+
+        res_ok = df.compare_references_separately(
+            elk_fit=elk_fit, acwf_fit=agree_fit, candidate_fit=cand_fit,
+            elk_abs_error_meV_atom=1.2, acwf_abs_error_meV_atom=1.35,
+        )
+        self.assertFalse(res_ok["averaged"])
+        self.assertEqual(res_ok["agreement_gate"]["status"], "AGREE")
+        self.assertIsNotNone(res_ok["elk"]["delta_meV_atom"])
+        self.assertIsNotNone(res_ok["acwf"]["delta_meV_atom"])
+        self.assertAlmostEqual(res_ok["elk"]["abs_error_meV_atom"], 1.2)
+        self.assertAlmostEqual(res_ok["acwf"]["abs_error_meV_atom"], 1.35)
+
+        res_flag = df.compare_references_separately(
+            elk_fit=elk_fit, acwf_fit=disagree_fit, candidate_fit=cand_fit,
+            elk_abs_error_meV_atom=1.2, acwf_abs_error_meV_atom=2.4,
+            delta_agreement_threshold_meV_atom=0.5, abs_agreement_threshold_meV_atom=0.5,
+        )
+        self.assertFalse(res_flag["averaged"])
+        self.assertEqual(res_flag["agreement_gate"]["status"], "FLAGGED_DISAGREEMENT")
+        self.assertGreaterEqual(len(res_flag["agreement_gate"]["flags"]), 2)
+        self.assertNotIn("mean", res_flag)
+
 
 if __name__ == "__main__":
     unittest.main()

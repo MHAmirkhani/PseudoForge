@@ -14,7 +14,7 @@ ENGINE_REPAIR_KEYS = {
     "oncvpsp": frozenset({"native:grid.rlmax", "native:grid.drl"}),
     "uspp": frozenset({"native:thresh", "native:tol", "native:damp", "native:maxit"}),
     "fhi98pp": frozenset(),
-    "opium": frozenset({"native:tol.energy", "native:tol.potential"}),
+    "opium": frozenset({"native:tol.energy", "native:tol.potential", "native:grid.ngrid"}),
     "gth": frozenset({
         "native:atom.rcov", "native:atom.rprb", "native:atom.rmax",
         "native:atom.aa", "native:atom.bb",
@@ -24,11 +24,12 @@ ENGINE_REPAIR_KEYS = {
         "native:PPCalculationTolerance", "native:EigenSolverTolerance", "native:ODEIntTolerance",
         "native:MeshNumberOfPoints", "native:MeshStartingPoint", "native:MeshOutmostPoint",
         "native:MaximumIter", "native:ConvRelDens", "native:Mixing",
+        "native:MixingScheme", "native:MixingSteps", "native:MeshDerivMethod", "native:MeshFiniteDiffOrder",
     }),
     "adpack": frozenset({
         "native:grid.num", "native:grid.xmin", "native:grid.xmax", "native:scf.maxIter",
         "native:scf.Mixing.Type", "native:grid.num.output", "native:scf.Mixing.History",
-        "native:scf.Mixing.StartPulay",
+        "native:scf.Mixing.StartPulay", "native:scf.Min.Mixing.Weight", "native:scf.Max.Mixing.Weight",
     }),
 }
 
@@ -44,6 +45,7 @@ LOG_TOLERANCE_KEYS = frozenset({
 
 NLCC_DEPENDENT_KEYS = frozenset({
     "rcore", "rho0", "native:nlcc.new_core", "native:pcc.ratio", "native:pcc.ratio.origin",
+    "native:fcfact", "native:rcfact", "native:pcc.method",
 })
 
 # Lower rank runs earlier during Tier-1 sensitivity scans.
@@ -52,15 +54,18 @@ PHYSICAL_KEY_ORDER = {
     "lloc": 20,
     "rcloc": 22,
     "nlcc": 24,
+    "native:icmod": 24.5,
     "native:scheme": 25,
     "native:method": 25,
     "native:vps.type": 25,
     "which_augfun": 26,
     "nc_form": 27,
     "native:paw.shape": 28,
+    "native:lpopt": 29,
     "native:paw.rc": 30,
     "native:paw.local_channel": 32,
     "native:rinner": 33,
+    "native:qtryc": 33.5,
     "native:Blochl.projector.num": 34,
     "native:local.type": 35,
     "native:fit.eigenvalue_weight": 36,
@@ -69,6 +74,9 @@ PHYSICAL_KEY_ORDER = {
     "native:fit.rloc_free": 39,
     "native:fit.radius_free": 40,
     "rcore": 42,
+    "native:fcfact": 43,
+    "native:rcfact": 43.5,
+    "native:pcc.method": 43.8,
     "rho0": 44,
     "native:paw.rc_shape": 46,
     "native:paw.rc_vloc": 47,
@@ -126,10 +134,13 @@ def axis_priority(key, preferred_channels=()):
 
 def ordered_axis_keys(axes, *, tier=None, engine=None, values=None, fixed=None,
                       preferred_channels=()):
-    """Filter active axes (optionally by tier and live conditional activity) and sort by priority."""
+    """Filter active, unlocked axes (optionally by tier and live conditional activity) and sort by priority."""
     values = values or {}
+    fixed_native = _fixed_native_keys(fixed)
     keys = []
     for key in axes:
+        if fixed and (key in fixed or (key.startswith("native:") and key[7:] in fixed_native)):
+            continue
         if tier is not None:
             axis_tier = getattr(axes[key], "tier", None) or control_tier(engine or "", key)
             if axis_tier != tier:
@@ -153,6 +164,8 @@ def _eff(key, values, axes, fixed=None):
 def _eff_native(short, values, axes, fixed=None):
     full = "native:" + short
     if fixed:
+        if full in fixed:
+            return fixed[full]
         for entry in fixed.get("engine_options", []):
             if entry.split("=", 1)[0] == short:
                 return entry.split("=", 1)[1]
@@ -193,7 +206,13 @@ def is_axis_active(engine, key, values, axes, *, fixed=None):
 
     if engine == "oncvpsp":
         eff_lloc = _eff("lloc", values, axes, fixed)
-        if key in ("native:dvloc0", "rcloc") and eff_lloc != 4:
+        if key in ("native:dvloc0", "rcloc", "native:lpopt") and eff_lloc != 4:
+            return False
+        eff_icmod = _eff_native("icmod", values, axes, fixed)
+        eff_ic_i = int(float(eff_icmod)) if eff_icmod is not None else (3 if eff_nlcc == "on" else 0)
+        if key == "native:fcfact" and (eff_nlcc != "on" or eff_ic_i < 1):
+            return False
+        if key == "native:rcfact" and (eff_nlcc != "on" or eff_ic_i != 3):
             return False
         if key.startswith("native:debl."):
             ch = key.rsplit(".", 1)[-1]
@@ -231,13 +250,23 @@ def is_axis_active(engine, key, values, axes, *, fixed=None):
         if key in ("native:scf.Mixing.History", "native:scf.Mixing.StartPulay") and eff_mix.lower() == "simple":
             return False
 
+    elif engine == "ape":
+        eff_mscheme = str(_eff_native("MixingScheme", values, axes, fixed) or "broyden").lower()
+        if key == "native:MixingSteps" and eff_mscheme != "broyden":
+            return False
+        eff_deriv = str(_eff_native("MeshDerivMethod", values, axes, fixed) or "cubic_spline").lower()
+        if key == "native:MeshFiniteDiffOrder" and eff_deriv != "finite_diff":
+            return False
+
     return True
 
 
 def _fixed_native_keys(fixed):
     if not fixed:
         return set()
-    return {entry.split("=", 1)[0] for entry in fixed.get("engine_options", [])}
+    keys = {entry.split("=", 1)[0] for entry in fixed.get("engine_options", [])}
+    keys.update(k[7:] for k in fixed if k.startswith("native:"))
+    return keys
 
 
 def validate_and_adapt(engine, family, settings, native, radii, axes, values, fixed=None):
@@ -258,7 +287,8 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
     # Shared NLCC coupling across all engines.
     nlcc_touch = (
         any(k in values for k in ("rcore", "rho0"))
-        or any(k in native for k in ("nlcc.new_core", "pcc.ratio", "pcc.ratio.origin"))
+        or any(k in native for k in ("nlcc.new_core", "pcc.ratio", "pcc.ratio.origin", "fcfact", "rcfact", "pcc.method"))
+        or ("icmod" in native and int(float(native["icmod"])) > 0)
     )
     if nlcc_touch:
         if settings.get("nlcc") == "off" or fixed.get("nlcc") == "off":
@@ -313,11 +343,21 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
 
     elif engine == "oncvpsp":
         eff_lloc = settings.get("lloc", _eff("lloc", values, axes, fixed))
-        if "dvloc0" in native:
-            if eff_lloc != 4 and "lloc" in fixed:
-                raise ValueError("dvloc0 requires independent local potential lloc=4")
+        if "dvloc0" in native or "lpopt" in native:
+            if eff_lloc != 4 and ("lloc" in fixed or "lloc" in settings):
+                raise ValueError("oncvpsp dvloc0 and lpopt require independent local potential lloc=4")
             settings["lloc"] = 4
             eff_lloc = 4
+        if "icmod" in native and int(float(native["icmod"])) == 0:
+            if settings.get("nlcc") == "on" or fixed.get("nlcc") == "on" or "fcfact" in native or "rcfact" in native:
+                raise ValueError("oncvpsp icmod=0 conflicts with NLCC=on, fcfact, or rcfact")
+            settings.setdefault("nlcc", "off")
+        if "rcfact" in native:
+            eff_ic = int(float(native.get("icmod", _eff_native("icmod", values, axes, fixed) or 3)))
+            if eff_ic != 3:
+                if "icmod" in fixed_native or "icmod" in native:
+                    raise ValueError("oncvpsp rcfact requires icmod=3")
+                native["icmod"] = 3
         if "rcloc" in settings:
             if eff_lloc != 4:
                 if "lloc" in fixed or "lloc" not in axes or 4 not in (axes["lloc"].choices or ()):
@@ -427,8 +467,24 @@ def validate_and_adapt(engine, family, settings, native, radii, axes, values, fi
         eff_hist = native.get("scf.Mixing.History", _eff_native("scf.Mixing.History", values, axes, fixed))
         if eff_maxit is not None and eff_hist is not None and int(float(eff_hist)) > int(float(eff_maxit)):
             raise ValueError("ADPACK scf.Mixing.History cannot exceed scf.maxIter")
+        eff_wmin = native.get("scf.Min.Mixing.Weight", _eff_native("scf.Min.Mixing.Weight", values, axes, fixed))
+        eff_wmax = native.get("scf.Max.Mixing.Weight", _eff_native("scf.Max.Mixing.Weight", values, axes, fixed))
+        eff_beta = settings.get("beta", _eff("beta", values, axes, fixed))
+        if eff_wmin is not None and eff_wmax is not None and float(eff_wmin) > float(eff_wmax):
+            raise ValueError("ADPACK scf.Min.Mixing.Weight cannot exceed scf.Max.Mixing.Weight")
+        if eff_beta is not None:
+            if eff_wmin is not None and float(eff_wmin) > float(eff_beta):
+                raise ValueError("ADPACK scf.Min.Mixing.Weight cannot exceed beta")
+            if eff_wmax is not None and float(eff_wmax) < float(eff_beta):
+                raise ValueError("ADPACK scf.Max.Mixing.Weight cannot be less than beta")
 
     elif engine == "ape":
+        eff_mscheme = str(native.get("MixingScheme", _eff_native("MixingScheme", values, axes, fixed) or "broyden")).lower()
+        if "MixingSteps" in native and eff_mscheme != "broyden":
+            raise ValueError("APE MixingSteps requires MixingScheme=broyden")
+        eff_deriv = str(native.get("MeshDerivMethod", _eff_native("MeshDerivMethod", values, axes, fixed) or "cubic_spline")).lower()
+        if "MeshFiniteDiffOrder" in native and eff_deriv != "finite_diff":
+            raise ValueError("APE MeshFiniteDiffOrder requires MeshDerivMethod=finite_diff")
         rlmax = _eff_native("MeshOutmostPoint", values, axes, fixed)
         if rlmax is not None and max_r is not None and max_r >= float(rlmax):
             raise ValueError("APE radius reaches MeshOutmostPoint")

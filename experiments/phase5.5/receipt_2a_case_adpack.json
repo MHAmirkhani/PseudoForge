@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "atomic_and_asize1": {
+    "adpack_h_caps": {
+      "ASIZE1": 20000,
+      "ASIZE2": 10,
+      "ASIZE3": 10,
+      "ASIZE4": 15,
+      "ASIZE5": 22,
+      "ASIZE6": 100,
+      "ASIZE7": 1000,
+      "ASIZE8": 100,
+      "ASIZE9": 20,
+      "ASIZE10": 2000,
+      "ASIZE11": 6000,
+      "ASIZE12": 6000,
+      "ASIZE13": 2,
+      "ASIZE14": 6,
+      "ASIZE15": 3
+    },
+    "over_ASIZE1_20001_rc": 1,
+    "over_ASIZE1_20001_stderr": "ERROR grid.num is outside its supported range (100 .. 20000 points)",
+    "Se_probes": {
+      "stock_12000_out500": {
+        "rc": 0,
+        "logderif_warnings": 40,
+        "max_logderif_dif": 5.55762e-05,
+        "I0": {
+          "SO0_L0": 0.0677750573,
+          "SO0_L1": 0.0064294346,
+          "SO0_L2": 0.0146228826,
+          "SO0_L3": 20.6331195915,
+          "SO1_L0": 0.0677750573,
+          "SO1_L1": 0.0091171436,
+          "SO1_L2": 0.0082138316,
+          "SO1_L3": 20.2055527144
+        }
+      },
+      "grid_19999_out500": {
+        "rc": 0,
+        "logderif_warnings": 40,
+        "max_logderif_dif": 5.56739e-05,
+        "I0": {
+          "SO0_L0": 0.0683812663,
+          "SO0_L1": 0.006473601,
+          "SO0_L2": 0.0151348045,
+          "SO0_L3": 13.1687444698,
+          "SO1_L0": 0.0683812663,
+          "SO1_L1": 0.0092709084,
+          "SO1_L2": 0.0085241423,
+          "SO1_L3": 12.974988468
+        }
+      },
+      "grid_12000_out2000": {
+        "rc": 0,
+        "logderif_warnings": 40,
+        "max_logderif_dif": 5.55762e-05,
+        "I0": {
+          "SO0_L0": 0.0677750573,
+          "SO0_L1": 0.0064294346,
+          "SO0_L2": 0.0146228826,
+          "SO0_L3": 20.6331195915,
+          "SO1_L0": 0.0677750573,
+          "SO1_L1": 0.0091171436,
+          "SO1_L2": 0.0082138316,
+          "SO1_L3": 20.2055527144
+        }
+      },
+      "grid_19999_out2000": {
+        "rc": 0,
+        "logderif_warnings": 40,
+        "max_logderif_dif": 5.56739e-05,
+        "I0": {
+          "SO0_L0": 0.0683812663,
+          "SO0_L1": 0.006473601,
+          "SO0_L2": 0.0151348045,
+          "SO0_L3": 13.1687444698,
+          "SO1_L0": 0.0683812663,
+          "SO1_L1": 0.0092709084,
+          "SO1_L2": 0.0085241423,
+          "SO1_L3": 12.974988468
+        }
+      }
+    },
+    "Ca_partner_log": {
+      "rc": 0,
+      "logderif_warnings": 0,
+      "max_logderif_dif": 0.0,
+      "I0": {
+        "SO0_L0": 2.2041952922,
+        "SO0_L1": 1.3168456173,
+        "SO0_L2": 0.1810414368,
+        "SO0_L3": 0.005694342,
+        "SO1_L0": 2.2041952922,
+        "SO1_L1": 10795.9803403844,
+        "SO1_L2": 0.2423518395,
+        "SO1_L3": 0.0391687671
+      }
+    },
+    "Zr_phase4_comparison": {
+      "rc": 0,
+      "logderif_warnings": 30,
+      "max_logderif_dif": 3.02938e-05,
+      "I0": {
+        "SO0_L0": 0.0384989185,
+        "SO0_L1": 23171.3858235078,
+        "SO0_L2": 0.0765595692,
+        "SO0_L3": 3.9552011138,
+        "SO1_L0": 0.0384989185,
+        "SO1_L1": 286162.1965318273,
+        "SO1_L2": 0.0579799771,
+        "SO1_L3": 3.963176136
+      }
+    },
+    "logderif_j2500_isolated_experiment": {
+      "Se": {
+        "stock_j500_warnings": 40,
+        "test_j2500_warnings": 35,
+        "max_dif_j500": 5.55762e-05,
+        "max_dif_j2500": 3.37331e-05
+      },
+      "Zr": {
+        "stock_j500_warnings": 30,
+        "test_j2500_warnings": 30,
+        "max_dif_j500": 2.57749e-05,
+        "max_dif_j2500": 2.64221e-05
+      },
+      "Ca": {
+        "stock_j500_warnings": 0,
+        "test_j2500_warnings": 0
+      },
+      "finding": "Log_DeriF() in Log_DeriF.c runs strictly post-generation for diagnostic LogDF curves (Output.c:1066) and never alters VPS projectors/local potentials; increasing j<500 to j<2500 confirms Zr stagnates (30->30 warnings) due to algorithmic decaying simple mixing near resonances."
+    }
+  },
+  "same_reference_arms": {
+    "selenium-CaSe": {
+      "oncvpsp_sg15_qe_train_meV_atom": 0.2641,
+      "ld1_us_psl031_qe_train_meV_atom": 0.4063,
+      "adpack_openmx_180_300Ry_meV_atom": 2.9891,
+      "adpack_openmx_180_300Ry_drift_meV_atom": 2.1089
+    }
+  },
+  "openmx_ladder": {
+    "points": [
+      {
+        "label": "cut_180_k8",
+        "cutoff_Ry": 180.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 32.1407,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 4.9783,
+        "signed_error_meV_atom": 4.9783,
+        "passes_5meV": true,
+        "total_wall_s": 385.32
+      },
+      {
+        "label": "cut_240_k8",
+        "cutoff_Ry": 240.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 30.7143,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 3.5519,
+        "signed_error_meV_atom": 3.5519,
+        "passes_5meV": true,
+        "total_wall_s": 392.66
+      },
+      {
+        "label": "cut_300_k6",
+        "cutoff_Ry": 300.0,
+        "k_mesh": [
+          6,
+          6,
+          6
+        ],
+        "delta_meV_atom": 30.27,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 3.1076,
+        "signed_error_meV_atom": 3.1076,
+        "passes_5meV": true,
+        "total_wall_s": 1046.98
+      },
+      {
+        "label": "cut_300_k8",
+        "cutoff_Ry": 300.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 30.1515,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 2.9891,
+        "signed_error_meV_atom": 2.9891,
+        "passes_5meV": true,
+        "total_wall_s": 0.0
+      },
+      {
+        "label": "cut_300_k8_out2000",
+        "cutoff_Ry": 300.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 30.0002,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 2.8378,
+        "signed_error_meV_atom": 2.8378,
+        "passes_5meV": true,
+        "total_wall_s": 401.12
+      },
+      {
+        "label": "cut_350_k8",
+        "cutoff_Ry": 350.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 31.4829,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 4.3205,
+        "signed_error_meV_atom": 4.3205,
+        "passes_5meV": true,
+        "total_wall_s": 480.98
+      },
+      {
+        "label": "cut_400_k8",
+        "cutoff_Ry": 400.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 29.8531,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 2.6906,
+        "signed_error_meV_atom": 2.6906,
+        "passes_5meV": true,
+        "total_wall_s": 505.41
+      },
+      {
+        "label": "cut_450_k8",
+        "cutoff_Ry": 450.0,
+        "k_mesh": [
+          8,
+          8,
+          8
+        ],
+        "delta_meV_atom": 29.913,
+        "ref_delta_meV_atom": 27.1624,
+        "error_meV_atom": 2.7506,
+        "signed_error_meV_atom": 2.7506,
+        "passes_5meV": true,
+        "total_wall_s": 534.14
+      }
+    ],
+    "fixed_k8_cutoff_drifts_meV_atom": {
+      "180->240": 1.4264,
+      "240->300": 0.5628,
+      "300->350": 1.3314,
+      "350->400": 1.6299,
+      "400->450": 0.06
+    },
+    "k6_to_k8_at_300Ry_meV_atom": 0.1185,
+    "out500_to_out2000_at_300Ry_meV_atom": 0.1513
+  },
+  "root_cause_receipt": {
+    "primary_cause": "under_converged_openmx_real_space_cutoff_schedule",
+    "detail": "Phase 5 evaluated OpenMX at 180->240->300 Ry inherited from QE density ecutrho, yielding 2.1089 meV/atom eggbox grid drift; extending to 350/400/450 Ry drops 400->450 Ry drift to 0.06 meV/atom with residual 2.7506 meV/atom against Elk highq (dominated by PAO orbital basis incompleteness vs QE PW/PAW 0.2641/0.4063 meV/atom). ASIZE1=20000 is non-saturating; Log_DeriF.c warnings are an algorithmic simple-mixing limit in diagnostic LogDF curves.",
+    "fixed_in": "tools/pf_consumer.py OpenMX real-space cutoff floor raised to 400/450/500 Ry"
+  }
+}

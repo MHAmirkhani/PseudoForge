@@ -17,11 +17,11 @@ CHANNEL_RADIUS_ARMS = {
 }
 LOCAL_CHANNEL_ARMS = {"nc": {"ld1", "oncvpsp", "opium", "ape"}}
 CORE_SWITCH_ARMS = {
-    "nc": {"ld1", "oncvpsp", "ape", "fhi98pp", "adpack"},
+    "nc": {"ld1", "oncvpsp", "opium", "ape", "fhi98pp", "adpack"},
     "us": {"ld1", "uspp"},
 }
 CORE_RADIUS_ARMS = {
-    "nc": {"ld1", "ape", "fhi98pp"},
+    "nc": {"ld1", "opium", "ape", "fhi98pp"},
     "us": {"ld1", "uspp"},
 }
 LOCAL_RADIUS_ARMS = {
@@ -36,6 +36,12 @@ SCHEME_CONTROLS = {
 }
 SHARED_SCHEMES = {"tm", "ham"}
 QCUT_PREFIX = {"oncvpsp": "native:qcut.", "opium": "native:opt.qcut."}
+# (key prefix, multiplicative factor converting 1 native unit -> Ry)
+REF_ENERGY_SPECS = {
+    "ld1": ("native:projector.shift.", 1.0),
+    "oncvpsp": ("native:ref.energy.", 2.0),
+    "fhi98pp": ("native:ref.energy.", 1.0 / 13.605693122994),
+}
 
 OPERATORS = {
     "rcut_scale": RADIUS_SCALE_ARMS,
@@ -88,6 +94,25 @@ def routes(recipient, donor, recipient_axes, donor_axes):
             rk, dk = t_q + ch, s_q + ch
             if rk in recipient_axes and dk in donor_axes:
                 yield rk, dk
+    # Unoccupied scattering / projector reference-energy shift with explicit Ry/Ha/eV unit conversion.
+    t_e, s_e = REF_ENERGY_SPECS.get(recipient[0]), REF_ENERGY_SPECS.get(donor[0])
+    if recipient[1] == donor[1] == "nc" and t_e and s_e:
+        for ch in CHANNELS:
+            rk, dk = t_e[0] + ch, s_e[0] + ch
+            if rk in recipient_axes and dk in donor_axes:
+                yield rk, dk
+    # Projector multiplicity parity between ONCVPSP (nproj.<ch>) and ADPACK (Blochl.projector.num).
+    if recipient[1] == donor[1] == "nc":
+        if recipient[0] == "adpack" and donor[0] == "oncvpsp" and "native:Blochl.projector.num" in recipient_axes:
+            for ch in CHANNELS:
+                dk = f"native:nproj.{ch}"
+                if dk in donor_axes:
+                    yield "native:Blochl.projector.num", dk
+        elif recipient[0] == "oncvpsp" and donor[0] == "adpack" and "native:Blochl.projector.num" in donor_axes:
+            for ch in CHANNELS:
+                rk = f"native:nproj.{ch}"
+                if rk in recipient_axes:
+                    yield rk, "native:Blochl.projector.num"
 
 
 def map_roles(recipient, donor, recipient_axes, donor_axes):
@@ -101,8 +126,23 @@ def _min_stock_radius(axes):
     return min(radii) if radii else None
 
 
+def _infer_donor_engine(donor_axis, donor_axes, donor_arm):
+    if donor_arm:
+        return donor_arm[0]
+    if donor_axes:
+        if any(k.startswith("native:qcut.") for k in donor_axes):
+            return "oncvpsp"
+        if any(k.startswith("native:projector.shift.") for k in donor_axes):
+            return "ld1"
+        if "native:Blochl.projector.num" in donor_axes:
+            return "adpack"
+        if any(k.startswith("native:ref.energy.") for k in donor_axes):
+            return "fhi98pp"
+    return None
+
+
 def map_value(key, value, recipient_axis, donor_axis, arm, *,
-              recipient_axes=None, donor_axes=None):
+              recipient_axes=None, donor_axes=None, donor_arm=None):
     if key == SCHEME_CONTROLS.get(arm[0]):
         name = str(value).lower()
         if name in SHARED_SCHEMES and name != str(recipient_axis.baseline).lower():
@@ -111,6 +151,29 @@ def map_value(key, value, recipient_axis, donor_axis, arm, *,
     if key in ("rcut_scale", "lloc", "nlcc"):
         if portable_control(arm, key, value) and (not recipient_axis.choices or value in recipient_axis.choices):
             return value if value != recipient_axis.baseline else None
+        return None
+    if key in ("native:Blochl.projector.num",) or key.startswith("native:nproj."):
+        if (isinstance(value, (int, float)) and isinstance(donor_axis.baseline, (int, float))
+                and isinstance(recipient_axis.baseline, (int, float))):
+            delta = int(round(float(value) - float(donor_axis.baseline)))
+            if delta == 0:
+                return None
+            mapped_int = int(round(float(recipient_axis.baseline) + delta))
+            if recipient_axis.lower <= mapped_int <= recipient_axis.upper and mapped_int != int(round(recipient_axis.baseline)):
+                return mapped_int
+        return None
+    t_e = REF_ENERGY_SPECS.get(arm[0])
+    if t_e and key.startswith(t_e[0]):
+        don_eng = _infer_donor_engine(donor_axis, donor_axes, donor_arm)
+        s_e = REF_ENERGY_SPECS.get(don_eng)
+        if s_e and isinstance(value, (int, float)) and isinstance(donor_axis.baseline, (int, float)) and isinstance(recipient_axis.baseline, (int, float)):
+            delta_ry = (float(value) - float(donor_axis.baseline)) * s_e[1]
+            if math.isclose(delta_ry, 0.0, abs_tol=1e-9):
+                return None
+            mapped_e = round(float(recipient_axis.baseline) + delta_ry / t_e[1], 7)
+            if (recipient_axis.lower == recipient_axis.upper
+                    or recipient_axis.lower <= mapped_e <= recipient_axis.upper):
+                return mapped_e
         return None
     if key == "rcore" and recipient_axes is not None and donor_axes is not None:
         # Scale core-correction radius proportionally to minimum channel cutoff when available.

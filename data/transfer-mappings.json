@@ -110,6 +110,8 @@
         "adpack/nc->oncvpsp/nc"
       ],
       "mapped_roles": [
+        "native:nproj.p <- native:Blochl.projector.num",
+        "native:nproj.s <- native:Blochl.projector.num",
         "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
@@ -130,6 +132,7 @@
       ],
       "mapped_roles": [
         "native:method <- native:vps.type",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
         "rcut_scale <- rcut_scale"
@@ -272,8 +275,10 @@
       "mapped_roles": [
         "lloc <- lloc",
         "native:method <- native:scheme",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [],
@@ -508,6 +513,7 @@
         "fhi98pp/nc->ld1/us"
       ],
       "mapped_roles": [
+        "native:projector.shift.d <- native:ref.energy.d",
         "nlcc <- nlcc",
         "radius:d <- radius:d",
         "radius:p <- radius:p",
@@ -548,8 +554,10 @@
       ],
       "mapped_roles": [
         "native:method <- native:scheme",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -779,6 +787,7 @@
         "ld1/us->fhi98pp/nc"
       ],
       "mapped_roles": [
+        "native:ref.energy.d <- native:projector.shift.d",
         "nlcc <- nlcc",
         "radius:d <- radius:d",
         "radius:p <- radius:p",
@@ -824,6 +833,8 @@
       ],
       "mapped_roles": [
         "lloc <- lloc",
+        "native:ref.energy.p <- native:projector.shift.p",
+        "native:ref.energy.s <- native:projector.shift.s",
         "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
@@ -846,8 +857,10 @@
       ],
       "mapped_roles": [
         "lloc <- lloc",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -886,6 +899,8 @@
         "oncvpsp/nc->adpack/nc"
       ],
       "mapped_roles": [
+        "native:Blochl.projector.num <- native:nproj.p",
+        "native:Blochl.projector.num <- native:nproj.s",
         "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
@@ -978,6 +993,8 @@
       ],
       "mapped_roles": [
         "lloc <- lloc",
+        "native:projector.shift.p <- native:ref.energy.p",
+        "native:projector.shift.s <- native:ref.energy.s",
         "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
@@ -1000,6 +1017,7 @@
         "lloc <- lloc",
         "native:opt.qcut.p <- native:qcut.p",
         "native:opt.qcut.s <- native:qcut.s",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
         "rcut_scale <- rcut_scale"
@@ -1033,6 +1051,7 @@
       ],
       "mapped_roles": [
         "native:vps.type <- native:method",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
         "rcut_scale <- rcut_scale"
@@ -1052,8 +1071,10 @@
       "mapped_roles": [
         "lloc <- lloc",
         "native:scheme <- native:method",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [],
@@ -1085,8 +1106,10 @@
       ],
       "mapped_roles": [
         "native:scheme <- native:method",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -1122,8 +1145,10 @@
       ],
       "mapped_roles": [
         "lloc <- lloc",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -1142,6 +1167,7 @@
         "lloc <- lloc",
         "native:qcut.p <- native:opt.qcut.p",
         "native:qcut.s <- native:opt.qcut.s",
+        "nlcc <- nlcc",
         "radius:p <- radius:p",
         "radius:s <- radius:s",
         "rcut_scale <- rcut_scale"
@@ -1159,6 +1185,7 @@
       "mapped_roles": [
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -1300,6 +1327,7 @@
       "mapped_roles": [
         "radius:p <- radius:p",
         "radius:s <- radius:s",
+        "rcore <- rcore",
         "rcut_scale <- rcut_scale"
       ],
       "constraints": [
@@ -1710,6 +1738,20 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:Blochl.projector.num",
+          "recipient_control": "native:nproj.s",
+          "physical_role": "native:nproj.s",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
+        },
+        {
+          "donor_control": "native:Blochl.projector.num",
+          "recipient_control": "native:nproj.p",
+          "physical_role": "native:nproj.p",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [
@@ -1729,6 +1771,13 @@
       "eligible": true,
       "cross_formulation": false,
       "mapped_roles": [
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
         {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
@@ -2215,6 +2264,13 @@
           "transform": "identity_if_present"
         },
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -2227,6 +2283,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -2937,6 +3000,13 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:ref.energy.d",
+          "recipient_control": "native:projector.shift.d",
+          "physical_role": "native:projector.shift.d",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [
@@ -3104,6 +3174,13 @@
       "cross_formulation": false,
       "mapped_roles": [
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -3116,6 +3193,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -3804,6 +3888,13 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:projector.shift.d",
+          "recipient_control": "native:ref.energy.d",
+          "physical_role": "native:ref.energy.d",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [
@@ -3944,6 +4035,20 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:projector.shift.s",
+          "recipient_control": "native:ref.energy.s",
+          "physical_role": "native:ref.energy.s",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
+        },
+        {
+          "donor_control": "native:projector.shift.p",
+          "recipient_control": "native:ref.energy.p",
+          "physical_role": "native:ref.energy.p",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [],
@@ -3969,6 +4074,13 @@
           "transform": "identity_if_present"
         },
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -3981,6 +4093,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -4740,6 +4859,13 @@
           "transform": "relative_ratio_shift [0.75, 1.25]"
         },
         {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
           "donor_control": "rcut_scale",
           "recipient_control": "rcut_scale",
           "physical_role": "uniform cutoff multiplier",
@@ -4863,6 +4989,20 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:nproj.s",
+          "recipient_control": "native:Blochl.projector.num",
+          "physical_role": "native:Blochl.projector.num",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
+        },
+        {
+          "donor_control": "native:nproj.p",
+          "recipient_control": "native:Blochl.projector.num",
+          "physical_role": "native:Blochl.projector.num",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [
@@ -5105,6 +5245,20 @@
           "physical_role": "uniform cutoff multiplier",
           "units": "dimensionless -> dimensionless",
           "transform": "identity_portable [0.75, 1.25]"
+        },
+        {
+          "donor_control": "native:ref.energy.s",
+          "recipient_control": "native:projector.shift.s",
+          "physical_role": "native:projector.shift.s",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
+        },
+        {
+          "donor_control": "native:ref.energy.p",
+          "recipient_control": "native:projector.shift.p",
+          "physical_role": "native:projector.shift.p",
+          "units": "native -> native",
+          "transform": "calibrated_ratio_shift"
         }
       ],
       "semantic_constraints": [],
@@ -5206,6 +5360,13 @@
           "physical_role": "local angular channel",
           "units": "integer l -> integer l",
           "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
         },
         {
           "donor_control": "radius:p",
@@ -5298,6 +5459,13 @@
       "cross_formulation": false,
       "mapped_roles": [
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -5351,6 +5519,13 @@
           "transform": "identity_if_present"
         },
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -5363,6 +5538,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -5434,6 +5616,13 @@
       "cross_formulation": false,
       "mapped_roles": [
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -5446,6 +5635,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -5526,6 +5722,13 @@
           "transform": "identity_if_present"
         },
         {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
+        },
+        {
           "donor_control": "radius:p",
           "recipient_control": "radius:p",
           "physical_role": "p-channel cutoff radius",
@@ -5538,6 +5741,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -5616,6 +5826,13 @@
           "transform": "relative_ratio_shift [0.75, 1.25]"
         },
         {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
+        },
+        {
           "donor_control": "rcut_scale",
           "recipient_control": "rcut_scale",
           "physical_role": "uniform cutoff multiplier",
@@ -5646,6 +5863,13 @@
           "physical_role": "local angular channel",
           "units": "integer l -> integer l",
           "transform": "identity_if_present"
+        },
+        {
+          "donor_control": "nlcc",
+          "recipient_control": "nlcc",
+          "physical_role": "nonlinear/partial core switch",
+          "units": "enum(on,off) -> enum(on,off)",
+          "transform": "identity_boolean (NC->NC / US->US)"
         },
         {
           "donor_control": "radius:p",
@@ -5711,6 +5935,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
@@ -6179,6 +6410,13 @@
           "physical_role": "s-channel cutoff radius",
           "units": "bohr -> bohr",
           "transform": "relative_ratio_shift [0.75, 1.25]"
+        },
+        {
+          "donor_control": "rcore",
+          "recipient_control": "rcore",
+          "physical_role": "NLCC core matching radius",
+          "units": "bohr -> bohr",
+          "transform": "proportional_min_cutoff_shift"
         },
         {
           "donor_control": "rcut_scale",
