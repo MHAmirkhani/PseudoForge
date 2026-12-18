@@ -225,12 +225,16 @@ def point(design, cache, source, binary, species, species_hash, provenance, chec
                                deadline=deadline, check_stop=check_stop)
                 total = energy(work)
             except (ValueError, OSError) as exc:
+                msg = str(exc).replace(
+                    "training wall budget exhausted",
+                    "Elk reference wall budget (--reference-hours) exhausted",
+                )
                 failed = cache / ("failed-" + work.name)
                 failed.mkdir()
                 for name in names:
                     if (work / name).is_file():
                         shutil.copyfile(work / name, failed / name)
-                raise ValueError(f"Elk reference calculation failed: {exc}; evidence: {failed}") from exc
+                raise ValueError(f"Elk reference calculation failed: {msg}; evidence: {failed}") from exc
             with TemporaryDirectory(prefix="elk-publish-", dir=cache) as staging:
                 staging = Path(staging)
                 for name in names:
@@ -263,7 +267,9 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
     metadata["qe_meshes"] = [qe_base, qe_fine]
     coarse, fine = args.elk_k_mesh, args.elk_fine_k_mesh
     max_mesh = args.elk_max_k_mesh or max(20, fine)
+    max_rgk = 11.0
     metadata["elk_mesh_policy"] = {"base": coarse, "fine": fine, "max": max_mesh}
+    metadata["elk_rgkmax_policy"] = {"base": 7.5, "fine": 9.0, "max": max_rgk}
     if args.plan:
         return None, metadata
     budget = design.finite(args.reference_hours, "Elk reference wall budget", positive=True)
@@ -281,8 +287,9 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
         nat = len(CUBIC[phase][3])
         observed = {}
         base_mesh, fine_mesh = coarse, fine
+        base_rgk, fine_rgk = 7.5, 9.0
         while True:
-            levels = ((base_mesh, 7.5), (base_mesh, 9.), (fine_mesh, 9.))
+            levels = ((base_mesh, base_rgk), (base_mesh, fine_rgk), (fine_mesh, fine_rgk))
             for mesh, basis in levels:
                 if (mesh, basis) in observed:
                     continue
@@ -301,12 +308,32 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
             drift = max(accepted) - min(accepted)
             if drift <= DRIFT_LIMIT:
                 break
-            if fine_mesh == max_mesh:
-                raise ValueError(f"Elk {phase} deformation energy drift {drift * RY_EV * 1000:.3f} meV/atom exceeds "
-                                 f"{DRIFT_LIMIT * RY_EV * 1000:.3f} meV/atom at the {max_mesh}³ mesh limit; "
-                                 "try a higher limit or use a calibrated protocol")
-            print(f"Elk is refining {phase}: {drift * RY_EV * 1000:.3f} meV/atom drift", flush=True)
-            base_mesh, fine_mesh = fine_mesh, min(max_mesh, fine_mesh + fine - coarse)
+            rgk_drift = abs(observed[(base_mesh, fine_rgk)] - observed[(base_mesh, base_rgk)])
+            k_drift = abs(observed[(fine_mesh, fine_rgk)] - observed[(base_mesh, fine_rgk)])
+            if rgk_drift > k_drift and fine_rgk < max_rgk:
+                print(
+                    f"Elk is refining {phase} basis (rgkmax {base_rgk:g}->{fine_rgk:g}->{min(max_rgk, fine_rgk + 1.0):g}): "
+                    f"{rgk_drift * RY_EV * 1000:.3f} meV/atom basis drift vs "
+                    f"{k_drift * RY_EV * 1000:.3f} meV/atom k-mesh drift",
+                    flush=True,
+                )
+                base_rgk, fine_rgk = fine_rgk, min(max_rgk, fine_rgk + 1.0)
+            elif fine_mesh < max_mesh:
+                print(
+                    f"Elk is refining {phase} k-mesh ({base_mesh}³->{fine_mesh}³->{min(max_mesh, fine_mesh + fine - coarse)}³): "
+                    f"{k_drift * RY_EV * 1000:.3f} meV/atom k-mesh drift vs "
+                    f"{rgk_drift * RY_EV * 1000:.3f} meV/atom basis drift",
+                    flush=True,
+                )
+                base_mesh, fine_mesh = fine_mesh, min(max_mesh, fine_mesh + fine - coarse)
+            else:
+                raise ValueError(
+                    f"Elk {phase} deformation energy drift {drift * RY_EV * 1000:.3f} meV/atom exceeds "
+                    f"{DRIFT_LIMIT * RY_EV * 1000:.3f} meV/atom at {max_mesh}³ / rgkmax={max_rgk:g} "
+                    f"(basis drift {rgk_drift * RY_EV * 1000:.3f} meV/atom, "
+                    f"k-mesh drift {k_drift * RY_EV * 1000:.3f} meV/atom); "
+                    "try a higher limit or use a calibrated protocol"
+                )
         records[phase] = {
             "points": [{"mesh": k, "rgkmax": basis, "value_Ry_atom": value, "accepted": (k, basis) in levels}
                        for (k, basis), value in observed.items()],

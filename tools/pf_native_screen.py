@@ -723,6 +723,8 @@ def run(design, args, output, settings, check_stop):
     solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads))
     if omp_threads > 1 and not getattr(args, "plan", False):
         print(f"Using {cores} CPU core(s) for Elk/DFT solvers (OMP_NUM_THREADS={omp_threads}; atomic generators stay single-threaded).", flush=True)
+    if cores > omp_threads and not getattr(args, "plan", False):
+        print(f"Note: OMP_THREADS={omp_threads} caps DESIGN_CORES={cores}; set OMP_THREADS=auto in Settings or config to use all {cores} threads.", flush=True)
     setup_start = time.monotonic()
     setup_cpu = design.child_cpu_seconds()
 

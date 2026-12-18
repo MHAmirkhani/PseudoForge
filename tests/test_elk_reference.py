@@ -185,6 +185,35 @@ Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {{e
             self.assertEqual(seen["env"]["OPENBLAS_NUM_THREADS"], "1")
             self.assertEqual(seen["env"]["MKL_NUM_THREADS"], "1")
 
+    def test_basis_dominated_drift_refines_rgkmax_not_k_mesh(self):
+        rgk_elk = self.root / "elk-rgk"
+        rgk_elk.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+deck = Path("elk.in").read_text().splitlines()
+scale = float(deck[deck.index("scale") + 1])
+rgk = float(deck[deck.index("rgkmax") + 1])
+# Strong basis error at rgk=7.5, converged by rgk>=9.0 regardless of k-mesh.
+factor = 0.01 if rgk < 8.5 else 0.00001
+energy = scale ** 3 * factor
+Path("INFO.OUT").write_text(f"Convergence targets achieved\\n total energy : {energy:.12f}\\n")
+""")
+        rgk_elk.chmod(0o755)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools/pf_design.py"), "--target", "Si", "--rel", "full",
+             "--reference-only", "--reference-source", "elk", "--elk", str(rgk_elk),
+             "--elk-species", str(self.root), "--elk-cache", str(self.root / "rgk-cache"),
+             "--elk-volume", "diamond=40", "--elk-volume", "fcc=15", "--elk-volume", "bcc=15",
+             "-o", str(self.root / "rgk-refined")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("basis drift vs", result.stdout)
+        self.assertIn("rgkmax 7.5->9->10", result.stdout)
+        provenance = json.loads((self.root / "rgk-refined/material-inputs/elk/metadata.json").read_text())
+        points = provenance["results"]["diamond"]["points"]
+        accepted = [(p["mesh"], p["rgkmax"]) for p in points if p["accepted"]]
+        self.assertEqual(accepted, [(8, 9.0), (8, 10.0), (12, 10.0)])
+
 
 if __name__ == "__main__":
     unittest.main()

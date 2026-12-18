@@ -1637,7 +1637,7 @@ ui_settings() {
             back    "Back" ) || return
         case $c in
             cores)
-                if v=$(ui_input "DESIGN_CORES" "CPU cores for 'pseudoforge design' (Elk and QE pw.x).\nEnter 1 (strict benchmark), a positive integer (e.g. 4), or auto." 11 74 "${DESIGN_CORES:-1}"); then
+                if v=$(ui_input "DESIGN_CORES" "CPU cores for 'pseudoforge design' (Elk and QE pw.x).\nEnter 1 (strict benchmark), a positive integer (e.g. 4), or auto.\nCurrent OMP_THREADS=${OMP_THREADS:-1}." 12 74 "${DESIGN_CORES:-1}"); then
                     if [[ "$v" = auto || "$v" =~ ^[1-9][0-9]*$ ]]; then
                         pf_config_set DESIGN_CORES "$v"
                     else
