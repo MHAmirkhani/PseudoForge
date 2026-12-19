@@ -160,6 +160,7 @@ state_list() {     # state_list [status] -> element names
     awk -F'\t' -v w="$want" '!/^#/ && NF && (w == "" || $8 == w) { print $1 }' "$PROJECT_STATE" 2>/dev/null
 }
 
+# shellcheck disable=SC2120 # Called with an optional status filter from lib/wizard.sh.
 state_count() { state_list "${1:-}" | wc -l | tr -d ' '; }
 
 # Should this element be (re)run?  Resume skips elements whose UPF is on disk
