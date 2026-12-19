@@ -352,8 +352,16 @@ def prepare(design, args, target, directory, *, wave, rho, valence, check_stop):
     metadata["results"] = records
     metadata["used_wall_seconds"] = budget * 3600 - (deadline - time.monotonic())
     design.write_json(raw / "metadata.json", metadata)
+    default_timeout = 1800 if rel == "full" else 600
+    raw_timeout = getattr(args, "pw_timeout", None) or os.environ.get("PW_TIMEOUT")
+    if raw_timeout:
+        try:
+            default_timeout = max(60, min(86400, int(raw_timeout)))
+        except ValueError:
+            pass
     protocol = {"schema_version": 1, "element": element, "valence_electrons": valence, "xc": xc, "relativity": rel,
-                "selection": "accuracy", "repeats": 1, "reference_description": "Elk unary compression free energies",
+                "selection": "accuracy", "repeats": 1, "timeout_seconds": default_timeout,
+                "reference_description": "Elk unary compression free energies",
                 "benchmarks": cases, "convergence": {"base_k_mesh": [qe_base] * 3, "tolerance_fraction": .2,
                 "levels": [{"ecutwfc": wave * 1.25, "ecutrho": rho * 1.25, "k_mesh": [qe_base] * 3},
                            {"ecutwfc": wave * 1.25, "ecutrho": rho * 1.25, "k_mesh": [qe_fine] * 3}]}}

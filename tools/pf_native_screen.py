@@ -720,9 +720,9 @@ def run(design, args, output, settings, check_stop):
     omp_threads = design.resolve_omp_threads(cores) if hasattr(design, "resolve_omp_threads") else cores
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
-    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads))
+    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads), PF_QE_CORES=str(cores))
     if omp_threads > 1 and not getattr(args, "plan", False):
-        print(f"Using {cores} CPU core(s) for Elk/DFT solvers (OMP_NUM_THREADS={omp_threads}; atomic generators stay single-threaded).", flush=True)
+        print(f"Using {cores} CPU core(s) for Elk/DFT solvers (OMP_NUM_THREADS={omp_threads}; QE uses MPI -nk pooling when mpirun is available; atomic generators stay single-threaded).", flush=True)
     if cores > omp_threads and not getattr(args, "plan", False):
         print(f"Note: OMP_THREADS={omp_threads} caps DESIGN_CORES={cores}; set OMP_THREADS=auto in Settings or config to use all {cores} threads.", flush=True)
     setup_start = time.monotonic()
@@ -753,6 +753,7 @@ def run(design, args, output, settings, check_stop):
         patience = (report.get("plateau_policy") or {}).get("minimum_comparable_trials_per_arm", 1)
         tolerance = (report.get("plateau_policy") or {}).get("tolerance_fraction", .01)
         selection = validate_selection(report.get("selection_objective"), default="accuracy")
+        stop_on_pass = bool(report.get("stop_on_pass", False))
         no_transfer = not report.get("transfer_enabled", True)
         solver_info = report.get("solver")
         pw = solver_info["path"] if solver_info else None
@@ -856,6 +857,7 @@ def run(design, args, output, settings, check_stop):
                 arm["search_space"] = {name: asdict(axis) for name, axis in axes.items()}
                 arm["held_controls"] = held
         limit = settings.get("max_trials", 600 if args.optimize else None)
+        stop_on_pass = bool(getattr(args, "stop_on_pass", False))
         mandatory = len(arms) + sum(bool(arm["engine"] in manual_inputs or arm.get("fixed_options") or arm.get("params"))
                                     for arm in arms)
         if limit is not None and limit < mandatory:
@@ -865,7 +867,8 @@ def run(design, args, output, settings, check_stop):
                   "excluded": refused, "scope": "native atomic diagnostics within each engine/formulation",
                   "selection_objective": selection,
                   "plan_only": args.plan, "requested_rebuilds": requested, "joint_search": joint,
-                  "native_inputs": native_inputs, "manual_inputs": manual_inputs, "stocks_only": stocks_only}
+                  "native_inputs": native_inputs, "manual_inputs": manual_inputs, "stocks_only": stocks_only,
+                  "stop_on_pass": stop_on_pass}
         if requested:
             report["source_build_settings"] = source_build_settings(env, requested)
         if joint:
@@ -979,6 +982,9 @@ def run(design, args, output, settings, check_stop):
                 phases=[s.strip().lower() for s in args.phases.split(",")] if getattr(args, "phases", None) else None,
                 fixed_native=list(getattr(args, "fixed_native", None) or ()),
                 libraries_only=libraries_only,
+                no_time_limit=bool(getattr(args, "no_time_limit", False)),
+                stop_on_pass=stop_on_pass,
+                pw_timeout=getattr(args, "pw_timeout", None),
                 output_dir=str(output),
             )
             saved_proto = pf_discover.save_guided_protocol(guided, proto_path)
@@ -1387,6 +1393,29 @@ def run(design, args, output, settings, check_stop):
             attempts += 1
             save_checkpoint(touch_training_clock=True)
             print(arm["engine"], arm["family"], row["id"], row["status"], flush=True)
+            if (stop_on_pass and joint and protocol
+                    and (row.get("material_training") or {}).get("passes")):
+                save_qual = lambda: save_checkpoint(touch_training_clock=False)
+                print(f"Checking qualification & audit early for {arm['engine']}/{arm['family']} {row['id']} (--stop-on-pass)...", flush=True)
+                material.qualify(
+                    design, protocol, output, [arm], report, pw, solver_env, check_stop, tolerance,
+                    save_fn=save_qual, selection=selection,
+                )
+                sel = arm.get("material_selection") or {}
+                if sel.get("audit", {}).get("passes"):
+                    report["stop_reason"] = (
+                        f"qualified candidate passed ({arm['engine']}/{arm['family']} {sel['id']}, --stop-on-pass)"
+                    )
+                    recommend(design, output, target, arms, report, pw, solver_env, check_stop, save_fn=save_qual, selection=selection)
+                    report["pareto"] = _pareto_summary(arms, selection)
+                    checkpoint["phase"] = "complete"
+                    checkpoint["paused"] = False
+                    checkpoint["active"] = None
+                    save_checkpoint(touch_training_clock=True)
+                    break
+                if sel.get("state") == "no finalist passed qualification":
+                    arm.pop("material_selection", None)
+                    save_checkpoint(touch_training_clock=True)
 
         if checkpoint["phase"] == "training":
             if joint:

@@ -57,13 +57,18 @@ pseudoforge design ./fe-protocol.json --plan
 | `--json` | Emit machine-readable JSON output for `--discover-engines` / `--check-compatibility` or `--safe-controls`. |
 | `--libraries-only` | Restrict engine selection to published library recipes (e.g., PseudoDojo, SG15, PSlibrary) and exclude `pseudoforge-auto`. |
 | `--protocol-out PATH` | Save the auto-generated guided protocol JSON (`kind: "pseudoforge-guided-protocol"`) to `PATH` (defaults to `<output>/protocol.json` during `--plan`). |
-| `--cores` | Number of CPU cores / OpenMP threads (`N` or `auto`) for Elk all-electron calculations and QE `pw.x` (defaults to `DESIGN_CORES` or `1` for strict single-core benchmark comparability; atomic generators remain single-threaded). |
+| `--cores` | Number of CPU cores / OpenMP threads (`N` or `auto`) for Elk all-electron calculations and QE `pw.x` (defaults to `DESIGN_CORES` or `1` for strict single-core benchmark comparability; atomic generators remain single-threaded). When `mpirun` is available and `cores > 1`, `pw.x` automatically uses MPI with `-nk` k-point pooling on periodic meshes (unwrapping single-rank wrappers so `mpirun` is never nested). |
+| `--pw-timeout` | Per-command `pw.x` wall-clock timeout in seconds (defaults to `PW_TIMEOUT`, `1800` for fully relativistic spin-orbit runs, else `600`). |
+| `--stop-on-pass` | Stop early as soon as a candidate passes training, numerical convergence drift, held-out qualification, and independent audit. Defaults to `--no-time-limit` with a `--max-trials 200` safety cap when no explicit budget is supplied. |
 
 In the TUI **Settings** menu, **DESIGN_CORES** and **OMP_THREADS** control
 multi-core Elk and `pw.x` runs, **Generator engines (9 codes)** lets you set
 `<ENGINE>_BIN` paths or build missing engines, and **Reference and DFT
 solvers** supports manual paths, **Auto-detect and save**, apt installation
-with automatic path configuration, and `install.sh --deps`.
+with automatic path configuration, and `install.sh --deps`. In **Reference
+design**, **Budget mode** lets you choose a **Time limit**, a **Trial-count
+limit** (`--no-time-limit --max-trials N`), or **Run until a candidate passes
+full audit** (`--stop-on-pass`).
 
 When `--engines` is omitted, PseudoForge auto-selects all compatible engines
 and prints the selection rationale and every excluded engine with its reason.

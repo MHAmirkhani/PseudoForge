@@ -1,6 +1,7 @@
 """Score native search candidates against a frozen material benchmark across UPF and non-UPF consumers."""
 import json
 import math
+import os
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -69,6 +70,10 @@ def prepare_reference(design, args, output, target, arms, settings, check_stop):
             elif source is None:
                 raise ValueError("automatic ACWF benchmarks require scalar-relativistic PBE")
         protocol = design.load_protocol(source, reference_candidate=candidate)
+        if getattr(args, "pw_timeout", None) is not None or os.environ.get("PW_TIMEOUT"):
+            protocol["timeout_seconds"] = design.resolve_pw_timeout(
+                args, protocol.get("timeout_seconds"), target["relativity"]
+            )
         if any(protocol[key] != target[key] for key in ("element", "xc", "relativity")):
             raise ValueError("material reference element, XC and relativity must match the search")
         if "valence_electrons" not in protocol or "convergence" not in protocol:

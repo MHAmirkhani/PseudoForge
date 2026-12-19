@@ -1397,6 +1397,71 @@ class GuidedDiscoveryUxTests(unittest.TestCase):
         with patch.dict(os.environ, {"OMP_THREADS": "auto"}, clear=False):
             self.assertEqual(design.resolve_omp_threads(3), 3)
 
+    def test_qe_launch_command_mpi_pooling_and_wrapper_unwrap(self):
+        with tempfile.TemporaryDirectory(prefix="pf-qe-mpi-") as td:
+            real_pw = Path(td) / "pw.x"
+            real_pw.write_bytes(b"\x7fELFfake-binary")
+            real_pw.chmod(0o755)
+            wrapper = Path(td) / "wrap-pw.x"
+            wrapper.write_text(f'#!/usr/bin/env bash\nexec /usr/bin/mpirun --bind-to none -n 1 {real_pw} "$@"\n')
+            wrapper.chmod(0o755)
+            mock_pw = Path(td) / "mock-pw.x"
+            mock_pw.write_text("#!/bin/sh\necho mock\n")
+            mock_pw.chmod(0o755)
+            rendered_14 = "K_POINTS automatic\n 14 14 14 0 0 0\n"
+            rendered_1 = "K_POINTS automatic\n 1 1 1 0 0 0\n"
+
+            with patch.object(design.shutil, "which", return_value="/usr/bin/mpirun"):
+                cmd1, _ = design.qe_launch_command(str(wrapper), {"PF_QE_CORES": "1"}, rendered_14)
+                self.assertEqual(cmd1, [str(wrapper)])
+
+                cmd6, env6 = design.qe_launch_command(str(wrapper), {"PF_QE_CORES": "6", "OMP_NUM_THREADS": "6"}, rendered_14)
+                self.assertEqual(cmd6, ["/usr/bin/mpirun", "--bind-to", "none", "-n", "6", str(real_pw), "-nk", "6"])
+                self.assertEqual(env6["OMP_NUM_THREADS"], "1")
+                self.assertEqual(env6["OPENBLAS_NUM_THREADS"], "1")
+
+                cmd_g, _ = design.qe_launch_command(str(wrapper), {"PF_QE_CORES": "6"}, rendered_1)
+                self.assertEqual(cmd_g, [str(wrapper)])
+
+                cmd_m, _ = design.qe_launch_command(str(mock_pw), {"PF_QE_CORES": "6"}, rendered_14)
+                self.assertEqual(cmd_m, [str(mock_pw)])
+
+    def test_resolve_pw_timeout_and_stop_on_pass_protocol(self):
+        import pf_discover
+        class Args:
+            def __init__(self, pw_timeout=None):
+                self.pw_timeout = pw_timeout
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("PW_TIMEOUT", None)
+            self.assertEqual(design.resolve_pw_timeout(Args(None), None, "full"), 1800)
+            self.assertEqual(design.resolve_pw_timeout(Args(None), None, "scalar"), 600)
+            self.assertEqual(design.resolve_pw_timeout(Args(2400), 600, "full"), 2400)
+            with self.assertRaises(ValueError):
+                design.resolve_pw_timeout(Args(0), None, "full")
+        with patch.dict(os.environ, {"PW_TIMEOUT": "3600"}, clear=False):
+            self.assertEqual(design.resolve_pw_timeout(Args(None), 600, "full"), 3600)
+        disc_stub = {
+            "target": {"element": "Fe", "xc": "pbesol", "relativity": "full", "valence_electrons": 16},
+            "families": ["nc"],
+            "engines": [{"engine": "ld1", "eligible": True, "recommended_family": "nc",
+                         "recommended_profile": "psl-high", "profile_kind": "library",
+                         "recommended_format": "upf", "recommended_consumer": "qe"}],
+            "compatible_engines": ["ld1"], "incompatible_engines": [],
+            "selected_engines": ["ld1"], "selection_reason": "test",
+            "material_reference_status": {},
+        }
+        proto = pf_discover.generate_guided_protocol(
+            disc_stub, mode="auto-run", budget_core_hours=1.0, max_trials=200,
+            no_time_limit=True, stop_on_pass=True, budget_mode="until-pass", pw_timeout=2400,
+        )
+        cli = proto["cli_command"]
+        self.assertIn("--no-time-limit", cli)
+        self.assertIn("--stop-on-pass", cli)
+        self.assertIn("--pw-timeout", cli)
+        self.assertNotIn("--budget-core-hours", cli)
+        self.assertEqual(proto["search"]["budget_mode"], "until-pass")
+        self.assertTrue(proto["search"]["stop_on_pass"])
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))

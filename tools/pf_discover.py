@@ -692,6 +692,10 @@ def generate_guided_protocol(
     fixed_native: list[str] | None = None,
     vary_native: list[str] | None = None,
     libraries_only: bool = False,
+    no_time_limit: bool = False,
+    stop_on_pass: bool = False,
+    budget_mode: str = "time",
+    pw_timeout: int | None = None,
     output_dir: str | None = None,
 ) -> dict[str, Any]:
     """Build a transparent, self-contained guided protocol JSON record."""
@@ -740,10 +744,16 @@ def generate_guided_protocol(
         cli += ["--ecutwfc", f"{ecutwfc:g}"]
     if ecutrho is not None:
         cli += ["--ecutrho", f"{ecutrho:g}"]
-    if budget_core_hours is not None:
+    if budget_core_hours is not None and not no_time_limit:
         cli += ["--budget-core-hours", f"{budget_core_hours:g}"]
+    if no_time_limit:
+        cli.append("--no-time-limit")
+    if stop_on_pass:
+        cli.append("--stop-on-pass")
     if max_trials is not None:
         cli += ["--max-trials", str(int(max_trials))]
+    if pw_timeout is not None:
+        cli += ["--pw-timeout", str(int(pw_timeout))]
     # --native-screen/--optimize does not accept --search-strategy; keep strategy in metadata.
     if search_strategy and mode not in ("native-run", "native-screen", "stock", "library") and target["xc"] == "pbe" and target["relativity"] == "scalar":
         if reference_source == "acwf":
@@ -773,7 +783,11 @@ def generate_guided_protocol(
         "search": {
             "strategy": search_strategy or "adaptive",
             "selection": selection,
-            "training_core_hours": budget_core_hours,
+            "budget_mode": budget_mode,
+            "training_core_hours": None if no_time_limit else budget_core_hours,
+            "no_time_limit": bool(no_time_limit),
+            "stop_on_pass": bool(stop_on_pass),
+            "pw_timeout": int(pw_timeout) if pw_timeout is not None else None,
             "max_trials": max_trials,
             "transfer_native": True if transfer_native is None else bool(transfer_native),
             "radius_scales": radius_scales,

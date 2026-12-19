@@ -698,7 +698,7 @@ tui_design() {
     local ref_text="" acwf_scope=0 elk_avail=0 val_required=0 manual_eng="" manual_dir=""
     local run_id="" proto_path="" out_dir="" rev_action="" tmp_file=""
     local step="start" top_choice="" custom_xc="" fam_raw="" eng_raw=""
-    local lock_lines="" lock_item="" use_transfer=1
+    local lock_lines="" lock_item="" use_transfer=1 budget_mode="time" no_time_limit=0 stop_on_pass=0 budget_summary="1.0h"
     local -a fam_items=() eng_items=() chosen_engs=() fixed_locks=() run_args=() ref_menu=()
 
     UI_OK_LABEL=Select UI_CANCEL_LABEL=Back
@@ -963,11 +963,36 @@ for r in d["engines"]:
                         bayesian "Bayesian (GP-UCB)" \
                         uniform "Uniform round-robin" \
                         random "Seeded random") || { step="engines"; continue; }
-                    limit=$(ui_input "Max trials" "Maximum attempted candidates across selected engines." 9 74 "${limit:-60}") || { step="engines"; continue; }
-                    [ -n "$limit" ] || limit="60"
                 fi
-                budget=$(ui_input "Training budget (hours)" "Active wall hours budget (e.g. 0.5, 1.0, 2.0)." 9 74 "${budget:-1.0}") || { step="engines"; continue; }
-                [ -n "$budget" ] || budget="1.0"
+                budget_mode=$(ui_menu "Budget mode" "Choose how the search should decide when to stop." 15 3 \
+                    time "Time limit (e.g. 1.0 h, 2.0 h)" \
+                    trials "Trial-count limit (no wall clock, e.g. 30 trials)" \
+                    until-pass "Run until a candidate passes full audit (safety cap)") || { step="engines"; continue; }
+                no_time_limit=0
+                stop_on_pass=0
+                case $budget_mode in
+                    time)
+                        budget=$(ui_input "Training budget (hours)" "Active wall hours budget (e.g. 0.5, 1.0, 2.0)." 9 74 "${budget:-1.0}") || { step="engines"; continue; }
+                        [ -n "$budget" ] || budget="1.0"
+                        if [[ "$action" = expert-* ]]; then
+                            limit=$(ui_input "Max trials" "Maximum attempted candidates across selected engines." 9 74 "${limit:-60}") || { step="engines"; continue; }
+                            [ -n "$limit" ] || limit="60"
+                        fi
+                        budget_summary="${budget}h (max ${limit:-60} trials)" ;;
+                    trials)
+                        no_time_limit=1
+                        budget=""
+                        limit=$(ui_input "Max trials" "Run up to this many candidates with no wall-clock timeout." 9 74 "${limit:-30}") || { step="engines"; continue; }
+                        [ -n "$limit" ] || limit="30"
+                        budget_summary="${limit} trials (no wall clock)" ;;
+                    until-pass)
+                        no_time_limit=1
+                        stop_on_pass=1
+                        budget=""
+                        limit=$(ui_input "Safety trial cap" "Stop early on first qualified audit pass, or after this many trials." 9 74 "${limit:-200}") || { step="engines"; continue; }
+                        [ -n "$limit" ] || limit="200"
+                        budget_summary="until pass (cap ${limit} trials)" ;;
+                esac
                 selection=$(ui_menu "Selection objective" "Rank feasible candidates:" 14 3 \
                     accuracy "Accuracy (lowest error)" \
                     pareto "Accuracy-cost Pareto tradeoff" \
@@ -1027,7 +1052,10 @@ max_trials = int(sys.argv[9]) if sys.argv[9] else None
 strategy, selection, ref_src = sys.argv[10:13]
 transfer = sys.argv[13] == "1"
 valence = sys.argv[14]
-fixed = sys.argv[15:]
+budget_mode = sys.argv[15]
+no_time_limit = sys.argv[16] == "1"
+stop_on_pass = sys.argv[17] == "1"
+fixed = sys.argv[18:]
 if valence:
     disc["target"] = dict(disc["target"], valence_electrons=float(valence))
 proto = pf_discover.generate_guided_protocol(
@@ -1043,14 +1071,21 @@ proto = pf_discover.generate_guided_protocol(
     transfer_native=transfer,
     fixed_native=fixed,
     libraries_only=(mode == "library"),
+    no_time_limit=no_time_limit,
+    stop_on_pass=stop_on_pass,
+    budget_mode=budget_mode,
     output_dir=out_dir,
 )
 pf_discover.save_guided_protocol(proto, Path(proto_path))
 ' "$PF_ROOT" "$disc_json" "$action" "$run_id" "$proto_path" "$out_dir" \
-  "$selected_engines" "$budget" "${limit:-}" "$strategy" "$selection" "$ref_source" "$use_transfer" "${valence:-}" "${fixed_locks[@]}"
+  "$selected_engines" "$budget" "${limit:-}" "$strategy" "$selection" "$ref_source" "$use_transfer" "${valence:-}" \
+  "$budget_mode" "$no_time_limit" "$stop_on_pass" "${fixed_locks[@]}"
                 local run_lbl="Run now"
                 [[ "$action" = *plan ]] && run_lbl="Preview now (--plan)"
-                local rev_prompt="\nTarget:   $target ($families, $functional, $relativity, Z_val=${valence:-default})\nMode:     $action | Engines: $selected_engines\nRef:      $ref_source | Budget: ${budget}h | Objective: $selection | Cores: ${DESIGN_CORES:-1}\nLocks:    ${fixed_locks[*]:-(none)}\nProtocol: $proto_path\nOutput:   $out_dir\n"
+                if [[ "$action" = auto-plan || "$action" = stock || "$action" = library || "$action" = native-run ]]; then
+                    budget_summary="${budget}h"
+                fi
+                local rev_prompt="\nTarget:   $target ($families, $functional, $relativity, Z_val=${valence:-default})\nMode:     $action | Engines: $selected_engines\nRef:      $ref_source | Budget: $budget_summary | Objective: $selection | Cores: ${DESIGN_CORES:-1}\nLocks:    ${fixed_locks[*]:-(none)}\nProtocol: $proto_path\nOutput:   $out_dir\n"
                 rev_action=$(ui_menu "Review generated plan" "$rev_prompt" 21 5 \
                     run "$run_lbl" \
                     view-proto "Inspect generated protocol JSON" \

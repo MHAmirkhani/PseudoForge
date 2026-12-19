@@ -77,10 +77,10 @@ repair design
 # the --plot flag's inverse.
 SUB_FLAGS="
 --accuracy --all --budget-core-hours --calc --calculation --check --check-compatibility --code --cores --defect --desc --description --dft --diff --discover-engines --donor-engine --dry-run --ecut --element --engines --families --format --formats
---functional --help --json --label --license --material --meta --no-cutoff-scan --no-plot --no-prompt
+--functional --help --json --label --license --material --max-trials --meta --no-cutoff-scan --no-plot --no-prompt --no-time-limit
 --note --notes --optimize --path --plan --plot-bands --plot-dir --plot-dos --plot-format
---plot-rlderiv --project --prompt --protocol-out --proxy --pw --qe --reference --relativity --rho --routes
---safe-controls --set-nc --set-paw --set-us --show-citation --status --strategy --summary --tag
+--plot-rlderiv --project --prompt --protocol-out --proxy --pw --pw-timeout --qe --reference --relativity --rho --routes
+--safe-controls --set-nc --set-paw --set-us --show-citation --status --stop-on-pass --strategy --summary --tag
 --template --tui --type --which-augfun --why --yes
 "
 

@@ -957,16 +957,100 @@ def qe_scf_retry_input(rendered):
     return rendered[:block.start(2)] + settings + rendered[block.end(2):]
 
 
+def _pw_k_total(rendered):
+    if not rendered:
+        return 1
+    match = re.search(r"(?is)K_POINTS\s+automatic\s*\n\s*(\d+)\s+(\d+)\s+(\d+)", rendered)
+    if not match:
+        return 1
+    return int(match.group(1)) * int(match.group(2)) * int(match.group(3))
+
+
+def qe_launch_command(pw, env, rendered=None):
+    """Build MPI + k-point pooling launch command for pw.x when multi-core is requested."""
+    para = (env.get("PARA_PREFIX") or "").strip()
+    pw_path = Path(pw)
+    if para:
+        cmd = [*shlex.split(para), str(pw)]
+        k_total = _pw_k_total(rendered)
+        if "-nk" not in cmd and "-npool" not in cmd and k_total >= 4:
+            np_m = re.search(r"(?:-n|-np)\s+(\d+)", para)
+            if np_m and int(np_m.group(1)) > 1:
+                nk = min(int(np_m.group(1)), max(1, k_total // 2))
+                if nk > 1:
+                    cmd += ["-nk", str(nk)]
+        return cmd, dict(env, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    raw_cores = env.get("PF_QE_CORES", "")
+    try:
+        cores = int(raw_cores) if raw_cores else 1
+    except ValueError:
+        cores = 1
+    if cores <= 1:
+        return [pw], env
+    k_total = _pw_k_total(rendered)
+    if k_total < 4:
+        return [pw], env
+    mpirun = shutil.which("mpirun")
+    if not mpirun:
+        return [pw], env
+    real_pw = None
+    try:
+        head = pw_path.read_bytes()[:512]
+    except OSError:
+        return [pw], env
+    if head.startswith(b"#!"):
+        # Unwrap Pseudoforge's single-rank mpirun wrapper so we never nest mpirun.
+        text = head.decode("utf-8", errors="replace")
+        m = re.search(r"exec\s+\S*mpirun\S*\s+.*?\s(\S*pw\.x)\s+['\"]?\$@['\"]?", text)
+        if m and Path(m.group(1)).is_file() and os.access(m.group(1), os.X_OK):
+            real_pw = m.group(1)
+        else:
+            return [pw], env
+    else:
+        real_pw = str(pw)
+    nk = min(cores, max(1, k_total // 2))
+    cmd = [mpirun, "--bind-to", "none", "-n", str(cores), real_pw]
+    if nk > 1:
+        cmd += ["-nk", str(nk)]
+    qe_env = dict(env, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    qe_env.pop("PF_QE_CORES", None)
+    qe_env.setdefault("OMPI_MCA_btl", "^uct")
+    return cmd, qe_env
+
+
+def resolve_pw_timeout(args=None, protocol_timeout=None, relativity="scalar"):
+    raw = getattr(args, "pw_timeout", None) if args is not None else None
+    if raw is not None:
+        if isinstance(raw, bool) or not isinstance(raw, int) or not 1 <= raw <= 86400:
+            raise ValueError("--pw-timeout must be an integer in 1..86400")
+        return raw
+    env_raw = (os.environ.get("PW_TIMEOUT") or "").strip()
+    if env_raw:
+        try:
+            val = int(env_raw)
+        except ValueError:
+            val = None
+        if val is not None and 1 <= val <= 86400:
+            return val
+    if protocol_timeout is not None:
+        return protocol_timeout
+    return 1800 if relativity == "full" else 600
+
+
 def qe_scf_point(protocol, folder, rendered, pw, env, *, nat, deadline, check_stop, evidence_root):
     retry = protocol.get("convergence", {}).get("max_refinements", 0)
     start = time.perf_counter()
     scratch = folder / "scratch"
+    cmd, qe_env = qe_launch_command(pw, env, rendered)
+    timeout = protocol["timeout_seconds"]
+    if protocol.get("relativity") == "full" and timeout < 1800 and os.environ.get("PF_RESPECT_SHORT_TIMEOUT") != "1":
+        timeout = 1800
     for attempt in range(2 if retry else 1):
         scratch.mkdir()
         input_path, logfile = folder / "input.in", folder / "output.out"
         input_path.write_text(rendered)
         try:
-            duration = execute([pw], folder, logfile, env, protocol["timeout_seconds"],
+            duration = execute(cmd, folder, logfile, qe_env, timeout,
                                rendered.encode(), deadline=deadline, check_stop=check_stop)
             measurement = parse_qe(logfile.read_text(errors="replace"), nat)
         except ValueError as error:
@@ -2153,7 +2237,7 @@ def design_run(args, output, check_stop):
     omp_threads = resolve_omp_threads(cores)
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.setdefault("OMPI_MCA_btl", "^uct")
-    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads))
+    solver_env = dict(env, OMP_NUM_THREADS=str(omp_threads), PF_QE_CORES=str(cores))
     check_stop()
 
     with core_allocation(search, plan=args.plan, cores=cores) as cpu:
@@ -2355,6 +2439,10 @@ def main(argv=None):
     parser.add_argument("--budget-core-hours", type=float, help="active single-core training limit for --auto")
     parser.add_argument("--cores", metavar="N|auto",
                         help="CPU cores / OpenMP threads for Elk and QE pw.x (default DESIGN_CORES or 1)")
+    parser.add_argument("--pw-timeout", type=int, metavar="SECONDS",
+                        help="per-command pw.x wall timeout in seconds (default PW_TIMEOUT, 1800 for full-rel, else 600)")
+    parser.add_argument("--stop-on-pass", action="store_true",
+                        help="stop early as soon as a candidate passes training, qualification, and independent audit")
     parser.add_argument("--max-trials", type=int, help="candidate limit for --auto")
     parser.add_argument("--no-time-limit", action="store_true", help="use a trial limit without a wall budget in joint search")
     parser.add_argument("--plateau-tolerance", type=float, help="minimum relative gain for a joint-search move (default 0.01)")
@@ -2471,6 +2559,12 @@ def main(argv=None):
                     args.fixed_native = list(srch["fixed_native"])
                 if srch.get("transfer_native") is False:
                     args.no_native_transfer = True
+                if srch.get("no_time_limit") and args.budget_core_hours is None:
+                    args.no_time_limit = True
+                if srch.get("stop_on_pass"):
+                    args.stop_on_pass = True
+                if args.pw_timeout is None and srch.get("pw_timeout") is not None:
+                    args.pw_timeout = int(srch["pw_timeout"])
                 ref = loaded_proto.get("reference") or {}
                 if not args.reference_source and ref.get("source") in ("auto", "acwf", "elk"):
                     args.reference_source = ref["source"]
@@ -2548,6 +2642,13 @@ def main(argv=None):
         parser.error("reference k meshes must satisfy 1 <= base < fine")
     if (args.consumer or args.pao_dir or args.cp2k_basis) and not (args.optimize or not needs_protocol):
         parser.error("--consumer, --pao-dir and --cp2k-basis require --optimize (or --material-reference)")
+    if args.stop_on_pass:
+        if not args.joint_search:
+            parser.error("--stop-on-pass requires --optimize or --joint-search")
+        if args.max_trials is None:
+            args.max_trials = 200
+        if args.budget_core_hours is None:
+            args.no_time_limit = True
     if (args.no_time_limit or args.plateau_tolerance is not None or args.plateau_patience is not None
             or args.no_native_transfer or args.native_input) and not args.joint_search:
         parser.error("plateau, clock, native transfer and native input options require a joint search")
