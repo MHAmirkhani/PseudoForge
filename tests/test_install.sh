@@ -95,7 +95,7 @@ else
     bad_ "all packages present: exited with code $pres_rc" "$pres_out"
 fi
 
-if printf '%s\n' "$pres_out" | grep -qi "Quantum ESPRESSO is not installed by this script"; then
+if printf '%s\n' "$pres_out" | grep -qi "Quantum ESPRESSO can be requested with --with-solver qe"; then
     ok_ "all packages present: prints QE note"
 else
     bad_ "all packages present: did not print QE note" "$pres_out"

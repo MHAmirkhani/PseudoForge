@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## Version 1.5.0-beta.1 — guided design UX, multi-core Elk/QE, and full Settings
+
+- Guided CLI/TUI design UX (no manual protocol JSON or engine guessing):
+  - Added `tools/pf_discover.py` for real 9-engine compatibility discovery
+    (`--discover-engines`, `--check-compatibility`, `--safe-controls`, `--json`,
+    `--libraries-only`, `--protocol-out`), refusing incompatible explicit
+    `--engines` with reasons and alternatives, and gracefully degrading when
+    optional DFT consumers (`openmx`/`abinit`/`cp2k`) are absent.
+  - Replaced the manual JSON-path TUI prompt with a Back-navigable guided
+    wizard saving transparent `pseudoforge-guided-protocol` files under
+    `~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json` (with explicit
+    opt-in `"Load existing protocol JSON"`).
+  - Added physics-grounded interactive core/valence partition selection
+    derived from `data/elements/table.tsv` (e.g., `Fe`: `16` semicore / `8`
+    outer valence) in both the TUI and CLI error messages.
+  - Added multi-core Elk (`OMP_NUM_THREADS` via `DESIGN_CORES`/`OMP_THREADS`/
+    `--cores`) and MPI `-nk` k-point pooling for `pw.x` (automatically
+    unwrapping single-rank wrappers), adaptive Elk `rgkmax` vs `k`-mesh
+    refinement, configurable `--pw-timeout` (default `1800 s` for `rel=full`),
+    and budget modes (`time`, `trials`, and `--stop-on-pass`).
+  - Expanded TUI **Settings** with `DESIGN_CORES`, `OMP_THREADS`, full
+    9-engine path/build management, solver status + auto-detect/save, and
+    prerequisite repair; updated `install.sh` to check `whiptail`/`python3`
+    and auto-configure solver paths after `--with-solver`.
 - Phase 5.5 remediation & Red Line resolution (`experiments/phase5.5/`):
   - Classified `368` physics-relevant parameters across all 9 engines (`161`
     searchable) and wired the remaining `13` safe controls across ONCVPSP,

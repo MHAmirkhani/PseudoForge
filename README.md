@@ -511,7 +511,7 @@ against the output of the upstream `.job` files. It is what backs the
 Cite it as:
 
 > M. H. Amirkhani, *PseudoForge: a multi-engine pseudopotential generator and
-> validator*, version 1.4.1 (2026). <https://amirkhani.me>
+> validator*, version 1.5.0-beta.1 (2026). <https://amirkhani.me>
 
 The archived version is on Zenodo:
 
