@@ -1,7 +1,8 @@
 # Installation
 
-PseudoForge is a Bash program. There is nothing to compile and nothing to
-install into your system directories — clone it, point it at Quantum ESPRESSO,
+PseudoForge's core is a Bash program. There is nothing to compile and nothing
+to install into your system directories for PseudoForge itself — clone it, point
+it at Quantum ESPRESSO (or build bundled engines into `~/.pseudoforge/engines`),
 and run `doctor`.
 
 The engines are a separate question, and the answer depends on which ones you
@@ -46,11 +47,13 @@ preserves strict single-core benchmark comparability.
 
 | Type | Needed for | What |
 |---|---|---|
-| **Required** | PseudoForge itself | `bash` 4.0 or newer, standard POSIX tools (`coreutils`, `sed`, `awk`, `grep`), and `curl`. `python3` is used for `matplotlib` plotting and the OPIUM patch script |
+| **Required** | PseudoForge itself | `bash` 4.0 or newer, standard POSIX tools (`coreutils`, `sed`, `awk`, `grep`), and `curl` |
+| **Optional** | Reference design & helpers | `python3` 3.10+ (standard library for `pseudoforge design`; also used for `matplotlib` plotting and the OPIUM patch script) |
 | **Optional** | Default engine (`ld1`) | Quantum ESPRESSO (`ld1.x`) |
 | **Optional** | Building other engines | `gcc`, `gfortran`, `make`, `git`, `unzip`, BLAS/LAPACK |
+| **Optional** | Material & AE solvers (`design`) | `elk`, `pw.x` (QE), `abinit`, `cp2k`, `openmx` (via `--with-solver` or **Settings**) |
 | **Optional** | Cutoff convergence scans | Quantum ESPRESSO (`pw.x`) |
-| **Optional** | The guided wizard | `whiptail` (Debian/Ubuntu: `whiptail`, Fedora: `newt`) |
+| **Optional** | The guided wizard & TUI | `whiptail` or `dialog` (Debian/Ubuntu: `whiptail`, Fedora: `newt`, macOS: `brew install newt`) |
 | **Optional** | Plotting | `gnuplot`, **or** `python3` with `matplotlib` |
 
 Everything marked optional degrades gracefully rather than failing when absent.
@@ -165,11 +168,13 @@ pseudoforge generate -e Si -t nc -p oncvpsp -x pbe
 ```
 
 !!! note "The patches are documented"
-    Several engines need changes to build with a modern compiler — legacy
-    Fortran assumptions, a stack overflow from a large automatic array. Every
-    patch is recorded with what it changes and why, and none of them touches a
-    routine, a tolerance or a default. A patch that changed physics would be
-    documented as a physics change, not as a build fix.
+    Sixteen patches and helper scripts under `lib/patches/` are applied
+    automatically during `pseudoforge engines build`. They fix modern-compiler
+    build issues, enforce non-zero exit codes on fatal solver errors, repair
+    upstream defects (e.g., OPIUM's d-shell writers and ADPACK's `gl` exit and
+    Hartree/`Log_DeriF` performance/bounds), enable repeatable GTH refits, and
+    provide opt-in OPIUM iteration/mixing hooks. Every patch is versioned in
+    `lib/patches/` and recorded in build provenance.
 
 To see what one engine actually is on your machine:
 
@@ -230,6 +235,8 @@ This is the honest list, because "optional" should mean something specific.
 | Without | What stops working | What still works |
 |---|---|---|
 | `whiptail` | the curses dialog wizard | `wizard_main` text mode in the terminal, and everything on the command line |
+| `python3` 3.10+ | `pseudoforge design`, OPIUM d-shell patch, `matplotlib` plots | ordinary Bash generation, validation, conversion, and reporting |
+| `elk` / `abinit` / `cp2k` / `openmx` | those specific `design` reference or consumer paths | generation and QE UPF workflows |
 | `gnuplot` and `matplotlib` | `--plot` draws nothing | the run itself, and the plot *data* is still written to `tests/`, so you can plot it later elsewhere |
 | `pw.x` | `--cutoff-scan` | generation and the transferability tests, which use `ld1.x` |
 | network access | `--source online`, `engines build` | everything already installed |

@@ -1,7 +1,7 @@
 site_name: PseudoForge
 site_description: >-
   A Bash-native, multi-engine pseudopotential generator, validator and
-  converter. Nine engines, nine layers, three interfaces, one provenance trail.
+  converter. Nine engines, ten layers, four interfaces, one provenance trail.
 site_author: M. H. Amirkhani
 # Served under /docs/ on the same domain as the application, not at a
 # domain root: canonical URLs and the sitemap have to carry the prefix.
@@ -140,7 +140,6 @@ nav:
           - ADPACK: reference/engines/adpack.md
       - Formats and conversions: reference/formats.md
       - Library profiles: reference/profiles.md
-      - Coverage: reference/coverage.md
       - The native store: reference/store.md
       - Limitations: reference/limitations.md
       - Upstream: reference/upstream.md

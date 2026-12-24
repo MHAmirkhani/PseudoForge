@@ -58,8 +58,8 @@ happening would be a silent behaviour change.
 
 ### Reference tables are generated
 
-`reference/cli.md`, `engines.md`, `formats.md`, `profiles.md` and
-`http-api.md` have generated regions:
+`reference/cli.md`, `engines.md`, `formats.md`, `profiles.md`, `coverage.md`
+and `http-api.md` have generated regions:
 
 ```markdown
 <!-- generated:begin -->

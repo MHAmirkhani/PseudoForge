@@ -85,9 +85,10 @@ See [Engines](../reference/engines.md).
 
 ### 8. Output format
 
-What format the result is written as: UPF (v1 and v2), psp8, PAW-XML, `.vps`,
-or CP2K/ABINIT formats. Not every engine writes every format; format converters
-are invoked when supported. See [Formats](../reference/formats.md).
+What format the result is written as: UPF v2, psp8, PAW-XML, `.vps`,
+or CP2K/ABINIT formats (legacy UPF v1 can be read and validated, but is
+refused on generation in QE 7.x). Not every engine writes every format; format
+converters are invoked when supported. See [Formats](../reference/formats.md).
 
 ### 9. Validation
 
@@ -152,12 +153,17 @@ The same core, reached four ways.
 
 **Local HTTP API**
 : `pseudoforge api <method> <path>` (or the background HTTP server). Serves
-  JSON endpoints for web frontends, REST clients, and automated CI pipelines.
+  JSON endpoints for web frontends, REST clients, and automated CI pipelines
+  (including `/api/defects`, `/api/repair/plan`, and `/api/repair/apply`).
 
 The website lets you share an element, its physics choices, and its output
-format by copying the page URL. Use **Build locally** to get a command checked
-by PseudoForge, or **Compare** to inspect two indexed files. For files that
-remain on your machine, use `pseudoforge compare FILE_A FILE_B`.
+format by copying the page URL. Use **Customize** (`/customize/`) to build a
+local generation command, **Design** (`/design/`) to inspect guided protocols
+and reports, **Repair** (`/repair/`) to browse defect taxonomy and repair
+plans, or **Compare** to inspect two indexed files. For files that remain on
+your machine, use `pseudoforge compare FILE_A FILE_B`. For reference-constrained
+multi-engine search without writing JSON, use `pseudoforge design --target ...`
+or **Reference design** in the TUI.
 
 All four interfaces call the exact same underlying library functions. No module
 in `lib/` knows which interface is running, and none may print to stdout or
@@ -173,6 +179,7 @@ defaulting to `./pseudoforge-output`):
 ```text
 project/
 ├── PROVENANCE.txt     # Run metadata: tool version, engine binary, git build, parameters
+├── inputs.sha256      # SHA-256 checksums of the exact native inputs executed
 ├── manifest           # Manifest file recording generated outputs and checksums
 ├── state.tsv          # Element execution state for resumable batch runs
 ├── inputs/            # Generator decks supplied to or constructed for the engine

@@ -6,7 +6,8 @@ for anything that needs an engine.
 
 The public mirror is at pseudo.amirkhani.me. If it is unreachable,
 run `deploy/scripts/serve-local.sh` and use
-http://127.0.0.1:8080 — same API, same frontend, same docs.
+`http://127.0.0.1:8080` (or `PORT=8081 deploy/scripts/serve-local.sh` if port
+8080 is busy) — same API, same frontend, same docs.
 
 ## What the site can and cannot do
 
@@ -135,6 +136,9 @@ every page links back to the application.
 
 **429** — 60 requests a minute per IP, and 2 per second at the edge. One core.
 
+**409 on a conversion** — the requested conversion is deliberately refused
+(physics mismatch or no tool); the JSON body carries the exact reason.
+
 **503 on a conversion** — that converter is not installed on the server. The
 response names which one.
 
@@ -168,6 +172,9 @@ core](../architecture/http.md), not a separate service.
 ```bash
 deploy/scripts/serve-local.sh          # -> http://127.0.0.1:8080
 ```
+
+Set `PORT=8081` if `8080` is already bound, and set `PF_REPAIR_ROOT` to a
+local project directory if you want to run `/api/repair/*` actions locally.
 
 The whole site on your own machine: the frontend at `/`, the documentation at
 `/docs/`, the API proxied at `/api/`.

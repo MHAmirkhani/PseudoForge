@@ -6,7 +6,7 @@ sheer number of output formats it writes from one generation.
 | | |
 |---|---|
 | **Families** | NC |
-| **Relativity** | scalar |
+| **Relativity** | scalar, full (UPF + Teter) |
 | **Functionals** | LDA, GGA |
 | **Native output** | UPF for every case; FHI, CASTEP recpot, SIESTA psf, CPMD, CASINO, CHAMP, QSO, NCPP for scalar/non-relativistic runs; Teter for fully-relativistic runs |
 | **Licence** | GPL-2.0 |
@@ -140,7 +140,9 @@ See the [HTTP API reference](../http-api.md). On the public server
 Mapped per-channel radii and construction-method controls supplement the complete native input.
 With OPIUM's optimized construction, `opt.qcut.s` and `opt.nbasis.s` tune
 the s-channel cutoff wavevector and basis size. Equivalent keys exist for
-the p, d and f channels present in the input.
+the p, d and f channels present in the input. Native `[Pcc]` NLCC controls are
+also mapped, and `pseudoforge design` uses gentler `±4%` radius probe steps for
+OPIUM to stay inside its ghost-free window.
 
 Use `pseudoforge physics opium` for the current catalogue and units.
 [Prepare, edit and import native inputs](../../how-to/manual-generation.md)

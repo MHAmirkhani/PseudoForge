@@ -6,7 +6,7 @@ functional range than the engines with built-in functional tables.
 | | |
 |---|---|
 | **Families** | NC |
-| **Relativity** | non-relativistic, scalar |
+| **Relativity** | non-relativistic, scalar, full |
 | **Functionals** | whatever libxc provides — by far the widest range here |
 | **Native output** | UPF, directly |
 | **Licence** | GPL-2.0-or-later |
@@ -64,7 +64,9 @@ An *occupied* d shell is driven unbound during the SCF. The cause is not
 established. Use [`ld1`](ld1.md) or [`oncvpsp`](oncvpsp.md) for these elements.
 
 `tests/test_ape_live.sh` runs the engine and holds this record, so the status
-and the measurement are the same thing.
+and the measurement are the same thing. During `pseudoforge design`, an APE
+open-d GGA failure is parked immediately (`[PARK]`) so no further probes are
+wasted on that arm.
 
 !!! warning "This was previously reported as solved"
     `tests/test_ape.sh` checks **deck construction** and runs without APE

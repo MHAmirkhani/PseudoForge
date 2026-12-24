@@ -114,18 +114,16 @@ field, so it survives the file being copied elsewhere. PseudoForge will run
 ONCVPSP for you; it will not invent SG15's table and then put SG15's name on the
 result.
 
-## Build fixes may not change physics
+## Build fixes and versioned patches (`lib/patches/`)
 
-Several engines need patches to build with a modern compiler. The rule:
-
-!!! abstract "No routine, tolerance, default or input deck may be modified by a build fix."
-
-ADPACK's patch moves 9 MB of radial arrays off the stack, using
-pointer-to-array types so every existing subscript is untouched. A test asserts
-**no decimal number appears in the patch**.
-
-A patch that did change physics would be documented as a physics change, not as
-a build fix.
+Pure build fixes (such as ADPACK's stack-to-heap patch moving 9 MB of radial
+arrays off the stack with pointer-to-array types) leave numerical behavior
+unchanged — a test asserts no decimal number appears in that patch. Other
+versioned patches under `lib/patches/` (16 files total) fix non-zero fatal
+error exits across engines, OPIUM's d-shell writer crash, ADPACK's
+`Hartree`/`Log_DeriF` performance and `Gauss_Legendre` exit path, repeatable
+GTH refits, and opt-in OPIUM iteration/mixing hooks. Every patch is recorded
+and fingerprinted in build provenance.
 
 ## Auto-fix strategies are per-failure, not per-engine
 

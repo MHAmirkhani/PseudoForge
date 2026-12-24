@@ -241,6 +241,13 @@ extension](../architecture/http.md#a-possible-extension-queue-and-worker).
 
 ---
 
+## Defects and repair
+
+`GET /api/defects` and `GET /api/defects/:id` serve the registered nine-engine
+defect taxonomy read-only on any deployment. `POST /api/repair/plan` and
+`POST /api/repair/apply` require `PF_REPAIR_ROOT` to be configured on a trusted
+local instance and confine project paths inside that root.
+
 ## Errors
 
 Every error has the same shape:

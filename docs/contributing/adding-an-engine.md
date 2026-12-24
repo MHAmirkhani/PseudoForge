@@ -175,6 +175,9 @@ At minimum:
 
 - capability queries return the right answers;
 - a deck is built correctly for a representative element;
+- native controls and transfer mappings are registered in
+  `data/physics-controls.tsv`, `data/native-engine-inventory.tsv`, and
+  `data/transfer-mappings.json`, and discovered by `tools/pf_discover.py`;
 - the validator accepts a real fixture and rejects a corrupted one;
 - the engine appears in `doctor`, in `pseudoforge citation --all`, and in the
   generated engines table.

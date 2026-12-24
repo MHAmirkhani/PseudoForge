@@ -44,7 +44,7 @@ funnelled through a single `_log`, so replacing that one function decoupled the
 whole core at once.
 
 Threading status upward through every function signature would have touched all
-34 modules, risked a silent behaviour change in each, and bought nothing the
+45 modules, risked a silent behaviour change in each, and bought nothing the
 sink does not already provide. The verbs — `info`, `ok`, `warn`, `error`,
 `debug`, `banner` — kept their names and arguments. What changed is that they
 no longer decide where anything goes.
@@ -126,8 +126,19 @@ Step 4 is the test of whether the separation holds.
 | `upf.sh`, `formats.sh`, `gth.sh` | output formats, validators, analytic GTH parameters |
 | `report.sh`, `metadata.sh`, `plot.sh`, `sssp.sh` | reports, provenance, citations, plotting, SSSP |
 | `optimise.sh` | cut-off radius sweep optimisation |
-| `http.sh` | HTTP route table, handlers, and JSON payloads |
+| `physics.sh`, `repair.sh` | typed native control catalogue, defect detection and repair |
+| `advise.sh`, `build_command.sh`, `capabilities.sh` | physics advice, validated command builder, deployment tier matrix |
+| `compare.sh`, `coverage.sh`, `cutoff.sh`, `element.sh`, `provenance.sh`, `recent.sh` | store inspection, comparison, cutoff lookup, and provenance tools |
+| `http.sh` | HTTP route table (29 routes), handlers, and JSON payloads |
 | `cli.sh`, `ui.sh`, `wizard.sh`, `tui.sh` | **interfaces** — the only modules that render |
+
+Optional reference-constrained design lives separately in Python 3.10+
+(`tools/pf_*.py`, 15 modules: `pf_design.py`, `pf_discover.py`,
+`pf_native_screen.py`, `pf_joint_search.py`, `pf_material_search.py`,
+`pf_elk_reference.py`, `pf_auto_reference.py`, `pf_delta_factor.py`,
+`pf_consumer.py`, `pf_control_transfer.py`, `pf_engine_constraints.py`,
+`pf_native_diagnostics.py`, `pf_reference_registry.py`, `pf_search_policy.py`,
+and `pf_cutoff_reference.py`), invoked through `pseudoforge design`.
 
 ---
 

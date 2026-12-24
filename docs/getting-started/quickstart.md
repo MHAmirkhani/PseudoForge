@@ -122,7 +122,8 @@ my-first/
     └── transferability.tsv
 ```
 
-Check the provenance record written at generation time:
+Check the provenance record written at generation time (sample captured from
+v1.3.2; newer runs stamp the current version and also write `inputs.sha256`):
 
 ```bash
 cat ./my-first/PROVENANCE.txt

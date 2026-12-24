@@ -51,9 +51,10 @@ new input and output files. The original potential stays in place.
 `reports/repairs.json` records the attempts. The CLI returns a nonzero status
 for unsupported, unavailable, or failed repairs.
 
-The deployed website exposes the defect taxonomy. To enable project operations
-on a trusted local instance, start the local server with a repair root and enter
-a project path relative to that directory.
+The deployed website exposes the defect taxonomy (9 registered entries via
+`GET /api/defects`). To enable project operations on a trusted local instance,
+start the local server with a repair root and enter a project path relative to
+that directory.
 
 ```bash
 PF_REPAIR_ROOT="$PWD/pseudoforge-output" deploy/scripts/serve-local.sh

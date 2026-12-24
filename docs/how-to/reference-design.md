@@ -135,9 +135,9 @@ candidate set with `--families`,
 `--engines`, `--fixed-native` or `--vary-native`. Use `--auto-probes`
 to enable these built-in probes on a user-supplied protocol. The normal
 generation wizard can launch the automatic search from a scalar PBE
-selection. In the main terminal menu select **Reference design**, then
-**Preview an automatic ACWF reference search** or **Run an automatic ACWF
-reference search**.
+selection. In the main terminal menu select **Reference design**, choose your
+target, XC, relativity, and formulation, then pick **Auto-plan** or **Auto-run**
+(no manual protocol JSON path needed).
 
 ## Screen all compatible native generators
 
@@ -184,7 +184,7 @@ pseudoforge design --target Si --rel full --families nc --optimize \
   --max-trials 96 --plateau-tolerance 0.01 -o ./si-full
 ```
 
-Choose **Compare defaults, tune or test a manual deck** under **Reference
+Choose **Auto-run**, **Stock recipes**, or **Manual deck** under **Reference
 design** in the TUI. In each run, PseudoForge discovers compatible
 engine/formulation pairs and takes turns running each pair. It starts with
 the stock recipe and measures increases and decreases in each applicable
@@ -402,8 +402,8 @@ consumers. A compatible input can still fail native generation; its
 attempt and reason remain visible. Adaptive and uniform schedules start
 each arm with its declared baseline as budget permits.
 
-Choose **Choose engines and controls, then preview** in the TUI to set an
-engine list, strategy, candidate limit, radius scales, and native controls
+Choose **Expert plan** (or **Expert run**) in the TUI to set an
+engine list, strategy, candidate limit, budget mode, and per-engine safe locks
 without editing the reference file. For example, the CLI version fixes the
 ONCVPSP s-channel basis size and varies its p-channel optimization cutoff:
 
@@ -679,11 +679,12 @@ UPF material protocols evaluate generated pseudopotentials through Quantum
 ESPRESSO `pw.x`. Under `--native-screen` and `--optimize`, `tools/pf_consumer.py`
 also evaluates native formats through configured external consumers (`abinit`
 for FHI98PP `cpi` and GTH `gth`, `cp2k` for GTH via `--cp2k-basis`, and
-`openmx` for ADPACK `openmx` VPS via `--pao-dir` or `--consumer`), recording
-resolved consumer paths, hashes, and availability in the report's `consumers`
-map. Multi-engine comparisons across distinct DFT consumers and basis sets stay
-stratified into comparable `(family, valence, consumer)` cohorts unless
-normalized against a shared all-electron material reference.
+`openmx` for ADPACK `openmx` VPS via `--pao-dir` or `--consumer`, using a
+`400/450/500 Ry` default real-space cutoff floor to eliminate eggbox drift),
+recording resolved consumer paths, hashes, and availability in the report's
+`consumers` map. Multi-engine comparisons across distinct DFT consumers and
+basis sets stay stratified into comparable `(family, valence, consumer)` cohorts
+unless normalized against a shared all-electron material reference.
 
 Templates must request a single-point `calculation='scf'`, declare matching
 `nat`, `ntyp`, `ATOMIC_SPECIES` and `ATOMIC_POSITIONS`, and contain:
@@ -705,8 +706,10 @@ for their functional and relativistic consistency with the reference.
 
 ## Selection, records and limits
 
-`repeats` defaults to 3. Each repeat uses a fresh scratch directory and one
-OpenMP/BLAS thread. The sum of the median times per training case is the cost.
+`repeats` defaults to 3. Each repeat uses a fresh scratch directory (and one
+OpenMP/BLAS thread by default; pass `--cores` or set `DESIGN_CORES` for
+multi-core OpenMP Elk and MPI `-nk` QE `pw.x`). The sum of the median times per
+training case is the cost.
 The worst physical error over repeats is divided by each stated tolerance.
 A candidate is feasible only when every training constraint is satisfied.
 The report includes the nondominated training candidates in cost/error space

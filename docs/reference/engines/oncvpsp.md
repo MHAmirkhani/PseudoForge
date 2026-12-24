@@ -139,7 +139,7 @@ See the [HTTP API reference](../http-api.md). On the public server
 
 ## Manual physics controls
 
-Per-channel optimization basis, continuity, kinetic cutoff and projector controls are catalogued by `pseudoforge physics oncvpsp`.
+Per-channel optimization basis, continuity, kinetic cutoff and projector controls are catalogued by `pseudoforge physics oncvpsp`. Keep `--valence` matched to the deck during `pseudoforge design` (for example, PseudoDojo `Fe` uses `Z_val=16` semicore valence); persistent mismatches are parked automatically.
 
 Use `pseudoforge physics oncvpsp` for the current catalogue and units.
 [Prepare, edit and import native inputs](../../how-to/manual-generation.md)

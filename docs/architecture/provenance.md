@@ -16,7 +16,7 @@ auto-fixed along the way.
 ## A complete example
 
 ```text
-# PseudoForge 1.3.2 -- run provenance
+# PseudoForge 1.3.2 -- run provenance (sample captured from v1.3.2)
 # Generated 2026-09-17 00:12:02 +0330
 
 tool.name=PseudoForge
@@ -139,6 +139,7 @@ inferred from the build hash alone.
 | File | Question |
 |---|---|
 | `PROVENANCE.txt` | what made these files |
+| `inputs.sha256` | SHA-256 digests of the exact native inputs executed |
 | `manifest` | the exact settings the project was created with |
 | `state.tsv` | per-element status, attempts, timing, message |
 | `reports/summary.*` | the human and machine-readable report, in four formats |
@@ -152,8 +153,9 @@ cd /tmp && ld1.x < ~/out/inputs/Cs.pbe-spnl-rrkjus_psl.1.0.0.in
 
 ## What is never recorded
 
-**A DOI that has not been minted.** `MD_DOI[pseudoforge]` is empty and stays
-empty until one exists.
+**A DOI that has not been minted.** PseudoForge itself carries its verified
+Zenodo concept DOI (`10.5281/zenodo.23641884`); unverified library entries stay
+blank rather than carrying a guessed DOI.
 
 **A version that could not be determined.** It is written as `unrecorded`, not
 guessed.

@@ -48,6 +48,8 @@ tells you nothing about what to do.
 pseudoforge generate -e Si -t paw -p atompaw -x r2scan -r nonrel -o ./06-scan
 ```
 
+*(Sample transcript captured from v1.3.2; newer runs stamp the current version and also write `inputs.sha256`.)*
+
 ```text
 WARN  r2SCAN (metaGGA) -- generated natively by AtomPAW (Holzwarth)
 

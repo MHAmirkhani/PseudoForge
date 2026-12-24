@@ -55,19 +55,19 @@ Response (`200 OK`):
 
 ```json
 {
-  "a": { "id": "Fe.pbe-sp-van_ak.UPF", "element": "Fe", "engine": "oncvpsp", "xc": "PBE", "cutoffs": { "sssp_precision": 75 } },
-  "b": { "id": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "element": "Fe", "engine": "atompaw", "xc": "PBE", "cutoffs": { "sssp_precision": 80 } },
+  "a": { "id": "Fe.pbe-sp-van_ak.UPF", "element": "Fe", "engine": "uspp", "xc": "PBE", "cutoffs": { "sssp_precision": 75 } },
+  "b": { "id": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF", "element": "Fe", "engine": "ld1", "xc": "PBE", "cutoffs": { "sssp_precision": 80 } },
   "diff": {
     "size_bytes_delta": -1420,
     "sha256_equal": false,
-    "family_changed": false,
+    "family_changed": true,
     "xc_changed": false,
     "relativity_changed": false,
     "engine_changed": true,
     "format_changed": false
   },
   "warnings": [
-    "Switching engine between oncvpsp and atompaw may change projector indexing."
+    "Switching engine between uspp and ld1 may change projector indexing."
   ]
 }
 ```

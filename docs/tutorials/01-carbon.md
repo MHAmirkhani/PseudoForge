@@ -44,6 +44,8 @@ Four decisions, and each one is a layer from [Concepts](../getting-started/conce
 
 ## What happens
 
+*(Sample transcript captured from v1.3.2; newer runs stamp the current version and also write `inputs.sha256`.)*
+
 ```text
 == PseudoForge 1.3.2 ==
 INFO  profile    PSlibrary 1.0.0 (high accuracy)  [generated]

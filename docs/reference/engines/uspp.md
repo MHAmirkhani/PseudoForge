@@ -87,7 +87,10 @@ See the [HTTP API reference](../http-api.md). On the public server
 
 ## Manual physics controls
 
-Mapped controls preserve fixed-width records and keep AE/PS SCF settings coupled; channel, local, augmentation and partial-core radii are available.
+Mapped controls preserve fixed-width records (including `4f10.5` card parsing
+for `nang=4` decks such as Ba, Au, W, Os, Re, Hf, Ta, La, and Sb) and keep
+AE/PS SCF settings coupled; channel, local, augmentation and partial-core radii
+are available.
 
 Use `pseudoforge physics uspp` for the current catalogue and units.
 [Prepare, edit and import native inputs](../../how-to/manual-generation.md)

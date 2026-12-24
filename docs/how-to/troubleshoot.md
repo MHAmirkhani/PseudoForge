@@ -158,8 +158,9 @@ each engine's page.
 **APE** fails for a handful of elements where the l-gap between channels is too
 small for its construction. See [APE](../reference/engines/ape.md).
 
-**ADPACK** needs widened radii for tellurium; the auto-fix engine handles it,
-and the retry is recorded. See [ADPACK](../reference/engines/adpack.md).
+**ADPACK** declines tellurium on the shipped radii in its Troullier-Martins
+root-finder (with `--no-autofix`, the deck is left as distributed). When
+auto-fix is enabled, the retry is recorded. See [ADPACK](../reference/engines/adpack.md).
 
 **AtomPAW** writes `xc_functional type="LDA"` in PAW-XML regardless of the
 actual functional. The numbers are right; the label is wrong. PseudoForge warns
@@ -167,6 +168,15 @@ and the warning reaches the provenance. See
 [AtomPAW](../reference/engines/atompaw.md).
 
 **AtomPAW meta-GGA** is non-relativistic only — refused rather than attempted.
+
+### `pseudoforge design` early-park & timeouts
+
+During multi-engine design runs, arms that hit unrecoverable engine/model
+limits (e.g., `APE` open-`d` GGA) or persistent `valence_mismatch` (when
+`auto-start` is absent or also misses the requested `--valence`) are parked
+automatically with a `[PARK]` notice so remaining probes are not wasted. For
+fully relativistic spin-orbit QE runs, increase `--pw-timeout` (default
+`1800 s` for `rel=full`, `600 s` otherwise) if a converged SCF takes longer.
 
 ---
 

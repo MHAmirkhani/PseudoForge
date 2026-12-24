@@ -76,11 +76,11 @@ the command that would install it.
 | `oncvpsp` | ● | | | yes | yes |
 | `uspp` | | ● | | no | — |
 | `fhi98pp` | ● | | | no | — |
-| `opium` | ● | | | yes | — |
+| `opium` | ● | | | yes | yes |
 | `gth` | ● | | | no | — |
 | `atompaw` | | | ● | yes* | — |
-| `ape` | ● | | | yes | — |
-| `adpack` | ● | | | no | — |
+| `ape` | ● | | | yes | yes |
+| `adpack` | ● | | | no | only |
 
 \* AtomPAW writes UPF for LDA and GGA, and PAW-XML for meta-GGA — see
 [Tutorial 6](../tutorials/06-scan.md).

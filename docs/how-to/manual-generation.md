@@ -90,10 +90,14 @@ native constructions can be edited in the complete input instead.
 
 ## Shared controls, native meanings
 
-`pseudoforge physics ENGINE` is the live catalogue. Native `KEY=VALUE` settings
-are repeated with `--engine-option`; unknown, duplicate, nonfinite and out-of-range
-values are refused. Their schema and units come from `data/physics-controls.tsv`
-and are also returned by `GET /api/engines`. A requested channel must exist.
+`pseudoforge physics ENGINE` is the live catalogue; use
+`pseudoforge design --safe-controls --engines ENGINE` to list only the
+searchable/lockable subset eligible for reference-constrained search. Native
+`KEY=VALUE` settings are repeated with `--engine-option`; unknown, duplicate,
+nonfinite and out-of-range values are refused. Their schema and units come from
+`data/physics-controls.tsv` and are also returned by `GET /api/engines`. A
+requested channel must exist. Phase 5.5 also added native `[Pcc]` NLCC support
+for OPIUM and fixed `4f10.5` fixed-width card parsing for `nang=4` USPP decks.
 Native-energy/tolerance conventions are explicitly labelled; those numbers are
 not treated as a common cross-engine accuracy measure.
 

@@ -58,16 +58,23 @@ kinetic-energy cutoff convergence scan. Results land in `summary.txt`,
 `summary.csv`, `summary.json` and a self-contained `summary.html`.
 
 **Designs against supplied reference data.** The optional `pseudoforge design`
-command evaluates candidate parameter sets using explicit grid, seeded random,
-uniform, cost-aware adaptive UCB, or conditional Gaussian-process (GP-UCB)
-search strategies against reference energy, force and stress constraints. It features
-checkpoint/resume, file locking, SHA-256 protocol validation, and single-CPU budget tracking.
-`training_core_hours` is single-logical-CPU active training wall time enforced by CPU affinity.
-It is not a scheduler reservation; cluster-accounting adapters are future work.
-Calculations select a candidate on training structures, locking the choice before held-out
-structures or molecular-force benchmarks are opened. It requires Python 3.10+ (standard
-library) and local Quantum ESPRESSO. See the [reference-design guide](docs/how-to/reference-design.md)
-and the [molecular force benchmark](examples/design-forces/README.md).
+command auto-discovers compatible engines (`--discover-engines` /
+`--check-compatibility`), exposes only safe searchable/lockable controls
+(`--safe-controls`, grouped by engine in the TUI), and evaluates candidate
+parameter sets using explicit grid, seeded random, uniform, cost-aware adaptive
+UCB, or conditional Gaussian-process (GP-UCB) search against reference energy,
+force and stress constraints. It supports checkpoint/resume, file locking,
+SHA-256 protocol validation, multi-core Elk (OpenMP) and QE `pw.x` (MPI `-nk`)
+via `--cores` / `DESIGN_CORES`, budget modes (`--budget-core-hours`,
+`--max-trials`, `--stop-on-pass`), live per-trial progress/ETA, smart early-park
+for unrecoverable arms or persistent valence mismatches, separate (non-averaged)
+Elk highq / ACWF Birch-Murnaghan Δ-factor evaluation, and single-CPU default
+budget accounting (`DESIGN_CORES=1`). `training_core_hours` is active training
+wall time per logical CPU enforced by CPU affinity; it is not a scheduler
+reservation. It requires Python 3.10+ (standard library) and a compatible
+local solver (QE `pw.x`, ABINIT, CP2K, or OpenMX). See the
+[reference-design guide](docs/how-to/reference-design.md) and the
+[molecular force benchmark](examples/design-forces/README.md).
 
 ### Choose a workflow
 
@@ -285,7 +292,7 @@ with the same name as a shipped one overrides it deliberately.
 ```bash
 git clone https://github.com/MHAmirkhani/PseudoForge.git
 cd PseudoForge
-./install.sh --bootstrap           # install deps, fetch sources, build bundled engines
+./install.sh --bootstrap           # install deps and build bundled engines from engines-src/
 ```
 
 `--bootstrap` runs `--deps` (installs gfortran, gcc, make, BLAS, LAPACK,
@@ -310,10 +317,11 @@ Requirements:
 | | |
 |---|---|
 | required | bash ≥ 4.0, coreutils, findutils, awk, sed, grep, curl |
+| for `pseudoforge design` | python3 ≥ 3.10 (standard library), plus target solver (`pw.x`, `elk`, `abinit`, `cp2k`, or `openmx`) |
 | to build the bundled engines | gfortran, gcc, make, BLAS/LAPACK, tar, gzip, unzip or bsdtar, curl |
-| for `ld1` (Quantum ESPRESSO) | fetched and built on demand the first time a run needs it (~500 MB, ~20 min) |
+| for `ld1` (Quantum ESPRESSO) | fetched and built on demand the first time a run needs it (~500 MB, ~20 min) or via `./install.sh --with-solver qe` |
 | for cutoff scans | Quantum ESPRESSO `pw.x` (installed alongside `ld1`) |
-| for the menus | `whiptail` (Debian/Ubuntu: `whiptail`, Fedora: `newt`, macOS: `brew install newt`) |
+| for the menus | `whiptail` or `dialog` (Debian/Ubuntu: `whiptail`, Fedora: `newt`, macOS: `brew install newt`) |
 
 On first run PseudoForge writes `~/.pseudoforgerc`.
 `pseudoforge engines build ld1` records `LD1_BIN` when it builds QE. To point
@@ -328,15 +336,22 @@ pseudoforge doctor
 
 ## Use
 
-### The wizard
+### The TUI, guided wizard, and Reference design
 
 ```bash
-pseudoforge
+pseudoforge            # full 10-layer TUI (with Settings & Reference design)
+pseudoforge wizard     # shorter 6-step guided flow (text fallback without whiptail)
 ```
 
-A six-step wizard — type, functional, relativity, library, source, elements — plus an
-advanced screen for the physics and a review screen that prints the equivalent
-command line before it runs anything.
+Bare `pseudoforge` opens the full ten-layer menu including **Settings**
+(`DESIGN_CORES`, `OMP_THREADS`, engine paths/builds, solver auto-detect & OS
+package install) and **Reference design** (no manual JSON path needed: auto-discovers
+compatible engines, offers physics-grounded valence partitions, groups safe
+expert parameter locks by engine, supports time/trial/`until-pass` budget modes,
+and writes transparent protocol JSONs under `~/.cache/pseudoforge/tui-protocols/`).
+`pseudoforge wizard` runs a shorter six-step path — type, functional, relativity,
+library, source, elements — plus advanced settings and a review screen showing
+the exact equivalent CLI command.
 
 ### Command line
 
@@ -377,10 +392,20 @@ pseudoforge list profiles           # what is available and where it came from
 pseudoforge list functionals        # which are native, which are proxied
 pseudoforge list recipes Fe         # every shipped recipe for one element
 pseudoforge show psl-high           # a profile in full, with its element coverage
-pseudoforge validate pseudos/*.UPF  # structural check of any UPF, from any source
+pseudoforge prepare -e Si --engine oncvpsp -t nc -o ./si-deck  # editable native snapshot
+pseudoforge physics oncvpsp         # common and typed native controls with units
+pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc
+pseudoforge design --safe-controls --engines ld1,oncvpsp
+pseudoforge optimise -e Si --engine oncvpsp -t nc
+pseudoforge list defects              # defect taxonomy and safe repair strategies
+pseudoforge convert in.UPF --to xml
+pseudoforge advise -e Fe --calculation magnetism
+pseudoforge compare a.UPF b.UPF     # structural/metadata comparison
+pseudoforge cutoff -e Fe --xc PBE
+pseudoforge validate pseudos/*.UPF  # structural check of any UPF/PSP8/GTH/XML/VPS/CPI
 pseudoforge import ~/sssp/          # register and test a third-party library
 pseudoforge report <project>        # rebuild the reports of an existing project
-pseudoforge doctor                  # environment and database check
+pseudoforge doctor                  # environment, engines, solvers, and database check
 ```
 
 ---
@@ -487,8 +512,9 @@ starting point for your own system, not as a certificate.
 ## Tests
 
 ```bash
-tests/run_tests.sh          # checks against a mock ld1.x, no QE needed
-tests/run_tests.sh --all    # plus the full PSlibrary round-trip
+tests/run_tests.sh          # core CLI/TUI/design/docs/HTTP/patch tests (no QE needed)
+tests/run_tests.sh --all    # adds slow checks (incl. PSlibrary round-trip when data present)
+tests/test_engine_matrix.sh # standalone real 9-engine generation matrix
 ```
 
 `tests/test_psl_roundtrip.sh` regenerates every shipped recipe and diffs it
@@ -499,9 +525,16 @@ against the output of the upstream `.job` files. It is what backs the
 
 ## Documentation
 
+- [docs/getting-started/installation.md](docs/getting-started/installation.md) — install, cross-distro solvers, Settings, and uninstall
 - [docs/getting-started/quickstart.md](docs/getting-started/quickstart.md) — five minutes from nothing to a tested pseudopotential
-- [docs/reference/wizard.md](docs/reference/wizard.md) — the guided flow, and the flag for every screen
+- [docs/how-to/reference-design.md](docs/how-to/reference-design.md) — guided multi-engine search, Elk/ACWF Δ-factor, and checkpoints
+- [docs/how-to/manual-generation.md](docs/how-to/manual-generation.md) — prepare, edit, and run complete native decks for all nine engines
+- [docs/how-to/custom-parameters.md](docs/how-to/custom-parameters.md) — physics overrides, `--safe-controls`, and per-engine locks
+- [docs/how-to/cross-engine-repair.md](docs/how-to/cross-engine-repair.md) — defect taxonomy and automated repairs
+- [docs/how-to/use-the-website.md](docs/how-to/use-the-website.md) — web routes, `/design/`, `/customize/`, `/repair/`, and local serving
+- [docs/reference/wizard.md](docs/reference/wizard.md) — the guided flow, Reference design wizard, and flags
 - [docs/reference/engines.md](docs/reference/engines.md) — the nine generators, building them, and where parameters come from
+- [docs/reference/limitations.md](docs/reference/limitations.md) — explicit refusals, license boundaries, and coverage limits
 - [docs/explanation/physics.md](docs/explanation/physics.md) — what every setting does, and how to choose an engine
 - [docs/reference/data-provenance.md](docs/reference/data-provenance.md) — where every shipped number came from
 

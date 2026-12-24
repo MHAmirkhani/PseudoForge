@@ -99,7 +99,8 @@ that response into a copyable command and a link to the installation page.
 
 The public mirror is at pseudo.amirkhani.me. If it is unreachable,
 run `deploy/scripts/serve-local.sh` and use
-http://127.0.0.1:8080 — same API, same frontend, same docs.
+`http://127.0.0.1:8080` (or `PORT=8081` if `8080` is busy) — same API, same
+frontend, same docs. Set `PF_REPAIR_ROOT` to enable `/api/repair/*` locally.
 
 ## Why FastAPI, and what that means
 
@@ -216,4 +217,5 @@ cmd_generate
 ```
 
 See [the sink contract](sink-contract.md). The REST interface is the worked
-example: `lib/http.sh` is ~760 lines, and none of them re-implements anything.
+example: `lib/http.sh` defines the 29 routes (including `/api/defects` and
+`/api/repair/*`) and delegates directly to core functions.

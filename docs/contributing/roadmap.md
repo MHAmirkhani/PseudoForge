@@ -168,8 +168,10 @@ fitting and fhi98PP needs explicit channel radii instead.
 together in this particular command; a lattice constant is not fitted; and
 selection needs a valid transferability measurement. See the
 [manual workflow](../how-to/manual-generation.md) for independent channel and
-native controls. The [research proposal](engine-portfolio.md) describes a
-future adaptive cross-engine optimizer; it is not implemented by this sweep.
+native controls. Cross-engine adaptive search and parameter transfer are
+implemented separately in `pseudoforge design` (see
+[Design against reference data](../how-to/reference-design.md) and
+[evidence status](evidence-status.md)).
 
 ### 3.3 Engine citations *(resolved — no unverified engine citations)*
 
@@ -259,8 +261,10 @@ from the same domain. [Architecture](../architecture/http.md).
 
 ## 5. Beyond the software
 
-Zenodo DOIs for PseudoForge and for the ADPACK fork, and a JOSS or CPC paper.
-Tracked outside this file.
+PseudoForge's Zenodo concept DOI is minted
+([`10.5281/zenodo.23641884`](https://doi.org/10.5281/zenodo.23641884)). The
+ADPACK fork record and the CPC manuscript submission remain tracked outside
+this file.
 
 ---
 

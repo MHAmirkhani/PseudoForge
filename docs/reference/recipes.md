@@ -25,7 +25,7 @@ refused.
 ## The file
 
 ```text
-# PseudoForge saved recipe
+# PseudoForge saved recipe (sample captured from v1.3.2)
 # Reload with: pseudoforge generate --recipe fe-paw-high
 #
 # This file is parsed, never sourced.  It cannot run commands.

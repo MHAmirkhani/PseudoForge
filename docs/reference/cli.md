@@ -193,6 +193,17 @@ Draws log derivatives and radial wavefunctions after the run. With no plotting
 backend installed it says so and exits 0 — see [Plot the
 diagnostics](../how-to/plot.md).
 
+### `design` and `repair`
+
+`pseudoforge design` accepts guided discovery flags (`--discover-engines`,
+`--check-compatibility`, `--safe-controls`, `--json`, `--libraries-only`,
+`--protocol-out`), multi-core solver controls (`--cores N|auto`, `--pw-timeout S`),
+and budget modes (`--budget-core-hours H`, `--max-trials N --no-time-limit`,
+`--stop-on-pass`). `pseudoforge repair` inspects a project against the defect
+taxonomy (`--dry-run`, `--defect ID`, `--strategy`, `--donor-engine`). See
+[Design against reference data](../how-to/reference-design.md) and
+[Repair a pseudopotential defect](../how-to/cross-engine-repair.md).
+
 ### `--dry-run`
 
 Assembles and validates the whole specification, prints what would be

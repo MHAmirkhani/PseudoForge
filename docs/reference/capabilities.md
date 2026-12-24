@@ -44,10 +44,12 @@ PseudoForge separates operations that can be performed over HTTP from those that
 ### 3. PseudoForge CLI with engines installed
 
 - ✅ All of the above
-- ✅ Generate custom pseudopotentials across 9 engines
+- ✅ Generate custom pseudopotentials across 9 engines (`prepare`, `--params`, `physics`)
+- ✅ Reference-constrained multi-engine search (`design`) with Elk/ACWF Δ-factor evaluation, multi-core Elk (OpenMP) and QE (MPI `-nk`), and `--stop-on-pass`
+- ✅ Defect inspection and supported repairs (`repair`)
 - ✅ Run cutoff scans with `pw.x`
 - ✅ Run logarithmic derivative and ghost-state transferability tests
-- ✅ Automatic error recovery and tuning
+- ✅ Automatic error recovery and tuning (`--no-autofix` to disable)
 - ✅ User-defined recipes and parameter overrides
 
 ---

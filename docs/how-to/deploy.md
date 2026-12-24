@@ -36,8 +36,10 @@ its temporary demo store.
     ```bash
     PORT=8081 deploy/scripts/serve-local.sh    # -> http://127.0.0.1:8081
     ```
-    All endpoints (`/`, `/api/`, `/docs/`, `/provenance/`, `/elements/`, `/coverage/`,
-    `/recent/`, `/capabilities/`) will be available seamlessly on the selected port.
+    All endpoints (`/`, `/api/`, `/docs/`, `/customize/`, `/design/`, `/repair/`,
+    `/provenance/`, `/elements/`, `/coverage/`, `/recent/`, `/capabilities/`)
+    will be available seamlessly on the selected port. Set `PF_REPAIR_ROOT` when
+    testing local `/api/repair/*` actions.
 
 ## 1. Configure
 

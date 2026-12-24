@@ -35,7 +35,7 @@ That message is the whole reason this layer exists.
 A pseudopotential is fitted to one reference configuration. The question that
 matters is whether it stays correct elsewhere.
 
-Six engines can answer it, and **they do not all measure the same thing**:
+Several engines can answer it, and **they do not all measure the same thing**:
 
 | Method | What it measures |
 |---|---|
@@ -73,7 +73,7 @@ number:
 | `no-data` | the test ran and produced no usable number |
 | `-` | no test deck exists for this set |
 
-Thresholds live in one place so six engines cannot drift into grading
+Thresholds live in one place so engines cannot drift into grading
 differently.
 
 ### An empty column is a claim about knowledge
@@ -155,5 +155,8 @@ engine](../contributing/adding-an-engine.md).
 
 Whether the pseudopotential is right for **your** system. Converge the cutoff
 on your actual structure, reproduce a known property, and only then trust it
-for the property you want. PseudoForge gets you to the point where that is
-worth starting.
+for the property you want. For automated solid-state evaluation against
+separate (non-averaged) Elk highq and ACWF Birch-Murnaghan Δ-factor references
+with held-out qualification and independent audit, see
+[Design against reference data](../how-to/reference-design.md). PseudoForge gets
+you to the point where step 1 is worth starting.

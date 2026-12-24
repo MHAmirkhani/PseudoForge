@@ -16,12 +16,15 @@ Schlüter and MBK schemes.
 
 ADPACK is built from source like the other engines (`pseudoforge engines build adpack`). Released ADPACK source carries hardcoded paths to author-specific include and library paths in `source/makefile`; PseudoForge patches the makefile to use standard compiler flags and system BLAS/LAPACK (`-lblas -llapack`) before compiling.
 
-The build applies versioned patches to the pinned ADPACK 2.2 archive and
-recompiles every object. It checks the radial-grid size and SCF iteration
-limits, rejects nonfinite or nonincreasing radial intervals and output grids
-with fewer than two points, and validates the optional `-nt` argument before
-running the solver. Invalid input or invocation returns failure. The patches
-also declare the LAPACK `dstevx_` routine for modern C compilers.
+The build applies versioned patches (`lib/patches/adpack/0001`–`0003`) to the
+pinned ADPACK 2.2 archive and recompiles every object. It checks the
+radial-grid size and SCF iteration limits, rejects nonfinite or nonincreasing
+radial intervals and output grids with fewer than two points, validates the
+optional `-nt` argument, optimizes `Hartree`/`Log_DeriF`, and fixes the
+`Gauss_Legendre` exit path. Invalid input or invocation returns failure. The
+patches also declare the LAPACK `dstevx_` routine for modern C compilers.
+In `pseudoforge design`, OpenMX evaluation uses a `400/450/500 Ry` default
+real-space cutoff floor (`tools/pf_consumer.py`) to avoid eggbox grid drift.
 
 ```bash
 pseudoforge engines build adpack

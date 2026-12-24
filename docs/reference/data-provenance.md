@@ -238,6 +238,19 @@ labels it `library`.
 The distinction is recorded in `state.tsv` column 6 and in every report, so a
 file's provenance survives being copied out of the project directory.
 
+## Versioned control, transfer and patch catalogs
+
+In addition to `data/psl/` and `data/elements/table.tsv`, PseudoForge ships:
+
+- `data/physics-controls.tsv` — typed common and native engine control schemas,
+  units, and bounds (shared by CLI, TUI, API, and `pseudoforge design --safe-controls`).
+- `data/native-engine-inventory.tsv` — inventory of upstream parser/input fields
+  across all nine engines.
+- `data/transfer-mappings.json` — versioned cross-engine physical transfer mapping
+  catalog (96 eligible arm pairs, unit conversions, and blocked spin-orbit pairs).
+- `lib/patches/` — 16 versioned engine patches and build-time hook scripts applied
+  during `pseudoforge engines build`.
+
 ## Citations and licences (`lib/metadata.sh`)
 
 `MD_VERIFIED` records which of three things is true, and each prints

@@ -140,4 +140,7 @@ Name it `tests/test_<thing>.sh`, make it executable, and run everything:
 for s in tests/test_*.sh tests/run_tests.sh; do bash "$s" || echo "FAILED: $s"; done
 ```
 
-There is no central registry to update — the suites are discovered by glob.
+There is no central registry for standalone Bash suites — they are discovered
+by glob. Python suites (`tests/test_*.py`, such as `test_design.py`,
+`test_native_checkpoint.py`, and `test_tui_pty.py`) are invoked from
+`tests/run_tests.sh` or directly via `python3`.

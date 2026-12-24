@@ -132,12 +132,26 @@ flag and promising a change it did not make. `--projector` is now
 refused on every engine except `ld1`, before anything runs. See
 [Limitations](limitations.md#-projector).
 
-### --rcut-scale on engines that ignore it
+### `--rcut-scale` on engines that ignore it
 
-The same class of bug. `--rcut-scale` was accepted everywhere,
-applied by `ld1`, `oncvpsp`, `opium` and `ape`, and stamped
-`-rc<f>` into the file name of the rest. It is now refused elsewhere
-with a message that says which engines do support it.
+The same class of bug. `--rcut-scale` was originally accepted everywhere and
+silently ignored by engines without a mapped handler. Eight engines now map
+global radius scaling (`ld1`, `oncvpsp`, `uspp`, `opium`, `gth` with `--refit`,
+`atompaw`, `ape`, and `adpack`); `fhi98pp` refuses global scaling and asks for
+explicit `--channel-rc` values instead.
+
+### Additional local patches (`lib/patches/`)
+
+Beyond OPIUM's d-shell writer fix, PseudoForge applies 15 further versioned
+patches/scripts during `pseudoforge engines build`:
+
+- **Non-zero error exits** across `adpack`, `ape`, `atompaw`, `fhi98pp`, `gth`,
+  `oncvpsp`, `opium` (`0002`), and `uspp`, so fatal solver failures never exit 0.
+- **ADPACK** (`0001`–`0003`): radial-grid/SCF bounds checks, radial-interval
+  validation, Hartree/`Log_DeriF` optimization, and Gauss–Legendre exit fix.
+- **GTH** (`0001`): repeatable native refits.
+- **OPIUM** (`set-maxit.sh`, `set-pseudo-mixing.sh`): opt-in build-time hooks
+  for iteration limit and pseudo mixing used by isolated `--rebuild-variant` tests.
 
 ## A note on what does not belong here
 

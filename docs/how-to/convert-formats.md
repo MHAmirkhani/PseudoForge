@@ -48,9 +48,9 @@ conversion it is the record of what is no longer in the file.
 
 ## Refusals are answers, not gaps
 
-Four paths are refused. Each one is refused because producing a file would mean
-inventing the missing data and then labelling the result with the source's
-name.
+Several paths are refused. Each one is refused because producing a file would
+mean inventing the missing data and then labelling the result with the source's
+name (or because no conversion tool exists — see `psp8` below).
 
 ### `gth` → `upf`
 

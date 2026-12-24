@@ -115,8 +115,10 @@ The classification comes from the routine named in `ld1.x`'s own error banner â€
 write the UPF, and return success. PseudoForge's structural check exists for
 this. See [Errata](../errata.md) for a worked case.
 
-**OpenMP.** Some builds spin on all cores waiting for threads they do not use.
-PseudoForge sets `OMP_NUM_THREADS=1` for engine processes it launches.
+**OpenMP / MPI.** Some builds spin on all cores waiting for threads they do not
+use. PseudoForge sets `OMP_NUM_THREADS=1` for atomic `ld1.x` processes; in
+`pseudoforge design`, QE `pw.x` uses MPI `-nk` k-point pooling when `--cores` /
+`DESIGN_CORES > 1`.
 
 **`upfconv.x` exits 0 on failure** and names its output `.UPF2` rather than
 what you asked for. Both are handled and pinned by tests.

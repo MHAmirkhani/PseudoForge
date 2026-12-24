@@ -20,7 +20,7 @@ pseudoforge build-command -e <element> [options]
 | `-r, --relativity <rel>` | Relativistic treatment: `scalar`, `full`, or `nonrel`. |
 | `--engine <engine>` | Specific generator engine (e.g. `oncvpsp`, `atompaw`, `ld1`, `opium`, `ape`). |
 | `-p, --profile <name>` | Recipe profile to draw from (e.g. `psl-high`, `pseudodojo`, `sg15`). |
-| `-f, --format <format>` | Output format (e.g. `upf`, `psp8`, `psml`, `gth`, `vps`). |
+| `-f, --format <format>` | Output format (e.g. `upf`, `psp8`, `paw-xml`, `gth`, `openmx`). |
 | `--ecut <Ry>` | Wavefunction cutoff hint to embed. |
 | `--dual <ratio>` | Charge density dual ratio (`ecutrho / ecutwfc`). |
 | `--json` | Emit result as structured JSON object. |
@@ -37,14 +37,14 @@ pseudoforge build-command -e <element> [options]
 ## HTTP API
 
 ```http
-GET /api/build-command?element=Fe&family=paw&xc=pbe&engine=atompaw&relativity=full
+GET /api/build-command?element=Fe&family=paw&xc=pbe&engine=atompaw&relativity=scalar&profile=atompaw
 ```
 
 Response (`200 OK`):
 
 ```json
 {
-  "command": "pseudoforge generate -e Fe --engine atompaw -t paw -p psl-high -r full --source local -x pbe -j 4",
+  "command": "pseudoforge generate -e Fe --engine atompaw -t paw -p atompaw -r scalar --source local -x pbe -j 4",
   "explanation": "Exact CLI invocation constructed from validated physics choices."
 }
 ```

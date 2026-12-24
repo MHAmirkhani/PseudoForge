@@ -69,7 +69,7 @@ For scale: 1 mRy is 13.6 meV, and room temperature is 25 meV.
 
 ### Column 6 is not decoration
 
-Six engines can report a transferability number and they do not measure the
+Several engines can report a transferability number and they do not measure the
 same thing:
 
 | Method | What it does |
@@ -173,5 +173,9 @@ standard practice, and there is no substitute:
 2. Reproduce a known property — lattice constant, bulk modulus, a formation
    energy — and compare against experiment or an all-electron result.
 3. Only then trust it for the property you actually want.
+
+For solid-state equation-of-state verification against separate (non-averaged)
+Elk highq and ACWF Birch-Murnaghan Δ-factor references, see
+[Design against reference data](reference-design.md).
 
 PseudoForge gets you to the point where step 1 is worth starting.

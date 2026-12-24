@@ -90,6 +90,7 @@ pseudoforge list recipes Fe    # every recipe any profile has for one element
 
 ## The table itself
 
-`data/elements/table.tsv` — symbol, name, Z, period, group, block, series, mass
-and ground-state configuration. Its provenance is recorded in
-[Data provenance](data-provenance.md).
+`data/elements/table.tsv` — Z, symbol, name, period, group, block, series,
+standard atomic weight, ground-state configuration, and covalent radius
+(10 columns, Z=1 H through Z=103 Lr; superheavy elements Z=104–118 are not
+included). Its provenance is recorded in [Data provenance](data-provenance.md).

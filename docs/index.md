@@ -157,8 +157,10 @@ decks, both caesium, both recorded with the measurement behind them.
 the website says so instead of queueing work nothing would collect.
 [Why](architecture/http.md).
 
-**It will not stamp a DOI it does not have.** The citation metadata carries no
-DOI until one is minted.
+**It will not invent a DOI it does not have.** Citation metadata carries only
+verified DOIs (including PseudoForge's Zenodo concept DOI
+`10.5281/zenodo.23641884`) and leaves unverified library entries blank rather
+than guessing.
 
 ---
 

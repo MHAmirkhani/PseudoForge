@@ -120,8 +120,8 @@ The thresholds are in `transfer_verdict` in `lib/validate.sh`, and every engine
 that reports a transferability number is graded on the same scale.
 
 !!! warning "Column 6 is not decoration"
-    Six of the nine engines can produce a transferability number, and they do
-    not all measure the same thing. `ld1 iswitch=2` re-solves the atom;
+    Several of the nine engines can produce a transferability number, and they
+    do not all measure the same thing. `ld1 iswitch=2` re-solves the atom;
     ONCVPSP reports its own configuration tests; OPIUM reports a design
     diagnostic. Comparing an `excellent` from one against a `good` from another
     is comparing two different measurements. That is why the method travels

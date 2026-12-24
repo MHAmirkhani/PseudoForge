@@ -45,6 +45,8 @@ pseudoforge generate -e Au -t nc -p sg15 -x pbe -r full --engine oncvpsp -o ./05
 
 ## What happens
 
+*(Sample transcript captured from v1.3.2; newer runs stamp the current version and also write `inputs.sha256`.)*
+
 ```text
 == PseudoForge 1.3.2 ==
 INFO  profile    SG15 ONCV (Schlipf-Gygi)  [generated]
