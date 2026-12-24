@@ -193,16 +193,28 @@ Draws log derivatives and radial wavefunctions after the run. With no plotting
 backend installed it says so and exits 0 — see [Plot the
 diagnostics](../how-to/plot.md).
 
-### `design` and `repair`
+### `design`, `repair`, `prepare`, and `physics`
 
-`pseudoforge design` accepts guided discovery flags (`--discover-engines`,
+`pseudoforge design` has its own complete categorized option parser in
+`tools/pf_design.py`, covering discovery (`--discover-engines`,
 `--check-compatibility`, `--safe-controls`, `--json`, `--libraries-only`,
-`--protocol-out`), multi-core solver controls (`--cores N|auto`, `--pw-timeout S`),
-and budget modes (`--budget-core-hours H`, `--max-trials N --no-time-limit`,
-`--stop-on-pass`). `pseudoforge repair` inspects a project against the defect
-taxonomy (`--dry-run`, `--defect ID`, `--strategy`, `--donor-engine`). See
-[Design against reference data](../how-to/reference-design.md) and
-[Repair a pseudopotential defect](../how-to/cross-engine-repair.md).
+`--protocol-out`), guided optimization (`--optimize`, `--joint-search`,
+`--native-screen`, `--stocks-only`, `--search-strategy`, `--selection`),
+multi-core solver controls (`--cores N|auto`, `--pw-timeout S`), budget modes
+(`--budget-core-hours H`, `--max-trials N --no-time-limit`, `--stop-on-pass`,
+`--extend-trials`, `--extend-hours`), native controls/decks, Transfer v2, and
+separate Elk/ACWF references. See the complete table in
+[Reference Design CLI & Protocol Schema](design-cli.md) and the conceptual
+overview in [How multi-engine optimization works](../explanation/optimization.md).
+
+`pseudoforge repair` inspects a project against the nine-engine defect taxonomy
+(`--dry-run`, `--defect ID`, `--strategy`, `--donor-engine`, `--json`).
+`pseudoforge prepare -e EL --engine ENG -t FAM -o DIR` snapshots a complete
+editable native input deck for any of the nine engines; `pseudoforge physics
+[ENGINE]` prints its common and typed native controls with units. See
+[Design against reference data](../how-to/reference-design.md),
+[Repair a pseudopotential defect](../how-to/cross-engine-repair.md), and
+[Manual generation](../how-to/manual-generation.md).
 
 ### `--dry-run`
 
@@ -238,5 +250,20 @@ pseudoforge config --edit          # in $EDITOR
 ```
 
 Everything in it can be overridden by an environment variable or a flag for a
-single run. See [Installation](../getting-started/installation.md) for the keys
-that matter.
+single run. Key variables used by `pseudoforge design`, external DFT solvers,
+and local repair endpoints:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `DESIGN_CORES` | `1` | Default CPU cores for Elk (OpenMP) and QE `pw.x` (MPI `-nk`) in `pseudoforge design`; atomic generators stay single-threaded |
+| `OMP_THREADS` | `1` | OpenMP/BLAS thread count (`auto` tracks `DESIGN_CORES` in Elk) |
+| `PW_TIMEOUT` | `3600` | Default `pw.x` timeout in seconds (`design` defaults to `1800` for `rel=full`, `600` otherwise unless set) |
+| `ELK_BIN` | `""` | Path to the Elk all-electron executable |
+| `ELK_SPECIES_DIR` | `""` | Directory holding Elk species files (`Fe.in`, `Si.in`, ...) |
+| `ABINIT_BIN` | `""` | Optional ABINIT consumer for FHI98PP `cpi` and GTH `gth` |
+| `CP2K_BIN` / `CP2K_BASIS` | `""` | Optional CP2K consumer and basis file for GTH potentials |
+| `OPENMX_BIN` / `OPENMX_PAO_DIR` | `""` | Optional OpenMX consumer and PAO directory for ADPACK `vps` |
+| `PF_REPAIR_ROOT` | unset | Trusted local directory confining `POST /api/repair/plan` and `POST /api/repair/apply` (env var; refused with `403` when unset) |
+
+See [Installation](../getting-started/installation.md) for the full list of
+generation, engine, mirror, and path keys.

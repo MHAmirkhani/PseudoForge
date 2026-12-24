@@ -65,7 +65,11 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.emoji:
@@ -100,6 +104,7 @@ nav:
       - 5. Gold, fully relativistic: tutorials/05-gold.md
       - 6. Meta-GGA with AtomPAW: tutorials/06-scan.md
       - 7. A batch of the periodic table: tutorials/07-batch.md
+      - 8. Discover, plan, and optimize: tutorials/08-design-optimize.md
   - How-to:
       - Choose an engine: how-to/choose-an-engine.md
       - Choose a functional: how-to/choose-a-functional.md
@@ -117,6 +122,7 @@ nav:
       - Deploy the website: how-to/deploy.md
   - Reference:
       - Command line: reference/cli.md
+      - Reference design CLI: reference/design-cli.md
       - The advisory system: reference/advise.md
       - The wizard: reference/wizard.md
       - Provenance: reference/provenance.md
@@ -150,6 +156,7 @@ nav:
       - HTTP API: reference/http-api.md
   - Explanation:
       - The physics of the choices: explanation/physics.md
+      - Multi-engine optimization: explanation/optimization.md
       - The libraries: explanation/libraries.md
       - Format conversion: explanation/conversion.md
   - Architecture:

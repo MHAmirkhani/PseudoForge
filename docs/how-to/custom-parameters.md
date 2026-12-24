@@ -61,6 +61,27 @@ units, defaults, and current locked counts (blank input unlocks). Repeat
 every setting in an upstream manual. Edit the complete native files for other
 settings, keeping counts, coupled records, XC and relativity consistent.
 
+## Locking safe controls in `pseudoforge design`
+
+Use `pseudoforge design --safe-controls` to inspect only the safe `searchable`
+and `lockable` parameters eligible for reference-constrained search (strictly
+excluding `invariant`, `unsupported`, and `hardcoded` entries from the
+368-parameter nine-engine matrix):
+
+```bash
+pseudoforge design --safe-controls --engines oncvpsp,opium
+pseudoforge design --target Si --xc pbe --rel scalar --families nc \
+  --engines oncvpsp --optimize --fixed-native oncvpsp:qcut.s=5.12 \
+  --vary-native oncvpsp:nbas.s=7,8 --plan -o ./si-locked-plan
+```
+
+In the TUI **Reference design → Guided search wizard → Expert plan / Expert
+run**, **Expert parameter locks (by engine)** groups safe controls per engine,
+showing `<locked>/<total> safe controls`, bounds, units, defaults, and current
+`LOCK=` values. Entering a blank value unlocks a control; out-of-range values
+are rejected explicitly rather than silently ignored. See
+[Reference Design CLI](../reference/design-cli.md) for full syntax.
+
 ## Cutoff radii
 
 The main lever. Larger radii mean a softer, cheaper, less transferable

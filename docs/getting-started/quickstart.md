@@ -171,6 +171,38 @@ Needs `whiptail` or `dialog` for the full-screen view; without either, `pseudofo
 
 ---
 
+## Part B: Discover, plan, and optimize across engines (`v1.5`)
+
+When you do not know which generator will best fit a solid-state reference —
+or want to tune safe native controls without writing JSON by hand — use
+**Reference design**:
+
+```bash
+# 1. Check which of the 9 engines support your target and theory
+pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc
+
+# 2. Preview and save a reproducible guided protocol (auto-plan; runs no solvers)
+pseudoforge design --target Fe --xc pbesol --rel full --families nc \
+  --valence 16 --plan --protocol-out ./fe-protocol.json -o ./fe-plan
+
+# 3. Run a multi-core optimization (auto-run; stops on first audited pass)
+pseudoforge design --target Fe --xc pbesol --rel full --families nc \
+  --valence 16 --optimize --reference-source elk --cores 6 --stop-on-pass \
+  -o ./fe-run
+```
+
+In the TUI (`pseudoforge` → **Reference design** → **Guided search wizard**),
+the same flow offers **Auto-plan**, **Auto-run**, **Stock recipes**,
+**Published library**, **Expert plan/run** (per-engine safe locks and budget
+modes), **Native screen**, and **Manual deck**, saving the protocol under
+`~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json`.
+
+See [Tutorial 8: Discover, plan, and optimize](../tutorials/08-design-optimize.md),
+[Reference Design CLI](../reference/design-cli.md), and
+[How multi-engine optimization works](../explanation/optimization.md).
+
+---
+
 ## What to do next
 
 **Learn the shape of it**

@@ -75,8 +75,10 @@ tools/gen_reference.sh --check
 
 The generators read the parsers and registries themselves —
 `cli_usage`, `cli_parse`, `ENG_*`, `formats.tsv`, the conversion registry, the
-HTTP route table. A hand-written flag table is wrong the first time someone
-adds a flag, and nobody finds out until a reader types it.
+HTTP route table. For library profiles, fix source metadata in
+`data/profiles/*.profile` and regenerate `docs/explanation/libraries.md` with
+`tools/gen_libraries_doc.sh`. A hand-written flag table is wrong the first time
+someone adds a flag, and nobody finds out until a reader types it.
 
 Prose outside the markers is yours and is never touched.
 
@@ -111,8 +113,14 @@ either.
 4. ```bash
    tools/gen_reference.sh --check
    bash tests/test_docs.sh
-   MKDOCS_BIN=… bash tests/test_mkdocs.sh
+   python3 tools/check-anchors.py
+   mkdocs build --strict --site-dir site
    ```
+
+`mkdocs.yml` enables `pymdownx.emoji` (`twemoji` + `to_svg`) so Material icons
+such as `:material-compass:` render as inline SVGs. After building `site/`,
+verify that no raw `:material-` or `:octicons-` shortcodes appear in the
+generated HTML.
 
 ## Building it
 

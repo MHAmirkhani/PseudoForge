@@ -20,24 +20,48 @@ ABINIT, CP2K or OpenMX. The public server does not run these calculations. Its
 reads local reports; [custom generation](https://pseudo.amirkhani.me/customize/)
 shows engine-specific controls and builds commands.
 
-Open **Reference design** from the main terminal menu to run the guided search
-wizard without typing a protocol JSON path or guessing engine names. After you
-select the element, formulations, functional, and relativity (or jump directly
-from guided generation's **Engine** / **Review** menu), the wizard inspects
-all 9 engines, pre-selects compatible engines (showing incompatible ones and
-their reasons disabled), prompts for a physically grounded core/valence
-partition when Elk or an all-electron reference requires one (e.g., `16` or
-`8` valence electrons for `Fe`), lets you pick **Auto-plan**, **Auto-run**,
-**Stock recipes**, **Published library**, **Expert plan/run** (with safe
-searchable/lockable controls only), **Native screen**, or **Manual deck**,
-automatically writes a transparent protocol JSON under
-`~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json` (respecting
-`XDG_CACHE_HOME`), and prints the saved path and default output directory
-(`~/.cache/pseudoforge/design-runs/<run-id>/`) before previewing or running.
-**Load existing protocol JSON** remains available as an explicit advanced
-opt-in. Ordinary generation runs the requested recipe. `optimise` runs an
-atomic radius sweep. Design writes its chosen candidates in its own output
-project.
+Open **Reference design → Guided search wizard** from the main terminal menu
+to run multi-engine discovery, preview, or optimization without typing a
+protocol JSON path or guessing engine names. Every guided choice maps cleanly
+onto one CLI workflow and writes a transparent protocol JSON under
+`~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json` (output defaults to
+`~/.cache/pseudoforge/design-runs/<run-id>/`).
+
+### Choose the right mode
+
+| TUI mode | CLI equivalent | What it does | Best when |
+| --- | --- | --- | --- |
+| **Auto-plan** (`auto-plan`) | `--target ... --plan --protocol-out ...` | Discovers compatible engines, checks AE reference availability, saves `protocol.json`, runs **no** solvers | Checking compatibility, valence options, and reference readiness first |
+| **Auto-run** (`auto-run`) | `--target ... --optimize` | Budgeted multi-engine search starting from stock recipes, with Transfer v2 enabled | Finding the best verified potential across engines automatically |
+| **Stock recipes** (`stock`) | `--target ... --optimize --stocks-only` | Evaluates each compatible engine's unmodified default recipe only | Benchmarking starting libraries fairly without tuning |
+| **Published library** (`library`) | `--target ... --libraries-only --stocks-only` | Restricts to published libraries (PseudoDojo/SG15/PSlibrary); excludes `pseudoforge-auto` | Comparing only curated published recipes |
+| **Expert plan** (`expert-plan`) | `--target ... --plan` + expert flags | Lets you pick engines, strategy, budget mode, objective, valence, and per-engine safe locks, then previews | Inspecting a locked custom search before spending CPU time |
+| **Expert run** (`expert-run`) | `--target ... --optimize` + expert flags | Runs that exact locked/configured multi-engine search | Controlled tuning, ablations (`--no-native-transfer`), or locking `qcut`/`beta`/radii |
+| **Native screen** (`native-run`) | `--target ... --native-screen` | Probes compatible generators with atomic diagnostics only (no DFT consumer) | Fast sanity checks, ghost boundary probing, or `--rebuild-variant` tests |
+| **Manual deck** (`manual`) | `--stocks-only --compare-native ENGINE=DIR` | Evaluates an exact user-edited native deck alongside engine defaults | Testing a hand-edited deck from `pseudoforge prepare` |
+| **Load existing protocol JSON** | `pseudoforge design protocol.json` | Explicit opt-in for running a custom `schema_version: 1` protocol JSON | Custom compounds, forces/stress, or archived campaign replay |
+| **Status / Resume / Extend** | `--status` / `--resume` / `--extend-trials` / `--extend-hours` | Inspects, resumes, or adds budget to a paused/exhausted run | Long multi-core searches and interrupted runs |
+
+See the complete flag table and JSON schema in
+[Reference Design CLI](../reference/design-cli.md), the algorithmic details in
+[How multi-engine optimization works](../explanation/optimization.md), and the
+end-to-end worked example in
+[Tutorial 8: Discover, plan, and optimize](../tutorials/08-design-optimize.md).
+
+### Reading live progress, `[PARK]`, and the summary table
+
+During execution, each completed trial prints:
+
+- a live status line: `[k/N | %] ld1:parked(2) oncvpsp:1(best 2.48x tol) opium:parked(1) | elapsed 26m42s | rem_budget ... | until-pass`;
+- **`best X.XXx tol`** and the summary table column **`BEST/TOL`** report the
+  **normalized worst error divided by tolerance** (`<= 1.000x` passes) — never
+  raw `meV/atom`;
+- **`[PARK]`** notices when an arm stops early because its `stock` hit an
+  unrecoverable engine/model limit (such as `APE` open-`d` GGA) or persistent
+  `valence_mismatch` after `auto-start` failed or was absent;
+- a **`[WARN]`** after 4 consecutive ghost/precheck failures post-stock;
+- a final table (`ENGINE/FAM`, `PROFILE`, `TRIALS`, `STATE`, `BEST/TOL`,
+  `Z_VAL`, `DETAIL`) showing qualified candidates and stop reasons.
 
 ## Discover compatible engines (no manual JSON or engine guessing)
 

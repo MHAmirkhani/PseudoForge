@@ -1,6 +1,6 @@
 # Tutorials
 
-Seven worked examples, in order. Each one starts from an empty directory, shows
+Eight worked examples, in order. Each one starts from an empty directory, shows
 the command, shows **the output that command actually produced**, and explains
 why each choice was made rather than a different one.
 
@@ -18,6 +18,7 @@ day it does not happen.
 | [5](05-gold.md) | Gold | Fully relativistic with ONCVPSP, and a ghost-state warning that is not a failure. |
 | [6](06-scan.md) | Silicon, r2SCAN | Meta-GGA generated for real, a refusal that protects you, and why the output is not UPF. |
 | [7](07-batch.md) | 29 transition metals | Parallelism, resume, failure isolation, and reading a batch report. |
+| [8](08-design-optimize.md) | Iron (`Fe`, `pbesol`, `full`) | Guided multi-engine optimization: `--discover-engines`, `--safe-controls`, `--plan`, `--optimize`, reading `BEST/TOL`, `[PARK]`, and Elk/ACWF Δ-factor caveats. |
 
 ## Before you start
 

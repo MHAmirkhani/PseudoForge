@@ -316,7 +316,9 @@ failure.
    norm-conserving pseudopotential.
 
 A pseudopotential that passes the atom tests can still be wrong for your system.
-The tests narrow the risk; they do not remove it.
+The tests narrow the risk; they do not remove it. To compare compatible
+engines and safe parameter changes directly against converged material or
+all-electron references, see [How multi-engine optimization works](optimization.md).
 
 ## Choosing a generator engine
 

@@ -244,9 +244,26 @@ extension](../architecture/http.md#a-possible-extension-queue-and-worker).
 ## Defects and repair
 
 `GET /api/defects` and `GET /api/defects/:id` serve the registered nine-engine
-defect taxonomy read-only on any deployment. `POST /api/repair/plan` and
-`POST /api/repair/apply` require `PF_REPAIR_ROOT` to be configured on a trusted
-local instance and confine project paths inside that root.
+defect taxonomy read-only on any deployment. Each record exposes `id`, `engine`,
+`class`, `detector`, `detector_location`, `repair_strategy`,
+`repair_parameters`, `evidence_source`, `cross_engine_strategy`, and
+`cross_engine_source` (`404` when `:id` is unknown).
+
+`POST /api/repair/plan` and `POST /api/repair/apply` are gated behind
+`PF_REPAIR_ROOT` on a trusted local instance and refuse requests with `403
+local_operation` when unset (body limit: `64 KB`, `413 body_too_large`). The
+`project` field must be a path **relative** to `PF_REPAIR_ROOT` without `..`
+or a leading `/` (`400 bad_request` otherwise, `404 not_found` if missing,
+`503 repair_unavailable` if the configured root is invalid or `/`).
+
+- `POST /api/repair/plan` accepts `{"project": "<rel-path>"}` and returns
+  `project`, `engine`, `detected_count`, and per-defect `single_engine` /
+  `cross_engine` availability and donor information.
+- `POST /api/repair/apply` accepts
+  `{"project": "<rel-path>", "defect_id": "<id>", "strategy": "single_engine_repair|cross_engine_repair", "donor_engine": "<optional>"}`
+  (also accepting `defect` as an alias for `defect_id`) and executes the
+  repair in an isolated workspace, returning `200` on success or `422` if the
+  repair could not complete.
 
 ## Errors
 

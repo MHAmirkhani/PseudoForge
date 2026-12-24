@@ -26,6 +26,29 @@ The server is one core with no engines. It is a shop front and a converter, and
 it says so rather than queueing work nothing will collect.
 [Why](../architecture/http.md).
 
+## All routes on the site
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Periodic table element picker, live filter controls, download & local command builder |
+| `/advise/` | Physics-reasoned pseudopotential advice by calculation type (`GET/POST /api/advise`) |
+| `/customize/` | Engine-specific typed physics controls & `prepare` / `--params` command builder |
+| `/design/` | Guided `design` CLI snippets (`--discover-engines`, `--safe-controls`, `--cores`, `--stop-on-pass`), protocol editor, and `report.json` / `native-screen.json` / `reference.json` viewer |
+| `/repair/` | Nine-engine defect taxonomy (`GET /api/defects`), L1–L6 evidence ladder, and local `/api/repair/*` actions when `PF_REPAIR_ROOT` is set |
+| `/download/` | Browse and filter the indexed store with provenance status |
+| `/validate/` | Upload a file (up to 8 MB) for structural validation (`POST /api/validate`) |
+| `/compare/` | Side-by-side metadata, cutoff, and radial-plot comparison of two indexed files |
+| `/cutoff/` | SSSP / PseudoDojo cutoff lookup with dual-ratio sliders |
+| `/provenance/` | Full provenance record inspector (`GET /api/provenance/:id`) |
+| `/elements/` | Per-element store summary and missing-profile generation commands |
+| `/coverage/` | Element × profile coverage matrix |
+| `/recent/` | Most recently added files in the store |
+| `/capabilities/` | Three-tier deployment capability matrix |
+| `/playground/` | Interactive client-side explorer |
+| `/search/` | Search across the store |
+| `/about/` | Project summary, citation, licence, and mirror architecture |
+| `/docs/` | This MkDocs Material documentation site (with search and card icons) |
+
 ## Pick an element
 
 The front page is a periodic table. Click an element; the panel below fills in.

@@ -22,9 +22,16 @@ source, engine, format, validation, and advanced settings. The guided interface
 walks them in that order and the flags map onto them one for one.
 
 **Four interfaces, one core.** The command-line interface (CLI), the
-terminal user interface (TUI), the guided wizard, and the local HTTP API. No
-module in `lib/` knows which one is calling it, which is why adding a fourth
-was a rendering problem rather than a rewrite.
+terminal user interface (TUI, including **Settings** and the guided
+**Reference design** wizard), the six-step `wizard`, and the local HTTP API.
+No module in `lib/` knows which one is calling it.
+
+**Guided multi-engine optimization.** Discover compatible engines automatically
+(`--discover-engines`), preview and save reproducible protocols (`auto-plan`,
+no manual JSON authoring), run budgeted or `--stop-on-pass` searches
+(`auto-run`, `expert-run`) with multi-core Elk (OpenMP) and QE `pw.x` (MPI
+`-nk`), inspect live `BEST/TOL` progress and `[PARK]` safeguards, and evaluate
+separate (non-averaged) Elk highq and ACWF Birch-Murnaghan Δ-factors.
 
 ---
 
@@ -113,10 +120,19 @@ transferability number and they do not all measure the same thing.
 
     ---
 
-    Auto-discover compatible engines, pick valence partitions, run multi-core
-    Elk/QE benchmarks with live progress, and stop on first audited pass.
+    Guided `auto-plan` / `auto-run` / `expert-run` across compatible engines,
+    multi-core Elk/QE, live `BEST/TOL` progress, and `--stop-on-pass`.
 
-    [:octicons-arrow-right-24: Reference design](how-to/reference-design.md)
+    [:octicons-arrow-right-24: Reference design](how-to/reference-design.md) · [Tutorial 8](tutorials/08-design-optimize.md)
+
+-   :material-compass:{ .lg .middle } **How optimization works**
+
+    ---
+
+    UCB1 scheduling, GP-UCB acquisition, Transfer v2, early-park, and separate
+    Elk/ACWF Δ-factor verification.
+
+    [:octicons-arrow-right-24: Multi-engine optimization](explanation/optimization.md) · [Design CLI](reference/design-cli.md)
 
 </div>
 

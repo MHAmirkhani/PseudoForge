@@ -54,6 +54,18 @@ profile, engine, `--cutoff-scan`, `--cutoffs`.
 A cutoff ladder that starts above where the pseudopotential converges tells
 you nothing about softness: every rung will report the lowest value. Start low.
 
+## `optimise` vs `pseudoforge design --optimize`
+
+| Feature | `pseudoforge optimise` (this page) | `pseudoforge design --optimize` |
+| --- | --- | --- |
+| Scope | One element, one engine, global `--rcut-scale` sweep | All compatible engines, multi-axis native controls, Transfer v2 |
+| Target metric | Atomic transferability grade + optional `pw.x` cutoff scan | All-electron material reference (Elk/ACWF Δ-factor), forces/stress, or matched diagnostics |
+| Output | `<dir>/rc-<scale>/`, `optimise.tsv`, `choice` | Checkpointed search, `native-screen.json`, `BEST/TOL` table, locked audit |
+| Best for | Quick softness sweep of one trusted recipe | Cross-engine search & accuracy tuning against solid-state references |
+
+See [Design against reference data](reference-design.md) and
+[Tutorial 8](../tutorials/08-design-optimize.md) for the multi-engine workflow.
+
 ## Limits, stated so they are not assumed
 
 - Radius mapping exists for eight engines (GTH needs `--refit`); fhi98PP

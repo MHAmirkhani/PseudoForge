@@ -154,15 +154,40 @@ and `pf_cutoff_reference.py`), invoked through `pseudoforge design`.
 
 ## The shape of it, in one picture
 
-```text
-   interface          core                     external
-   ---------          ----                     --------
-   cli.sh    \                                 ld1.x
-   ui.sh      >--->  lib/*.sh  ---- exec ---->  oncvpsp.x
-   (json)    /         |                        atompaw
-                       |                        ... six more
-                       v
-                   pf_emit  ---> a sink chosen by the interface
+```mermaid
+flowchart LR
+    subgraph Interfaces["4 Interfaces"]
+        CLI["CLI (cli.sh)"]
+        TUI["TUI / Wizard (tui.sh, ui.sh, wizard.sh)"]
+        API["REST API (http.sh + server/app.py)"]
+        WEB["Static Site (17 frontend/ pages)"]
+    end
+
+    subgraph Core["Bash Core (45 lib/*.sh)"]
+        LIB["engines · formats · physics · repair\nprofiles · validate · convert · report"]
+    end
+
+    subgraph Design["Python Design Suite (15 tools/pf_*.py)"]
+        PY["pf_design · pf_discover · pf_joint_search\npf_elk_reference · pf_delta_factor · pf_consumer"]
+    end
+
+    subgraph Data["Data & Patches"]
+        DAT["data/ (profiles, physics-controls,\ntransfer-mappings, defects, psl)"]
+        PAT["lib/patches/ (16 patches & scripts)"]
+    end
+
+    CLI --> LIB
+    TUI --> LIB
+    API --> LIB
+    WEB --> API
+    CLI --> PY
+    TUI --> PY
+    LIB --> DAT
+    LIB --> PAT
+    PY --> DAT
+    PY --> LIB
+    LIB --> EXT["9 Atomic Engines\n(ld1, oncvpsp, uspp, fhi98pp, opium,\ngth, atompaw, ape, adpack)"]
+    PY --> SOL["DFT / AE Solvers\n(QE pw.x, Elk, ABINIT, CP2K, OpenMX)"]
 ```
 
 Three properties hold that together, and each is enforced by a test rather than

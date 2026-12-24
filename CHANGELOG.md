@@ -5,6 +5,7 @@
 - Fixed ShellCheck `SC2120` false positive on `state_count()` in `lib/project.sh` (`8e00bb7`).
 - Added smart early-park for unrecoverable arms (e.g., `APE` open-`d` GGA) and persistent `valence_mismatch`, live per-trial progress/ETA/normalized `BEST/TOL` summary table, gentler `±4%` OPIUM radius steps, per-engine safe parameter lock menu in TUI, cross-distro `--with-solver` (`apt`/`dnf`/`pacman`/`brew`), safe `uninstall.sh` / `--uninstall --purge`, uniform 16-page website nav, and doc updates (`2a76c87`).
 - Tightened header nav CSS for single-line desktop layout (`main.css?v=142` across all 17 pages) and enabled `pymdownx.emoji` in `mkdocs.yml` so `/docs/` cards render SVG icons (`34b27c0`).
+- Audited all 86 existing documentation files line by line (`564e88e`), fixed stale `data/profiles/{atompaw,adpack,fhi,psl-high}.profile` metadata and regenerated `docs/explanation/libraries.md`, added `docs/reference/design-cli.md`, `docs/explanation/optimization.md`, and `docs/tutorials/08-design-optimize.md`, and expanded the core v1.5 guided design, wizard, optimization, API, architecture, and website guides.
 
 ## Version 1.5.0-beta.1 — guided design UX, multi-core Elk/QE, and full Settings
 

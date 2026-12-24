@@ -82,10 +82,15 @@ local solver (QE `pw.x`, ABINIT, CP2K, or OpenMX). See the
 | --- | --- | --- |
 | Generate one recipe with selected controls | `pseudoforge generate` or **Generate** in the TUI | The native atomic recipe, output checks, and any enabled atomic test or cutoff scan |
 | Edit the complete native input | `pseudoforge prepare` or **Prepare / edit complete native inputs** | Preparation writes a deck. The printed follow-up command runs your edited input with failure recovery disabled. |
-| Compare radius scales | `pseudoforge optimise` | An atomic radius sweep on a supported engine |
-| Tune a new potential across compatible engines | `pseudoforge design --target Fe --xc pbesol --rel full --families nc --optimize --budget-core-hours 2` or **Reference design** (guided wizard) in the TUI | Auto-discovers compatible engines across all 9 generators, writes a transparent guided protocol under `~/.cache/pseudoforge/tui-protocols/` (no manual JSON path needed), and runs or previews against ACWF or local Elk |
-| Check engine compatibility before running | `pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc` | Lists availability, family/relativity support, recommended library recipes, refusals, alternatives, and reference guidance |
-| Search for a potential on supplied material benchmarks | `pseudoforge design` or **Reference design** in the TUI | Native candidate generation and local QE training and held-out checks |
+| Compare radius scales (single engine) | `pseudoforge optimise` | An atomic radius sweep on one supported engine |
+| Preview compatible engines & save protocol (`auto-plan`) | **Reference design → Guided → Auto-plan** or `pseudoforge design --target Fe --xc pbesol --rel full --families nc --plan --protocol-out ./protocol.json` | Auto-discovers all 9 engines, saves a transparent `pseudoforge-guided-protocol` JSON under `~/.cache/pseudoforge/tui-protocols/`, and runs no DFT solvers |
+| Optimize across compatible engines (`auto-run`) | **Reference design → Guided → Auto-run** or `pseudoforge design --target Fe --xc pbesol --rel full --families nc --optimize --budget-core-hours 2` | Multi-engine search & optimization with automatic protocol generation, ACWF or local Elk reference, live progress/ETA, early-park, and independent audit |
+| Compare unmodified defaults or published libraries (`stock` / `library`) | **Reference design → Guided → Stock / Published library** or `--stocks-only` / `--libraries-only` | Evaluates each compatible engine's default recipe (or published recipes only, excluding `pseudoforge-auto`) |
+| Expert controls, locks & budget modes (`expert-plan` / `expert-run`) | **Reference design → Guided → Expert plan / run** or `--search-strategy` / `--fixed-native` / `--no-time-limit` / `--stop-on-pass` | Picks engines, strategy, per-engine safe parameter locks, and `time` / `trials` / `until-pass` budget mode |
+| Atomic-only probing (`native-run`) | **Reference design → Guided → Native screen** or `pseudoforge design --target Fe --native-screen` | Fast native atomic diagnostics and ghost/rebuild checks with no DFT consumer required |
+| Compare an exact manual deck (`manual`) | **Reference design → Guided → Manual deck** or `--compare-native ENGINE=DIR` / `--native-input ENGINE=DIR` | Benchmarks a user-supplied native deck against the default recipe |
+| Check engine compatibility or resume/extend | `--discover-engines` / `--check-compatibility`, `--status`, `--resume`, `--extend-trials` / `--extend-hours` | Lists availability/reasons before running, inspects checkpoints, or adds budget to a paused search |
+| Search against a supplied reference JSON | `pseudoforge design protocol.json` or **Load existing protocol JSON** | Runs a custom `schema_version: 1` protocol with local QE training and held-out checks |
 
 Automatic Design discovers compatible local generators for the reference
 protocol and fills in baseline and parameter variants. Use the manual
@@ -528,6 +533,9 @@ against the output of the upstream `.job` files. It is what backs the
 - [docs/getting-started/installation.md](docs/getting-started/installation.md) — install, cross-distro solvers, Settings, and uninstall
 - [docs/getting-started/quickstart.md](docs/getting-started/quickstart.md) — five minutes from nothing to a tested pseudopotential
 - [docs/how-to/reference-design.md](docs/how-to/reference-design.md) — guided multi-engine search, Elk/ACWF Δ-factor, and checkpoints
+- [docs/reference/design-cli.md](docs/reference/design-cli.md) — complete `pseudoforge design` flag table and guided protocol JSON schema
+- [docs/explanation/optimization.md](docs/explanation/optimization.md) — how discovery, UCB1/GP-UCB, Transfer v2, early-park, and separate Δ-factors work
+- [docs/tutorials/08-design-optimize.md](docs/tutorials/08-design-optimize.md) — end-to-end worked tutorial: discover, plan, optimize, and read `BEST/TOL`
 - [docs/how-to/manual-generation.md](docs/how-to/manual-generation.md) — prepare, edit, and run complete native decks for all nine engines
 - [docs/how-to/custom-parameters.md](docs/how-to/custom-parameters.md) — physics overrides, `--safe-controls`, and per-engine locks
 - [docs/how-to/cross-engine-repair.md](docs/how-to/cross-engine-repair.md) — defect taxonomy and automated repairs

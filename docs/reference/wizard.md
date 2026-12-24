@@ -121,18 +121,83 @@ Then `summary.txt`, `summary.csv`, `summary.json` and `summary.html`.
 
 ### Guided reference design (no manual JSON)
 
-Selecting **Reference design** from the main TUI menu opens a separate guided
-flow for material-reference searches across all compatible engines. It discovers
-compatible engines automatically (showing incompatible ones disabled with
-reasons), prompts with physically grounded core/valence partitions when Elk
-requires one (e.g., `8` or `16` valence electrons for Fe), lets you choose
-**Budget mode** (time limit, trial-count limit, or run until a candidate passes
-full audit), groups **Expert** safe parameter locks **by engine** (never
-exposing invariant, unsupported, or hardcoded parameters), saves the generated
-protocol under `~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json`,
-and prints live per-trial progress, ETA, early-park notices, and a final
-summary table. Loading a pre-existing protocol JSON remains an explicit
-opt-in. See [Design against reference data](../how-to/reference-design.md).
+Selecting **Reference design** from the main TUI menu opens a separate,
+Back-navigable workflow for multi-engine search and optimization. It never
+forces you to write a protocol JSON file or guess engine names.
+
+#### Top-level Reference design menu
+
+| Menu item | What it does |
+| --- | --- |
+| **Guided search wizard** (`guided`) | Collects target element, formulations (`nc`/`us`/`paw`), XC, and relativity, discovers compatible engines, and opens the action menu below. |
+| **Load existing protocol JSON** (`load-protocol`) | Explicit advanced opt-in for running or previewing a pre-existing `protocol.json`. |
+| **Status** (`status`) | Runs `pseudoforge design --status -o <dir>` and shows checkpoint phase and usage. |
+| **Resume** (`resume`) | Continues a paused or interrupted design run from its archived checkpoint. |
+| **Extend** (`extend`) | Adds trials (`--extend-trials`) and/or wall hours (`--extend-hours`) and resumes. |
+| **Help** (`help`) | Opens protocol, manual-control, and example documentation. |
+
+#### Guided action menu (all 10 options)
+
+| Action | DFT consumer? | AE reference? | Safe locks? | What it does |
+| --- | --- | --- | --- | --- |
+| **Auto-plan** (`auto-plan`) | No | Checks availability | No | Previews compatible engines, saves `protocol.json`, runs `--plan` (no solvers executed). |
+| **Auto-run** (`auto-run`) | Yes | Auto (`acwf`/`elk`/fallback) | No | Runs a budgeted multi-engine optimization (`--optimize`). |
+| **Stock recipes** (`stock`) | Yes (when available) | Auto | No | Compares each compatible engine's unmodified default recipe (`--stocks-only`). |
+| **Published library** (`library`) | Yes (when available) | Auto | No | Restricts discovery to published libraries (PseudoDojo/SG15/PSlibrary; excludes `pseudoforge-auto`). |
+| **Expert plan** (`expert-plan`) | No | Checks availability | Yes (by engine) | Configures search mode, strategy, budget mode, objective, valence, and per-engine locks, then previews (`--plan`). |
+| **Expert run** (`expert-run`) | Yes | Chosen (`acwf`/`elk`/`available`) | Yes (by engine) | Executes the exact expert configuration configured above. |
+| **Native screen** (`native-run`) | No (atomic only) | No | No | Probes compatible generators with native atomic diagnostics only (`--native-screen`). |
+| **Manual deck** (`manual`) | Yes (when available) | Auto | N/A | Compares an exact user-supplied native deck against defaults (`--compare-native`). |
+| **Load existing protocol JSON** | Depends on file | Depends on file | Inside file | Explicit opt-in to run an existing protocol file. |
+| **Help** | — | — | — | Displays design help and protocol schema. |
+
+#### Interactive steps inside the wizard
+
+1. **Compatible engines checklist** — runs `tools/pf_discover.py` across all 9
+   engines; compatible engines are pre-selected, incompatible ones are listed
+   disabled with exact reasons.
+2. **Core/valence partition menu** — shown automatically when Elk or ACWF
+   requires an explicit choice, populated from `data/elements/table.tsv` (e.g.,
+   Fe offers `16` semicore `3s2 3p6 3d6 4s2` vs `8` outer `3d6 4s2`).
+3. **Expert search mode & strategy** (`expert-plan` / `expert-run`) — choose
+   `joint` (with Transfer v2), `separate` (no transfer), or `stock`, plus
+   `adaptive`, `bayesian` (GP-UCB), `uniform`, or `random`.
+4. **Budget mode** — pick one of three stop rules:
+   - `time`: active wall hours (e.g. `1.0 h`, `2.0 h`) plus optional trial cap;
+   - `trials`: fixed `--max-trials N` with `--no-time-limit`;
+   - `until-pass`: `--stop-on-pass` with a safety cap (default `200` trials).
+5. **Selection objective** — `accuracy`, `pareto`, or `cost`.
+6. **Expert parameter locks (by engine)** — groups safe `searchable`/`lockable`
+   controls under each selected engine showing `<locked>/<total> safe controls`,
+   bounds, units, and defaults (blank input unlocks; invariant, unsupported, and
+   hardcoded parameters are excluded).
+7. **Review screen** — prints target, engines, reference, budget, objective,
+   `DESIGN_CORES`, locks, generated protocol path
+   (`~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json`), and run output
+   directory (`~/.cache/pseudoforge/design-runs/<run-id>/`), with options to
+   **Run / Preview now**, **Inspect generated protocol JSON**, **Change output
+   directory**, **Back**, or **Cancel**.
+
+For the complete flag table and JSON schema, see
+[Reference Design CLI](design-cli.md) and
+[Design against reference data](../how-to/reference-design.md).
+
+### Settings menu (`~/.pseudoforgerc`)
+
+The main TUI **Settings** menu manages:
+
+- **`DESIGN_CORES` and `OMP_THREADS`** — configure `1` (strict single-core
+  benchmark comparability), `N`, or `auto` for OpenMP Elk and MPI `-nk` QE
+  `pw.x` (atomic generators stay single-threaded).
+- **Generator engines (9 codes)** — edit `<ENGINE>_BIN` paths or build missing
+  engines directly.
+- **Reference and DFT solvers** — configure `ELK_BIN`, `ELK_SPECIES_DIR`,
+  `PW_BIN`, `ABINIT_BIN`, `CP2K_BIN`, `CP2K_BASIS`, `OPENMX_BIN`,
+  `OPENMX_PAO_DIR`; run **Auto-detect and save**; install solvers via the OS
+  package manager (`apt`/`dnf`/`pacman`/`brew`); or run `install.sh --deps`.
+- **Execution & defaults** — `QE_ROOT_DIR`, `LD1_BIN`, `PARA_PREFIX`,
+  `OUTPUT_BASE_DIR`, `SCRATCH_DIR`, `MAX_PARALLEL_JOBS`, `AUTHOR`, generation
+  defaults, or edit `$PF_RC` in `$EDITOR`.
 
 ---
 

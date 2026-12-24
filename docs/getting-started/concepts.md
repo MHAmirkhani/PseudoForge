@@ -225,6 +225,37 @@ and criteria. See [Validation](../architecture/validation.md).
 
 ---
 
+## Beyond single-recipe generation (`v1.5`)
+
+Five first-class concepts govern PseudoForge's multi-engine search, repair, and
+verification workflows:
+
+- **Automatic compatibility discovery (`tools/pf_discover.py`)** — inspects all
+  nine engines for binary availability, family/XC/relativity support, library
+  recipes vs `pseudoforge-auto`, and reference guidance before running anything.
+  Use `pseudoforge design --discover-engines` or the guided TUI wizard.
+- **Safe controls & per-engine locks (`data/physics-controls.tsv`)** — out of
+  368 classified parameters across nine engines, only safe `searchable` and
+  `lockable` controls are exposed via `--safe-controls` and the TUI's **Expert
+  parameter locks (by engine)** menu; invariant, unsupported, and hardcoded
+  parameters remain excluded.
+- **Reference-constrained design (`auto-plan` / `auto-run` / `expert-run`)** —
+  searches compatible engines using stock-first baselines, UCB1 arm scheduling,
+  GP-UCB acquisition, Transfer v2 (`data/transfer-mappings.json`), live
+  `BEST/TOL` progress, smart `[PARK]` early-stops, and locked `train` → `test`
+  (qualification) → `audit` splits. See
+  [How multi-engine optimization works](../explanation/optimization.md).
+- **Separate non-averaged AE references (`Elk` highq & `ACWF`)** — computes
+  7-point Birch-Murnaghan Δ-factors separately for each reference (never
+  averaged), with adaptive `rgkmax`/`k`-mesh refinement for Elk and explicit
+  disagreement flags when references diverge.
+- **Defect taxonomy & cross-engine repair (`pseudoforge repair`, `/repair/`)** —
+  classifies nine registered defect patterns and applies verified single-engine
+  or donor-assisted repairs in isolated directories without overwriting the
+  original potential.
+
+---
+
 ## Profiles, recipes and specifications
 
 Three words that sound similar and are not.
