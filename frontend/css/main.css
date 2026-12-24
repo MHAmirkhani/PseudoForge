@@ -2021,11 +2021,11 @@ body {
 header.site {
   background: color-mix(in srgb, var(--card) 93%, transparent);
   backdrop-filter: blur(14px);
-  gap: clamp(1rem, 4vw, 3rem);
+  gap: clamp(0.75rem, 2vw, 2rem);
 }
 header.site .brand { font-weight: 750; white-space: nowrap; }
-header.site nav { align-items: center; }
-header.site nav a { padding: .35rem .25rem; }
+header.site nav { align-items: center; gap: clamp(0.55rem, 1.1vw, 1.05rem); }
+header.site nav a { padding: .35rem .15rem; font-size: .92rem; white-space: nowrap; }
 main { width: min(100%, 73rem); }
 main > *, .panel, .grid > * { min-width: 0; }
 .intro h1 {
