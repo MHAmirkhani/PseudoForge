@@ -4,6 +4,7 @@
 'use strict';
 
 (function () {
+  const form = document.getElementById('cutoff-form');
   const btn = document.getElementById('btn-cutoff');
   const statusEl = document.getElementById('cut-status');
   const resEl = document.getElementById('cut-result');
@@ -17,48 +18,54 @@
   const copyBtn = document.getElementById('btn-copy-cmd');
 
   let currentElement = 'Fe';
+  let currentXc = 'pbe';
+  const elementCache = new Map();
 
-  let nativeStoreCache = null;
-  async function getNativeStore() {
-    if (nativeStoreCache !== null) return nativeStoreCache;
-    try {
-      const r = await fetch('/api/native');
-      if (r.ok) {
-        const body = await r.json();
-        if (Array.isArray(body)) {
-          nativeStoreCache = body;
-          return nativeStoreCache;
-        }
-      }
-      nativeStoreCache = [];
-    } catch (e) {
-      nativeStoreCache = [];
-    }
-    return nativeStoreCache;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
-  async function updateCommand() {
+  async function getElementFiles(symbol) {
+    const key = String(symbol || '').trim().toLowerCase();
+    if (!key) return [];
+    if (elementCache.has(key)) return elementCache.get(key);
+    try {
+      const { status, body } = await API.element(symbol);
+      const files = [];
+      if (status === 200 && body && body.families) {
+        for (const fam of ['paw', 'us', 'nc']) {
+          for (const f of (body.families[fam] || [])) {
+            files.push({ ...f, family: fam });
+          }
+        }
+      }
+      elementCache.set(key, files);
+      return files;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function updateCommand() {
     const wfc = parseInt(numWfc.value, 10) || 0;
     const rho = parseInt(numRho.value, 10) || 0;
+    const qeBox = document.getElementById('cut-qe-snippet');
     if (wfc > 0 && rho > 0) {
       const ratio = (rho / wfc).toFixed(1);
       valDual.textContent = ratio + 'x';
-      let fallback = `pseudoforge generate -e ${currentElement} --ecut ${wfc} --dual ${ratio}`;
-      cutCmd.textContent = fallback;
-      try {
-        const u = new URL('/api/build-command', window.location.origin);
-        u.searchParams.set('element', currentElement);
-        u.searchParams.set('ecut', wfc);
-        u.searchParams.set('dual', ratio);
-        const r = await fetch(u.toString());
-        if (r.ok) {
-          const d = await r.json();
-          if (d.command) cutCmd.textContent = d.command;
-        }
-      } catch (e) {}
+      const lo = Math.max(20, wfc - 20);
+      const mid1 = Math.max(lo + 10, wfc - 10);
+      const hi = wfc + 10;
+      const ladder = [...new Set([lo, mid1, wfc, hi])].sort((a, b) => a - b).join(',');
+      cutCmd.textContent = `pseudoforge generate -e ${currentElement} -x ${currentXc} --cutoff-scan --cutoffs ${ladder}`;
+      if (qeBox) {
+        qeBox.textContent = `&SYSTEM\n  ecutwfc = ${wfc}.0\n  ecutrho = ${rho}.0\n/`;
+      }
     } else {
       valDual.textContent = '--';
-      cutCmd.textContent = `pseudoforge generate -e ${currentElement}`;
+      cutCmd.textContent = `pseudoforge generate -e ${currentElement} -x ${currentXc} --cutoff-scan`;
+      if (qeBox) qeBox.textContent = '';
     }
   }
 
@@ -72,7 +79,6 @@
     updateCommand();
   }
 
-  // Dual sliders sync
   rangeWfc.addEventListener('input', () => {
     numWfc.value = rangeWfc.value;
     document.getElementById('val-wfc').textContent = rangeWfc.value;
@@ -83,7 +89,6 @@
     document.getElementById('val-wfc').textContent = numWfc.value;
     updateCommand();
   });
-
   rangeRho.addEventListener('input', () => {
     numRho.value = rangeRho.value;
     document.getElementById('val-rho').textContent = rangeRho.value;
@@ -100,24 +105,30 @@
       navigator.clipboard.writeText(cutCmd.textContent).then(() => {
         copyBtn.textContent = 'Copied!';
         setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
-      });
+      }).catch(() => {});
     });
   }
 
   async function fetchCutoff() {
-    const el = (document.getElementById('cut-el').value || '').trim();
+    const elRaw = (document.getElementById('cut-el').value || '').trim();
     const acc = document.getElementById('cut-acc').value;
     const xc = document.getElementById('cut-xc').value;
 
-    if (!el) {
+    if (!elRaw) {
       statusEl.textContent = 'Please enter an element symbol.';
       return;
     }
 
+    const el = elRaw.charAt(0).toUpperCase() + elRaw.slice(1).toLowerCase();
+    document.getElementById('cut-el').value = el;
     currentElement = el;
-    statusEl.textContent = 'Looking up...';
+    currentXc = xc.toLowerCase();
+    statusEl.classList.add('loading');
+    statusEl.textContent = 'Looking up…';
+
     try {
       const resp = await fetch(`/api/cutoff?element=${encodeURIComponent(el)}&accuracy=${encodeURIComponent(acc)}&xc=${encodeURIComponent(xc)}`);
+      statusEl.classList.remove('loading');
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
         statusEl.textContent = 'Error: ' + (err.message || resp.statusText);
@@ -136,58 +147,63 @@
 
       setCutoffs(data.ecutwfc || 0, data.ecutrho || 0);
 
-      // Check native store for matching file
-      const store = await getNativeStore();
+      // Fetch only this element's holdings instead of the full multi-MB store.
+      const files = await getElementFiles(data.element || el);
       const provMatch = (data.provenance || '').match(/\(([^)]+)\)/);
       const provFn = provMatch ? provMatch[1].toLowerCase() : '';
-      let matches = [];
-      if (provFn) {
-        matches = store.filter(item => (item.id || '').toLowerCase().includes(provFn));
-      }
-      if (matches.length === 0 && data.element) {
-        matches = store.filter(item =>
-          (item.element || '').toLowerCase() === (data.element || '').toLowerCase() &&
-          (item.xc || '').toLowerCase() === (data.xc || '').toLowerCase()
+      let matches = provFn
+        ? files.filter(item => (item.id || '').toLowerCase().includes(provFn) || (item.file || '').toLowerCase() === provFn)
+        : [];
+      if (!matches.length) {
+        matches = files.filter(item =>
+          (item.xc || '').toLowerCase() === (data.xc || xc).toLowerCase()
         );
       }
 
       const btnContainer = document.getElementById('cut-download-btn-container');
       const noteEl = document.getElementById('cut-store-note');
-      if (btnContainer) btnContainer.innerHTML = '';
-      if (noteEl) noteEl.innerHTML = '';
+      if (btnContainer) btnContainer.replaceChildren();
+      if (noteEl) noteEl.replaceChildren();
 
-      if (matches.length > 0) {
+      if (matches.length > 0 && btnContainer) {
         const primary = matches[0];
-        let moreFormats = '';
+        const link = document.createElement('a');
+        link.href = API.downloadUrl(primary.id);
+        link.className = 'btn-sm download-btn download-button';
+        link.setAttribute('download', '');
+        link.textContent = `Download ${primary.file || primary.id}`;
+        btnContainer.append(link);
+
         if (matches.length > 1) {
-          const opts = matches.slice(1).map(m =>
-            `<option value="/api/download/${encodeURIComponent(m.id)}">.${(m.format || '')} (${m.id})</option>`
-          ).join('');
-          moreFormats = `
-            <select class="more-formats-select" onchange="if(this.value) window.location.href=this.value;" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--fg);">
-              <option value="">More (${matches.length - 1})...</option>
-              ${opts}
-            </select>`;
+          const sel = document.createElement('select');
+          sel.className = 'more-formats-select';
+          sel.setAttribute('aria-label', 'Other matching files');
+          const first = document.createElement('option');
+          first.value = '';
+          first.textContent = `More (${matches.length - 1})…`;
+          sel.append(first);
+          for (const m of matches.slice(1, 25)) {
+            const opt = document.createElement('option');
+            opt.value = API.downloadUrl(m.id);
+            opt.textContent = `.${m.format || ''} ${m.file || m.id}`;
+            sel.append(opt);
+          }
+          sel.addEventListener('change', () => {
+            if (sel.value) window.location.href = sel.value;
+          });
+          btnContainer.append(sel);
         }
-        if (btnContainer) {
-          btnContainer.innerHTML = `
-            <a href="/api/download/${encodeURIComponent(primary.id)}" class="btn-sm download-btn download-button" download>Download ${primary.id}</a>
-            ${moreFormats}`;
-        }
-      } else {
-        if (noteEl) {
-          noteEl.innerHTML = `<div class="not-in-store-note">Not in the store; generate it with the command below.</div>`;
-        }
+      } else if (noteEl) {
+        noteEl.innerHTML = `<div class="not-in-store-note">Not in the store for ${esc(data.element)}; generate and scan it locally with the command above.</div>`;
       }
     } catch (e) {
+      statusEl.classList.remove('loading');
       statusEl.textContent = 'Network error: ' + e.message;
     }
   }
 
-  if (btn) {
-    btn.addEventListener('click', fetchCutoff);
-  }
+  if (btn) btn.addEventListener('click', fetchCutoff);
+  if (form) form.addEventListener('submit', e => { e.preventDefault(); fetchCutoff(); });
 
-  // Trigger default search on page load
   fetchCutoff();
 })();

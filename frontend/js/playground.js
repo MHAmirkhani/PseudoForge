@@ -22,8 +22,9 @@
   const defaultTemplates = {
     '/api/advise': '{\n  "element": "Fe",\n  "calculation": "phonons"\n}',
     '/api/compare': '{\n  "a": "Fe.pbe-sp-van_ak.UPF",\n  "b": "Fe.pbe-spn-kjpaw_psl.1.0.0.UPF"\n}',
-    '/api/convert': '{\n  "id": "Si.test.UPF",\n  "to": "psp8"\n}',
-    '/api/validate': '<UPF version="2.0.1">\n  <PP_HEADER element="Fe"/>\n</UPF>',
+    '/api/convert': '{\n  "id": "Si.pbe-n-kjpaw_psl.1.0.0.UPF",\n  "to": "xml"\n}',
+    '/api/repair/plan': '{\n  "project": "my-project"\n}',
+    '/api/repair/apply': '{\n  "project": "my-project",\n  "defect_id": "ld1-ghost",\n  "strategy": "single_engine_repair"\n}',
     '/api/generate': '{\n  "element": "Fe"\n}'
   };
 
@@ -102,14 +103,31 @@
       pathVars.forEach(v => {
         const div = document.createElement('div');
         div.className = 'play-field';
-        div.innerHTML = `<label for="path-var-${v}">Path Param :${v}</label>
-          <input type="text" id="path-var-${v}" value="${v === 'symbol' ? 'Fe' : v === 'name' ? 'oncvpsp' : 'Fe.test.UPF'}">`;
-        pathBox.appendChild(div);
-        div.querySelector('input').addEventListener('input', updateUrlPreview);
+        const lbl = document.createElement('label');
+        lbl.htmlFor = `path-var-${v}`;
+        lbl.textContent = `Path Param :${v}`;
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.id = `path-var-${v}`;
+        inp.value = v === 'symbol' ? 'Fe' : v === 'name' ? 'oncvpsp' : 'Si.pbe-n-kjpaw_psl.1.0.0.UPF';
+        inp.addEventListener('input', updateUrlPreview);
+        div.append(lbl, inp);
+        pathBox.append(div);
       });
     }
 
-    if (currentRoute.method === 'POST') {
+    if (currentRoute.path === '/api/validate' && currentRoute.method === 'POST') {
+      const div = document.createElement('div');
+      div.className = 'play-field';
+      const lbl = document.createElement('label');
+      lbl.htmlFor = 'validate-file';
+      lbl.textContent = 'Pseudopotential file (multipart/form-data field "file")';
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.id = 'validate-file';
+      div.append(lbl, inp);
+      queryBox.append(div);
+    } else if (currentRoute.method === 'POST') {
       bodyBox.hidden = false;
       reqBody.value = defaultTemplates[currentRoute.path] || '{}';
     } else {
@@ -119,10 +137,16 @@
         qp.forEach(param => {
           const div = document.createElement('div');
           div.className = 'play-field';
-          div.innerHTML = `<label for="qp-${param.name}">${param.name}${param.req ? ' (required)' : ''}</label>
-            <input type="text" id="qp-${param.name}" value="${param.def || ''}">`;
-          queryBox.appendChild(div);
-          div.querySelector('input').addEventListener('input', updateUrlPreview);
+          const lbl = document.createElement('label');
+          lbl.htmlFor = `qp-${param.name}`;
+          lbl.textContent = `${param.name}${param.req ? ' (required)' : ''}`;
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.id = `qp-${param.name}`;
+          inp.value = param.def || '';
+          inp.addEventListener('input', updateUrlPreview);
+          div.append(lbl, inp);
+          queryBox.append(div);
         });
       }
     }
@@ -172,7 +196,18 @@
       headers: {}
     };
 
-    if (currentRoute.method === 'POST') {
+    if (currentRoute.path === '/api/validate' && currentRoute.method === 'POST') {
+      const f = document.getElementById('validate-file')?.files?.[0];
+      if (!f) {
+        respStatus.className = 'resp-badge badge-4xx';
+        respStatus.textContent = 'Select a file';
+        respBody.textContent = 'Choose a pseudopotential file to upload as multipart field "file".';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', f);
+      opts.body = fd;
+    } else if (currentRoute.method === 'POST') {
       opts.body = reqBody.value;
       if (reqBody.value.trim().startsWith('{')) {
         opts.headers['Content-Type'] = 'application/json';

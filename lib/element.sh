@@ -38,8 +38,16 @@ _el_find_native_dir() {
     pf_find_native_dir index
 }
 
-_el_json_esc() {
-    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/	/\\t/g' -e 's/\r//g' -e ':a;N;$!ba;s/\n/\\n/g'
+# Zero-subshell JSON string escaping (writes into nameref $1).
+_el_json_esc_into() {
+    local -n _el_out=$1
+    local s=${2:-}
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    s=${s//$'\t'/\\t}
+    s=${s//$'\r'/}
+    s=${s//$'\n'/\\n}
+    _el_out=$s
 }
 
 element_summary_for() {
@@ -176,9 +184,12 @@ element_render_human() {
 }
 
 element_render_json() {
+    local _s _n _id _fn _xc _rel _eng _fmt _path _prof _fam _cmd
+    _el_json_esc_into _s "$EL_OUT_SYMBOL"
+    _el_json_esc_into _n "$EL_OUT_NAME"
     printf '{\n'
-    printf '  "symbol": "%s",\n' "$(_el_json_esc "$EL_OUT_SYMBOL")"
-    printf '  "name": "%s",\n' "$(_el_json_esc "$EL_OUT_NAME")"
+    printf '  "symbol": "%s",\n' "$_s"
+    printf '  "name": "%s",\n' "$_n"
     printf '  "z": %s,\n' "${EL_OUT_Z:-0}"
     printf '  "total_files": %d,\n' "$EL_OUT_TOTAL"
     printf '  "families": {\n'
@@ -195,15 +206,22 @@ element_render_json() {
             [ "$first" -eq 1 ] || printf ',\n'
             first=0
             local sz_kb=$(( (${EL_FILE_SIZE[i]} + 1023) / 1024 ))
+            _el_json_esc_into _id "${EL_FILE_ID[i]}"
+            _el_json_esc_into _fn "${EL_FILE_NAME[i]}"
+            _el_json_esc_into _xc "${EL_FILE_XC[i]}"
+            _el_json_esc_into _rel "${EL_FILE_REL[i]}"
+            _el_json_esc_into _eng "${EL_FILE_ENG[i]}"
+            _el_json_esc_into _fmt "${EL_FILE_FMT[i]}"
+            _el_json_esc_into _path "${EL_FILE_PATH[i]}"
             printf '      {\n'
-            printf '        "id": "%s",\n' "$(_el_json_esc "${EL_FILE_ID[i]}")"
-            printf '        "file": "%s",\n' "$(_el_json_esc "${EL_FILE_NAME[i]}")"
-            printf '        "xc": "%s",\n' "$(_el_json_esc "${EL_FILE_XC[i]}")"
-            printf '        "relativity": "%s",\n' "$(_el_json_esc "${EL_FILE_REL[i]}")"
-            printf '        "engine": "%s",\n' "$(_el_json_esc "${EL_FILE_ENG[i]}")"
-            printf '        "format": "%s",\n' "$(_el_json_esc "${EL_FILE_FMT[i]}")"
+            printf '        "id": "%s",\n' "$_id"
+            printf '        "file": "%s",\n' "$_fn"
+            printf '        "xc": "%s",\n' "$_xc"
+            printf '        "relativity": "%s",\n' "$_rel"
+            printf '        "engine": "%s",\n' "$_eng"
+            printf '        "format": "%s",\n' "$_fmt"
             printf '        "size_kb": %d,\n' "$sz_kb"
-            printf '        "path": "%s"\n' "$(_el_json_esc "${EL_FILE_PATH[i]}")"
+            printf '        "path": "%s"\n' "$_path"
             printf '      }'
         done
         printf '\n    ]'
@@ -214,11 +232,15 @@ element_render_json() {
     printf '  "not_available": [\n'
     local u
     for ((u=0; u<EL_UNAVAIL_COUNT; u++)); do
+        _el_json_esc_into _prof "${EL_UNAVAIL_PROF[u]}"
+        _el_json_esc_into _fam "${EL_UNAVAIL_FAM[u]}"
+        _el_json_esc_into _xc "${EL_UNAVAIL_XC[u]}"
+        _el_json_esc_into _cmd "${EL_UNAVAIL_CMD[u]}"
         printf '    {\n'
-        printf '      "profile": "%s",\n' "$(_el_json_esc "${EL_UNAVAIL_PROF[u]}")"
-        printf '      "family": "%s",\n' "$(_el_json_esc "${EL_UNAVAIL_FAM[u]}")"
-        printf '      "xc": "%s",\n' "$(_el_json_esc "${EL_UNAVAIL_XC[u]}")"
-        printf '      "command": "%s"\n' "$(_el_json_esc "${EL_UNAVAIL_CMD[u]}")"
+        printf '      "profile": "%s",\n' "$_prof"
+        printf '      "family": "%s",\n' "$_fam"
+        printf '      "xc": "%s",\n' "$_xc"
+        printf '      "command": "%s"\n' "$_cmd"
         if [ $((u + 1)) -lt "$EL_UNAVAIL_COUNT" ]; then
             printf '    },\n'
         else

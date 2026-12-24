@@ -172,13 +172,18 @@ nav:
       - Adding a test: contributing/adding-a-test.md
       - Writing documentation: contributing/writing-docs.md
       - Roadmap: contributing/roadmap.md
-      - Engine-portfolio research proposal: contributing/engine-portfolio.md
-      - Evidence status: contributing/evidence-status.md
-      - Nine-engine calibration: contributing/nine-engine-calibration.md
-      - Domain of applicability: contributing/domain-of-applicability.md
-      - Single-engine control: contributing/single-engine-control.md
-      - v1.4.0 verification: contributing/v1.4.0-verification.md
-      - v1.4.0 progress: contributing/v1.4.0-progress.md
-      - CPC execution plan: contributing/cpc-execution-plan.md
-      - Final release plan: contributing/final-release-plan.md
       - Changelog: contributing/changelog.md
+
+# Internal research, calibration, and historical release-planning notes remain
+# built so existing deep links resolve, while keeping the user-facing sidebar
+# focused on using and contributing to PseudoForge.
+not_in_nav: |
+  contributing/engine-portfolio.md
+  contributing/evidence-status.md
+  contributing/nine-engine-calibration.md
+  contributing/domain-of-applicability.md
+  contributing/single-engine-control.md
+  contributing/v1.4.0-verification.md
+  contributing/v1.4.0-progress.md
+  contributing/cpc-execution-plan.md
+  contributing/final-release-plan.md

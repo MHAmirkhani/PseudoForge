@@ -528,6 +528,11 @@ http_h_build_command() {
     ecut=$(http_query_param "$HTTP_QUERY" ecut)
     dual=$(http_query_param "$HTTP_QUERY" dual)
 
+    if [ -n "$ecut" ] || [ -n "$dual" ]; then
+        http_error 400 invalid_control "ecut and dual are pw.x calculation parameters, not pseudoforge generate flags. Use --cutoff-scan / --cutoffs for a convergence scan."
+        return 0
+    fi
+
     if [ -z "$el" ]; then
         http_error 400 missing_element "The 'element' parameter is required."
         return 0
@@ -540,8 +545,6 @@ http_h_build_command() {
     [ -n "$rel" ] && args+=("-r" "$rel")
     [ -n "$prof" ] && args+=("-p" "$prof")
     [ -n "$fmt" ] && args+=("--format" "$fmt")
-    [ -n "$ecut" ] && args+=("--ecut" "$ecut")
-    [ -n "$dual" ] && args+=("--dual" "$dual")
     local key value flag part
     while IFS= read -r key; do
         value=$(http_query_param "$HTTP_QUERY" "$key")

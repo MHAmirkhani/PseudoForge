@@ -29,7 +29,7 @@ async function loadRecent(count) {
       <tr>
         <td style="color: var(--muted); font-size: 0.82rem; white-space: nowrap;">${esc(f.date || '—')}</td>
         <td style="font-family: var(--mono); font-weight: 500;">${esc(f.filename || '—')}</td>
-        <td><a href="/elements/?element=${encodeURIComponent(f.element || '')}" style="color: var(--accent); font-weight: 600; text-decoration: none;">${esc(f.element || '—')}</a></td>
+        <td><a href="/elements/?symbol=${encodeURIComponent(f.element || '')}" style="color: var(--accent); font-weight: 600; text-decoration: none;">${esc(f.element || '—')}</a></td>
         <td>${esc(f.profile || '—')}</td>
         <td><span class="badge" style="text-transform: uppercase;">${esc(f.family || '—')}</span></td>
         <td><span class="badge" style="text-transform: uppercase;">${esc(f.xc || '—')}</span></td>

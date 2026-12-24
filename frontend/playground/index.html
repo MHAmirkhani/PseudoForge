@@ -13,7 +13,7 @@
   } catch (e) { document.documentElement.dataset.theme = 'light'; }
 })();
 </script>
-<link rel="stylesheet" href="/css/main.css?v=142">
+<link rel="stylesheet" href="/css/main.css?v=144">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#102f47">
 <style>
@@ -66,8 +66,8 @@
   font-weight: 700;
   text-transform: uppercase;
 }
-.badge-get { background: #dbeafe; color: #1e40af; }
-.badge-post { background: #dcfce7; color: #166534; }
+.badge-get { background: color-mix(in srgb, var(--accent) 16%, var(--card)); color: var(--accent); }
+.badge-post { background: color-mix(in srgb, var(--ok) 16%, var(--card)); color: var(--ok); }
 .url-preview {
   background: var(--bg-alt, rgba(0,0,0,0.03));
   border: 1px solid var(--line);
@@ -96,9 +96,9 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
-.badge-2xx { background: #dcfce7; color: #166534; }
-.badge-4xx { background: #fee2e2; color: #991b1b; }
-.badge-5xx { background: #fef3c7; color: #92400e; }
+.badge-2xx { background: color-mix(in srgb, var(--ok) 16%, var(--card)); color: var(--ok); }
+.badge-4xx { background: color-mix(in srgb, var(--err) 16%, var(--card)); color: var(--err); }
+.badge-5xx { background: color-mix(in srgb, var(--warn) 16%, var(--card)); color: var(--warn); }
 .resp-time {
   font-size: 0.85rem;
   color: var(--muted);
@@ -127,11 +127,23 @@
     <a href="/customize/">Customize</a>
     <a href="/design/">Design</a>
     <a href="/repair/">Repair</a>
-    <a href="/compare/">Compare</a>
-    <a href="/cutoff/">Cutoff</a>
-    <a href="/playground/" class="active" aria-current="page">Playground</a>
     <a href="/download/">Download</a>
     <a href="/validate/">Validate</a>
+    <details class="nav-more">
+      <summary class="active">Tools</summary>
+      <div class="nav-menu" role="menu">
+        <a href="/compare/">Compare</a>
+        <a href="/cutoff/">Cutoff finder</a>
+        <a href="/elements/">Elements</a>
+        <a href="/coverage/">Coverage matrix</a>
+        <a href="/provenance/">Provenance</a>
+        <a href="/recent/">Recent files</a>
+        <div class="nav-menu-sep" role="separator"></div>
+        <a href="/capabilities/">Capabilities</a>
+        <a href="/playground/" class="active" aria-current="page">API playground</a>
+        <a href="/search/">Search docs</a>
+      </div>
+    </details>
     <a href="/docs/">Docs</a>
     <a href="/about/">About</a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme">
@@ -201,13 +213,14 @@
   <p>
     GPL-2.0-or-later ·
     <a href="/docs/">Documentation</a> ·
+    <a href="/capabilities/">Capabilities</a> ·
     <a href="/about/">Citation and licence</a> ·
     <a href="https://github.com/MHAmirkhani/pseudoforge">Source</a>
   </p>
 </footer>
 
-<script src="/js/api.js?v=137"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/playground.js"></script>
+<script src="/js/api.js?v=143"></script>
+<script src="/js/theme.js?v=143"></script>
+<script src="/js/playground.js?v=143"></script>
 </body>
 </html>

@@ -102,7 +102,7 @@
 
   // Check URL param or path
   const params = new URLSearchParams(window.location.search);
-  const qSym = params.get('symbol') || params.get('s');
+  const qSym = params.get('symbol') || params.get('element') || params.get('s');
   if (qSym) {
     loadElement(qSym);
   } else {
@@ -110,6 +110,21 @@
     const parts = window.location.pathname.split('/').filter(Boolean);
     if (parts.length >= 2 && parts[0] === 'elements') {
       loadElement(parts[1]);
+    } else {
+      const quick = ['Si', 'Fe', 'Cu', 'Au', 'O', 'Al'];
+      resultDiv.innerHTML =
+        '<div class="quick-chips"><span class="quiet">Quick lookup:</span>' +
+        quick.map(s => `<button type="button" class="quick-chip" data-sym="${s}">${s}</button>`).join('') +
+        '</div>';
+      resultDiv.querySelectorAll('.quick-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sym = btn.dataset.sym;
+          const url = new URL(window.location);
+          url.searchParams.set('symbol', sym);
+          window.history.pushState({}, '', url);
+          loadElement(sym);
+        });
+      });
     }
   }
 })();

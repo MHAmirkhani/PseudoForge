@@ -111,5 +111,8 @@
   const qId = params.get('id');
   if (qId) {
     loadProvenance(qId);
+  } else {
+    resultDiv.innerHTML =
+      '<p class="quiet">Enter a store file ID above, or browse <a href="/download/">Pre-built files</a> or <a href="/recent/">Recently added</a> and click any provenance link.</p>';
   }
 })();

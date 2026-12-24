@@ -30,6 +30,23 @@
       .replace(/"/g, '&quot;');
   }
 
+  const HIDDEN_DOCS = new Set([
+    'contributing/engine-portfolio',
+    'contributing/evidence-status',
+    'contributing/nine-engine-calibration',
+    'contributing/domain-of-applicability',
+    'contributing/single-engine-control',
+    'contributing/v1.4.0-verification',
+    'contributing/v1.4.0-progress',
+    'contributing/cpc-execution-plan',
+    'contributing/final-release-plan',
+  ]);
+
+  function isHiddenDoc(loc) {
+    const clean = String(loc || '').split('#')[0].replace(/^\/+|\/+$/g, '');
+    return HIDDEN_DOCS.has(clean);
+  }
+
   async function loadIndex() {
     try {
       const resp = await fetch('/docs/search/search_index.json');
@@ -37,11 +54,13 @@
         throw new Error(`HTTP ${resp.status}`);
       }
       const data = await resp.json();
-      docs = (data.docs || []).map(d => ({
-        location: d.location || '',
-        title: d.title || 'Untitled',
-        text: stripHtml(d.text || '')
-      }));
+      docs = (data.docs || [])
+        .filter(d => !isHiddenDoc(d.location))
+        .map(d => ({
+          location: d.location || '',
+          title: stripHtml(d.title || 'Untitled'),
+          text: stripHtml(d.text || '')
+        }));
       indexLoaded = true;
       indexError = null;
 
@@ -57,32 +76,51 @@
         <h3 style="margin-top:0;">Documentation index not available</h3>
         <p>The search index could not be loaded from <code>/docs/search/search_index.json</code> (${e.message}).</p>
         <p>To generate the search index, build the documentation using:
-           <br><code style="display:inline-block;margin-top:0.5rem;padding:0.3rem 0.6rem;background:var(--bg-alt);border-radius:4px;">tools/build_docs.sh</code> or <code style="display:inline-block;margin-top:0.5rem;padding:0.3rem 0.6rem;background:var(--bg-alt);border-radius:4px;">mkdocs build</code>
+           <br><code style="display:inline-block;margin-top:0.5rem;padding:0.3rem 0.6rem;background:var(--bg-alt);border-radius:4px;">mkdocs build --strict --site-dir site</code>
         </p>`;
     }
   }
 
-  function highlight(text, query) {
-    if (!query) return esc(text);
-    const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${escapedQ})`, 'gi');
-    return esc(text).replace(regex, '<mark>$1</mark>');
+  function highlight(text, terms) {
+    const list = (Array.isArray(terms) ? terms : [terms])
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)
+      .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!list.length) return esc(text);
+    const regex = new RegExp(`(${list.join('|')})`, 'gi');
+    let out = '';
+    let last = 0;
+    const raw = String(text || '');
+    for (const m of raw.matchAll(regex)) {
+      const idx = m.index || 0;
+      out += esc(raw.slice(last, idx)) + '<mark>' + esc(m[0]) + '</mark>';
+      last = idx + m[0].length;
+    }
+    return out + esc(raw.slice(last));
   }
 
-  function getSnippet(fullText, query) {
+  function getSnippet(fullText, terms) {
     if (!fullText) return '';
-    const qLower = query.toLowerCase();
+    const list = Array.isArray(terms) ? terms : [terms];
     const tLower = fullText.toLowerCase();
-    const idx = tLower.indexOf(qLower);
+    let idx = -1;
+    let firstLen = 0;
+    for (const t of list) {
+      const pos = tLower.indexOf(t.toLowerCase());
+      if (pos !== -1 && (idx === -1 || pos < idx)) {
+        idx = pos;
+        firstLen = t.length;
+      }
+    }
 
     if (idx === -1) {
       return esc(fullText.slice(0, 160)) + (fullText.length > 160 ? '…' : '');
     }
 
     const start = Math.max(0, idx - 60);
-    const end = Math.min(fullText.length, idx + query.length + 80);
-    let snippet = (start > 0 ? '…' : '') + fullText.slice(start, end) + (end < fullText.length ? '…' : '');
-    return highlight(snippet, query);
+    const end = Math.min(fullText.length, idx + firstLen + 80);
+    const snippet = (start > 0 ? '…' : '') + fullText.slice(start, end) + (end < fullText.length ? '…' : '');
+    return highlight(snippet, list);
   }
 
   function performSearch(q) {
@@ -146,8 +184,8 @@
     matches.slice(0, 50).forEach(m => {
       const d = m.doc;
       const href = `/docs/${d.location}`;
-      const titleHighlight = highlight(d.title, terms[0]);
-      const snippet = getSnippet(d.text, terms[0]);
+      const titleHighlight = highlight(d.title, terms);
+      const snippet = getSnippet(d.text, terms);
 
       html += `
         <article class="search-item">

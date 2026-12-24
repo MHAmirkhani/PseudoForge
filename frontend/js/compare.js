@@ -5,13 +5,35 @@
 
 (function () {
   let comparison = 0;
-  API.native().then(({status, body}) => {
-    if (status !== 200 || !Array.isArray(body)) return;
-    for (const id of ['native-list-a', 'native-list-b']) {
-      const list = document.getElementById(id);
-      list.replaceChildren(...body.map(it => new Option(`${it.element} (${it.engine}, ${it.xc})`, it.id)));
+  const loadedElements = new Set();
+  async function suggestFor(inputId, listId) {
+    const raw = (document.getElementById(inputId).value || '').trim();
+    const match = raw.match(/^([A-Za-z]{1,2})(?:[^A-Za-z]|$)/);
+    if (!match) return;
+    const sym = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+    const cacheKey = `${listId}:${sym}`;
+    if (loadedElements.has(cacheKey)) return;
+    loadedElements.add(cacheKey);
+    const { status, body } = await API.element(sym);
+    if (status !== 200 || !body || !body.families) return;
+    const list = document.getElementById(listId);
+    const opts = [];
+    for (const fam of ['paw', 'us', 'nc']) {
+      for (const it of (body.families[fam] || [])) {
+        opts.push(new Option(`${body.symbol} · ${fam.toUpperCase()} · ${it.xc} · ${it.engine}`, it.id));
+        if (opts.length >= 250) break;
+      }
+      if (opts.length >= 250) break;
     }
-  });
+    list.replaceChildren(...opts);
+  }
+  for (const [inp, lst] of [['cmp-a', 'native-list-a'], ['cmp-b', 'native-list-b']]) {
+    const el = document.getElementById(inp);
+    if (el) el.addEventListener('input', () => {
+      clearTimeout(el._suggestTimer);
+      el._suggestTimer = setTimeout(() => suggestFor(inp, lst), 250);
+    });
+  }
 
   const search = new URLSearchParams(location.search);
   for (const side of ['a', 'b']) {
@@ -50,11 +72,16 @@
     renderComparison(body, run);
   });
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
   function pill(val, isChanged) {
     if (isChanged) {
-      return `<span class="cmp-pill changed">${val}</span>`;
+      return `<span class="cmp-pill changed">${esc(val)}</span>`;
     }
-    return `<span class="cmp-pill same">${val}</span>`;
+    return `<span class="cmp-pill same">${esc(val)}</span>`;
   }
 
   function renderComparison(data, run) {

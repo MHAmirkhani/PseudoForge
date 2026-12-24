@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ['L2: Valid Serialization', 'UPF / XML parses cleanly under format validators.'],
         ['L3: Consumer SCF Convergence', 'Target DFT consumer reaches ground-state convergence.'],
         ['L4: Atomic Diagnostics', 'Ghost checks, logarithmic derivatives, energy conservation verified.'],
-        ['L5: Material Accuracy', 'Lattice constant / bulk modulus vs all-electron reference (Si verified).'],
+        ['L5: Material Accuracy', 'Material observables verified against converged all-electron references (Elk highq / ACWF reported separately).'],
         ['L6: Independent Transferability', 'Verification on an uncalibrated chemical family.']
       ];
       for (const [title, desc] of items) {
@@ -43,8 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ul.append(li);
       }
       return ul;
-    })(),
-    make('p', 'training_core_hours is single-logical-CPU active training wall time enforced by CPU affinity. It is not a scheduler reservation; cluster-accounting adapters are future work.', 'hint')
+    })()
   );
   intro.append(ladderBox);
 

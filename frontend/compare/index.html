@@ -13,7 +13,7 @@
   } catch (e) { document.documentElement.dataset.theme = 'light'; }
 })();
 </script>
-<link rel="stylesheet" href="/css/main.css?v=142">
+<link rel="stylesheet" href="/css/main.css?v=144">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#102f47">
 <style>
@@ -118,19 +118,19 @@
   border: 1px solid var(--line);
 }
 .cmp-pill.changed {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #f59e0b;
+  background: color-mix(in srgb, var(--warn) 16%, var(--card));
+  color: var(--warn);
+  border-color: var(--warn);
 }
 .cmp-pill.same {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #22c55e;
+  background: color-mix(in srgb, var(--ok) 16%, var(--card));
+  color: var(--ok);
+  border-color: var(--ok);
 }
 .cmp-warnings {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: color-mix(in srgb, var(--warn) 12%, var(--card));
+  border: 1px solid var(--warn);
+  color: var(--warn);
   border-radius: 8px;
   padding: 1rem 1.25rem;
   margin-bottom: 1.5rem;
@@ -154,10 +154,23 @@
     <a href="/customize/">Customize</a>
     <a href="/design/">Design</a>
     <a href="/repair/">Repair</a>
-    <a href="/compare/" class="active" aria-current="page">Compare</a>
-    <a href="/cutoff/">Cutoff</a>
     <a href="/download/">Download</a>
     <a href="/validate/">Validate</a>
+    <details class="nav-more">
+      <summary class="active">Tools</summary>
+      <div class="nav-menu" role="menu">
+        <a href="/compare/" class="active" aria-current="page">Compare</a>
+        <a href="/cutoff/">Cutoff finder</a>
+        <a href="/elements/">Elements</a>
+        <a href="/coverage/">Coverage matrix</a>
+        <a href="/provenance/">Provenance</a>
+        <a href="/recent/">Recent files</a>
+        <div class="nav-menu-sep" role="separator"></div>
+        <a href="/capabilities/">Capabilities</a>
+        <a href="/playground/">API playground</a>
+        <a href="/search/">Search docs</a>
+      </div>
+    </details>
     <a href="/docs/">Docs</a>
     <a href="/about/">About</a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme">
@@ -288,14 +301,15 @@
   <p>
     GPL-2.0-or-later ·
     <a href="/docs/">Documentation</a> ·
+    <a href="/capabilities/">Capabilities</a> ·
     <a href="/about/">Citation and licence</a> ·
     <a href="https://github.com/MHAmirkhani/pseudoforge">Source</a>
   </p>
 </footer>
 
-<script src="/js/api.js?v=137"></script>
+<script src="/js/api.js?v=143"></script>
 <script src="/js/upf-plot.js"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/compare.js?v=137"></script>
+<script src="/js/theme.js?v=143"></script>
+<script src="/js/compare.js?v=143"></script>
 </body>
 </html>

@@ -86,24 +86,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  let nativeStoreCache = null;
-  async function getNativeStore() {
-    if (nativeStoreCache !== null) return nativeStoreCache;
+  const elementStoreCache = new Map();
+  async function getElementFiles(symbol) {
+    const key = String(symbol || '').trim().toLowerCase();
+    if (!key) return [];
+    if (elementStoreCache.has(key)) return elementStoreCache.get(key);
     try {
-      const res = await API.native();
-      if (res && res.status === 200 && Array.isArray(res.body)) {
-        nativeStoreCache = res.body;
-      } else {
-        nativeStoreCache = [];
+      const res = await API.element(symbol);
+      const files = [];
+      if (res && res.status === 200 && res.body && res.body.families) {
+        for (const fam of ['paw', 'us', 'nc']) {
+          for (const f of (res.body.families[fam] || [])) {
+            files.push({ ...f, element: res.body.symbol, family: fam });
+          }
+        }
       }
+      elementStoreCache.set(key, files);
+      return files;
     } catch (e) {
-      nativeStoreCache = [];
+      return [];
     }
-    return nativeStoreCache;
   }
 
   async function renderSingle(data) {
-    const store = await getNativeStore();
+    const store = await getElementFiles(data.element);
 
     let html = `
       <div style="margin-bottom: 1.25rem;">
@@ -125,7 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
     data.recommendations.forEach((rec, idx) => {
       const isTop = idx === 0;
       const paragraphs = (rec.why || '')
-        .split('\n\n')
+        .replace(/\\n/g, '\n')
+        .split(/\n{2,}/)
+        .map(p => p.trim())
+        .filter(Boolean)
         .map(p => `<p>${esc(p)}</p>`)
         .join('');
 
@@ -163,12 +172,11 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>`;
       }
 
-      // Check native store for matching pre-built file
+      // Check element holdings for matching pre-built file
       const matches = store.filter(item => {
-        return (item.element || '').toLowerCase() === (data.element || '').toLowerCase() &&
-               (item.family || '').toLowerCase() === (rec.family || '').toLowerCase() &&
+        return (item.family || '').toLowerCase() === (rec.family || '').toLowerCase() &&
                (item.xc || '').toLowerCase() === (rec.xc || '').toLowerCase() &&
-               (item.profile || '').toLowerCase() === (rec.profile || '').toLowerCase();
+               (!rec.profile || (item.id || '').toLowerCase().includes((rec.profile || '').toLowerCase()));
       });
 
       let downloadBtnHtml = '';
@@ -177,17 +185,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const primary = matches[0];
         let moreFormatsHtml = '';
         if (matches.length > 1) {
-          const opts = matches.slice(1).map(m =>
-            `<option value="${API.downloadUrl(m.id)}">.${esc(m.format)} (${esc(m.id)})</option>`
+          const opts = matches.slice(1, 25).map(m =>
+            `<option value="${API.downloadUrl(m.id)}">.${esc(m.format)} (${esc(m.file || m.id)})</option>`
           ).join('');
           moreFormatsHtml = `
-            <select class="more-formats-select" onchange="if(this.value) window.location.href=this.value;" style="padding: 0.35rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--fg);">
+            <select class="more-formats-select" style="padding: 0.35rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--fg);">
               <option value="">More formats (${matches.length - 1})...</option>
               ${opts}
             </select>`;
         }
         downloadBtnHtml = `
-          <a href="${API.downloadUrl(primary.id)}" class="btn download-btn download-button" download>Download ${esc(primary.id)}</a>
+          <a href="${API.downloadUrl(primary.id)}" class="btn download-btn download-button" download>Download ${esc(primary.file || primary.id)}</a>
           ${moreFormatsHtml}`;
       } else {
         storeNoteHtml = `<div class="not-in-store-note">Not in the store; generate it with the command below.</div>`;
@@ -213,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
               ${downloadBtnHtml}
               <button type="button" class="btn copy-btn" data-cmd="${esc(rec.cli_command)}">Copy</button>
-              <button type="button" class="btn tune-btn" data-target="cmd-rec-${idx}" data-el="${esc(data.element)}" data-fam="${esc(rec.family)}" data-xc="${esc(rec.xc)}" data-eng="${esc(rec.engine)}">Customize</button>
+              <button type="button" class="btn tune-btn" data-target="cmd-rec-${idx}" data-el="${esc(data.element)}" data-fam="${esc(rec.family)}" data-xc="${esc(rec.xc)}" data-eng="${esc(rec.engine)}">Use full rel</button>
             </div>
           </div>
           ${storeNoteHtml}
@@ -248,6 +256,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    // Wire format dropdown navigation without inline onchange handlers
+    resultsDiv.querySelectorAll('.more-formats-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        if (sel.value) window.location.href = sel.value;
+      });
+    });
+
     // Attach tune button listeners
     resultsDiv.querySelectorAll('.tune-btn').forEach(b => {
       b.addEventListener('click', async () => {
@@ -255,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const codeEl = document.getElementById(targetId);
         const rel = b.dataset.rel === 'full' ? 'scalar' : 'full';
         b.dataset.rel = rel;
-        b.textContent = rel === 'full' ? 'Using Full Rel' : 'Customize';
+        b.textContent = rel === 'full' ? 'Use scalar rel' : 'Use full rel';
         try {
           const u = new URL('/api/build-command', window.location.origin);
           u.searchParams.set('element', b.dataset.el);

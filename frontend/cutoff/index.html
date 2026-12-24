@@ -13,7 +13,7 @@
   } catch (e) { document.documentElement.dataset.theme = 'light'; }
 })();
 </script>
-<link rel="stylesheet" href="/css/main.css?v=142">
+<link rel="stylesheet" href="/css/main.css?v=144">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#102f47">
 <style>
@@ -126,7 +126,7 @@
 .download-btn,
 .download-button {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-fg);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -137,8 +137,8 @@
 }
 .download-btn:hover,
 .download-button:hover {
-  filter: brightness(1.1);
-  color: #fff;
+  filter: brightness(1.08);
+  color: var(--accent-fg);
 }
 .not-in-store-note {
   margin-top: 0.45rem;
@@ -157,10 +157,23 @@
     <a href="/customize/">Customize</a>
     <a href="/design/">Design</a>
     <a href="/repair/">Repair</a>
-    <a href="/compare/">Compare</a>
-    <a href="/cutoff/" class="active" aria-current="page">Cutoff</a>
     <a href="/download/">Download</a>
     <a href="/validate/">Validate</a>
+    <details class="nav-more">
+      <summary class="active">Tools</summary>
+      <div class="nav-menu" role="menu">
+        <a href="/compare/">Compare</a>
+        <a href="/cutoff/" class="active" aria-current="page">Cutoff finder</a>
+        <a href="/elements/">Elements</a>
+        <a href="/coverage/">Coverage matrix</a>
+        <a href="/provenance/">Provenance</a>
+        <a href="/recent/">Recent files</a>
+        <div class="nav-menu-sep" role="separator"></div>
+        <a href="/capabilities/">Capabilities</a>
+        <a href="/playground/">API playground</a>
+        <a href="/search/">Search docs</a>
+      </div>
+    </details>
     <a href="/docs/">Docs</a>
     <a href="/about/">About</a>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme">
@@ -254,14 +267,16 @@
   </div>
 
   <div>
-    <label style="font-weight:600; font-size:0.85rem; display:block; margin-bottom:0.35rem;">Equivalent Command:</label>
+    <label style="font-weight:600; font-size:0.85rem; display:block; margin-bottom:0.35rem;">Convergence scan command:</label>
     <div class="cmd-box">
-      <code id="cut-cmd">pseudoforge generate -e Fe --ecut 90</code>
+      <code id="cut-cmd">pseudoforge generate -e Fe -x pbe --cutoff-scan --cutoffs 70,80,90,100</code>
       <div style="display:flex;gap:0.5rem;align-items:center;">
         <span id="cut-download-btn-container"></span>
         <button type="button" class="btn-sm" id="btn-copy-cmd">Copy</button>
       </div>
     </div>
+    <label style="font-weight:600; font-size:0.85rem; display:block; margin:0.9rem 0 0.25rem;">Quantum ESPRESSO <code>&amp;SYSTEM</code> parameters:</label>
+    <pre class="qe-snippet" id="cut-qe-snippet"></pre>
     <div id="cut-store-note"></div>
   </div>
 </div>
@@ -272,13 +287,14 @@
   <p>
     GPL-2.0-or-later ·
     <a href="/docs/">Documentation</a> ·
+    <a href="/capabilities/">Capabilities</a> ·
     <a href="/about/">Citation and licence</a> ·
     <a href="https://github.com/MHAmirkhani/pseudoforge">Source</a>
   </p>
 </footer>
 
-<script src="/js/api.js?v=137"></script>
-<script src="/js/theme.js"></script>
-<script src="/js/cutoff.js"></script>
+<script src="/js/api.js?v=143"></script>
+<script src="/js/theme.js?v=143"></script>
+<script src="/js/cutoff.js?v=143"></script>
 </body>
 </html>

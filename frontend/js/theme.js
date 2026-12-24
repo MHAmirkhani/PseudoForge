@@ -58,6 +58,25 @@
         } catch (e) { /* ignore */ }
       });
     }
+
+    // Close the header "Tools" dropdown on Escape or outside click.
+    if (!document.documentElement.dataset.navMoreWired) {
+      document.documentElement.dataset.navMoreWired = '1';
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.nav-more[open]').forEach(function (d) {
+          if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('details.nav-more[open]').forEach(function (d) {
+            d.removeAttribute('open');
+            var s = d.querySelector('summary');
+            if (s) s.focus();
+          });
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
