@@ -358,7 +358,11 @@ def catalogue(engine, family, element, project, fixed=None):
         if log_scale:
             step = 0.25 if key == "tr2" else 1.0
         else:
-            step = abs(value) * .12 if value and key == "dx" else max(abs(value) * .10, .03)
+            if name == "opium" and key.startswith("radius:"):
+                # OPIUM transition-metal pseudopotentials enter ghost windows quickly under +-10% jumps.
+                step = max(abs(value) * .04, .03)
+            else:
+                step = abs(value) * .12 if value and key == "dx" else max(abs(value) * .10, .03)
         return Axis(value, lower, upper, step, tier=tier, log_scale=log_scale)
 
     for control in engine["controls"]:

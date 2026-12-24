@@ -50,7 +50,12 @@ retry. If automatic correction is enabled and succeeds, `inputs/` retains the
 successful input and its original `.requested` copy. `inputs.sha256` records
 the input files; check it from the project directory with `sha256sum -c`.
 
-Use `pseudoforge physics ENGINE` to inspect mapped controls and units. Repeat
+Use `pseudoforge physics ENGINE` to inspect mapped controls and units, or
+`pseudoforge design --safe-controls --engines ENGINE` to list only safe
+`searchable` / `lockable` parameters eligible for reference-constrained search
+(excluding invariant, unsupported, and hardcoded parameters). In the TUI
+**Reference design → Expert** flow, locks are grouped **by engine** with bounds,
+units, defaults, and current locked counts (blank input unlocks). Repeat
 `--engine-option KEY=VALUE` for typed native controls; for example ONCVPSP's
 `--engine-option qcut.s=5.12`. These describe a verified adapter subset, not
 every setting in an upstream manual. Edit the complete native files for other

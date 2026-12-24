@@ -1583,7 +1583,7 @@ ui_solver_settings() {
             OPENMX_BIN "OpenMX executable [$(_ui_tool_tag "${OPENMX_BIN:-}")]" \
             OPENMX_PAO_DIR "OpenMX PAO data [$(_ui_tool_tag "${OPENMX_PAO_DIR:-}")]" \
             autodetect "Auto-detect and save all found solver/data paths" \
-            install "Install a solver automatically (apt) and configure" \
+            install "Install a solver automatically (OS pkg manager) & configure" \
             deps "Install/repair system prerequisites (install.sh --deps)") || return 0
         case $key in
             autodetect)
@@ -1599,7 +1599,7 @@ ui_solver_settings() {
                     ui_pause
                 fi ;;
             install)
-                solver=$(ui_menu "Install optional solver" "Choose a solver to install using apt and auto-configure." 15 5 \
+                solver=$(ui_menu "Install optional solver" "Choose a solver to install via OS package manager and auto-configure." 15 5 \
                     elk Elk qe "Quantum ESPRESSO" abinit ABINIT cp2k CP2K openmx OpenMX) || continue
                 if ui_yesno "Install $solver" "Install $solver via system package manager and save detected paths?" 9 72; then
                     clear

@@ -166,7 +166,7 @@ walks the same decisions as screens, explains each one, and ends on a review
 screen showing the exact command line your choices add up to. It is a way of
 learning the flags, not only of avoiding them.
 
-Needs `whiptail`. Without it, `pseudoforge` prints the CLI usage instead.
+Needs `whiptail` or `dialog` for the full-screen view; without either, `pseudoforge wizard` falls back to a plain-text flow. For reference-constrained multi-engine search without writing JSON, run `pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc` or open **Reference design** from the TUI.
 
 ---
 

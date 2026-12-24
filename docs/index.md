@@ -109,6 +109,15 @@ transferability number and they do not all measure the same thing.
 
     [:octicons-arrow-right-24: Concepts](getting-started/concepts.md)
 
+-   :material-tune:{ .lg .middle } **I want to search & optimize**
+
+    ---
+
+    Auto-discover compatible engines, pick valence partitions, run multi-core
+    Elk/QE benchmarks with live progress, and stop on first audited pass.
+
+    [:octicons-arrow-right-24: Reference design](how-to/reference-design.md)
+
 </div>
 
 Or follow a worked example: [seven tutorials](tutorials/index.md), from carbon

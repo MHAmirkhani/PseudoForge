@@ -133,6 +133,41 @@ else
     bad_ "debian dry-run: missing whiptail or python3" "$deb_out"
 fi
 
+# 8. Cross-distro --with-solver dry-runs and safe --uninstall / uninstall.sh
+fed_solv=$(HOME="$TEST_HOME" FAKE_DISTRO=fedora "$ROOT/install.sh" --with-solver elk --dry-run --yes 2>&1 || true)
+if printf '%s\n' "$fed_solv" | grep -qE "dnf.*elk"; then
+    ok_ "fedora --with-solver elk dry-run: maps dnf elk"
+else
+    bad_ "fedora --with-solver elk dry-run: unexpected" "$fed_solv"
+fi
+arch_solv=$(HOME="$TEST_HOME" FAKE_DISTRO=arch "$ROOT/install.sh" --with-solver qe --dry-run --yes 2>&1 || true)
+if printf '%s\n' "$arch_solv" | grep -qE "pacman.*quantum-espresso"; then
+    ok_ "arch --with-solver qe dry-run: maps pacman quantum-espresso"
+else
+    bad_ "arch --with-solver qe dry-run: unexpected" "$arch_solv"
+fi
+mac_solv=$(HOME="$TEST_HOME" FAKE_DISTRO=macos "$ROOT/install.sh" --with-solver cp2k --dry-run --yes 2>&1 || true)
+if printf '%s\n' "$mac_solv" | grep -qE "brew.*cp2k"; then
+    ok_ "macos --with-solver cp2k dry-run: maps brew cp2k"
+else
+    bad_ "macos --with-solver cp2k dry-run: unexpected" "$mac_solv"
+fi
+UNINST_HOME="$TEST_TMP/uninst_home"
+mkdir -p "$UNINST_HOME/.local/bin" "$UNINST_HOME/.pseudoforge"
+ln -sf "$ROOT/pseudoforge" "$UNINST_HOME/.local/bin/pseudoforge"
+uninst_dry=$(HOME="$UNINST_HOME" "$ROOT/uninstall.sh" --dry-run 2>&1)
+if printf '%s\n' "$uninst_dry" | grep -q "rm -f" && [ -L "$UNINST_HOME/.local/bin/pseudoforge" ]; then
+    ok_ "uninstall.sh --dry-run: previews removal without deleting"
+else
+    bad_ "uninstall.sh --dry-run: unexpected" "$uninst_dry"
+fi
+HOME="$UNINST_HOME" "$ROOT/uninstall.sh" >/dev/null 2>&1
+if [ ! -e "$UNINST_HOME/.local/bin/pseudoforge" ] && [ -d "$UNINST_HOME/.pseudoforge" ]; then
+    ok_ "uninstall.sh: removes symlink and preserves user data"
+else
+    bad_ "uninstall.sh: did not behave safely"
+fi
+
 printf '\n%s%d passed%s, %s%d failed%s, %s%d skipped%s\n' \
     "$GREEN" "$pass" "$RESET" \
     "$( [ "$fail" -gt 0 ] && printf '%s' "$RED" || printf '%s' "$DIM" )" "$fail" "$RESET" \

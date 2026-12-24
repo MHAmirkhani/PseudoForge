@@ -13,9 +13,32 @@ need. You do not need all nine to do useful work.
 git clone https://github.com/MHAmirkhani/PseudoForge.git
 cd PseudoForge
 ./install.sh --bootstrap
+./install.sh --with-solver elk   # optional: elk, qe, abinit, cp2k, openmx
 ```
 
-Eight engines build automatically. `ld1.x` prompts on first use.
+Seven generator archives plus `libxc` and `gsl` are bundled in `engines-src/`
+and build automatically with all patches in `lib/patches/`. Obtain `fhi98PP`
+separately from its authors (`FHI98PP_SRC_DIR`), and install `ld1.x` via
+`./install.sh --with-solver qe` or `pseudoforge engines build ld1`.
+
+`./install.sh --deps` checks and installs `whiptail`/`newt` and `python3` even
+when skipping engine compilation. `./install.sh --with-solver <solver>` maps
+packages across **Debian/Ubuntu (`apt`)**, **Fedora/RHEL (`dnf`)**,
+**Arch (`pacman`)**, and **macOS (`brew`)**, prints explicit hints where a
+solver is absent from default repositories, and automatically detects and saves
+binary/data paths into `~/.pseudoforgerc` after installation. You can run the
+same setup interactively from **Settings → Generator engines (9 codes)** and
+**Settings → Reference and DFT solvers**.
+
+For multi-core `pseudoforge design` runs (OpenMP Elk and MPI `-nk` QE `pw.x`),
+configure cores in **Settings** or via:
+
+```bash
+pseudoforge config --set DESIGN_CORES=auto OMP_THREADS=auto
+```
+
+Atomic generators remain single-threaded, and the default `DESIGN_CORES=1`
+preserves strict single-core benchmark comparability.
 
 ## Requirements
 
@@ -217,13 +240,13 @@ failure. A missing plotting program is not a bad pseudopotential.
 ## Uninstalling
 
 ```bash
-rm -f  ~/.local/bin/pseudoforge # the symlink
-rm -rf ~/.pseudoforge          # the engines PseudoForge built
-rm -f  ~/.pseudoforgerc        # the configuration
-rm -rf /path/to/pseudoforge    # the clone
+./uninstall.sh                   # removes the symlink, preserves user data
+./uninstall.sh --dry-run         # preview without deleting anything
+./install.sh --uninstall --purge # also remove ~/.pseudoforge, ~/.cache/pseudoforge, ~/.pseudoforgerc
 ```
 
-Nothing is installed outside those four places.
+`OUTPUT_BASE_DIR` (your generated pseudopotentials and reports) and the git
+clone itself are never deleted by `--uninstall` or `--purge`.
 
 ---
 

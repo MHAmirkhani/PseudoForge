@@ -119,6 +119,21 @@ Afterwards PseudoForge offers validation, and explains what each check buys:
 
 Then `summary.txt`, `summary.csv`, `summary.json` and `summary.html`.
 
+### Guided reference design (no manual JSON)
+
+Selecting **Reference design** from the main TUI menu opens a separate guided
+flow for material-reference searches across all compatible engines. It discovers
+compatible engines automatically (showing incompatible ones disabled with
+reasons), prompts with physically grounded core/valence partitions when Elk
+requires one (e.g., `8` or `16` valence electrons for Fe), lets you choose
+**Budget mode** (time limit, trial-count limit, or run until a candidate passes
+full audit), groups **Expert** safe parameter locks **by engine** (never
+exposing invariant, unsupported, or hardcoded parameters), saves the generated
+protocol under `~/.cache/pseudoforge/tui-protocols/<run-id>/protocol.json`,
+and prints live per-trial progress, ETA, early-park notices, and a final
+summary table. Loading a pre-existing protocol JSON remains an explicit
+opt-in. See [Design against reference data](../how-to/reference-design.md).
+
 ---
 
 ## Recipes

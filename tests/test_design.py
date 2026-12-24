@@ -1462,6 +1462,54 @@ class GuidedDiscoveryUxTests(unittest.TestCase):
         self.assertEqual(proto["search"]["budget_mode"], "until-pass")
         self.assertTrue(proto["search"]["stop_on_pass"])
 
+    def test_early_park_progress_summary_and_opium_step(self):
+        import pf_native_screen as ns
+        import pf_joint_search as js
+        self.assertIsNotNone(ns._unrecoverable_arm_reason({
+            "status": "failed",
+            "error": "State: 3d1.5 is unbound -- APE has no working GGA path for an open-d transition metal.",
+        }))
+        self.assertIsNone(ns._unrecoverable_arm_reason({
+            "status": "generated",
+            "error": "State: 3d1.5 is unbound -- APE has no working GGA path",
+        }))
+        arms = [
+            {"engine": "ape", "family": "nc", "profile": "pseudoforge-auto",
+             "optimization": {"state": "unsupported", "stopped_by": "open-d GGA"},
+             "trials": [{"id": "stock", "status": "failed"}]},
+            {"engine": "opium", "family": "nc", "profile": "pseudoforge-auto",
+             "optimization": {"state": "searching"},
+             "trials": [{"id": "stock", "status": "generated", "valence_electrons": 8.0,
+                         "material_training": {"error": 3.736}}]},
+        ]
+        line = ns._format_progress_line(2, 60, arms, 120.0, None, True)
+        self.assertIn("[2/60 | 3.3%]", line)
+        self.assertIn("ape:parked(1)", line)
+        self.assertIn("opium:1(best 3.74x tol)", line)
+        self.assertIn("until-pass", line)
+        tbl = ns._format_summary_table(arms)
+        self.assertIn("ENGINE/FAM", tbl)
+        self.assertIn("BEST/TOL", tbl)
+        self.assertIn("ape/nc", tbl)
+        self.assertIn("3.736x", tbl)
+        # Verify gentle +-4% radius step on OPIUM vs +-10% on other engines.
+        with tempfile.TemporaryDirectory(prefix="pf-opium-step-") as td:
+            proj = Path(td)
+            (proj / "inputs").mkdir()
+            (proj / "inputs" / "fe.param").write_text("[Atom]\nFe\n1\n320 6.0 -\n[Pseudo]\n2 2.42 2.42\nopt\n")
+            eng_op = {"id": "opium", "controls": [{"key": "channel_radii", "mode": "native"}], "native_options": []}
+            eng_ld = {"id": "ld1", "controls": [{"key": "channel_radii", "mode": "native"}], "native_options": []}
+            (proj / "inputs" / "Fe.in").write_text("&inputp\n/\n3D 3 2 6.0 0.0 2.42 2.42\n")
+            op_axes, _ = js.catalogue(eng_op, "nc", "Fe", proj)
+            if "radius:d" in op_axes:
+                self.assertAlmostEqual(op_axes["radius:d"].step, 2.42 * 0.04, places=4)
+            # Direct check on formula via mock stock_values for ld1
+            with patch.object(js, "stock_values", return_value=({"radius:d": 2.42}, "")):
+                ld_axes, _ = js.catalogue(eng_ld, "nc", "Fe", proj)
+                op_axes2, _ = js.catalogue(eng_op, "nc", "Fe", proj)
+            self.assertAlmostEqual(op_axes2["radius:d"].step, 2.42 * 0.04, places=4)
+            self.assertAlmostEqual(ld_axes["radius:d"].step, 2.42 * 0.10, places=4)
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(__import__(__name__))

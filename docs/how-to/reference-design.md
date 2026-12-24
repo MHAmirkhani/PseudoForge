@@ -64,11 +64,19 @@ pseudoforge design ./fe-protocol.json --plan
 In the TUI **Settings** menu, **DESIGN_CORES** and **OMP_THREADS** control
 multi-core Elk and `pw.x` runs, **Generator engines (9 codes)** lets you set
 `<ENGINE>_BIN` paths or build missing engines, and **Reference and DFT
-solvers** supports manual paths, **Auto-detect and save**, apt installation
-with automatic path configuration, and `install.sh --deps`. In **Reference
-design**, **Budget mode** lets you choose a **Time limit**, a **Trial-count
-limit** (`--no-time-limit --max-trials N`), or **Run until a candidate passes
-full audit** (`--stop-on-pass`).
+solvers** supports manual paths, **Auto-detect and save**, OS package-manager
+installation (`apt`/`dnf`/`pacman`/`brew`) with automatic path configuration,
+and `install.sh --deps`. In **Reference design**, **Budget mode** lets you
+choose a **Time limit**, a **Trial-count limit** (`--no-time-limit
+--max-trials N`), or **Run until a candidate passes full audit**
+(`--stop-on-pass`). Expert mode groups safe parameter locks **by engine**
+(showing bounds, units, defaults, and locked counts per engine; blank value
+unlocks). During execution, the runner prints live progress, per-arm
+status/best error, elapsed time, and ETA/remaining budget after every trial,
+automatically parks arms hitting unrecoverable engine limits (e.g., open-`d`
+GGA in APE) or persistent `valence_mismatch` after fallback failure, uses
+gentler `±4%` radius steps for OPIUM to stay inside its ghost-free window,
+and prints a summary table on completion.
 
 When `--engines` is omitted, PseudoForge auto-selects all compatible engines
 and prints the selection rationale and every excluded engine with its reason.

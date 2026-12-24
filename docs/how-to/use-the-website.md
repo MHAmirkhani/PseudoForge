@@ -17,7 +17,8 @@ http://127.0.0.1:8080 — same API, same frontend, same docs.
 | Validate a file you have | yes, structurally |
 | Compare two files | yes, with one command locally |
 | Customize native inputs | build local generation and manual-edit commands |
-| Search against material references | prepare a local protocol and view the resulting report |
+| Repair detected defects | inspect diagnostics and generate local repair plans (`/repair/`) |
+| Search against material references | prepare a local protocol and view the resulting report (`/design/`) |
 | **Generate a new pseudopotential** | **no — that runs on your machine** |
 
 The server is one core with no engines. It is a shop front and a converter, and

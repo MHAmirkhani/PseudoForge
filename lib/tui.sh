@@ -629,8 +629,9 @@ for o in opts:
 
 tui_design_pick_safe_locks() {
     local selected_engines=$1
-    local safe_json tmp_list sel_raw line spec status bounds unit desc val
-    local -a items=() picked=() out_locks=()
+    local safe_json tmp_list eng_choice spec status bounds unit desc default_val cur_val val k
+    local -A lock_map=()
+    local -a eng_menu=() ctrl_items=() _sel_engs=()
     if ! safe_json=$("$PF_ROOT/pseudoforge" design --safe-controls --json --engines "$selected_engines" 2>/dev/null); then
         return 0
     fi
@@ -638,56 +639,96 @@ tui_design_pick_safe_locks() {
     python3 -c '
 import json, sys
 data = json.loads(sys.argv[1])
-shown = 0
 for eng, rows in data.items():
-    for r in rows:
-        if r.get("status") not in ("searchable", "lockable"):
+    ordered = sorted(rows, key=lambda r: (0 if r.get("status") == "searchable" else 1, r.get("spec_key", "")))
+    for r in ordered:
+        st = r.get("status", "")
+        if st not in ("searchable", "lockable"):
             continue
-        bounds = ""
         lo = r.get("min", "")
         hi = r.get("max", "")
-        if lo != "" or hi != "":
-            bounds = f"[{lo}..{hi}]"
-        desc = (r.get("description") or "").replace("\t", " ").replace("\n", " ")[:40]
-        st = r["status"]
-        label = f"{st} {bounds} {desc}".strip().lstrip("-")
-        print("\t".join([r["spec_key"], label, r.get("status", ""), bounds, r.get("unit", ""), desc]))
-        shown += 1
-        if shown >= 40:
-            break
-    if shown >= 40:
-        break
+        bounds = f"[{lo}..{hi}]" if (lo != "" or hi != "") else ""
+        unit = str(r.get("unit", "") or "").replace("\t", " ")
+        dflt = str(r.get("default", "") or "").replace("\t", " ")
+        desc = str(r.get("description", "") or "").replace("\t", " ").replace("\n", " ")[:48]
+        print("\t".join([eng, r["spec_key"], st, bounds, unit, dflt, desc]))
 ' "$safe_json" > "$tmp_list" 2>/dev/null || { rm -f "$tmp_list"; return 0; }
-    while IFS=$'\t' read -r spec label _ _ _ _; do
-        [ -n "$spec" ] || continue
-        items+=("$spec" "$label" off)
-    done < "$tmp_list"
-    if [ "${#items[@]}" -eq 0 ]; then
+    if [ ! -s "$tmp_list" ]; then
         rm -f "$tmp_list"
         return 0
     fi
-    if ! sel_raw=$(ui_checklist "Expert safe controls" \
-        "\nSelect safe searchable/lockable controls to lock (unchecked controls stay free).\nInvariant, unsupported, and hardcoded parameters are excluded.\n" \
-        22 10 "${items[@]}"); then
-        rm -f "$tmp_list"
-        return 1
-    fi
-    read -r -a picked <<< "$sel_raw"
-    for line in "${picked[@]}"; do
-        spec=$(ui_unquote "$line")
-        [ -n "$spec" ] || continue
-        IFS=$'\t' read -r _ _ status bounds unit desc < <(awk -F'\t' -v k="$spec" '$1 == k { print; exit }' "$tmp_list")
-        if ! val=$(ui_input "Lock $spec" \
-            "Enter value for $spec ($status${bounds:+, bounds $bounds}${unit:+, unit $unit}).\n${desc:-}" 11 76 ""); then
+
+    while :; do
+        eng_menu=()
+        local eng_id total_cnt locked_cnt
+        IFS=',' read -r -a _sel_engs <<< "$selected_engines"
+        for eng_id in "${_sel_engs[@]}"; do
+            [ -n "$eng_id" ] || continue
+            total_cnt=$(awk -F'\t' -v e="$eng_id" '$1 == e { c++ } END { print c + 0 }' "$tmp_list")
+            [ "$total_cnt" -gt 0 ] || continue
+            locked_cnt=0
+            for k in "${!lock_map[@]}"; do
+                [[ "$k" = "${eng_id}:"* ]] && locked_cnt=$((locked_cnt + 1))
+            done
+            eng_menu+=("$eng_id" "${locked_cnt} locked / ${total_cnt} safe controls")
+        done
+        if [ "${#eng_menu[@]}" -eq 0 ]; then
+            break
+        fi
+        eng_menu+=("done" "Continue to review (${#lock_map[@]} total locked)")
+        eng_menu+=("clear" "Clear all parameter locks")
+        if ! eng_choice=$(ui_menu "Expert parameter locks (by engine)" \
+            "\nPick an engine to inspect, lock, or unlock its safe controls.\nInvariant, unsupported, and hardcoded parameters are excluded.\n" \
+            20 9 "${eng_menu[@]}"); then
             rm -f "$tmp_list"
             return 1
         fi
-        [ -z "$val" ] || out_locks+=("${spec}=${val}")
+        case $eng_choice in
+            done)
+                break ;;
+            clear)
+                lock_map=()
+                continue ;;
+            *)
+                while :; do
+                    ctrl_items=()
+                    while IFS=$'\t' read -r row_eng spec status bounds unit dflt desc; do
+                        [ "$row_eng" = "$eng_choice" ] || continue
+                        local key_short=${spec#*:}
+                        local cur_tag=""
+                        [ -n "${lock_map[$spec]:-}" ] && cur_tag="LOCK=${lock_map[$spec]} | "
+                        local lbl="${cur_tag}${status}${bounds:+ $bounds}${unit:+ $unit} ${desc}"
+                        lbl=${lbl#-}
+                        ctrl_items+=("$key_short" "${lbl:0:60}")
+                    done < "$tmp_list"
+                    ctrl_items+=(back "Back to engine list")
+                    local picked_key
+                    if ! picked_key=$(ui_menu "Safe controls: $eng_choice" \
+                        "\nSelect a control to lock/edit (leave value blank to unlock).\n" \
+                        22 10 "${ctrl_items[@]}"); then
+                        break
+                    fi
+                    [ "$picked_key" = back ] && break
+                    spec="${eng_choice}:${picked_key}"
+                    IFS=$'\t' read -r _ _ status bounds unit default_val desc < <(awk -F'\t' -v s="$spec" '$2 == s { print; exit }' "$tmp_list")
+                    cur_val=${lock_map[$spec]:-}
+                    if val=$(ui_input "Lock $spec" \
+                        "Type: $status${bounds:+, bounds $bounds}${unit:+, unit $unit}${default_val:+, default $default_val}\n${desc:-}\nLeave blank to unlock (keep free during search)." \
+                        12 76 "$cur_val"); then
+                        if [ -z "$val" ]; then
+                            unset 'lock_map[$spec]'
+                        else
+                            lock_map[$spec]=$val
+                        fi
+                    fi
+                done ;;
+        esac
     done
     rm -f "$tmp_list"
-    if [ "${#out_locks[@]}" -gt 0 ]; then
-        printf '%s\n' "${out_locks[@]}"
-    fi
+    for k in $(printf '%s\n' "${!lock_map[@]}" | sort); do
+        [ -n "$k" ] || continue
+        printf '%s=%s\n' "$k" "${lock_map[$k]}"
+    done
     return 0
 }
 

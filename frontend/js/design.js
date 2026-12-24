@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const custom = make('a', 'Explore engine-specific physics controls'); custom.href = '/customize/';
   const automatic = make('section');
   automatic.append(make('h2', 'Start from an element'),
-    make('p', 'Run locally to tune every compatible generator. Scalar PBE can use the pinned ACWF all-electron reference. Supply a matched protocol to extend material validation to other targets.'),
-    make('pre', 'pseudoforge design --target Si --optimize -o si-design\npseudoforge design --target Si --rel full --families nc --optimize -o si-full\npseudoforge design --target Si --material-reference reference.json -o si-custom'));
+    make('p', 'Run locally to discover compatible engines and tune them without authoring JSON. Scalar PBE can use the pinned ACWF all-electron reference; other regimes can use Elk or a matched protocol.'),
+    make('pre', 'pseudoforge design --discover-engines --target Fe --xc pbesol --rel full --families nc\npseudoforge design --safe-controls --engines ld1,oncvpsp\npseudoforge design --target Si --optimize -o si-design\npseudoforge design --target Fe --xc pbesol --rel full --families nc --valence 16 --optimize --cores 6 --stop-on-pass -o fe-design\npseudoforge design --target Si --material-reference reference.json -o si-custom'));
   const editor = make('section'); editor.append(make('h2', 'Use a custom protocol'));
   const uploadLabel = make('label', 'Load a protocol JSON file');
   const upload = make('input'); upload.type = 'file'; upload.accept = '.json,application/json'; upload.id = 'design-protocol-file';

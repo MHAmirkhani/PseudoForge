@@ -34,6 +34,95 @@ BIN_ENV = {"ld1": "LD1_BIN", "oncvpsp": "ONCVPSP_BIN", "uspp": "USPP_BIN", "fhi9
 COMPANION = {"fhi98pp": "pslp.x", "gth": "atom.x", "uspp": "reform.x"}
 GRADES = {"poor": 0, "marginal": 1, "good": 2, "excellent": 3}
 CHANNELS = "spdfg"
+_UNRECOVERABLE_MARKERS = (
+    "has no working gga path",
+    "has no validated spin-orbit output",
+    "does not generate ",
+    "is unbound -- ape",
+)
+_PARKED_OPT_STATES = {"unsupported", "valence mismatch", "converged", "exhausted"}
+
+
+def _unrecoverable_arm_reason(row):
+    if row.get("status") == "generated":
+        return None
+    text = str(row.get("error") or "")
+    low = text.lower()
+    if any(marker in low for marker in _UNRECOVERABLE_MARKERS):
+        return text.splitlines()[0][:140]
+    return None
+
+
+def _format_duration(seconds):
+    sec = max(0, int(round(seconds)))
+    if sec < 60:
+        return f"{sec}s"
+    mins, s = divmod(sec, 60)
+    if mins < 60:
+        return f"{mins}m{s:02d}s"
+    hrs, m = divmod(mins, 60)
+    return f"{hrs}h{m:02d}m"
+
+
+def _arm_best_error(arm):
+    errs = [
+        t["material_training"]["error"]
+        for t in arm.get("trials", [])
+        if isinstance((t.get("material_training") or {}).get("error"), (int, float))
+    ]
+    return min(errs) if errs else None
+
+
+def _format_progress_line(attempts, limit, arms, elapsed_s, deadline, stop_on_pass):
+    head = f"[{attempts}/{limit} | {100.0 * attempts / limit:.1f}%]" if limit else f"[{attempts}]"
+    parts = []
+    for arm in arms:
+        n = len(arm.get("trials", []))
+        state_lbl = (arm.get("optimization") or {}).get("state", "")
+        best = _arm_best_error(arm)
+        if state_lbl in _PARKED_OPT_STATES:
+            parts.append(f"{arm['engine']}:parked({n})")
+        elif best is not None:
+            parts.append(f"{arm['engine']}:{n}(best {best:.2f}x tol)")
+        else:
+            ok = sum(1 for t in arm.get("trials", []) if t.get("status") == "generated")
+            parts.append(f"{arm['engine']}:{n}({ok}ok)")
+    tail = [f"elapsed {_format_duration(elapsed_s)}"]
+    if deadline is not None:
+        tail.append(f"rem_budget {_format_duration(deadline - time.monotonic())}")
+    elif limit and attempts > 0:
+        rem = max(0, limit - attempts)
+        eta = (elapsed_s / attempts) * rem
+        tail.append(f"ETA(cap) ~{_format_duration(eta)}")
+    if stop_on_pass:
+        tail.append("until-pass")
+    return f"{head} " + " ".join(parts) + " | " + " | ".join(tail)
+
+
+def _format_summary_table(arms):
+    lines = [
+        f"{'ENGINE/FAM':12s} {'PROFILE':16s} {'TRIALS':6s} {'STATE':18s} {'BEST/TOL':12s} {'Z_VAL':6s} DETAIL",
+        "-" * 96,
+    ]
+    for arm in arms:
+        name = f"{arm['engine']}/{arm['family']}"
+        prof = str(arm.get("profile") or "-")[:16]
+        trials = arm.get("trials") or []
+        opt = arm.get("optimization") or {}
+        st = str(opt.get("state") or "-")[:18]
+        best = _arm_best_error(arm)
+        best_s = f"{best:.3f}x" if best is not None else "-"
+        zvals = [t.get("valence_electrons") for t in trials if t.get("valence_electrons") is not None]
+        zv_s = f"{zvals[0]:g}" if zvals else "-"
+        sel = arm.get("material_selection") or {}
+        if sel.get("audit", {}).get("passes"):
+            detail = f"QUALIFIED ({sel.get('id')})"
+        elif opt.get("stopped_by"):
+            detail = str(opt["stopped_by"])[:48]
+        else:
+            detail = ""
+        lines.append(f"{name:12s} {prof:16s} {len(trials):<6d} {st:18s} {best_s:12s} {zv_s:6s} {detail}")
+    return "\n".join(lines)
 
 
 def source_build_settings(env, engines):
@@ -1372,19 +1461,48 @@ def run(design, args, output, settings, check_stop):
             if not joint and not stocks_only and "radius_refinement" not in arm and (refinement := refine_radius(arm["trials"])):
                 arm["radius_refinement"] = refinement
                 options.appendleft((refinement["options"], None))
-            if (joint and not stocks_only and next_id == 0
-                    and (row.get("status") != "generated"
-                         or (row.get("material_training") or {}).get("failure_stage") == "valence_mismatch")
-                    and not arm.get("params") and arm["profile"] != "pseudoforge-auto"
-                    and not arm.get("tried_auto_start")):
-                auto_cmd = native_args(
-                    design.ROOT, target, {**arm, "profile": "pseudoforge-auto"},
-                    output / "unused", design.option_args(arm.get("fixed_options", {})),
-                )
-                if design.command_refusal(auto_cmd) is None:
-                    arm["tried_auto_start"] = True
-                    options.appendleft(({"alternative_profile": "pseudoforge-auto"}, None))
-            if options or (joint and not stocks_only):
+            park_reason = None
+            park_state = None
+            stock_val_mismatch = (stock.get("material_training") or {}).get("failure_stage") == "valence_mismatch"
+            if joint and not stocks_only and next_id == 0:
+                if unrec := _unrecoverable_arm_reason(row):
+                    park_reason = unrec
+                    park_state = "unsupported"
+                elif (row.get("status") != "generated" or stock_val_mismatch) \
+                        and not arm.get("params") and arm["profile"] != "pseudoforge-auto" \
+                        and not arm.get("tried_auto_start"):
+                    auto_cmd = native_args(
+                        design.ROOT, target, {**arm, "profile": "pseudoforge-auto"},
+                        output / "unused", design.option_args(arm.get("fixed_options", {})),
+                    )
+                    if design.command_refusal(auto_cmd) is None:
+                        arm["tried_auto_start"] = True
+                        options.appendleft(({"alternative_profile": "pseudoforge-auto"}, None))
+                    elif protocol and stock_val_mismatch:
+                        expected_z = protocol.get("valence_electrons")
+                        park_reason = f"stock Z_val={stock.get('valence_electrons')} != protocol {expected_z} (no auto-start fallback)"
+                        park_state = "valence mismatch"
+                elif protocol and stock_val_mismatch:
+                    expected_z = protocol.get("valence_electrons")
+                    park_reason = f"stock Z_val={stock.get('valence_electrons')} != protocol {expected_z} (no auto-start fallback)"
+                    park_state = "valence mismatch"
+            elif joint and not stocks_only and alt_profile and protocol and stock_val_mismatch:
+                alt_stage = (row.get("material_training") or {}).get("failure_stage")
+                if row.get("status") != "generated" or alt_stage == "valence_mismatch":
+                    expected_z = protocol.get("valence_electrons")
+                    park_reason = f"stock Z_val={stock.get('valence_electrons')} != protocol {expected_z}; fallback failed ({alt_stage or row.get('status')})"
+                    park_state = "valence mismatch"
+            elif joint and not stocks_only and alt_profile and (unrec := _unrecoverable_arm_reason(row)):
+                park_reason = unrec
+                park_state = "unsupported"
+
+            if park_reason:
+                options.clear()
+                opt_rec = arm.setdefault("optimization", {"sweeps": []})
+                opt_rec["state"] = park_state
+                opt_rec["stopped_by"] = park_reason
+                print(f"  [PARK] {arm['engine']}/{arm['family']}: {park_reason} (skipping remaining probes)", flush=True)
+            elif options or (joint and not stocks_only):
                 state.append((arm, options))
             if parked:
                 # A later donor improvement can reopen a completed recipient.
@@ -1392,7 +1510,15 @@ def run(design, args, output, settings, check_stop):
                 parked.clear()
             attempts += 1
             save_checkpoint(touch_training_clock=True)
+            elapsed_now = accounting["training_active_wall_seconds"]
             print(arm["engine"], arm["family"], row["id"], row["status"], flush=True)
+            if not park_reason and len(arm["trials"]) >= 5:
+                tail_trials = arm["trials"][-4:]
+                if all(t.get("status") != "generated" and "ghost" in str(t.get("error") or "").lower() for t in tail_trials):
+                    if not arm.get("_ghost_warned"):
+                        arm["_ghost_warned"] = True
+                        print(f"  [WARN] {arm['engine']}/{arm['family']}: 4 consecutive ghost/precheck failures; consider locking lloc or narrowing radii.", flush=True)
+            print("  " + _format_progress_line(attempts, limit, arms, elapsed_now, deadline, stop_on_pass), flush=True)
             if (stop_on_pass and joint and protocol
                     and (row.get("material_training") or {}).get("passes")):
                 save_qual = lambda: save_checkpoint(touch_training_clock=False)
@@ -1479,6 +1605,7 @@ def run(design, args, output, settings, check_stop):
         raise
 
     print(f"Native-screen report: {path}")
+    print(_format_summary_table(arms), flush=True)
     if joint:
         if report.get("material_reference_unavailable"):
             print(f"Material reference unavailable: {report['material_reference_unavailable']}")

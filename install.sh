@@ -26,8 +26,12 @@ Options:
   --deps         Install system packages for your operating system
   --bootstrap    Install dependencies and build the bundled engines
   --with-solver SOLVER
-                 Opt in to installing elk, qe, abinit, cp2k, or openmx
-                 via apt where the package is available. Repeatable.
+                 Opt in to installing elk, qe, abinit, cp2k, or openmx via
+                 your OS package manager (apt/dnf/pacman/brew) where available.
+                 Repeatable. Automatically detects and saves tool paths.
+  --uninstall    Remove the installed pseudoforge symlink (preserves user data)
+  --purge        With --uninstall, also remove ~/.pseudoforge, ~/.cache/pseudoforge,
+                 and ~/.pseudoforgerc (never deletes OUTPUT_BASE_DIR)
   --dry-run      Print commands without executing them or modifying files
   --yes, -y      Skip confirmation prompts (assume yes)
   --help, -h     Show this help message
@@ -50,6 +54,8 @@ EOF
 
 do_deps=false
 do_bootstrap=false
+do_uninstall=false
+do_purge=false
 dry_run=false
 assume_yes=false
 dest=""
@@ -68,6 +74,14 @@ while [ $# -gt 0 ]; do
         --bootstrap)
             do_bootstrap=true
             do_deps=true
+            shift
+            ;;
+        --uninstall)
+            do_uninstall=true
+            shift
+            ;;
+        --purge)
+            do_purge=true
             shift
             ;;
         --with-solver)
@@ -102,41 +116,121 @@ done
 
 DEST=${dest:-$HOME/.local/bin}
 
+if [ "$do_uninstall" = true ]; then
+    link="$DEST/pseudoforge"
+    if [ -L "$link" ]; then
+        target=$(readlink -f "$link" 2>/dev/null || readlink "$link" || true)
+        expected_bin=$(readlink -f "$ROOT/pseudoforge" 2>/dev/null || printf '%s' "$ROOT/pseudoforge")
+        if [ "$target" = "$expected_bin" ]; then
+            if [ "$dry_run" = true ]; then
+                printf 'rm -f %q\n' "$link"
+            else
+                rm -f "$link"
+                echo "Removed symlink: $link"
+            fi
+        else
+            echo "Skipped $link (points to $target, not $expected_bin)"
+        fi
+    else
+        echo "No symlink found at $link"
+    fi
+    if [ "$do_purge" = true ]; then
+        cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/pseudoforge"
+        purge_targets=("$HOME/.pseudoforge" "$cache_dir" "$HOME/.pseudoforgerc")
+        if [ "$dry_run" = true ]; then
+            for pt in "${purge_targets[@]}"; do
+                printf 'rm -rf %q\n' "$pt"
+            done
+        else
+            proceed=yes
+            if [ "$assume_yes" = false ] && [ -t 0 ]; then
+                echo "This will delete:"
+                for pt in "${purge_targets[@]}"; do echo "  $pt"; done
+                printf 'Proceed? [y/N] '
+                read -r ans
+                case $ans in y|Y|yes|YES) ;; *) proceed=no ;; esac
+            fi
+            if [ "$proceed" = yes ]; then
+                for pt in "${purge_targets[@]}"; do
+                    [ -e "$pt" ] && rm -rf "$pt" && echo "Removed: $pt"
+                done
+            else
+                echo "Purge cancelled; user data preserved."
+            fi
+        fi
+    else
+        echo "User data preserved (~/.pseudoforge, ${XDG_CACHE_HOME:-$HOME/.cache}/pseudoforge, ~/.pseudoforgerc)."
+        echo "Pass '--uninstall --purge' to remove them too (OUTPUT_BASE_DIR is never deleted)."
+    fi
+    exit 0
+fi
+
 if [ "${#solvers[@]}" -gt 0 ]; then
+    os=$(pf_detect_os)
     packages=()
+    missing_pkgs=()
     for solver in "${solvers[@]}"; do
-        case $solver in
-            elk) packages+=(elk-lapw) ;;
-            qe) packages+=(quantum-espresso) ;;
-            abinit|cp2k|openmx) packages+=("$solver") ;;
+        case "$os:$solver" in
+            debian:elk)       packages+=(elk-lapw) ;;
+            debian:qe)        packages+=(quantum-espresso) ;;
+            debian:abinit|debian:cp2k|debian:openmx) packages+=("$solver") ;;
+            fedora:elk|rhel:elk) packages+=(elk) ;;
+            fedora:qe|rhel:qe)   packages+=(quantum-espresso) ;;
+            fedora:abinit|rhel:abinit|fedora:cp2k|rhel:cp2k) packages+=("$solver") ;;
+            fedora:openmx|rhel:openmx) missing_pkgs+=("$solver (build from source: http://www.openmx-square.org/)") ;;
+            arch:qe|macos:qe) packages+=(quantum-espresso) ;;
+            arch:abinit|arch:cp2k|macos:abinit|macos:cp2k) packages+=("$solver") ;;
+            arch:elk|arch:openmx|macos:elk|macos:openmx) missing_pkgs+=("$solver (not in default $os repos; install manually and use Settings -> Auto-detect)") ;;
+            *:elk|*:qe|*:abinit|*:cp2k|*:openmx) missing_pkgs+=("$solver") ;;
             *) echo "Unknown optional solver: $solver" >&2; exit 2 ;;
         esac
     done
-    if [ "$(pf_detect_os)" != debian ] || ! have apt-get || ! have apt-cache; then
-        case $(pf_detect_os) in
-            fedora|rhel) echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On Fedora/RHEL install via dnf or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
-            arch)        echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On Arch install via pacman/AUR or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
-            macos)       echo "Optional solver auto-install currently uses apt on Debian/Ubuntu. On macOS install via Homebrew or configure an existing executable in Settings or 'pseudoforge config --set'." >&2 ;;
-            *)           echo "Optional solver installation uses apt. Configure an existing executable using PseudoForge Settings or config --set." >&2 ;;
-        esac
+    if [ "${#missing_pkgs[@]}" -gt 0 ]; then
+        echo "Note: no default package mapping for on $os:" >&2
+        for mp in "${missing_pkgs[@]}"; do echo "  - $mp" >&2; done
+    fi
+    if [ "${#packages[@]}" -eq 0 ]; then
+        echo "Configure existing executables using PseudoForge Settings or 'pseudoforge config --set'." >&2
         exit 1
     fi
-    apt_command=(apt-get install)
-    if [ "$EUID" -ne 0 ]; then apt_command=(sudo "${apt_command[@]}"); fi
-    if [ "$assume_yes" = true ]; then apt_command+=(-y); fi
+    case $os in
+        debian)
+            [ "$dry_run" = true ] || { have apt-get && have apt-cache; } || { echo "apt-get/apt-cache not found." >&2; exit 1; }
+            pkg_cmd=(apt-get install)
+            [ "$EUID" -ne 0 ] && pkg_cmd=(sudo "${pkg_cmd[@]}")
+            [ "$assume_yes" = true ] && pkg_cmd+=(-y) ;;
+        fedora|rhel)
+            [ "$dry_run" = true ] || have dnf || { echo "dnf not found." >&2; exit 1; }
+            pkg_cmd=(dnf install)
+            [ "$EUID" -ne 0 ] && pkg_cmd=(sudo "${pkg_cmd[@]}")
+            [ "$assume_yes" = true ] && pkg_cmd+=(-y) ;;
+        arch)
+            [ "$dry_run" = true ] || have pacman || { echo "pacman not found." >&2; exit 1; }
+            pkg_cmd=(pacman -S --needed)
+            [ "$EUID" -ne 0 ] && pkg_cmd=(sudo "${pkg_cmd[@]}")
+            [ "$assume_yes" = true ] && pkg_cmd+=(--noconfirm) ;;
+        macos)
+            [ "$dry_run" = true ] || have brew || { echo "Homebrew (brew) not found." >&2; exit 1; }
+            pkg_cmd=(brew install) ;;
+        *)
+            echo "Optional solver installation is not mapped for $os. Configure existing executables in Settings or 'pseudoforge config --set'." >&2
+            exit 1 ;;
+    esac
     if [ "$dry_run" = true ]; then
-        printf '%q' "${apt_command[0]}"
-        printf ' %q' "${apt_command[@]:1}" "${packages[@]}"
+        printf '%q' "${pkg_cmd[0]}"
+        printf ' %q' "${pkg_cmd[@]:1}" "${packages[@]}"
         printf '\n'
     else
-        for package in "${packages[@]}"; do
-            candidate=$(LC_ALL=C apt-cache policy "$package" | awk '/Candidate:/ {print $2; exit}')
-            if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
-                echo "No apt candidate for $package. Configure an existing executable using PseudoForge Settings or config --set." >&2
-                exit 1
-            fi
-        done
-        "${apt_command[@]}" "${packages[@]}"
+        if [ "$os" = debian ]; then
+            for package in "${packages[@]}"; do
+                candidate=$(LC_ALL=C apt-cache policy "$package" | awk '/Candidate:/ {print $2; exit}')
+                if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
+                    echo "No apt candidate for $package. Configure an existing executable using PseudoForge Settings or config --set." >&2
+                    exit 1
+                fi
+            done
+        fi
+        "${pkg_cmd[@]}" "${packages[@]}"
         # Self-check and auto-save discovered binary and data paths into ~/.pseudoforgerc
         # shellcheck source=lib/config.sh
         . "$ROOT/lib/config.sh"

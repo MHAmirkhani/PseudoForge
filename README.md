@@ -148,13 +148,15 @@ PseudoForge drives nine atomic codes. Seven build from bundled source. fhi98PP r
 `./install.sh --bootstrap` installs build dependencies and builds the seven bundled engines. To build fhi98PP, obtain the source from its authors and set `FHI98PP_SRC_DIR`; see the [fhi98PP installation guide](docs/reference/engines/fhi98pp.md#installing). `ld1` comes with Quantum ESPRESSO; the first time a run needs it, PseudoForge prompts to download and build QE 7.4.1 (~500 MB, ~20 minutes).
 
 ```bash
-./install.sh --bootstrap           # install deps and build the bundled engines
+./install.sh --bootstrap           # install deps (incl. whiptail, python3) & build bundled engines
+./install.sh --with-solver elk     # optional: elk, qe, abinit, cp2k, openmx (apt/dnf/pacman/brew)
+./uninstall.sh                     # remove symlink, preserve user data (add --purge to remove data)
 pseudoforge engines list           # what is installed, what can be built
 pseudoforge engines build all      # compile the bundled engines, record the paths
 pseudoforge doctor                 # engines, converters, mirror, database
 ```
 
-Engine sources are stored in `engines-src/` and verified against `MANIFEST.txt`. Prerequisites can be installed automatically with `./install.sh --deps`.
+Engine sources are stored in `engines-src/` and verified against `MANIFEST.txt`, and all 16 engine patches in `lib/patches/` are applied automatically. Optional solvers and engine paths can also be managed or auto-detected from TUI **Settings**, alongside `DESIGN_CORES` / `OMP_THREADS` for multi-core Elk (OpenMP) and QE `pw.x` (MPI `-nk`).
 
 An engine that is missing disables generation *with that engine* only —
 importing and validating its files always works.

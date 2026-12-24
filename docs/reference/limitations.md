@@ -260,8 +260,9 @@ authors' own copy rather than rehosting it. See
 ## Installation limitations
 
 - Quantum ESPRESSO is not bundled. It is downloaded and built on demand (500 MB, ~20 minutes) after a prompt. To install it yourself, see <https://www.quantum-espresso.org/>.
-- Engine sources are fetched from `engines-src/` in the repository and verified against `engines-src/MANIFEST.txt`.
-- `install.sh --deps` targets Debian, Fedora, Arch, and macOS.
+- Seven engine source archives are bundled in `engines-src/` and verified against `engines-src/MANIFEST.txt` (`fhi98PP` is excluded for licensing and must be supplied via `FHI98PP_SRC_DIR`, and `ld1.x` comes from Quantum ESPRESSO).
+- `install.sh --deps` targets Debian, Fedora, Arch, and macOS. `install.sh --with-solver` supports the same four platforms, except `openmx` (not in default Fedora/Arch/macOS repos) and `elk` (not in default Arch/macOS repos), which print manual build hints and can be pointed to from **Settings**.
+- The element registry (`data/elements/table.tsv`) covers Z=1 (H) through Z=103 (Lr); superheavy transactinides Z=104–118 are not included.
 
 ---
 
