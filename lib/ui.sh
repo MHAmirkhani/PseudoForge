@@ -1675,12 +1675,11 @@ ui_settings() {
 ui_settings_defaults() {
     local c v
     while : ; do
-        c=$(ui_menu "Generation defaults" "" 18 7 \
+        c=$(ui_menu "Generation defaults" "\nUPF v2 (XML) is the only supported UPF output version.\n" 17 6 \
             type "DEFAULT_PSEUDOTYPE  [${DEFAULT_PSEUDOTYPE}]" \
             xc   "DEFAULT_XC          [${DEFAULT_XC}]" \
             rel  "DEFAULT_RELATIVITY  [${DEFAULT_RELATIVITY}]" \
             prof "DEFAULT_PROFILE     [${DEFAULT_PROFILE}]" \
-            upf  "DEFAULT_UPF_VERSION [v${DEFAULT_UPF_VERSION}]" \
             back "Back" ) || return
         case $c in
             type) v=$(ui_menu "Default type" "" 12 3 paw PAW us Ultrasoft nc Norm-conserving) && pf_config_set DEFAULT_PSEUDOTYPE "$v" ;;
@@ -1694,7 +1693,6 @@ ui_settings_defaults() {
                 done < <(prof_list)
                 v=$(ui_menu "Default profile" "" 16 6 "${_prof_items[@]}") \
                     && pf_config_set DEFAULT_PROFILE "$v" ;;
-            upf)  v=$(ui_menu "Default UPF version" "" 11 2 2 "UPF v2 (XML, recommended)" 1 "UPF v1 (legacy text)") && pf_config_set DEFAULT_UPF_VERSION "$v" ;;
             back) return ;;
         esac
     done

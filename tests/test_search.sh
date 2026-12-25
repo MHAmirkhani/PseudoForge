@@ -30,7 +30,7 @@ else
 fi
 
 # 1.3 Degrades gracefully if search_index.json is missing
-if grep -q "Documentation index not available" "$ROOT/frontend/js/search.js" && grep -q "tools/build_docs.sh" "$ROOT/frontend/js/search.js"; then
+if grep -q "Documentation index not available" "$ROOT/frontend/js/search.js" && grep -q "mkdocs build" "$ROOT/frontend/js/search.js"; then
     ok_ "frontend/js/search.js explains how to generate index when missing"
 else
     bad_ "frontend/js/search.js missing graceful degradation notice"
@@ -60,7 +60,7 @@ print(len(matches))
         bad_ "search index query returned 0 matches for 'oncvpsp'"
     fi
 else
-    skip_ "site/search/search_index.json not yet built (run tools/build_docs.sh)"
+    skip_ "site/search/search_index.json not yet built (run mkdocs build --strict --site-dir site)"
 fi
 
 printf '\n%s%d passed%s, %s%d failed%s\n' \
