@@ -1694,6 +1694,7 @@ ui_settings_defaults() {
                 done < <(prof_list)
                 v=$(ui_menu "Default profile" "" 16 6 "${_prof_items[@]}") \
                     && pf_config_set DEFAULT_PROFILE "$v" ;;
+            upf)  v=$(ui_menu "Default UPF version" "" 11 2 2 "UPF v2 (XML, recommended)" 1 "UPF v1 (legacy text)") && pf_config_set DEFAULT_UPF_VERSION "$v" ;;
             back) return ;;
         esac
     done

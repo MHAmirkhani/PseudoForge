@@ -6,7 +6,7 @@
   "properties": {
     "schema_version": {"const": 1},
     "outcome": {
-      "enum": ["planned", "paused", "training", "heldout", "selected_qualified", "baseline_qualified", "alternative_qualified", "no_verified_candidate"]
+      "enum": ["planned", "paused", "training", "qualifying", "heldout", "selected_qualified", "baseline_qualified", "alternative_qualified", "cutoff_qualified", "native_screened", "generated", "no_verified_candidate"]
     },
     "selected": {"type": ["string", "null"]},
     "recommended": {

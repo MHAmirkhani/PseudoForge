@@ -241,7 +241,7 @@ All **15** top-level entries (stored in `~/.pseudoforgerc`):
 | `scratch` | `SCRATCH_DIR` | Scratch space for QE temporary files |
 | `jobs` | `MAX_PARALLEL_JOBS` | Parallel elements per batch |
 | `author` | `AUTHOR` | Default UPF author string |
-| `defs` | **Generation defaults** | `type` (`DEFAULT_PSEUDOTYPE`), `xc` (`DEFAULT_XC`), `rel` (`DEFAULT_RELATIVITY`), `prof` (`DEFAULT_PROFILE`), and `upf` (`DEFAULT_UPF_VERSION` — currently displayed in the menu; edit via `pseudoforge config --set DEFAULT_UPF_VERSION=2` or `$PF_RC` directly) |
+| `defs` | **Generation defaults** | `type` (`DEFAULT_PSEUDOTYPE`), `xc` (`DEFAULT_XC`), `rel` (`DEFAULT_RELATIVITY`), `prof` (`DEFAULT_PROFILE`), and `upf` (`DEFAULT_UPF_VERSION`: `2` XML or `1` legacy text) |
 | `edit` | Edit `$PF_RC` | Opens `~/.pseudoforgerc` in `$EDITOR` and reloads |
 | `back` | Back | Return to main menu |
 
