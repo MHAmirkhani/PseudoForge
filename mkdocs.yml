@@ -95,6 +95,14 @@ nav:
       - Installation: getting-started/installation.md
       - Quick start: getting-started/quickstart.md
       - Concepts: getting-started/concepts.md
+  - Optimize & Auto-Design:
+      - Auto-plan, Auto-run & Expert guide: how-to/reference-design.md
+      - Worked tutorial (Fe, pbesol, full): tutorials/08-design-optimize.md
+      - All design CLI flags & protocol JSON: reference/design-cli.md
+      - How multi-engine optimization works: explanation/optimization.md
+      - Safe controls & per-engine locks: how-to/custom-parameters.md
+      - Single-engine radius sweep (optimise): how-to/optimise-radii.md
+      - Repair defects across engines: how-to/cross-engine-repair.md
   - Tutorials:
       - Overview: tutorials/index.md
       - 1. Carbon, the simplest case: tutorials/01-carbon.md
@@ -104,27 +112,22 @@ nav:
       - 5. Gold, fully relativistic: tutorials/05-gold.md
       - 6. Meta-GGA with AtomPAW: tutorials/06-scan.md
       - 7. A batch of the periodic table: tutorials/07-batch.md
-      - 8. Discover, plan, and optimize: tutorials/08-design-optimize.md
   - How-to:
       - Choose an engine: how-to/choose-an-engine.md
       - Choose a functional: how-to/choose-a-functional.md
+      - Prepare and edit native inputs: how-to/manual-generation.md
       - Validate a pseudopotential: how-to/validate.md
       - Convert between formats: how-to/convert-formats.md
       - Save and share a recipe: how-to/write-a-recipe.md
       - Plot the diagnostics: how-to/plot.md
-      - Change the parameters: how-to/custom-parameters.md
-      - Prepare and edit native inputs: how-to/manual-generation.md
-      - Optimise the cut-off radii: how-to/optimise-radii.md
-      - Repair defects across engines: how-to/cross-engine-repair.md
-      - Design against reference data: how-to/reference-design.md
       - Troubleshoot a failure: how-to/troubleshoot.md
       - Use the website: how-to/use-the-website.md
       - Deploy the website: how-to/deploy.md
   - Reference:
-      - Command line: reference/cli.md
-      - Reference design CLI: reference/design-cli.md
+      - Command line (all commands): reference/cli.md
+      - All TUI menus & buttons: reference/tui-menus.md
       - The advisory system: reference/advise.md
-      - The wizard: reference/wizard.md
+      - The wizard (6-step flow): reference/wizard.md
       - Provenance: reference/provenance.md
       - Element: reference/element.md
       - Coverage: reference/coverage.md
@@ -156,7 +159,6 @@ nav:
       - HTTP API: reference/http-api.md
   - Explanation:
       - The physics of the choices: explanation/physics.md
-      - Multi-engine optimization: explanation/optimization.md
       - The libraries: explanation/libraries.md
       - Format conversion: explanation/conversion.md
   - Architecture:

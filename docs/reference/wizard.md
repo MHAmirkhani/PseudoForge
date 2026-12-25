@@ -11,7 +11,9 @@ pseudoforge wizard       # same thing, explicitly
 
 With `whiptail` or `dialog` installed you get the full-screen version; without
 either, the same questions are asked as plain text. Nothing is only reachable
-through one of them.
+through one of them. For a complete button-by-button map of **every** menu,
+submenu, toggle, Tools item, Repair step, and Settings entry across `tui.sh`,
+`ui.sh`, and `wizard.sh`, see [All TUI menus & buttons](tui-menus.md).
 
 ---
 

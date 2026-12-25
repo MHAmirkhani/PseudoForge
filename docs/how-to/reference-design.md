@@ -1,8 +1,12 @@
-# Design against reference data
+# Optimize & Auto-Design (Auto-plan, Auto-run & Expert)
 
 `pseudoforge design` searches candidate generation parameters across compatible
 atomic engines and selects a candidate that meets physical error limits on training
 structures. It then evaluates the locked choice on held-out structures.
+For the complete button-by-button terminal menu map, see
+[All TUI menus & buttons](../reference/tui-menus.md); for every flag and the
+auto-generated protocol schema, see
+[All design CLI flags & protocol JSON](../reference/design-cli.md).
 Search strategies include a deterministic explicit grid, seeded random, uniform
 engine/formulation allocation, cost-aware adaptive allocation and conditional
 Bayesian search (GP-UCB). They search the candidates declared in the protocol. The

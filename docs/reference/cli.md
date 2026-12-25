@@ -222,6 +222,35 @@ Assembles and validates the whole specification, prints what would be
 generated, and stops before running an engine. The fastest way to check that a
 long command means what you think.
 
+### Complete command, alias & subcommand map
+
+Beyond the auto-generated summary table above, `pseudoforge` dispatches these
+aliases and subcommands (verified against `pseudoforge` and `lib/cli.sh`):
+
+| Command (and aliases) | Subcommands |
+| --- | --- |
+| `generate` (`gen`, `make`) | Generation flags (above); bare options default to `generate` |
+| `wizard` (`w`) | Shorter 6-step flow (`lib/wizard.sh`) |
+| `tui` (`menu`) | Full TUI menu (also bare `pseudoforge`) — see [All TUI menus & buttons](tui-menus.md) |
+| `design` | Guided optimization & discovery — see [All design CLI flags](design-cli.md) |
+| `optimise` (`optimize`) | Single-engine atomic radius sweep (`--rcut-scale`) |
+| `repair` | `<project> [--engine NAME] [--defect ID] [--strategy single_engine_repair\|cross_engine_repair] [--donor-engine NAME] [--dry-run]` |
+| `engines` (`engine`) | `list`, `build` (`install`) `<name>\|all`, `show` (`info`) `<name>`, `path <name>` |
+| `list` (`ls`) | `profiles`, `functionals` (`xc`), `elements`, `formats`, `sets`, `recipes [EL]`, `sssp`, `defects [--engine NAME]` |
+| `show` (`info`) | `<profile>` |
+| `recipe` (`inspect`) | `<element>`, `save`, `load` (`show`), `list` (`ls`), `delete` (`rm`), `export`, `import`, `path` |
+| `params` | `status`, `fetch` (`get`), `path`, `extract` |
+| `profile` | `list`, `new` (`create`), `edit`, `remove` (`rm`) |
+| `xc` (`functional`) | `list`, `add` (`new`), `remove` (`rm`) |
+| `native` | `index`, `list`, `size [dir]` |
+| `config` | `--show` (`show`), `--template` (`template`), `--edit` (`edit`), `--path` (`path`), `--set` (`set`) `KEY=VALUE` |
+| `compare` (`diff`) | `<a> <b> [--ecut N] [--diff] [--json]` |
+| `citation` (`cite`) | `<library> \| --all` |
+| `doctor` (`check`, `check-env`) | Environment, engines, solvers, and recipe database |
+| `advise` (`advisory`) | `-e EL [--calculation CALC] [--code CODE] [--accuracy LVL]` |
+| `build-command` (`command`) | Turn physics choices into an exact CLI invocation |
+| `install.sh` / `uninstall.sh` | Installer flags: `--deps`, `--bootstrap`, `--with-solver <elk\|qe\|abinit\|cp2k\|openmx>`, `--dry-run`, `--yes`, `--uninstall`, `--purge` |
+
 ---
 
 ## Exit codes

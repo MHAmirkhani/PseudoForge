@@ -33,6 +33,12 @@ no manual JSON authoring), run budgeted or `--stop-on-pass` searches
 `-nk`), inspect live `BEST/TOL` progress and `[PARK]` safeguards, and evaluate
 separate (non-averaged) Elk highq and ACWF Birch-Murnaghan Δ-factors.
 
+!!! tip "Looking for Auto-plan, Auto-run, Expert mode, or TUI buttons?"
+    - **[Auto-plan, Auto-run & Expert guide](how-to/reference-design.md)** — all 10 optimization modes (`auto-plan`, `auto-run`, `stock`, `library`, `expert-plan`, `expert-run`, `native-run`, `manual`, `load-protocol`, `status`/`resume`/`extend`)
+    - **[Worked tutorial (`Fe`, `pbesol`, `full`)](tutorials/08-design-optimize.md)** — end-to-end commands and real output
+    - **[All TUI menus & buttons](reference/tui-menus.md)** — complete map of every screen, submenu, toggle, and Settings option
+    - **[All design CLI flags & protocol JSON](reference/design-cli.md)** — categorized table of every `pseudoforge design` option
+
 ---
 
 ## Why it exists
