@@ -15,7 +15,7 @@ cannot drift from what the code actually knows about.
 | [ADPACK (Ozaki)](engines/adpack.md) | NC | no | GPL-2.0-or-later | [source](http://www.openmx-square.org/adpack/adpack.html) |
 | [APE (Atomic Pseudopotential Engine)](engines/ape.md) | NC | yes | GPL-2.0-or-later | [source](https://gitlab.com/ape/ape) |
 | [AtomPAW (Holzwarth)](engines/atompaw.md) | PAW | yes | GPL-3.0 | [source](https://github.com/atompaw/atompaw) |
-| [fhi98PP (Fuchs/Scheffler)](engines/fhi98pp.md) | NC | no | see the licence inside the distribution | [source](https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/) |
+| [fhi98PP (Fuchs/Scheffler)](engines/fhi98pp.md) | NC | no | Elsevier CPC license (do not redistribute) | [source](https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1) |
 | [GTH (Goedecker/Hartwigsen, CP2K)](engines/gth.md) | NC | no | GPL-2.0-or-later | [source](https://github.com/cp2k/cp2k-data) |
 | [Quantum ESPRESSO ld1.x](engines/ld1.md) | NC US PAW | yes | GPL-2.0-or-later | [source](https://gitlab.com/QEF/q-e) |
 | [ONCVPSP (Hamann)](engines/oncvpsp.md) | NC | yes | GPL-3.0 | [source](https://github.com/oncvpsp/oncvpsp) |

@@ -79,11 +79,11 @@ pf_engines_load() {
     ENG_FAMILIES[fhi98pp]="nc"
     ENG_BIN_VAR[fhi98pp]="FHI98PP_BIN"
     ENG_BINARIES[fhi98pp]="fhipp.x pslp.x"
-    ENG_SRC[fhi98pp]="fhi98PP.zip"
-    ENG_UPSTREAM[fhi98pp]="https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/"
-    ENG_LICENSE[fhi98pp]="see the licence inside the distribution"
+    ENG_SRC[fhi98pp]="adka_v1_0.tar.gz"
+    ENG_UPSTREAM[fhi98pp]="https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1"
+    ENG_LICENSE[fhi98pp]="Elsevier CPC license (do not redistribute)"
     ENG_NATIVE_UPF[fhi98pp]=no
-    ENG_NOTE[fhi98pp]="Hamann and Troullier-Martins norm-conserving schemes. Writes .cpi/.fhi; PseudoForge converts with upfconv.x. Ships a per-element parameter database under bin/Elements/{Ham,TM}."
+    ENG_NOTE[fhi98pp]="Hamann and Troullier-Martins norm-conserving schemes. Writes .cpi/.fhi kept under pseudos/native/ (QE 7.x upfconv.x dropped the FHI reader). Ships a per-element parameter database under bin/Elements/{Ham,TM}."
 
     ENG_LABEL[opium]="OPIUM (Rappe group)"
     ENG_FAMILIES[opium]="nc"
@@ -428,7 +428,7 @@ eng_status() {
     elif [ "$eng" = ld1 ]; then
         printf 'missing\tinstall Quantum ESPRESSO and set QE_ROOT_DIR\n'
     elif [ "$eng" = fhi98pp ]; then
-        printf 'missing\tobtain source from the authors and set FHI98PP_SRC_DIR\n'
+        printf 'missing\tdownload adka_v1_0.tar.gz from https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1 and set FHI98PP_SRC_DIR\n'
     else
         printf 'missing\tno binary and no source archive found\n'
     fi

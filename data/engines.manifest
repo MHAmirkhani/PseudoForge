@@ -27,7 +27,7 @@
 
 oncvpsp	4.0.1	https://github.com/oncvpsp/oncvpsp/archive/refs/heads/master.zip	-	oncvpsp-master.zip
 uspp	7.3.4	https://www.physics.rutgers.edu/~dhv/uspp/uspp-736.tgz	-	uspp-734-3.tgz
-fhi98pp	1.0	https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/	-	fhi98PP.zip
+fhi98pp	1.0	https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1	6877aa6e2f94d7d05027e0f21b7644cc4e4bc70cecc9a2f2a0ae41b388ab4bb4	adka_v1_0.tar.gz
 opium	4.1.0	https://github.com/rappegroup/opium/archive/refs/tags/v4.1.0.tar.gz	-	opium-4.1.0.tar.gz
 gth	2.2	https://github.com/cp2k/cp2k-data	-	cp2k-data.tar.gz
 atompaw	4.2.0.6-git914acde	https://github.com/atompaw/atompaw	-	atompaw.tar.gz

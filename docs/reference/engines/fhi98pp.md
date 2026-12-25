@@ -9,13 +9,27 @@ transferability analysis tool.
 | **Relativity** | scalar |
 | **Functionals** | LDA, GGA |
 | **Native output** | `.cpi` / `.fhi` — **no UPF**, and see the dead end below |
-| **Licence** | see the licence inside the distribution |
-| **Upstream** | <https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/> |
+| **Licence** | Elsevier CPC license (do not redistribute) |
+| **Upstream** | <https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1> (CPC `ADKA_v1_0`, DOI `10.17632/kygjf563w3.1`) |
 
 ## Installing
 
-The fhi98PP beta is not included in PseudoForge. Obtain a copy from the authors and
-unpack it. Set `FHI98PP_SRC_DIR` to the directory containing `src/fhipp.f`:
+fhi98PP is **not** bundled inside `engines-src/` because of redistribution
+restrictions in the source header (the 2003 beta `src/fhipp.f` states *"please
+do not redistribute it"*, and the CPC Program Library release carries the
+[Elsevier CPC license](https://www.elsevier.com/about/policies/open-access-licenses/elsevier-user-license/cpc-license/)).
+
+The legacy FHI URL (`th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/`) now returns
+404. Download the official CPC Program Library archive manually in a browser
+(automated `curl` fetches to Elsevier's download URL receive a Cloudflare
+challenge):
+
+- **Page:** <https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1>
+- **File:** `adka_v1_0.tar.gz` (`1,427,319` bytes)
+- **SHA-256:** `6877aa6e2f94d7d05027e0f21b7644cc4e4bc70cecc9a2f2a0ae41b388ab4bb4`
+
+Verify the checksum, unpack it, and set `FHI98PP_SRC_DIR` to the directory
+containing `src/fhipp.f`:
 
 ```bash
 FHI98PP_SRC_DIR=/path/to/fhi98PP pseudoforge engines build fhi98pp

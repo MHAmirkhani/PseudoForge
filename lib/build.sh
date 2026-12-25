@@ -347,7 +347,10 @@ build_prepare_src() {
     fi
 
     if [ -z "$ar" ] && [ "$eng" = fhi98pp ]; then
-        error "fhi98PP is not distributed with PseudoForge. Obtain it from the authors and set FHI98PP_SRC_DIR to its unpacked directory."
+        error "fhi98PP is not redistributed with PseudoForge (no-redistribution terms in fhipp.f / CPC license)."
+        error "Download adka_v1_0.tar.gz (DOI 10.17632/kygjf563w3.1, SHA-256 6877aa6e2f94d7d05027e0f21b7644cc4e4bc70cecc9a2f2a0ae41b388ab4bb4)"
+        error "in a browser from https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1 (direct curl is gated by Cloudflare),"
+        error "unpack it, and set FHI98PP_SRC_DIR to the directory containing src/fhipp.f."
         return 1
     fi
 

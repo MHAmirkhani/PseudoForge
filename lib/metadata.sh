@@ -204,10 +204,10 @@ pf_metadata_load() {
     MD_NOTE[gth-krack]="The source of the BLYP, BP and PBE GTH parameter sets for H to Kr."
 
     # ---- fhi98PP -----------------------------------------------------------
-    MD_OFFICIAL_URL[fhi]="https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/"
+    MD_OFFICIAL_URL[fhi]="https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1"
     MD_MIRROR_PATH[fhi]="fhi"
-    MD_LICENSE[fhi]="see the licence inside the fhi98PP distribution"
-    MD_LICENSE_URL[fhi]="https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/"
+    MD_LICENSE[fhi]="Elsevier CPC license (do not redistribute)"
+    MD_LICENSE_URL[fhi]="https://www.elsevier.com/about/policies/open-access-licenses/elsevier-user-license/cpc-license/"
     MD_CITATION[fhi]="M. Fuchs and M. Scheffler, \"Ab initio pseudopotentials for electronic structure calculations of poly-atomic systems using density-functional theory\", Computer Physics Communications 119, 67-98 (1999)."
     MD_DOI[fhi]="10.1016/S0010-4655(98)00201-X"
     MD_VERIFIED[fhi]=yes

@@ -203,8 +203,8 @@ source archive you supply, under the licence each carries:
 
 - ONCVPSP — GPL-3.0, <https://github.com/oncvpsp/oncvpsp>
 - USPP — GPL-2.0-or-later, <https://www.physics.rutgers.edu/~dhv/uspp/>
-- fhi98PP — see the licence inside the distribution,
-  <https://th.fhi-berlin.mpg.de/th/fhi98md/fhi98PP/>
+- fhi98PP — Elsevier CPC license (`ADKA_v1_0`, DOI `10.17632/kygjf563w3.1`),
+  <https://elsevier.digitalcommonsdata.com/datasets/kygjf563w3/1>
 
 ### The one thing pseudoforge generates itself
 
