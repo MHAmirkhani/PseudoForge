@@ -17,19 +17,49 @@ IDX=$PF_VAR_DIR/native/index.tsv
 [ -f "$IDX" ] || { echo "no index: run pseudoforge native index" >&2; exit 1; }
 [ -f "$DB" ]  || { echo "no database: run the migration first" >&2; exit 1; }
 
-tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
-grep -v '^#' "$IDX" > "$tmp"
+python3 - "$DB" "$IDX" <<'PYEOF'
+import sqlite3
+import sys
 
-sqlite3 "$DB" <<SQL
-BEGIN;
-DELETE FROM native_files;
-.mode tabs
-.import '$tmp' native_files_import
-INSERT INTO native_files
-    (id, element, xc, family, relativity, engine, native_format, path, size, sha256, provenance_path)
-SELECT * FROM native_files_import;
-DROP TABLE native_files_import;
-COMMIT;
-SQL
+db, idx = sys.argv[1], sys.argv[2]
+rows = []
+with open(idx, encoding="utf-8") as fh:
+    for lineno, line in enumerate(fh, 1):
+        if line.startswith("#") or not line.strip():
+            continue
+        parts = line.rstrip("\r\n").split("\t")
+        if len(parts) == 11:
+            id_, el, xc, fam, rel, eng, fmt, path, size_s, sha, prov = parts
+            profile, encoding = "", ""
+        elif len(parts) == 13:
+            id_, el, xc, fam, rel, eng, fmt, profile, encoding, path, size_s, sha, prov = parts
+        else:
+            raise SystemExit(
+                f"{idx}:{lineno}: expected 11 or 13 tab-separated columns, got {len(parts)}"
+            )
+        try:
+            size = int(size_s)
+        except ValueError as exc:
+            raise SystemExit(f"{idx}:{lineno}: invalid integer size {size_s!r}") from exc
+        rows.append((id_, el, xc, fam, rel, eng, fmt, profile, encoding, path, size, sha, prov))
 
-echo "loaded $(wc -l < "$tmp") row(s) into native_files"
+conn = sqlite3.connect(db)
+try:
+    with conn:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(native_files)")}
+        if "profile" not in cols:
+            conn.execute("ALTER TABLE native_files ADD COLUMN profile TEXT")
+        if "encoding" not in cols:
+            conn.execute("ALTER TABLE native_files ADD COLUMN encoding TEXT")
+        conn.execute("DELETE FROM native_files")
+        conn.executemany(
+            "INSERT OR REPLACE INTO native_files "
+            "(id, element, xc, family, relativity, engine, native_format, profile, encoding, path, size, sha256, provenance_path) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            rows,
+        )
+finally:
+    conn.close()
+
+print(f"loaded {len(rows)} row(s) into native_files")
+PYEOF

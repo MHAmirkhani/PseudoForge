@@ -10,6 +10,7 @@ Group=pseudoforge
 WorkingDirectory=/opt/pseudoforge/server
 
 Environment=PF_BIN=/opt/pseudoforge/pseudoforge
+Environment=HOME=/var/lib/pseudoforge
 Environment=PF_VAR_DIR=/var/lib/pseudoforge
 Environment=PF_RATE_LIMIT=60
 Environment=OMP_NUM_THREADS=1
@@ -29,7 +30,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/pseudoforge/cache /var/lib/pseudoforge/db
+ReadWritePaths=/var/lib/pseudoforge
 ProtectKernelTunables=true
 ProtectControlGroups=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
