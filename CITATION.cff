@@ -55,7 +55,7 @@ keywords:
   - norm-conserving
   - ultrasoft
 license: GPL-2.0-or-later
-version: 1.5.0-beta.1
+version: 1.5.0
 doi: "10.5281/zenodo.23641884"
 identifiers:
   - type: doi

@@ -2,10 +2,45 @@
 
 ## Unreleased
 
-- Fixed ShellCheck `SC2120` false positive on `state_count()` in `lib/project.sh` (`8e00bb7`).
-- Added smart early-park for unrecoverable arms (e.g., `APE` open-`d` GGA) and persistent `valence_mismatch`, live per-trial progress/ETA/normalized `BEST/TOL` summary table, gentler `±4%` OPIUM radius steps, per-engine safe parameter lock menu in TUI, cross-distro `--with-solver` (`apt`/`dnf`/`pacman`/`brew`), safe `uninstall.sh` / `--uninstall --purge`, uniform 16-page website nav, and doc updates (`2a76c87`).
-- Tightened header nav CSS for single-line desktop layout (`main.css?v=142` across all 17 pages) and enabled `pymdownx.emoji` in `mkdocs.yml` so `/docs/` cards render SVG icons (`34b27c0`).
-- Audited all 86 existing documentation files line by line (`564e88e`), fixed stale `data/profiles/{atompaw,adpack,fhi,psl-high}.profile` metadata and regenerated `docs/explanation/libraries.md`, added `docs/reference/design-cli.md`, `docs/explanation/optimization.md`, and `docs/tutorials/08-design-optimize.md`, and expanded the core v1.5 guided design, wizard, optimization, API, architecture, and website guides.
+## Version 1.5.0 — guided optimization, unified website, and complete documentation
+
+Promotes `v1.5.0-beta.1` to the stable `v1.5.0` release with design-loop
+safeguards, a unified 17-page website, complete v1.5 documentation, and updated
+upstream metadata.
+
+### Highlights since `v1.5.0-beta.1`
+
+- **Smart optimization safeguards & live feedback (`2a76c87`)**: early-park
+  (`[PARK]`) for unrecoverable arms (e.g., `APE` open-`d` GGA) and persistent
+  `valence_mismatch`, live per-trial progress/ETA/normalized `BEST/TOL` summary
+  table, gentler `±4%` OPIUM radius steps, per-engine safe parameter lock menu
+  in the TUI, cross-distro `--with-solver` (`apt`/`dnf`/`pacman`/`brew`), and
+  safe `uninstall.sh` / `--uninstall --purge`.
+- **Complete v1.5 documentation & TUI map (`564e88e`, `a8677c2`, `65cd55b`)**:
+  promoted top-level **Optimize & Auto-Design** section in the docs sidebar,
+  decluttered internal CPC/`v1.4.0` working notes via `not_in_nav:`, fixed stale
+  `data/profiles/*.profile` metadata and regenerated `libraries.md`, added
+  `docs/reference/design-cli.md`, `docs/explanation/optimization.md`,
+  `docs/tutorials/08-design-optimize.md`, and `docs/reference/tui-menus.md`,
+  enabled Mermaid SVG diagrams and `pymdownx.emoji` icons, and updated `fhi98PP`
+  references from the broken FHI URL to the official CPC Program Library archive
+  (`ADKA_v1_0`, DOI `10.17632/kygjf563w3.1`, `7801f46`).
+- **Unified 17-page website & API speedup (`34b27c0`, `6ccb6ea`, `e5a2a6a`)**:
+  identical single-line header (`Tools ▾` dropdown covering all 9 tools) and
+  footer across all 17 pages, dark-mode hover contrast and badge fixes, 7×
+  faster `/api/elements/Fe` (`22s` → `3s` via zero-subshell escaping), removal
+  of multi-MB `/api/native` downloads on `/cutoff/`, `/advise/`, and `/compare/`,
+  fixed `/cutoff/` QE `&SYSTEM` snippet, `/validate/` Clear bug, `/recent/` →
+  `/elements/?symbol=` link, `/playground/` file upload for `/api/validate`,
+  `/search/` HTML title stripping and hidden-doc filtering, and `UPF v2`-only
+  defaults in TUI Settings.
+- **CI hygiene (`8e00bb7`, `5a9c0bd`, `e5a2a6a`)**: fixed ShellCheck `SC2120`
+  on `state_count()`, synchronized `design-report.schema.json` native-screen
+  outcomes, and updated `tests/test_search.sh` and `tests/test_custom.sh`.
+
+See `Version 1.5.0-beta.1` below for the full guided CLI/TUI design UX,
+multi-core Elk/QE, Phase 5.5 safe-control closure, Transfer v2, and separate
+Elk/ACWF Δ-factor release notes included in `1.5.0`.
 
 ## Version 1.5.0-beta.1 — guided design UX, multi-core Elk/QE, and full Settings
 
